@@ -9,6 +9,7 @@ import { Guide, partName, type ClickResult, type GuideMode, type Install } from 
 import { BiosView } from "./bios/view";
 import { renderBench, type Run } from "./bench/view";
 import { LabView } from "./lab/view";
+import { CourseView } from "./course/view";
 import { bench } from "./engine/perf";
 import { DEFAULTS as BIOS_DEFAULTS, effects, type BiosSettings } from "./bios/model";
 import { CASES, COOLERS, PSU_WATTS, psuPreset, type CaseKind, type CoolerKind, type PsuStd } from "./data/classes";
@@ -58,6 +59,7 @@ function render() {
     <main>
       <div id="scene" role="img" aria-label="${t("scene.label")}"><div class="msg">${t("scene.loading")}</div></div>
       <aside>
+        <section class="guide"><h2>${t("nav.course")}</h2><button id="course-open" type="button" class="primary">${t("course.open")}</button><p class="note">${t("course.note")}</p></section>
         <section id="guide" class="guide" aria-live="polite"></section>
         <section class="guide"><h2>BIOS</h2><button id="bios-open" type="button" class="primary">${t("bios.open")}</button><p class="note">${t("bios.note")}</p></section>
         <section class="guide"><h2>Benchmark</h2><button id="bench-open" type="button" class="primary">${t("bench.open")}</button><p class="note">${t("bench.note")}</p></section>
@@ -102,10 +104,8 @@ function render() {
     });
   app.querySelector("#bios-open")!.addEventListener("click", openBios);
   app.querySelector("#bench-open")!.addEventListener("click", openBench);
-  app.querySelector("#lab-open")!.addEventListener("click", () => {
-    if (lab && !lab.closed) lab.close();
-    lab = new LabView(app.querySelector<HTMLElement>("#scene")!, new URLSearchParams(location.search).get("fault") ?? undefined);
-  });
+  app.querySelector("#lab-open")!.addEventListener("click", () => openLab());
+  app.querySelector("#course-open")!.addEventListener("click", openCourse);
   app.querySelector("#lang")!.addEventListener("click", () => {
     bios?.close();
     bios = null;
@@ -113,6 +113,8 @@ function render() {
     benchEl = null;
     lab?.close();
     lab = null;
+    course?.close();
+    course = null;
     setLang(getLang() === "tr" ? "en" : "tr");
     stage?.dispose();
     stage = null;
@@ -360,6 +362,23 @@ function openBios() {
 }
 
 let lab: LabView | null = null;
+function openLab() {
+  if (lab && !lab.closed) lab.close();
+  lab = new LabView(app.querySelector<HTMLElement>("#scene")!, new URLSearchParams(location.search).get("fault") ?? undefined);
+}
+let course: CourseView | null = null;
+function openCourse() {
+  if (course && !course.closed) course.close();
+  course = new CourseView(app.querySelector<HTMLElement>("#scene")!, (a) => {
+    if (a === "bios") openBios();
+    else if (a === "bench") openBench();
+    else if (a === "lab") openLab();
+    else if (a === "guide") {
+      if (!guide) startGuide("build");
+      app.querySelector("#guide")?.scrollIntoView({ block: "nearest" });
+    }
+  });
+}
 
 // ---------------------------------------------------------------- benchmark
 let benchEl: HTMLDivElement | null = null;
