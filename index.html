@@ -18,6 +18,7 @@
     <nav class="tools" aria-label="Kontroller">
       <button id="btn-power" class="primary" aria-pressed="false" title="PC'yi ve monitörü aç/kapat">Aç</button>
       <button id="btn-use" aria-pressed="false" title="Ekrana yaklaş (ekrana çift tıklamak da olur)">Ekrana yaklaş</button>
+      <button id="btn-inside" aria-pressed="false" title="Kasayı aç ve parçaları tek tek tanı">İçini aç</button>
       <button id="btn-lessons" aria-pressed="false">Dersler</button>
       <details class="more">
         <summary>Diğer ▾</summary>
@@ -27,7 +28,6 @@
             <button id="btn-monitor" aria-pressed="false" title="Monitörün kendi düğmesi">Monitör</button>
             <button id="btn-diskA">A: çıkar</button>
             <button id="btn-diskB">B: boş disket tak</button>
-            <button id="btn-case" aria-pressed="false">Kasayı aç</button>
           </div>
           <p class="menu-h">Görünüm</p>
           <div class="menu-row" role="group" aria-label="Görünüm">
@@ -82,6 +82,7 @@
   </aside>
 
   <div id="guide" class="guide" hidden></div>
+  <div id="tour" class="guide tour-card" hidden></div>
   <button id="pointer" type="button" hidden><span>Buraya tıkla</span><b>▼</b></button>
   <div id="coach-bubble" class="coach-bubble" role="status" hidden></div>
 

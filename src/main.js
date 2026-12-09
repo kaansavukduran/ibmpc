@@ -7,6 +7,7 @@ import { Beam } from "./crt.js";
 import { Machine } from "./emulator.js";
 import { PART_INFO } from "./lessons.js";
 import { initTutor } from "./tutor.js";
+import { TOUR } from "./tour.js";
 import { installKeyboard, installLiveInput } from "./input.js";
 import { MODIFIER_SC } from "./keyboard-layout.js";
 
@@ -312,8 +313,9 @@ $("#info-close").addEventListener("click", hideInfo);
 let caseT = 0; // 0 closed .. 1 open
 function setCase(open) {
   state.caseOpen = open;
-  $("#btn-case").textContent = open ? "Kasayı kapat" : "Kasayı aç";
-  $("#btn-case").setAttribute("aria-pressed", open);
+  $("#btn-inside").textContent = open ? "Kasayı kapat" : "İçini aç";
+  $("#btn-inside").setAttribute("aria-pressed", open);
+  if (!open && tourOn) { tourOn = false; document.body.classList.remove("tour"); $("#tour").hidden = true; markerName = tutor.stepNow()?.target || null; }
   goView(open ? "ic" : "genel");
 }
 
@@ -321,7 +323,6 @@ function setCase(open) {
 // toolbar shortcut: like a real desk where the monitor switch is left on, both come up
 $("#btn-power").addEventListener("click", () => { if (!state.on && !state.monitorOn) setMonitor(true); setPower(!state.on); });
 $("#btn-monitor").addEventListener("click", () => setMonitor(!state.monitorOn));
-$("#btn-case").addEventListener("click", () => setCase(!state.caseOpen));
 $("#btn-diskA").addEventListener("click", () => toggleDisk("A"));
 $("#btn-diskB").addEventListener("click", () => toggleDisk("B"));
 document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => goView(b.dataset.view)));
@@ -420,9 +421,13 @@ function targetObject(name) {
     case "monitorPower": return parts.monitorPower;
     case "keyboard": return parts.keyboard;
     case "unit": return parts.unit;
-    default: return null;
+    default: return name?.startsWith("part:") ? partObject(name.slice(5)) : null;
   }
 }
+// first (outermost) object tagged with a part name
+const partObjects = new Map();
+root.traverse((o) => { const p = o.userData.part; if (p && !partObjects.has(p)) partObjects.set(p, o); });
+const partObject = (p) => partObjects.get(p) || null;
 // bounds of a part; falls back to a small box around its position if three.js finds none
 function fitBox(obj) {
   obj.updateWorldMatrix(true, true);
@@ -441,7 +446,8 @@ function setTarget(name, focus = false) {
   const obj = targetObject(name);
   if (!obj) return;
   const c = fitBox(obj).getCenter(new THREE.Vector3());
-  const off = name === "power" ? new THREE.Vector3(70, 22, 30) : new THREE.Vector3(26, 34, 70);
+  const off = name === "power" ? new THREE.Vector3(70, 22, 30)
+    : name.startsWith("part:") ? new THREE.Vector3(14, 44, 36) : new THREE.Vector3(26, 34, 70);
   camGoal = { pos: c.clone().add(off), target: c, t0: performance.now() };
 }
 const pointer = $("#pointer");
@@ -457,7 +463,10 @@ const TARGET_HIT = {
   lookDisk: { part: "disk", look: true },
   screen: { part: "crt", screen: true },
 };
-pointer.addEventListener("click", () => { const d = TARGET_HIT[markerName]; if (d) activate(d); });
+pointer.addEventListener("click", () => {
+  if (tourOn) { const m = $("#tour details"); if (m) m.open = !m.open; return; }
+  const d = TARGET_HIT[markerName]; if (d) activate(d);
+});
 const touch = matchMedia("(pointer: coarse)").matches;
 const pv = new THREE.Vector3();
 function updateMarker() {
@@ -472,7 +481,7 @@ function updateMarker() {
   if (pv.z > 1 || Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05) { pointer.hidden = true; return; }
   const r = canvas.getBoundingClientRect();
   pointer.hidden = false;
-  pointer.firstChild.textContent = markerName === "screen" ? "Ekrana bak" : touch ? "Buraya dokun" : "Buraya tıkla";
+  pointer.firstChild.textContent = markerName.startsWith("part:") ? tourLabel() : markerName === "screen" ? "Ekrana bak" : touch ? "Buraya dokun" : "Buraya tıkla";
   pointer.style.left = r.left + ((pv.x + 1) / 2) * r.width + "px";
   pointer.style.top = r.top + ((1 - pv.y) / 2) * r.height + "px";
 }
@@ -525,6 +534,56 @@ $("#btn-wipe").addEventListener("click", async () => {
   $("#btn-power").textContent = "Aç";
   setStatus("Disketler ilk hâline döndü · açmak için şaltere bas");
 });
+
+// ---------- hardware tour ----------
+let tourOn = false;
+let tourI = 0;
+const tourLabel = () => TOUR[tourI].name;
+function renderTour() {
+  const st = TOUR[tourI];
+  const info = PART_INFO[st.part];
+  $("#tour").innerHTML = `
+    <div class="g-head"><span class="g-tag">Donanım turu · ${tourI + 1} / ${TOUR.length}</span><span class="g-title"></span>
+      <button class="g-list" data-tour-end title="Turu bitir">×</button></div>
+    <div class="g-steps">${TOUR.map((_, i) => `<i class="${i < tourI ? "d" : i === tourI ? "n" : ""}"></i>`).join("")}</div>
+    <div class="t-name">${st.name}</div>
+    <div class="g-text">${st.t}</div>
+    <p class="t-like">💡 ${st.like}</p>
+    <details class="g-why"><summary>Daha fazla</summary><p>${info ? info[1] : ""}</p></details>
+    <div class="tools-row">
+      <button data-tour-go="-1" ${tourI === 0 ? "disabled" : ""}>← Önceki</button>
+      ${tourI < TOUR.length - 1 ? `<button class="big primary-next" data-tour-go="1">Sonraki parça →</button>` : `<button class="big primary-next" data-tour-end>Turu bitir ✓</button>`}
+    </div>`;
+  $("#tour").querySelectorAll("[data-tour-go]").forEach((b) => b.addEventListener("click", () => tourGo(tourI + Number(b.dataset.tourGo))));
+  $("#tour").querySelectorAll("[data-tour-end]").forEach((b) => b.addEventListener("click", () => endTour(true)));
+}
+function tourGo(i) {
+  tourI = Math.max(0, Math.min(TOUR.length - 1, i));
+  state.partsSeen.add(TOUR[tourI].part);
+  state.clicked.add(TOUR[tourI].part);
+  renderTour();
+  hideInfo();
+  setTarget("part:" + TOUR[tourI].part, true);
+}
+function startTour() {
+  if (useMode) enterUse(false);
+  tourOn = true;
+  document.body.classList.add("tour");
+  $("#tour").hidden = false;
+  if (!state.caseOpen) setCase(true);
+  tourI = 0;
+  renderTour();
+  // let the cover come off before the camera moves in
+  setTimeout(() => { if (tourOn) tourGo(tourI); }, 1300);
+}
+function endTour(close) {
+  tourOn = false;
+  document.body.classList.remove("tour");
+  $("#tour").hidden = true;
+  markerName = tutor.stepNow()?.target || null;
+  if (close) setCase(false);
+}
+$("#btn-inside").addEventListener("click", () => (tourOn ? endTour(true) : startTour()));
 
 if (!localStorage.getItem("ibmpc-hosgeldin")) {
   $("#welcome").showModal();

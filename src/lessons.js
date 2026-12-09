@@ -432,8 +432,8 @@ export const CHAPTERS = [
         intro: "IBM PC'yi başarılı yapan şey <b>açık mimari</b>ydi: kapağı açıp kart ekleyebilirdin. Kapak arkadaki 5 vidayla tutulur, öne doğru kayarak çıkar.",
         real: "Kasayı açmadan önce bilgisayarı kapat ve fişi çek. Kartlara dokunmadan önce kasanın metaline dokunarak statik elektriğini boşalt.",
         steps: [
-          { t: "Üstte <b>Kasayı aç</b>'a bas.", check: ({ state }) => state.caseOpen },
-          { t: "En az 4 parçaya tıkla ve kartlarını oku: 8088 işlemci, RAM, ROM, güç kaynağı, ekran kartı…", check: ({ state }) => state.partsSeen.size >= 4 },
+          { t: "Üstte <b>İçini aç</b>'a bas. Kapak kalkar, donanım turu başlar.", check: ({ state }) => state.caseOpen },
+          { t: "Turda <b>Sonraki parça</b> ile en az 4 parçayı gez: güç kaynağı, işlemci, RAM, ROM…", check: ({ state }) => state.partsSeen.size >= 4 },
           { t: "Bitince <b>Kasayı kapat</b>.", check: ({ state }) => !state.caseOpen },
         ],
       },
