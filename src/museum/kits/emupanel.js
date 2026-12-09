@@ -1,23 +1,38 @@
-// CPU window for consoles with real emulation (NES: MOS 6502). Shows the emulated processor's real registers,
-// flags, the next instruction with a plain explanation, a disassembly, zero page and the memory around PC.
+// CPU window for consoles with real emulation (NES: MOS 6502, Game Boy: Sharp SM83). Shows the emulated
+// processor's real registers, flags, the next instruction with a plain explanation, a disassembly and memory.
 import { dis6502, gloss6502, hx } from "./dis6502.js";
+import { disSM83, glossSM83 } from "./dissm83.js";
 
-const NAMES = { "6502": "MOS 6502 (Ricoh 2A03)" };
+const CPUS = {
+  "6502": {
+    name: "MOS 6502 (Ricoh 2A03)", dis: dis6502, gloss: gloss6502,
+    regs: [["A", 2], ["X", 2], ["Y", 2]], wide: [["PC", 4]], sp: (v) => `01${hx(v.SP, 2)}`, flags: ["N", "V", "D", "I", "Z", "C"],
+    rows: [[0x0000, "Sıfır sayfa ($0000): oyunun en sık kullandığı değişkenler", "Zero page ($0000): the game's busiest variables"], [0x0010]],
+    note: ["Bu gerçek emülasyon: yazmaçlar emüle edilen 6502'nin kendisinden okunur. Değişen yazmaçlar sarı yanar. Bayraklar: N eksi, V taşma, D ondalık, I kesme kapalı, Z sıfır, C elde. NES saniyede yaklaşık 1,79 milyon saat çevrimi çalışır; bir görüntü karesi yaklaşık 29.780 çevrimdir.",
+      "This is real emulation: the registers are read from the emulated 6502 itself. Changed registers light up yellow. Flags: N negative, V overflow, D decimal, I interrupts off, Z zero, C carry. The NES runs about 1.79 million clock cycles a second; one video frame is about 29,780 cycles."],
+  },
+  sm83: {
+    name: "Sharp SM83 (LR35902)", dis: disSM83, gloss: glossSM83,
+    regs: [["A", 2], ["B", 2], ["C", 2], ["D", 2], ["E", 2], ["H", 2], ["L", 2]], wide: [["PC", 4]], sp: (v) => hx(v.SP, 4), flags: ["Z", "N", "H_", "CY"],
+    rows: [[0xc000, "Çalışma belleği ($C000)", "Work RAM ($C000)"], [0xff40, "Donanım yazmaçları ($FF40: ekran; $FF44 = LY, şu an çizilen satır)", "Hardware registers ($FF40: display; $FF44 = LY, the line being drawn)"]],
+    note: ["Bu gerçek emülasyon: yazmaçlar emüle edilen işlemcinin kendisinden okunur. SM83, Intel 8080 ve Zilog Z80'in akrabasıdır: yazmaç adları (A, B, C, D, E, H, L) aynıdır. Bayraklar: Z sıfır, N çıkarma, H yarım elde, CY elde. Game Boy saniyede yaklaşık 4,19 milyon saat çevrimi çalışır; bir kare 70.224 çevrimdir.",
+      "This is real emulation: the registers are read from the emulated processor itself. The SM83 is a cousin of the Intel 8080 and Zilog Z80: the register names (A, B, C, D, E, H, L) are the same. Flags: Z zero, N subtract, H half carry, CY carry. The Game Boy runs about 4.19 million clock cycles a second; one frame is 70,224 cycles."],
+  },
+};
 
 export const emuCpuPanel = {
   label: "CPU penceresi", labelEn: "CPU window",
   mount(el, os, { lang, close }) {
-    const en = lang === "en", T = (tr, e) => (en ? e : tr);
-    el._en = en;
-    el.innerHTML = `<header><b>${NAMES["6502"]} · ${T("işlemcinin içi", "inside the CPU")}</b><button class="x" data-close aria-label="${T("Kapat", "Close")}">×</button></header>
+    const en = lang === "en", T = (tr, e) => (en ? e : tr), C = CPUS[os.cpuKind || "6502"];
+    el._en = en; el._c = C;
+    el.innerHTML = `<header><b>${C.name} · ${T("işlemcinin içi", "inside the CPU")}</b><button class="x" data-close aria-label="${T("Kapat", "Close")}">×</button></header>
       <p class="cw-off dim">${T("Gerçek işlemciyi görmek için konsolu aç ve alttaki <b>Demo ROM</b> düğmesine bas (ya da kendi ROM'unu yükle).",
         "To see the real processor, switch the console on and press <b>Demo ROM</b> below (or load your own ROM).")}</p>
       <div class="cw-regs"></div>
       <div class="cw-next"></div>
       <ol class="cw-dis"></ol>
-      <p class="cw-h">${T("Sıfır sayfa ($0000): oyunun en sık kullandığı değişkenler", "Zero page ($0000): the game's busiest variables")}</p>
-      <div class="cw-mem cw-zp"></div>
-      <p class="cw-h">${T("Program (ROM, PC çevresi)", "Program (ROM, around PC)")}</p>
+      ${C.rows.filter((r) => r[1]).map((r, i) => `<p class="cw-h">${T(r[1], r[2])}</p><div class="cw-mem cw-r${i}"></div>`).join("")}
+      <p class="cw-h">${T("Program (PC çevresi)", "Program (around PC)")}</p>
       <div class="cw-mem cw-pcm"></div>
       <div class="cw-ctl">
         <button data-a="step" class="primary">${T("Tek komut", "Step")}</button>
@@ -25,8 +40,7 @@ export const emuCpuPanel = {
         <button data-a="run">${T("Çalıştır", "Run")}</button>
         <button data-a="stop">${T("Durdur", "Stop")}</button>
       </div>
-      <p class="dim cw-note">${T("Bu gerçek emülasyon: yazmaçlar emüle edilen 6502'nin kendisinden okunur. Değişen yazmaçlar sarı yanar. Bayraklar: N eksi, V taşma, D ondalık, I kesme kapalı, Z sıfır, C elde. NES saniyede yaklaşık 1,79 milyon saat çevrimi çalışır; bir görüntü karesi yaklaşık 29.780 çevrimdir.",
-        "This is real emulation: the registers are read from the emulated 6502 itself. Changed registers light up yellow. Flags: N negative, V overflow, D decimal, I interrupts off, Z zero, C carry. The NES runs about 1.79 million clock cycles a second; one video frame is about 29,780 cycles.")}</p>`;
+      <p class="dim cw-note">${T(...C.note)}</p>`;
     el.addEventListener("click", (e) => {
       if (e.target.closest("[data-close]")) return close();
       const b = e.target.closest("[data-a]");
@@ -41,26 +55,28 @@ export const emuCpuPanel = {
     });
   },
   update(el, os, { on }) {
-    const h = os.emuHost?.(), d = h?.debug, en = el._en;
+    const h = os.emuHost?.(), d = h?.debug, en = el._en, C = el._c;
     const live = on && !!d;
     el.classList.toggle("is-off", !live);
     if (!live) return;
     const v = d.regs(), pk = d.peek;
-    if (el._shown && ["A", "X", "Y", "PC", "SP", "N", "V", "Z", "C", "I", "D"].some((k) => v[k] !== el._shown[k])) el._snap = el._shown;
+    const keys = [...C.regs, ...C.wide].map((r) => r[0]).concat(["SP"], C.flags);
+    if (el._shown && keys.some((k) => v[k] !== el._shown[k])) el._snap = el._shown;
     const old = el._snap || v;
-    const cell = (k, w, label = k) => `<span class="${h.paused && old[k] !== v[k] ? "chg" : ""}"><i>${label}</i>${w ? hx(v[k], w) : v[k]}</span>`;
+    const cell = (k, w) => `<span class="${h.paused && old[k] !== v[k] ? "chg" : ""}"><i>${k.replace("_", "")}</i>${w ? hx(v[k], w) : v[k]}</span>`;
     el.querySelector(".cw-regs").innerHTML =
-      `<div>${cell("A", 2)}${cell("X", 2)}${cell("Y", 2)}</div>` +
-      `<div>${cell("PC", 4)}<span><i>SP</i>01${hx(v.SP, 2)}</span></div>` +
-      `<div class="fl">${["N", "V", "D", "I", "Z", "C"].map((k) => cell(k, 0)).join("")}</div>`;
-    const cur = dis6502(pk, v.PC);
+      `<div>${C.regs.map(([k, w]) => cell(k, w)).join("")}</div>` +
+      `<div>${C.wide.map(([k, w]) => cell(k, w)).join("")}<span class="${h.paused && old.SP !== v.SP ? "chg" : ""}"><i>SP</i>${C.sp(v)}</span></div>` +
+      `<div class="fl">${C.flags.map((k) => cell(k, 0)).join("")}</div>`;
+    const cur = C.dis(pk, v.PC);
     const bytes = (a, n) => Array.from({ length: n }, (_, i) => { const b = pk((a + i) & 0xffff); return b == null ? "--" : hx(b); }).join(" ");
     el.querySelector(".cw-next").innerHTML = !h.paused
       ? `<b>${en ? "Running" : "Çalışıyor"}</b> · ${en ? "about 60 frames a second. Press Stop to look inside." : "saniyede yaklaşık 60 kare. İçine bakmak için Durdur'a bas."}`
-      : `${en ? "Next" : "Sıradaki"}: <code>${hx(v.PC, 4)}  ${bytes(v.PC, cur.len)}</code> <b>${cur.text}</b><br><span class="dim">${gloss6502(cur, en)}</span>`;
+      : v.halted ? `<b>HALT</b> · ${en ? "the CPU waits for the next interrupt (usually the next frame). Press Step to go on." : "işlemci bir sonraki kesmeyi (çoğunlukla bir sonraki kareyi) bekliyor. Devam için Tek komut'a bas."}`
+      : `${en ? "Next" : "Sıradaki"}: <code>${hx(v.PC, 4)}  ${bytes(v.PC, cur.len)}</code> <b>${cur.text}</b><br><span class="dim">${C.gloss(cur, en)}</span>`;
     let a = v.PC, rows = "";
     for (let i = 0; i < 6; i++) {
-      const x = dis6502(pk, a);
+      const x = C.dis(pk, a);
       rows += `<li class="${i === 0 ? "pc" : ""}"><code>${hx(a, 4)}</code> <code class="dim">${bytes(a, x.len).padEnd(8)}</code> ${x.text}</li>`;
       a = (a + x.len) & 0xffff;
     }
@@ -68,7 +84,11 @@ export const emuCpuPanel = {
     const row = (r, mark) => `<div><code class="dim">${hx(r, 4)}</code> ${Array.from({ length: 16 }, (_, i) => {
       const ad = (r + i) & 0xffff, b = pk(ad); const cls = mark && ad === v.PC ? "pc" : mark && ad > v.PC && ad < v.PC + cur.len ? "op" : "";
       return `<code class="${cls}">${b == null ? "--" : hx(b)}</code>`; }).join("")}</div>`;
-    el.querySelector(".cw-zp").innerHTML = row(0) + row(16);
+    // memory rows: each titled row, plus untitled rows that continue the one before
+    let k = -1;
+    const groups = [];
+    C.rows.forEach((r) => { if (r[1]) groups[++k] = [r[0]]; else groups[k].push(r[0]); });
+    groups.forEach((g, i) => { el.querySelector(".cw-r" + i).innerHTML = g.map((r) => row(r)).join(""); });
     const base = (v.PC & 0xfff0) - 16;
     el.querySelector(".cw-pcm").innerHTML = [base, base + 16, base + 32].map((r) => row(r & 0xffff, true)).join("");
     el._shown = v;

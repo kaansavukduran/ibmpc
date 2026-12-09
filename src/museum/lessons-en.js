@@ -503,4 +503,13 @@ export const LESSONS_EN = {
   "NES saniyede 60 kare çizer. Her karenin başında PPU (görüntü yongası) işlemciyi NMI kesmesiyle dürter; oyunlar ekranı bu kısa anda günceller.": "The NES draws 60 frames a second. At the start of each frame the PPU (the video chip) nudges the processor with an NMI interrupt; games update the screen in that short moment.",
   "<b>Çalıştır</b> ile devam ettir.": "Carry on with <b>Run</b>.",
   "Gerçek bir 6502'nin içini gördün: yazmaçlar (A, X, Y), program sayacı (PC), yığın (SP) ve bayraklar. Aynı işlemci ailesi Apple II, Commodore 64 ve Atari 2600'de de vardı.": "You saw inside a real 6502: the registers (A, X, Y), the program counter (PC), the stack (SP) and the flags. The same processor family was in the Apple II, the Commodore 64 and the Atari 2600.",
+  "CPU penceresi: Game Boy işlemcisinin içi": "CPU window: inside the Game Boy's processor",
+  "Alttaki <b>Demo ROM</b> ile gerçek Game Boy programını başlat.": "Start the real Game Boy program with <b>Demo ROM</b> below.",
+  "Pencere, emülatörün çalıştırdığı SM83 işlemcisinin yazmaçlarını doğrudan okur: canlandırma değil.": "The window reads the registers of the SM83 processor the emulator runs: it is not a re-creation.",
+  "Pencerede <b>Durdur</b>'a bas.": "Press <b>Stop</b> in the window.",
+  "Demo programı zamanının çoğunu <code>LD A,($FF44)</code> / <code>CP $90</code> / <code>JR NZ</code> döngüsünde geçirir: $FF44 (LY) ekranda şu an çizilen satırdır; işlemci 144. satıra (ekranın sonu) gelinmesini bekler.": "The demo spends most of its time in the <code>LD A,($FF44)</code> / <code>CP $90</code> / <code>JR NZ</code> loop: $FF44 (LY) is the line being drawn right now; the processor waits for line 144 (the end of the screen).",
+  "<b>Tek komut</b>'a 3 kez bas; A yazmacının ve PC'nin nasıl değiştiğini izle.": "Press <b>Step</b> 3 times; watch how register A and PC change.",
+  "Yazmaç adları (A, B, C, D, E, H, L) Intel 8080'den gelir: Altair'deki işlemciyle aynı aile. Game Boy'unki Sharp yapımı bir akrabadır.": "The register names (A, B, C, D, E, H, L) come from the Intel 8080: the same family as the Altair's processor. The Game Boy's is a relative made by Sharp.",
+  "<b>Bir kare</b>'ye bas: işlemci 70.224 çevrim (bir görüntü karesi) çalışıp durur.": "Press <b>One frame</b>: the processor runs 70,224 cycles (one video frame) and stops.",
+  "Game Boy'un işlemcisi 8080/Z80 ailesindendir: aynı yazmaç adları, benzer komutlar. Ekranın hangi satırı çizdiği bile ($FF44) işlemcinin okuyabildiği bir bellek adresidir.": "The Game Boy's processor belongs to the 8080/Z80 family: the same register names, similar instructions. Even which screen line is being drawn ($FF44) is a memory address the processor can read.",
 };

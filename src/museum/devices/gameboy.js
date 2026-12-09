@@ -50,7 +50,21 @@ export default consoleDevice({
   special: [["◀", "ArrowLeft"], ["▲", "ArrowUp"], ["▼", "ArrowDown"], ["▶", "ArrowRight"], ["A", " "], ["B", "x"], ["Start", "Enter"], ["Select", "Tab"]],
   powerHint: "Güç anahtarı üst kenarda. Ona ya da <b>Aç</b>'a bas.",
   bootHint: "Yukarıdan aşağı kayan yazı: Game Boy'un ünlü açılışına benzer bir canlandırma.",
+  cpuPanel: true,
   lessons: [
+    { title: "CPU penceresi: Game Boy işlemcisinin içi", steps: [
+      { t: "Üst çubuktaki <b>CPU penceresi</b> düğmesine bas.", check: (S) => S.panelOpen, doIt: () => document.getElementById("btn-panel")?.click() },
+      { t: "Alttaki <b>Demo ROM</b> ile gerçek Game Boy programını başlat.", check: (S, os) => !!os.emuHost?.(), doIt: (os) => os.runRom("demo"),
+        why: "Pencere, emülatörün çalıştırdığı SM83 işlemcisinin yazmaçlarını doğrudan okur: canlandırma değil." },
+      { t: "Pencerede <b>Durdur</b>'a bas.", check: (S, os) => !!os.emuHost?.()?.paused, doIt: (os) => { os.emuHost?.()?.pause(true); os.state.cpuPaused = true; },
+        why: "Demo programı zamanının çoğunu <code>LD A,($FF44)</code> / <code>CP $90</code> / <code>JR NZ</code> döngüsünde geçirir: $FF44 (LY) ekranda şu an çizilen satırdır; işlemci 144. satıra (ekranın sonu) gelinmesini bekler." },
+      { t: "<b>Tek komut</b>'a 3 kez bas; A yazmacının ve PC'nin nasıl değiştiğini izle.", check: (S, os) => (os.state.cpuSteps || 0) >= 3,
+        doIt: (os) => { const h = os.emuHost?.(); for (let i = 0; i < 3; i++) h?.step(); os.state.cpuSteps = (os.state.cpuSteps || 0) + 3; },
+        why: "Yazmaç adları (A, B, C, D, E, H, L) Intel 8080'den gelir: Altair'deki işlemciyle aynı aile. Game Boy'unki Sharp yapımı bir akrabadır." },
+      { t: "<b>Bir kare</b>'ye bas: işlemci 70.224 çevrim (bir görüntü karesi) çalışıp durur.", check: (S, os) => (os.state.cpuFrames || 0) >= 1,
+        doIt: (os) => { os.emuHost?.()?.stepFrame(); os.state.cpuFrames = (os.state.cpuFrames || 0) + 1; } },
+      { t: "<b>Çalıştır</b> ile devam ettir.", check: (S, os) => !!os.emuHost?.() && !os.emuHost().paused, doIt: (os) => os.emuHost?.()?.pause(false) },
+    ], recap: "Game Boy'un işlemcisi 8080/Z80 ailesindendir: aynı yazmaç adları, benzer komutlar. Ekranın hangi satırı çizdiği bile ($FF44) işlemcinin okuyabildiği bir bellek adresidir." },
     { title: "Dört ton yeşil", steps: [
       { t: "Bir oyun aç ve ekrana bak: sadece 4 ton var.", check: (S) => S.played.length > 0, doIt: (os) => os.play("labirent"), why: "Renkli ekran o gün pahalıydı ve pili hızla bitirirdi. Game Boy dört tonla yetindi; karşılığında ucuz, sağlam ve uzun pil ömürlü oldu. Bazen 'daha az teknoloji' daha iyi üründür." },
     ] },

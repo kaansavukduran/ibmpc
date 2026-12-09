@@ -62,6 +62,17 @@ const ADAPTERS = {
         snd.flush();
       },
       stop() { snd.stop(); apu._isAudioEnabled = false; },
+      // CPU window: the real SM83 state, memory reads, and one-instruction steps
+      debug: {
+        cpu: "sm83",
+        regs() {
+          const r = gb.cpu.registers, f = r.F.value;
+          return { A: r.A.value, B: r.B.value, C: r.C.value, D: r.D.value, E: r.E.value, H: r.H.value, L: r.L.value, PC: r.programCounter.value, SP: r.stackPointer.value,
+            Z: (f >> 7) & 1, N: (f >> 6) & 1, H_: (f >> 5) & 1, CY: (f >> 4) & 1, halted: gb.cpu.isHalted };
+        },
+        peek(a) { return gb.memory.readByte(a & 0xffff); },
+        step() { const c = gb.cpu.tick(); gb.gpu.tick(c); if (snd.rate) apu.tick(c); cycles = (cycles + c) % per; },
+      },
       down(b) { inp["isPressing" + name[b]] = true; },
       up(b) { inp["isPressing" + name[b]] = false; },
       reset() { boot(); },

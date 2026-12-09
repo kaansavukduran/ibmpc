@@ -127,6 +127,7 @@ export function consoleOS(ctx, cfg) {
   const api = {
     state,
     emuHost: () => (phase === "emu" ? host : null),
+    cpuKind: cfg.emu?.kind === "gb" ? "sm83" : "6502",
     boot() { phase = "boot"; t0 = performance.now(); state.started = false; game = null; sel = 0; },
     off() { host?.stop(); host = null; state.emu = null; phase = "off"; game = null; },
     frame(now) {

@@ -113,6 +113,6 @@ export function gloss6502(d, en) {
   if (d.mode === "acc") o = "A";
   let s = (G[d.mn] || ["", ""])[en ? 1 : 0].replace("{o}", o || "");
   const io = IO[d.target];
-  if (io && ["abs", "abx", "aby"].includes(d.mode)) s += en ? ` (${IO_EN[io] || io}: a NES hardware register)` : ` (${io}: NES donanım yazmacı)`;
+  if (io && ["abs", "abx", "aby"].includes(d.mode)) s = s.replace(/\.$/, "") + (en ? ` (${IO_EN[io] || io}: a NES hardware register).` : ` (${io}: NES donanım yazmacı).`);
   return s;
 }
