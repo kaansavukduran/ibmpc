@@ -11,6 +11,7 @@ import { desk } from "./kit3d.js";
 import { t, lang, applyStatic, langButton } from "./i18n.js";
 import { EN as CAT_EN } from "./catalog-en.js";
 import { LESSONS_EN } from "./lessons-en.js";
+import { TOUR_EN } from "./tour-en.js";
 
 applyStatic();
 document.querySelector(".brand strong")?.append(langButton());
@@ -79,6 +80,7 @@ function run(dev) {
   scene.add(built.root);
   const parts = built.parts || {};
   const tourStops = dev.tour || [];
+  if (lang === "en") for (const st of tourStops) for (const k of ["name", "t", "like", "out"]) if (typeof st[k] === "string") st[k] = TOUR_EN[st[k]] ?? st[k];
 
   // ---------- state ----------
   const P = {
@@ -643,7 +645,7 @@ function run(dev) {
   startStep();
   setStatus(t("Kapalı"));
   if (lang === "en") toast(t("dilnot"), 5000);
-  window.__dev = { P, os, LESSONS, setPower, setCase, setPartOut, startTour, setSharp, tourGo, S, prog, built, camera, controls };
+  window.__dev = { P, os, LESSONS, tourStops, setPower, setCase, setPartOut, startTour, setSharp, tourGo, S, prog, built, camera, controls };
 }
 
 start();
