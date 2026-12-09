@@ -11,6 +11,7 @@ import { WINDOWS } from './windows';
 import { ARCH, FEDORA, ARCH_DIFF, FEDORA_DIFF } from './distro';
 import { FREEBSD, TCSH } from './bsd';
 import { OPENBSD, ALPINE } from './obsd';
+import { REMOTE } from './remote';
 import type { Track } from '../ui/store';
 
 // ---------------------------------------------------------------- helpers
@@ -711,6 +712,8 @@ export const CURRICULUM: Module[] = [
       },
     ],
   },
+  // ------------------------------------------------------------ 14-16: ssh, tmux, VS Code
+  ...REMOTE,
   // ------------------------------------------------------------ 13 (macOS only)
   {
     id: 'm13',
@@ -738,10 +741,9 @@ export const NEXT_MODULES: T[] = [
   t('Süreçler: ps, top, kill, arka plan işleri', 'Processes: ps, top, kill, background jobs'),
   t('Metin işleme: sed ve awk', 'Text processing: sed and awk'),
   t('Arşivler: tar, gzip, zip', 'Archives: tar, gzip, zip'),
-  t('Ağ: curl, ssh, scp', 'Network: curl, ssh, scp'),
+  t('Ağ: curl, wget, ping', 'Network: curl, wget, ping'),
   t('git ile sürüm kontrolü', 'Version control with git'),
   t('vim düzenleyicisi', 'The vim editor'),
-  t('tmux ile oturum yönetimi', 'Sessions with tmux'),
 ];
 
 /** Ubuntu-specific words of the Linux path, for Arch and Fedora */
