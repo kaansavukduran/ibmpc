@@ -1,0 +1,71 @@
+// Museum smoke test (plan K1). Needs a running preview: npm run build && npx vite preview --port 4173
+// Then: node tools/museum-test.mjs [deviceId ...]   (BASE=http://... to point elsewhere)
+// For every device: the page loads, the lesson list exists, the device powers on and draws, the English mode loads,
+// and no page error is thrown. Also checks the home page (catalog, concept paths, badges) and the workshop.
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+const { DEVICES } = await import("../src/museum/catalog.js");
+const { PATHS } = await import("../src/museum/paths.js");
+const { BADGES } = await import("../src/museum/badges.js");
+
+const BASE = process.env.BASE || "http://localhost:4173";
+const only = process.argv.slice(2);
+const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
+const fails = [];
+let pass = 0;
+const lessonCount = {};
+const check = (ok, what) => { if (ok) pass++; else fails.push(what); };
+
+async function open(url, lang = "tr") {
+  const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+  const errs = [];
+  page.on("pageerror", (e) => errs.push(e.message));
+  await page.addInitScript((l) => { if (!sessionStorage.t) { sessionStorage.t = 1; localStorage.clear(); localStorage.setItem("muze-dil", l); } }, lang);
+  await page.goto(BASE + url, { waitUntil: "load" });
+  return { page, errs };
+}
+
+if (!only.length) {
+  const { page, errs } = await open("/index.html");
+  await page.waitForSelector(".m-card");
+  check(await page.$$eval(".m-card", (c) => c.length) === DEVICES.length, `home: ${DEVICES.length} device cards`);
+  check(await page.$$eval(".m-path", (c) => c.length) === PATHS.length, `home: ${PATHS.length} concept paths`);
+  check(await page.$$eval(".m-badge", (c) => c.length) === BADGES.length, `home: ${BADGES.length} badges`);
+  check(!errs.length, `home: page errors ${errs.join(" | ")}`);
+  await page.close();
+  const lab = await open("/lab.html");
+  await lab.page.waitForTimeout(800);
+  check(!lab.errs.length, `lab: page errors ${lab.errs.join(" | ")}`);
+  await lab.page.close();
+}
+
+for (const d of DEVICES.filter((x) => !x.page && (!only.length || only.includes(x.id)))) {
+  for (const lang of ["tr", "en"]) {
+    const { page, errs } = await open(`/device.html?d=${d.id}`, lang);
+    try {
+      await page.waitForFunction(() => window.__dev?.LESSONS && window.__dev.os, null, { timeout: 20000 });
+      const n = await page.evaluate(() => window.__dev.LESSONS.length);
+      check(n >= 2, `${d.id}/${lang}: lessons (${n})`);
+      lessonCount[d.id] = n;
+      if (lang === "tr") {
+        await page.evaluate(() => window.__dev.setPower(true));
+        await page.waitForTimeout(2500);
+        check(await page.evaluate(() => window.__dev.P.on), `${d.id}: powers on`);
+      }
+    } catch (e) { fails.push(`${d.id}/${lang}: ${e.message.split("\n")[0]}`); }
+    check(!errs.length, `${d.id}/${lang}: page errors ${errs.join(" | ")}`);
+    await page.close();
+  }
+  process.stdout.write(".");
+}
+
+// concept-path stops and badge exams must point at real lessons
+const lessonOk = (d, l) => DEVICES.some((x) => x.id === d) && (lessonCount[d] === undefined || l < lessonCount[d]);
+for (const p of PATHS) for (const [d, l] of p.stops) check(lessonOk(d, l), `path ${p.id}: ${d} has no lesson ${l}`);
+for (const b of BADGES) if (!b.lab) check(lessonOk(b.d, b.l), `badge ${b.id}: ${b.d} has no lesson ${b.l}`);
+
+await browser.close();
+console.log(`\n${pass} checks passed, ${fails.length} failed`);
+for (const f of fails) console.log("FAIL " + f);
+process.exit(fails.length ? 1 : 0);
