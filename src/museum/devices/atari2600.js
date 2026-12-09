@@ -28,7 +28,24 @@ export default consoleDevice({
       });
     },
   },
+  swaps: {
+    "tv": [
+      {
+        "id": "color",
+        "name": "COLOR",
+        "t": "Renkli resim (fabrika ayarı)."
+      },
+      {
+        "id": "bw",
+        "name": "B·W (siyah-beyaz)",
+        "t": "Anahtar B·W konumunda: resim gri tonlara döner. Sonraki oyunlar bu anahtarı oyun içi seçim için de kullandı.",
+        "gray": true
+      }
+    ]
+  },
   tour: {
+    tv: {"name": "TV TYPE anahtarı", "t": "Konsolun önündeki anahtar: COLOR ya da B·W. Siyah-beyaz televizyonu olanlar için oyunlar gri tonlarla daha okunaklı çizilebiliyordu.", "like": "Ekran ayarı."},
+
     cpu: { name: "MOS 6507, 1,19 MHz", t: "6502'nin ucuz bir sürümü: daha az bacak, sadece 8 KB adresleyebilir.", like: "Çok kısıtlı bir beyin." },
     gpu: { name: "TIA (televizyon arayüz yongası)", t: "Ekran belleği yoktu! İşlemci, TV ışını her satırı çizerken TIA'ya o satırda ne çizileceğini anlık söylemek zorundaydı. Programcılar buna 'ışınla yarışmak' derdi.", like: "Ressam ama tuvali yok, her an söylenmesi gerek." },
     ram: { name: "RIOT: 128 bayt RAM", t: "128 bayt: bu cümle bile daha uzun. Oyunun tüm durumu buraya sığmak zorundaydı.", like: "Kibrit kutusu kadar masa." },

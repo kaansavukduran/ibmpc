@@ -30,7 +30,28 @@ export default consoleDevice({
       { id: "psu", kind: "box", x: 0, z: 10, s: 12, h: 2, d: 5, color: 0x555a60 },
     ],
   },
+  swaps: {
+    "storage": [
+      {
+        "id": "hdd",
+        "name": "500 GB sabit disk",
+        "t": "Fabrika diski: dönen plakalar, uzun yüklemeler."
+      },
+      {
+        "id": "ssd",
+        "name": "SATA SSD (kullanıcı yükseltmesi)",
+        "t": "PS4'te disk kullanıcı tarafından değiştirilebiliyordu. SSD ile yüklemeler belirgin kısalır, ama PS4'ün eski SATA bağlantısı yüzünden PS5 kadar değil.",
+        "load": 0.65
+      },
+      {
+        "id": "2tb",
+        "name": "2 TB sabit disk",
+        "t": "Daha çok oyun sığar; hız aynı kalır."
+      }
+    ]
+  },
   tour: {
+
     cpu: { name: "AMD APU: 8 Jaguar çekirdek + Radeon grafik tek yongada", t: "Önceki kuşağın tuhaf işlemcileri yerine PC'deki x86 mimarisi: oyunları PC ile konsol arasında taşımak kolaylaştı.", like: "Beyin ve ressam aynı odada.", out: "APU yok: konsol açılmaz.", effect: "dead" },
     ram: { name: "8 GB GDDR5 ortak bellek", t: "Grafik kartlarındaki hızlı bellek, işlemciyle paylaşılıyor.", like: "Büyük ortak masa." },
     storage: { name: "500 GB sabit disk", t: "Her oyun diske kuruluyordu; dönen disk yüzünden yüklemeler uzundu.", like: "Dönen dolap." },

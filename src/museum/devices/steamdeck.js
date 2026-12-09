@@ -35,7 +35,29 @@ const spec = {
   views: { genel: { pos: [26, 24, 36], target: [0, 5, 0] }, ekran: { pos: [0, 10, 17], target: [0, 6, 1] } },
   minDistance: 8, spotBase: [22, 6],
   special: [["◀", "ArrowLeft"], ["▲", "ArrowUp"], ["▼", "ArrowDown"], ["▶", "ArrowRight"], ["A", " "], ["B", "x"], ["Menü", "Escape"], ["Oyun modu", "F12"]],
+  swaps: {
+    "storage": [
+      {
+        "id": "nvme",
+        "name": "512 GB NVMe SSD",
+        "t": "En hızlı seçenek."
+      },
+      {
+        "id": "emmc",
+        "name": "64 GB eMMC",
+        "t": "En ucuz ilk modelin depolaması: yüklemeler uzar.",
+        "load": 1.6
+      },
+      {
+        "id": "sd",
+        "name": "microSD kart",
+        "t": "Oyunları karta kurmak: en yavaşı.",
+        "load": 1.9
+      }
+    ]
+  },
   tour: {
+
     cpu: { name: "AMD APU: 4 Zen 2 çekirdek + RDNA 2 grafik", t: "Dizüstü PC yongalarının küçük, az enerji yakan bir akrabası. İçeride gerçek bir x86 PC var.", like: "Cebe sığan PC beyni.", out: "APU yok: açılmaz.", effect: "dead" },
     ram: { name: "16 GB LPDDR5", t: "İşlemci ve grafik ortak kullanır.", like: "Ortak masa." },
     storage: { name: "NVMe SSD (veya ilk modelde eMMC)", t: "Kullanıcı değiştirebilir: içi açılabilen bir el konsolu.", like: "Çekmece.", out: "Depolama yok: SteamOS bulunamaz.", effect: "dead" },

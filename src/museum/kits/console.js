@@ -20,6 +20,8 @@ export function consoleOS(ctx, cfg) {
   const look = cfg.look || {};
   const games = cfg.games || ["raket"];
   const state = { started: false, played: [], best: ctx.store.get("rekor", {}), score: 0, over: false, saved: false, saveFailed: false, loaded: null, menu: 0, sel: 0, overlay: false, lastLoad: null, dashOpened: [], emu: null, romsRun: 0 };
+  // part lab effects: cfg.fx() -> { load: multiplier for load times, gray: black-and-white picture }
+  const loadMs = () => cfg.loadMs * (cfg.fx?.().load || 1);
   let phase = "off", t0 = 0, game = null, gid = null, sel = 0, last = 0, loadEnd = 0, pane = null, host = null, emuBack = "title";
   async function runRom(src) {
     if (!cfg.emu) return;
@@ -56,7 +58,7 @@ export function consoleOS(ctx, cfg) {
 
   function start(id) {
     gid = id; state.loaded = id;
-    if (cfg.loadMs) { phase = "load"; loadEnd = performance.now() + cfg.loadMs; state.lastLoad = cfg.loadMs; }
+    if (cfg.loadMs) { const ms = loadMs(); phase = "load"; loadEnd = performance.now() + ms; state.lastLoad = Math.round(ms); }
     else begin();
   }
   function begin() {
@@ -143,7 +145,7 @@ export function consoleOS(ctx, cfg) {
       else if (phase === "dash") drawDash(now);
       else if (phase === "load") {
         R(0, 0, LW, LH, cfg.dash?.loadBg || "#000");
-        const p = 1 - (loadEnd - now) / cfg.loadMs;
+        const p = 1 - (loadEnd - now) / loadMs();
         T(cfg.loadText || "Yükleniyor...", LW / 2, LH / 2, { a: "center", c: "#fff", font: cfg.dash?.font });
         R(LW * 0.3, LH * 0.6, LW * 0.4 * Math.min(1, p), 4, "#fff");
         if (now >= loadEnd) begin();
@@ -225,6 +227,15 @@ export function consoleOS(ctx, cfg) {
     cheat(n) { if (game) { game.score = n; state.score = n; } },
     end() { if (game) { game.over = true; state.score = game.score; gameOver(); } },
   };
+  const frame0 = api.frame;
+  api.frame = (now) => {
+    const r = frame0(now);
+    if (cfg.fx?.().gray && phase !== "off") {
+      g.setTransform(1, 0, 0, 1, 0, 0);
+      g.filter = "grayscale(1)"; g.drawImage(g.canvas, 0, 0); g.filter = "none";
+    }
+    return r;
+  };
   return api;
 }
 
@@ -282,7 +293,15 @@ export function consoleDevice(spec) {
   return {
     screen: { w: W, h: H, size: spec.screen.size, aspect: spec.screen.lw / spec.screen.lh },
     build({ scr }) { return spec.build ? spec.build(scr, spec) : buildConsole(scr, spec); },
-    createOS(ctx) { return consoleOS(ctx, { ...spec.os, lw: spec.screen.lw, lh: spec.screen.lh }); },
+    createOS(ctx) {
+      // part lab: the chosen options' load multipliers and black-and-white picture
+      const fx = spec.swaps ? () => {
+        let load = 1, gray = false;
+        for (const [p, opts] of Object.entries(spec.swaps)) { const o = opts.find((x) => x.id === ctx.swap?.(p)); if (o?.load) load *= o.load; if (o?.gray) gray = true; }
+        return { load, gray };
+      } : null;
+      return consoleOS(ctx, { ...spec.os, lw: spec.screen.lw, lh: spec.screen.lh, fx });
+    },
     simNote: spec.simNote,
     simNoteEn: spec.simNoteEn,
     views: spec.views || { genel: { pos: [40, 42, 70], target: [0, 14, 0] }, ekran: { pos: [0, 24, 40], target: [0, 22, -10] } },
@@ -291,7 +310,8 @@ export function consoleDevice(spec) {
     runsOpen: spec.runsOpen,
     special: (spec.special || [["◀", "ArrowLeft"], ["▲", "ArrowUp"], ["▼", "ArrowDown"], ["▶", "ArrowRight"], ["A", " "], ["Start", "Enter"], ["Menü", "Escape"]])
       .concat(spec.os.emu ? [...((spec.special || []).some((x) => x[1] === "x") ? [] : [["B", "x"]]), ["Demo ROM", "RomDemo"], ["ROM yükle…", "RomYukle"]] : []),
-    tour: order.map((p) => ({ part: p, ...PART_TEXT[p], ...(spec.tour?.[p] || {}) })),
+    tour: [...order, ...Object.keys(spec.swaps || {}).filter((p) => !order.includes(p))]
+      .map((p) => ({ part: p, ...PART_TEXT[p], ...(spec.tour?.[p] || {}), ...(spec.swaps?.[p] ? { swap: spec.swaps[p] } : {}) })),
     firstSteps: spec.firstSteps || [
       { t: spec.powerHint || "Konsolun güç düğmesine ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },
       { t: spec.bootHint || "Açılışı izle.", target: "screen", check: (S) => S.started },

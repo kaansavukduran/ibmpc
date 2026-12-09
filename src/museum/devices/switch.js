@@ -36,7 +36,28 @@ export default consoleDevice(switchSpec({
   views: { genel: { pos: [24, 22, 34], target: [0, 5, -3] }, ekran: { pos: [0, 10, 16], target: [0, 6, 1] } },
   minDistance: 8, spotBase: [20, 6],
   sys: ["Nvidia Tegra X1 (ARM tabanlı)", "4 GB RAM, 32 GB dahili bellek", "El modunda 720p, TV'de 1080p"],
+  swaps: {
+    "storage": [
+      {
+        "id": "int",
+        "name": "Dahili 32 GB",
+        "t": "Oyunlar dahili bellekte."
+      },
+      {
+        "id": "sd",
+        "name": "microSD kart",
+        "t": "Oyun microSD karta kurulunca yükleme biraz uzar: kart dahili bellekten yavaştır.",
+        "load": 1.25
+      },
+      {
+        "id": "cart",
+        "name": "Oyun kartı",
+        "t": "Kartuştan okuma: dahili bellekle hemen hemen aynı."
+      }
+    ]
+  },
   tour: {
+
     cpu: { name: "Nvidia Tegra X1", t: "Tablet ve TV kutuları için yapılmış ARM tabanlı yonga: aynı cihaz hem elde hem TV'de çalışabiliyor.", like: "Hem cepte hem salonda yaşayan beyin.", out: "Yonga yok: açılmaz.", effect: "dead" },
     ram: { name: "4 GB RAM", t: "", like: "Masa." },
     storage: { name: "32 GB dahili bellek + microSD", t: "Oyunlar ayrıca kartuşta (oyun kartı) da gelebiliyor.", like: "Çekmece." },

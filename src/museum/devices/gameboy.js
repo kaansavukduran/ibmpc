@@ -23,7 +23,24 @@ export default consoleDevice({
   },
   views: { genel: { pos: [14, 17, 24], target: [0, 7, 0] }, ekran: { pos: [0, 13, 12], target: [0, 10, 1] } },
   minDistance: 6, spotBase: [12, 4],
+  swaps: {
+    "lcd": [
+      {
+        "id": "dmg",
+        "name": "Yeşil LCD (1989)",
+        "t": "İlk Game Boy'un yeşilimsi ekranı."
+      },
+      {
+        "id": "pocket",
+        "name": "Game Boy Pocket ekranı (1996)",
+        "t": "Daha küçük kasa, gerçek siyah-beyaz ekran: yeşil tonlar griye döner.",
+        "gray": true
+      }
+    ]
+  },
   tour: {
+    lcd: {"name": "Ekran (LCD)", "t": "Arka ışığı olmayan, yeşilimsi dört tonlu LCD. Işığa doğru tutarak oynanırdı.", "like": "Cam üstüne çizilmiş resim."},
+
     cpu: { name: "Sharp SM83 tabanlı yonga, 4,19 MHz", t: "Z80 ve 8080'e benzeyen 8 bitlik bir çekirdek; ses ve ekran denetimi aynı yongada.", like: "Az yiyen beyin." },
     ram: { name: "8 KB RAM + 8 KB görüntü belleği", t: "Az ama yeterli: oyunun kodu kartuşta.", like: "Küçük masa." },
     battery: { name: "4 × AA pil", t: "Renkli ve arka ışıklı rakiplerine göre çok daha uzun pil ömrü: tek renkli, ışıksız ekran sayesinde.", like: "Uzun yol deposu.", out: "Pil yok: açılmaz.", effect: "dead" },

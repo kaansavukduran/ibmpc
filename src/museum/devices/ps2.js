@@ -24,7 +24,24 @@ export default consoleDevice({
       { id: "memcard", kind: "box", x: 12, z: 7, s: 2.2, h: 0.6, d: 2.8, color: 0x222222 },
     ],
   },
+  swaps: {
+    "hdd": [
+      {
+        "id": "none",
+        "name": "Boş (fabrika)",
+        "t": "Oyunlar doğrudan DVD'den okunur."
+      },
+      {
+        "id": "hdd",
+        "name": "Ağ adaptörü + 40 GB disk",
+        "t": "Diski destekleyen oyunlar verilerini diske kopyalayıp daha hızlı yüklerdi (ör. çevrim içi oyunlar). Burada yükleme süresi kısalır.",
+        "load": 0.6
+      }
+    ]
+  },
   tour: {
+    hdd: {"name": "Genişleme yuvası (arka)", "t": "Arkadaki yuvaya ağ adaptörü ve 3,5 inç sabit disk takılabiliyordu.", "like": "Boş garaj."},
+
     cpu: { name: "Emotion Engine, 294 MHz", t: "Sony ve Toshiba'nın ortak işlemcisi; yanındaki vektör birimleri 3D hesapları paralel yapıyordu.", like: "Çok kollu matematikçi." },
     gpu: { name: "Graphics Synthesizer", t: "Kendi içinde 4 MB çok hızlı bellek taşıyan grafik yongası.", like: "Hızlı fırçalı ressam." },
     ram: { name: "32 MB RAM", t: "PS1'in 16 katı.", like: "Geniş masa." },
