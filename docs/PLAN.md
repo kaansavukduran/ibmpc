@@ -1,12 +1,14 @@
 # PC Topla · Plan v0.2
 
-Tarih: 2026-12-09 · Uygulama sürümü: 0.11.1 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
+Tarih: 2026-12-09 · Uygulama sürümü: 0.12.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
 
 ## v0.2 kararları (Kaan, 2026-12-09, CONFIRMED)
 
 1. Ad: **PC Topla**.
 2. Kapsam: **2006–2026**. Katman A (2016–2026) önce, Katman B (2006–2015) sonra.
 3. FPS tablosu: **gerçek oyun adları**. Her oyun için kaynaklı ölçüm gerekir (§8.2).
+
+Ek karar (Kaan, 2026-12-09, CONFIRMED): **Dönemler katmanı** eklenir. Zaman çizelgesi 1981'den başlar; 1981 IBM PC projesine bağlanır (§9.1). Katman A ve B kapsamı değişmez.
 
 ## v0.2 ilerleme
 
@@ -23,6 +25,7 @@ Tarih: 2026-12-09 · Uygulama sürümü: 0.11.1 · Durum: Faz 0–4 başladı ·
 | 8 · Performans modeli, ilk dilim · v0.9.0 | Kısmen CONFIRMED | `src/engine/perf.ts`, `src/bench/view.ts`. Kendi ölçek (PCT puanı); her sonuç "model tahmini" etiketli. Kalibre EDİLMEDİ: hata payı bilinmiyor ve ekranda yazılı (§8.1 kural 4 karşılanmadı). İşlemci: tek çekirdek = IPC × en yüksek saat × 100; çok çekirdek = P çekirdekleri (SMT) + E çekirdekleri / Zen 4c, BIOS güç modu (tasarruf, en yüksek) dahil. IPC zinciri üretici açıklamalarından (Wikipedia sürüm bağlantılı): Zen+ ×1,03, Zen 2 ×1,15, Zen 3 ×1,19, Zen 4 ×1,13, Cypress Cove ×1,19 (Skylake tabanlı çekirdeğe göre, "kadar"; v0.11.1), Golden Cove ×1,19 (Cypress Cove'a göre), Lion Cove ×1,09, Gracemont = Skylake, Skymont ×1,32. ASSUMED: Zen 5 = Zen 4 (okunan sayfada oran yok), Skylake = Zen (iki üreticiyi bağlayan halka), Raptor Cove = Golden Cove, SMT +%25, tüm çekirdek saati %90, E saati %80, güç modu ±. Ekran kartı: kuramsal FP32 TFLOPS, bellek bant genişliği, VRAM, PCIe bağlantısı (Wikipedia "PCI Express" hat başına GB/s tablosu). Bellek: MT/s × 8 bayt × kanal; XMP/EXPO kapalıyken JEDEC hızı (BIOS'tan gelir). Ekran: ölçüt başına ayrı ölçek (çift eksen yok), A kurulumu ile karşılaştırma ve yüzde fark, katsayı tablosu ve kaynakları; renkler doğrulandı (#338ced, #e76624, koyu yüzey). Oyun FPS: liste BOŞ, çünkü kaynaklı ölçüm noktası yok (karar gereği uydurma FPS yok). `tests/perf.test.ts` 7 test. Playwright: değerler, A karşılaştırması, BIOS'ta EXPO açılınca bellek 83,2 → 96 GB/s; 390 px telefon; konsol hatası 0. Eksik: kalibrasyon seti ve sapma, oyun FPS (lisansı uygun ölçüm kaynağı gerekir), darboğaz, güç/ısı/gürültü, depolama testi, monitörde görsel test sahnesi. |
 | 9 · Arıza laboratuvarı · v0.10.0 | Kısmen CONFIRMED | `src/lab/faults.ts`, `src/lab/view.ts`. PC gizli bir arızayla gelir. Belirtiler: bekleme ışığı, fanlar, hata ayıklama LED'i, ekran, ek not. 11 kontrol; yalnız doğru kontrol bulguyu gösterir, diğerleri "normal" der. Tanı listeden seçilir; yanlış tanı kapanır ve yeni kontrol istenir. Çözünce onarım, neden ve kontrol/yanlış sayısı gösterilir. 10 arıza: PSU anahtarı, güç düğmesi yanlış pin, EPS yok, gevşek RAM, ekran kartı güç kablosu, monitör anakart çıkışında, eski BIOS, ters fan, kararsız XMP, tek kanal. Aynı belirtili arızalar (CPU LED: EPS yok ve eski BIOS) farklı kontrollerle ayrılır. Metinler genel bilgidir; LED/bip anlamı karta göre değişir notu ekranda. `?fault=<id>` ile belli arıza açılır (test). `tests/lab.test.ts` 5 test. Playwright (TR): yanlış tanı, kontrol, doğru tanı, yeni arıza; 390 px; konsol hatası 0. Eksik: kurs bölümleri ve dersler (§9), bölüm görevleri, 3B sahnede arızanın gösterilmesi, A4 PDF. |
 | 9 · Kurs, ilk dilim · v0.11.0 | Kısmen CONFIRMED | `src/course/lessons.ts`, `src/course/view.ts`. 8 ders, 6 bölüm (1, 2, 3, 5, 7, 8). Her ders: hedef, numaralı adımlar, "gerçekte" notu, bir soru (yanlışta açıklama), "uygulamada dene" düğmesi (rehber, BIOS, benchmark, arıza laboratuvarı). İlerleme `localStorage`'da (`pctopla.course.v1`); gizli modda yalnız o ziyaret. Güç dersi sayısı güç modeliyle test edilir (150 W). `tests/course.test.ts` 3 test. Playwright (TR): yanlış ve doğru cevap, BIOS'a geçiş, yenilemeden sonra ilerleme; konsol hatası 0. Eksik: §9'daki 51 dersin 43'ü, bölüm görevleri (bütçe ve FPS hedefi; FPS verisi gerektirir), 3B işaretçi, A4 PDF. |
+| 9.1 · Dönemler katmanı · v0.12.0 | Kısmen CONFIRMED | `src/eras/eras.ts`, `src/eras/view.ts`. Zaman çizelgesi: 1981 IBM PC, 1984 AT, 1995 ATX, 2006 Katman B, 2016 Katman A. 9 kaynaklı olgu (Wikipedia "IBM Personal Computer" rev 1389407539, "IBM Personal Computer AT" rev 1374134447, "ATX" rev 1389040985). 1981 kartı IBM PC projesinin `ibm-pc.html` ve `lab.html` sayfalarına bağlanır; 1984 ve 2006 kartları Atölye'ye. Bu sayfaların ibmpc `main` dalında var olduğu git ile CONFIRMED; canlı adres bu ortamdan açılamadı (ağ izni yok), erişim UNKNOWN. `tests/eras.test.ts` 3 test. Playwright (TR): 5 kart, bağlantılar yeni sekmede, 390 px; konsol hatası 0. Eksik: 1995–2005 dersleri (Socket 7, Slot 1, AGP, IDE, jumper), Altair 8800 öncesi notu. |
 | 2 · 3B kit | Başladı | `src/scene/kit.ts`, `src/scene/parts/motherboard.ts`. Yerleşim testi: parçalar kart içinde ve çakışmıyor (`tests/board-layout.test.ts`). |
 
 v0.5.0: form faktör boyutları ve yuva sayısı SOURCED (Wikipedia "ATX" rev 1389040985, "Variants" tablosu). Not: Wikipedia bu bölümü "doğruluğu tartışmalı" olarak işaretli; ATX belirtim belgesi okunmadı. Yuva aralığı ve DIMM çentik konumları hâlâ ASSUMED (JEDEC belgeleri okunmadı).
@@ -356,6 +359,23 @@ Arıza laboratuvarı: sistem gizli bir hata ile gelir (gevşek RAM, takılmamı�
 Ek: A4 kurulum kontrol listesi ve ön panel pin haritası PDF'i (gearsgears yazdırma yöntemi).
 
 ---
+
+### 9.1 Dönemler katmanı
+
+Amaç: "PC toplamak" fikrinin 1981'den bugüne nasıl değiştiğini göstermek. Parça kataloğu 2006 öncesine genişletilmez. Eski dönemler IBM PC projesinde öğretilir; PC Topla oraya bağlantı verir, içeriği kopyalamaz.
+
+| Dönem | Yıllar | Ne değişti | Nerede öğretilir |
+|---|---|---|---|
+| IBM PC | 1981–1983 | Hazır makine; kullanıcı yalnız kart ve sürücü ekler (8 bit, beş yuva) | IBM PC projesi: `ibm-pc.html` (5150 kullanımı), `lab.html` (Atölye, 1981) |
+| AT ve klonlar | 1984–1994 | 16 bit ISA yuvası, 80286; anakart, kasa ve güç kaynağı ayrı satılır | IBM PC projesi: `lab.html` (Atölye, 1993) |
+| ATX | 1995–2005 | Kasa, anakart ve güç kaynağı tek standartta; düğme anakarta bağlanır | Planlı (dönem kartı var; ders yok) |
+| Katman B | 2006–2015 | Bugünkü adımlar; DDR2–DDR3, PCIe, SATA | Planlı; IBM PC projesi `lab.html` (Atölye, 2006) |
+| Katman A | 2016–2026 | Tam uygulama | PC Topla |
+
+Kurallar:
+1. Her tarihli bilgi Wikipedia sürüm bağlantısı taşır (`src/eras/eras.ts`, `data/SOURCES.md`).
+2. "Toplarken" maddeleri genel bilgidir; kaynaklı olgu olarak sunulmaz.
+3. IBM PC projesi bağlantıları yeni sekmede açılır. Adres: `https://kaansavukduran.github.io/ibmpc/` (o deponun `main` dalı yayımlanır).
 
 ## 10. Yasal ve etik sınırlar
 

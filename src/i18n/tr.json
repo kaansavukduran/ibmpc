@@ -11,7 +11,7 @@
   "scene.label": "3B çalışma masası: anakart antistatik matın üstünde",
   "board.label": "Form faktör",
   "board.size": "Boyut",
-  "status.dev": "Geliştirme sürümü 0.11.0: veri, rehberli toplama, POST ve BIOS, benchmark modeli (kalibre edilmedi), arıza laboratuvarı, kurs (8 ders). Sıradaki: kalan uyumluluk kuralları.",
+  "status.dev": "Geliştirme sürümü 0.12.0: veri, rehberli toplama, POST ve BIOS, benchmark modeli (kalibre edilmedi), arıza laboratuvarı, kurs (8 ders), dönemler (1981'den bugüne). Sıradaki: kalan uyumluluk kuralları.",
   "note.model": "Benchmark sonuçları model tahminidir, gerçek ölçüm değildir.",
   "note.brand": "Bu proje Intel, AMD, NVIDIA veya bir anakart üreticisi ile bağlantılı değildir.",
   "pick.socket": "Soket",
@@ -134,5 +134,8 @@
   "lab.open": "Arızalı PC getir",
   "lab.note": "Gizli arızayı belirtilerden ve kontrollerden bulun. 10 arıza türü.",
   "course.open": "Kursu aç",
-  "course.note": "8 ders, 6 bölüm; her derste bir soru. İlerleme bu tarayıcıda saklanır."
+  "course.note": "8 ders, 6 bölüm; her derste bir soru. İlerleme bu tarayıcıda saklanır.",
+  "eras.title": "Dönemler",
+  "eras.open": "1981'den bugüne",
+  "eras.note": "PC toplamanın tarihi. 1981–2006 IBM PC projesinde."
 }

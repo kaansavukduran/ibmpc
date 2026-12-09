@@ -10,6 +10,7 @@ import { BiosView } from "./bios/view";
 import { renderBench, type Run } from "./bench/view";
 import { LabView } from "./lab/view";
 import { CourseView } from "./course/view";
+import { ErasView } from "./eras/view";
 import { bench } from "./engine/perf";
 import { DEFAULTS as BIOS_DEFAULTS, effects, type BiosSettings } from "./bios/model";
 import { CASES, COOLERS, PSU_WATTS, psuPreset, type CaseKind, type CoolerKind, type PsuStd } from "./data/classes";
@@ -60,6 +61,7 @@ function render() {
       <div id="scene" role="img" aria-label="${t("scene.label")}"><div class="msg">${t("scene.loading")}</div></div>
       <aside>
         <section class="guide"><h2>${t("nav.course")}</h2><button id="course-open" type="button" class="primary">${t("course.open")}</button><p class="note">${t("course.note")}</p></section>
+        <section class="guide"><h2>${t("eras.title")}</h2><button id="eras-open" type="button" class="primary">${t("eras.open")}</button><p class="note">${t("eras.note")}</p></section>
         <section id="guide" class="guide" aria-live="polite"></section>
         <section class="guide"><h2>BIOS</h2><button id="bios-open" type="button" class="primary">${t("bios.open")}</button><p class="note">${t("bios.note")}</p></section>
         <section class="guide"><h2>Benchmark</h2><button id="bench-open" type="button" class="primary">${t("bench.open")}</button><p class="note">${t("bench.note")}</p></section>
@@ -106,6 +108,10 @@ function render() {
   app.querySelector("#bench-open")!.addEventListener("click", openBench);
   app.querySelector("#lab-open")!.addEventListener("click", () => openLab());
   app.querySelector("#course-open")!.addEventListener("click", openCourse);
+  app.querySelector("#eras-open")!.addEventListener("click", () => {
+    if (eras && !eras.closed) eras.close();
+    eras = new ErasView(app.querySelector<HTMLElement>("#scene")!);
+  });
   app.querySelector("#lang")!.addEventListener("click", () => {
     bios?.close();
     bios = null;
@@ -115,6 +121,8 @@ function render() {
     lab = null;
     course?.close();
     course = null;
+    eras?.close();
+    eras = null;
     setLang(getLang() === "tr" ? "en" : "tr");
     stage?.dispose();
     stage = null;
@@ -367,6 +375,7 @@ function openLab() {
   lab = new LabView(app.querySelector<HTMLElement>("#scene")!, new URLSearchParams(location.search).get("fault") ?? undefined);
 }
 let course: CourseView | null = null;
+let eras: ErasView | null = null;
 function openCourse() {
   if (course && !course.closed) course.close();
   course = new CourseView(app.querySelector<HTMLElement>("#scene")!, (a) => {

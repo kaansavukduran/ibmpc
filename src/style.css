@@ -166,3 +166,25 @@ button.primary { background: var(--accent); color: #0b0d10; border-color: var(--
 .course .good { color: #7fd18b; } .course .bad { color: #ff8a8a; }
 .course .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 @media (max-width: 700px) { .course { position: fixed; z-index: 50; } }
+/* Eras overlay */
+.eras { position: absolute; inset: 0; z-index: 4; overflow: auto; background: var(--bg); padding: 16px 20px; outline: none; }
+.eras .eras-in { max-width: 780px; }
+.eras h2 { margin: 0 0 6px; font-size: 18px; }
+.eras .timeline { display: grid; gap: 12px; border-left: 2px solid var(--line); padding-left: 14px; margin-top: 12px; }
+.eras .era { position: relative; border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; background: var(--panel); }
+.eras .era::before { content: ""; position: absolute; left: -21px; top: 16px; width: 10px; height: 10px; border-radius: 50%; background: var(--line); border: 2px solid var(--bg); }
+.eras .era-app::before { background: var(--accent); }
+.eras .era-ibmpc::before { background: #f2a33a; }
+.eras .era header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.eras .era h3 { margin: 0; font-size: 15px; }
+.eras .yrs { font-variant-numeric: tabular-nums; color: var(--dim); font-size: 13px; }
+.eras .where { margin-left: auto; font-size: 12px; color: var(--dim); border: 1px solid var(--line); border-radius: 10px; padding: 0 8px; }
+.eras .facts, .eras .build { font-size: 13px; line-height: 1.55; padding-left: 18px; margin: 4px 0; }
+.eras .src { font-size: 11px; color: var(--dim); }
+.eras .bh { margin: 6px 0 0; font-size: 13px; color: var(--dim); }
+.eras .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.eras a.btn { display: inline-block; border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; color: var(--fg); text-decoration: none; font-size: 14px; }
+.eras a.btn:hover { border-color: var(--accent); }
+@media (max-width: 700px) { .eras { position: fixed; z-index: 50; } }
+.bench h2, .lab h2, .course h2, .eras h2 { padding-right: 40px; }
+.eras .era > p { font-size: 14px; margin: 6px 0; }
