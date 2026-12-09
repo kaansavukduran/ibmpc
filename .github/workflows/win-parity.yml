@@ -9,7 +9,7 @@ on:
       - '.github/workflows/win-parity.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   collect:
@@ -23,3 +23,17 @@ jobs:
         with:
           name: win-parity
           path: out/win-parity.json
+      # keep the real output in the repository, next to the cases
+      - name: Commit the output to this branch
+        if: github.event_name == 'push' || github.ref != 'refs/heads/main'
+        shell: pwsh
+        run: |
+          Copy-Item out/win-parity.json tests/win-parity/golden.json -Force
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add tests/win-parity/golden.json
+          git diff --cached --quiet
+          if ($LASTEXITCODE -ne 0) {
+            git commit -m 'Update real Windows output [skip ci]'
+            git push origin HEAD:${{ github.ref_name }}
+          }
