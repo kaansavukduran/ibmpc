@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Sanal IBM PC 5150</title>
+  <meta name="description" content="1981 IBM PC'nin tarayıcıda çalışan 3 boyutlu kopyası: aç, disket tak, DOS komutları yaz, BASIC programla, kasayı açıp parçaları incele." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='18' rx='2' fill='%23d8d1bd'/%3E%3Crect x='6' y='8' width='20' height='12' fill='%23123'/%3E%3Ctext x='8' y='17' font-size='8' fill='%2355ff88' font-family='monospace'%3EA%3E%3C/text%3E%3Crect x='4' y='25' width='24' height='4' rx='1' fill='%23bdb5a0'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <canvas id="scene" aria-label="3 boyutlu IBM PC 5150. Sürükleyerek döndür, tekerlekle yaklaş, parçalara tıkla."></canvas>
+
+  <header class="bar">
+    <div class="brand">
+      <strong>Sanal IBM PC 5150</strong>
+      <span id="status" role="status">Kapalı · kırmızı şaltere bas</span>
+    </div>
+    <nav class="tools" aria-label="Kontroller">
+      <div class="group">
+        <button id="btn-power" class="primary" aria-pressed="false">Aç</button>
+        <button id="btn-diskA">A: çıkar</button>
+        <button id="btn-diskB">B: boş disket tak</button>
+        <button id="btn-case" aria-pressed="false">Kasayı aç</button>
+      </div>
+      <div class="group" role="group" aria-label="Görünüm">
+        <button data-view="genel" aria-pressed="true">Genel</button>
+        <button data-view="ekran">Ekran</button>
+        <button data-view="klavye">Klavye</button>
+        <button data-view="arka">Arka</button>
+      </div>
+      <div class="group">
+        <button id="btn-lessons" aria-pressed="true">Dersler</button>
+        <details class="more">
+          <summary>Disket</summary>
+          <div class="menu">
+            <label class="file">Kendi .img dosyanı A:'ya tak<input id="img-input" type="file" accept=".img,.ima,.dsk,.flp" /></label>
+            <button id="btn-save">A: diskini indir (.img)</button>
+            <p>Yaptığın dosyalar sayfa kapanınca silinir. Saklamak için diski indir, sonra yeniden tak.</p>
+          </div>
+        </details>
+        <button id="btn-about" onclick="document.getElementById('about').showModal()">Hakkında</button>
+      </div>
+    </nav>
+  </header>
+
+  <aside id="lessons" aria-label="Dersler">
+    <div class="lessons-head">
+      <h1>Kullanmayı öğren</h1>
+      <div class="progress" aria-label="İlerleme"><div id="progress-bar"></div></div>
+      <span id="progress-text">0 / 10</span>
+    </div>
+    <ol id="mission-list"></ol>
+    <section id="mission"></section>
+    <div class="lessons-foot">
+      <details>
+        <summary>Tuş rehberi</summary>
+        <dl class="keys">
+          <dt>ENTER ↵</dt><dd>komutu çalıştırır</dd>
+          <dt>BACKSPACE ←</dt><dd>son harfi siler</dd>
+          <dt>F3</dt><dd>son komutu geri getirir</dd>
+          <dt>CTRL + C</dt><dd>çalışan programı durdurur</dd>
+          <dt>CTRL + Z / F6</dt><dd>COPY CON'da dosyayı bitirir</dd>
+          <dt>ALT</dt><dd>EDIT'te menüyü açar</dd>
+          <dt>8 4 6 2</dt><dd>ok tuşları (sayı takımında)</dd>
+          <dt>CTRL+ALT+DEL</dt><dd>yeniden başlatır</dd>
+        </dl>
+        <p>Kendi klavyenle yazabilirsin; 3D tuşlara tıklamak da çalışır. Shift, Ctrl, Alt'a tıklayınca basılı kalır, sonraki tuşla bırakılır.</p>
+      </details>
+      <button id="btn-reset" class="link">İlerlemeyi sıfırla</button>
+    </div>
+  </aside>
+
+  <div id="info" class="card" hidden>
+    <button id="info-close" aria-label="Kapat">×</button>
+    <h3 id="info-title"></h3>
+    <p id="info-body"></p>
+  </div>
+
+  <form class="typebar" onsubmit="return false">
+    <label for="typebar-input">Yaz</label>
+    <input id="typebar-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DIR yaz, gönder" />
+    <button id="typebar-send" type="button">Gönder ↵</button>
+    <span class="special">
+      <button type="button" data-sc="1d,2e,ae,9d" title="Ctrl+C: programı durdur">^C</button>
+      <button type="button" data-sc="1d,2c,ac,9d" title="Ctrl+Z: dosya sonu">^Z</button>
+      <button type="button" data-sc="38,b8" title="Alt: EDIT menüsü">Alt</button>
+      <button type="button" data-sc="01,81" title="Esc">Esc</button>
+      <button type="button" data-sc="3d,bd" title="F3: son komut">F3</button>
+      <button type="button" data-sc="e0,48,e0,c8" title="Yukarı">↑</button>
+      <button type="button" data-sc="e0,50,e0,d0" title="Aşağı">↓</button>
+      <button type="button" data-sc="e0,4b,e0,cb" title="Sol">←</button>
+      <button type="button" data-sc="e0,4d,e0,cd" title="Sağ">→</button>
+    </span>
+  </form>
+
+  <div id="tip" hidden></div>
+  <div id="toast" role="status" hidden></div>
+
+  <div id="v86" aria-hidden="true"><div style="white-space: pre; font: 14px monospace; line-height: 14px"></div><canvas></canvas></div>
+
+  <dialog id="about">
+    <form method="dialog"><button class="close" aria-label="Kapat">×</button></form>
+    <h2>Bu sayfa ne?</h2>
+    <p>1981'de çıkan IBM Personal Computer 5150'nin tarayıcıda çalışan, kodla çizilmiş 3 boyutlu bir canlandırması. Ekrandaki bilgisayar gerçekten çalışır: <a href="https://github.com/copy/v86">v86</a> emülatörü x86 işlemciyi WebAssembly ile taklit eder, disketten <a href="https://www.freedos.org/">FreeDOS 1.3</a> açılır.</p>
+    <h3>Gerçek 5150 ile farklar</h3>
+    <ul>
+      <li>IBM'in BIOS'u ve PC-DOS telifli olduğu için açık kaynak SeaBIOS ve FreeDOS kullanılıyor. DOS komutları aynı mantıkla çalışır.</li>
+      <li>Emülatör 4,77 MHz 8088'den çok daha hızlıdır ve 640 KB DOS belleği + 1 MB genişletilmiş bellek sunar (BASIC yorumlayıcısı için).</li>
+      <li>Sanal disketler 1,44 MB; orijinal 5,25" disketler 160 KB idi.</li>
+      <li>Monitör 1983'te çıkan renkli 5153 modelinden esinlenir.</li>
+      <li>Bu site IBM ile bağlantılı değildir; eğitim amaçlı bir canlandırmadır.</li>
+    </ul>
+    <h3>Gerçek bilgiler</h3>
+    <ul>
+      <li>Tanıtım: 12 Ağustos 1981, giriş fiyatı 1.565 ABD doları.</li>
+      <li>İşlemci: Intel 8088, 4,77 MHz (içte 16, dışta 8 bit veri yolu).</li>
+      <li>Bellek: 16 KB'tan başlar; anakartta 256 KB'a kadar (sonraki anakart sürümü).</li>
+      <li>5 adet 8 bitlik genişleme yuvası. Disket: tek yüzlü, sonra 360 KB çift yüzlü.</li>
+    </ul>
+    <p class="src">Kaynaklar: <a href="https://en.wikipedia.org/wiki/IBM_Personal_Computer">Wikipedia: IBM Personal Computer</a> · <a href="https://oldcomputers.net/ibm5150.html">oldcomputers.net</a> · <a href="https://www.ibm.com/history/personal-computer">IBM History</a> (erişim 2026-12-09).</p>
+    <h3>Lisanslar</h3>
+    <p>FreeDOS bileşenleri GPL, BSD ve kamu malı lisanslarla gelir; kaynak kodları <a href="https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.3/">FreeDOS deposunda</a>. v86: BSD-2. SeaBIOS: LGPL. Three.js: MIT.</p>
+  </dialog>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

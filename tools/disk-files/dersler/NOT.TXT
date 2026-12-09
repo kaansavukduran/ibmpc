@@ -1,0 +1,2 @@
+Bu bir ornek metin dosyasidir.
+TYPE NOT.TXT ile okuyabilir, EDIT NOT.TXT ile degistirebilirsin.

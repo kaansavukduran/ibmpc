@@ -1,0 +1,29 @@
+SANAL IBM PC 5150 - DISKET A:
+=============================
+
+Bu diskette ne var?
+  A:\DOS       DOS komutlari (EDIT, FORMAT, TREE, MEM, XCOPY ...)
+  A:\BASIC     BWBASIC: BASIC dili yorumlayicisi
+  A:\OYUNLAR   ELIZA, HANGMAN, SUDOKU86, BLKDROP
+  A:\DERSLER   Ornek BASIC programlari
+
+Ilk komutlar (yaz, sonra ENTER'a bas):
+  DIR           bu diskteki dosyalari listeler
+  DIR /W        genis liste
+  CLS           ekrani temizler
+  VER           DOS surumunu gosterir
+  CD DERSLER    DERSLER klasorune girer,  CD \  koke doner
+  TYPE AD.TXT   bir metin dosyasini ekrana yazar
+  EDIT AD.TXT   metin duzenleyiciyi acar (cikis: ALT, Dosya, Cikis)
+  BWBASIC       BASIC'i acar (cikis: SYSTEM)
+  B:            B surucusune gecer (bos disket)
+  HELP          FreeDOS'ta yok; bu dosya rehberindir
+
+Tuslar:
+  ENTER         komutu calistirir
+  BACKSPACE     son harfi siler
+  F3            son komutu geri getirir
+  CTRL+C        calisan programi durdurur
+
+Bu disket FreeDOS 1.3 paketlerinden kurulmustur (GPL / BSD / kamu mali).
+Kaynaklar: www.freedos.org
