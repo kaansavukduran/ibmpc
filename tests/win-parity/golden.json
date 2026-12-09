@@ -267,7 +267,7 @@
       "shell": "7",
       "cmd": "New-Item -Name a.txt -ItemType File",
       "dir": "C:\\tk\\33",
-      "out": "\r\n    Directory: C:\\tk\\33\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\n-a---           12/9/2026  9:02 AM              0 a.txt\r\n\r\n",
+      "out": "\r\n    Directory: C:\\tk\\33\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\n-a---           12/9/2026  9:12 AM              0 a.txt\r\n\r\n",
       "err": "",
       "code": 0
     },
@@ -275,7 +275,7 @@
       "shell": "5",
       "cmd": "New-Item -Name a.txt -ItemType File",
       "dir": "C:\\tk\\34",
-      "out": "\r\n\r\n    Directory: C:\\tk\\34\r\n\r\n\r\nMode                 LastWriteTime         Length Name                                                                 \r\n----                 -------------         ------ ----                                                                 \r\n-a----         12/9/2026   9:02 AM              0 a.txt                                                                \r\n\r\n\r\n",
+      "out": "\r\n\r\n    Directory: C:\\tk\\34\r\n\r\n\r\nMode                 LastWriteTime         Length Name                                                                 \r\n----                 -------------         ------ ----                                                                 \r\n-a----         12/9/2026   9:12 AM              0 a.txt                                                                \r\n\r\n\r\n",
       "err": "",
       "code": 0
     },
@@ -283,7 +283,7 @@
       "shell": "7",
       "cmd": "New-Item -Name d -ItemType Directory",
       "dir": "C:\\tk\\35",
-      "out": "\r\n    Directory: C:\\tk\\35\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\nd----           12/9/2026  9:02 AM                d\r\n\r\n",
+      "out": "\r\n    Directory: C:\\tk\\35\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\nd----           12/9/2026  9:12 AM                d\r\n\r\n",
       "err": "",
       "code": 0
     },
@@ -291,7 +291,7 @@
       "shell": "5",
       "cmd": "New-Item -Name d -ItemType Directory",
       "dir": "C:\\tk\\36",
-      "out": "\r\n\r\n    Directory: C:\\tk\\36\r\n\r\n\r\nMode                 LastWriteTime         Length Name                                                                 \r\n----                 -------------         ------ ----                                                                 \r\nd-----         12/9/2026   9:02 AM                d                                                                    \r\n\r\n\r\n",
+      "out": "\r\n\r\n    Directory: C:\\tk\\36\r\n\r\n\r\nMode                 LastWriteTime         Length Name                                                                 \r\n----                 -------------         ------ ----                                                                 \r\nd-----         12/9/2026   9:12 AM                d                                                                    \r\n\r\n\r\n",
       "err": "",
       "code": 0
     },
@@ -1131,7 +1131,7 @@
       "shell": "cmd",
       "cmd": "dir",
       "dir": "C:\\tk\\141",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\141\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  09:02 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  28,629,508,096 bytes free\r\n",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\141\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  09:13 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  31,720,312,832 bytes free\r\n",
       "err": "",
       "code": 0
     },
@@ -1139,7 +1139,7 @@
       "shell": "cmd",
       "cmd": "dir Documents",
       "dir": "C:\\tk\\142",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\142\\Documents\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM    <DIR>          projects\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n               3 Dir(s)  28,629,504,000 bytes free\r\n",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\142\\Documents\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM    <DIR>          projects\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n               3 Dir(s)  31,720,308,736 bytes free\r\n",
       "err": "",
       "code": 0
     },
@@ -1155,7 +1155,7 @@
       "shell": "cmd",
       "cmd": "dir /w",
       "dir": "C:\\tk\\144",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\144\r\n\r\n[.]         [..]        [Desktop]   [Documents] [Downloads] [Music]\r\n[Pictures]  [Videos]    \r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  28,629,495,808 bytes free\r\n",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\144\r\n\r\n[.]         [..]        [Desktop]   [Documents] [Downloads] [Music]\r\n[Pictures]  [Videos]    \r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  31,720,300,544 bytes free\r\n",
       "err": "",
       "code": 0
     },
@@ -1395,7 +1395,7 @@
       "shell": "cmd",
       "cmd": "dir | sort",
       "dir": "C:\\tk\\174",
-      "out": "\r\n\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  28,629,360,640 bytes free\r\n Directory of C:\\tk\\174\r\n Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n12/09/2026  09:02 AM    <DIR>          ..\r\n",
+      "out": "\r\n\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  31,719,641,088 bytes free\r\n Directory of C:\\tk\\174\r\n Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n12/09/2026  09:13 AM    <DIR>          ..\r\n",
       "err": "",
       "code": 0
     },
@@ -1523,7 +1523,7 @@
       "shell": "cmd",
       "cmd": "time /t",
       "dir": "C:\\tk\\190",
-      "out": "09:02 AM\r\n",
+      "out": "09:13 AM\r\n",
       "err": "",
       "code": 0
     },
@@ -1539,7 +1539,7 @@
       "shell": "cmd",
       "cmd": "ipconfig",
       "dir": "C:\\tk\\192",
-      "out": "\r\nWindows IP Configuration\r\n\r\n\r\nEthernet adapter Ethernet 3:\r\n\r\n   Connection-specific DNS Suffix  . : e45mlguf4zoutdqdq0dc2lm4gh.cx.internal.cloudapp.net\r\n   Link-local IPv6 Address . . . . . : fe80::17eb:4928:1838:7cce%14\r\n   IPv4 Address. . . . . . . . . . . : 10.1.0.21\r\n   Subnet Mask . . . . . . . . . . . : 255.255.240.0\r\n   Default Gateway . . . . . . . . . : 10.1.0.1\r\n\r\nEthernet adapter vEthernet (nat):\r\n\r\n   Connection-specific DNS Suffix  . : \r\n   Link-local IPv6 Address . . . . . : fe80::7bb5:ae0:6f26:c81b%11\r\n   IPv4 Address. . . . . . . . . . . : 172.25.240.1\r\n   Subnet Mask . . . . . . . . . . . : 255.255.240.0\r\n   Default Gateway . . . . . . . . . : \r\n",
+      "out": "\r\nWindows IP Configuration\r\n\r\n\r\nEthernet adapter Ethernet 3:\r\n\r\n   Connection-specific DNS Suffix  . : jxt33g31w3nevf3xgnad5gbmfc.bx.internal.cloudapp.net\r\n   Link-local IPv6 Address . . . . . : fe80::1467:a952:e947:b5c2%14\r\n   IPv4 Address. . . . . . . . . . . : 10.1.0.112\r\n   Subnet Mask . . . . . . . . . . . : 255.255.240.0\r\n   Default Gateway . . . . . . . . . : 10.1.0.1\r\n\r\nEthernet adapter vEthernet (nat):\r\n\r\n   Connection-specific DNS Suffix  . : \r\n   Link-local IPv6 Address . . . . . : fe80::7c5:f896:8aa:e177%11\r\n   IPv4 Address. . . . . . . . . . . : 172.19.176.1\r\n   Subnet Mask . . . . . . . . . . . : 255.255.240.0\r\n   Default Gateway . . . . . . . . . : \r\n",
       "err": "",
       "code": 0
     },
@@ -1563,7 +1563,7 @@
       "shell": "cmd",
       "cmd": "robocopy Documents bak2",
       "dir": "C:\\tk\\195",
-      "out": "\r\n-------------------------------------------------------------------------------\r\n   ROBOCOPY     ::     Robust File Copy for Windows                              \r\n-------------------------------------------------------------------------------\r\n\r\n  Started : Wednesday, December 9, 2026 9:02:49 AM\r\n   Source : C:\\tk\\195\\Documents\\\r\n     Dest : C:\\tk\\195\\bak2\\\r\n\r\n    Files : *.*\r\n\t    \r\n  Options : *.* /DCOPY:DA /COPY:DAT /R:1000000 /W:30 \r\n\r\n------------------------------------------------------------------------------\r\n\r\n\t  New Dir          2\tC:\\tk\\195\\Documents\\\r\n\t    New File  \t\t      63\tnotes.txt\r100%  \r\n\t    New File  \t\t      74\ttodo.txt\r100%  \r\n\r\n------------------------------------------------------------------------------\r\n\r\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\r\n    Dirs :         1         1         0         0         0         0\r\n   Files :         2         2         0         0         0         0\r\n   Bytes :       137       137         0         0         0         0\r\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\r\n   Ended : Wednesday, December 9, 2026 9:02:49 AM\r\n\r\n",
+      "out": "\r\n-------------------------------------------------------------------------------\r\n   ROBOCOPY     ::     Robust File Copy for Windows                              \r\n-------------------------------------------------------------------------------\r\n\r\n  Started : Wednesday, December 9, 2026 9:13:26 AM\r\n   Source : C:\\tk\\195\\Documents\\\r\n     Dest : C:\\tk\\195\\bak2\\\r\n\r\n    Files : *.*\r\n\t    \r\n  Options : *.* /DCOPY:DA /COPY:DAT /R:1000000 /W:30 \r\n\r\n------------------------------------------------------------------------------\r\n\r\n\t  New Dir          2\tC:\\tk\\195\\Documents\\\r\n\t    New File  \t\t      63\tnotes.txt\r100%  \r\n\t    New File  \t\t      74\ttodo.txt\r100%  \r\n\r\n------------------------------------------------------------------------------\r\n\r\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\r\n    Dirs :         1         1         0         0         0         0\r\n   Files :         2         2         0         0         0         0\r\n   Bytes :       137       137         0         0         0         0\r\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\r\n\r\n\r\n   Speed :              45,666 Bytes/sec.\r\n   Speed :               2.613 MegaBytes/min.\r\n   Ended : Wednesday, December 9, 2026 9:13:26 AM\r\n\r\n",
       "err": "",
       "code": 1
     },
@@ -1827,7 +1827,7 @@
       "shell": "cmd",
       "cmd": "dir /s Documents",
       "dir": "C:\\tk\\228",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\228\\Documents\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM    <DIR>          projects\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n\r\n Directory of C:\\tk\\228\\Documents\\projects\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM                43 README.md\r\n               1 File(s)             43 bytes\r\n\r\n     Total Files Listed:\r\n               3 File(s)            180 bytes\r\n               5 Dir(s)  28,628,017,152 bytes free\r\n",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\228\\Documents\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM    <DIR>          projects\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n\r\n Directory of C:\\tk\\228\\Documents\\projects\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM                43 README.md\r\n               1 File(s)             43 bytes\r\n\r\n     Total Files Listed:\r\n               3 File(s)            180 bytes\r\n               5 Dir(s)  31,719,346,176 bytes free\r\n",
       "err": "",
       "code": 0
     },
@@ -1835,7 +1835,7 @@
       "shell": "cmd",
       "cmd": "dir *.txt /s",
       "dir": "C:\\tk\\229",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\229\\Documents\r\n\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n\r\n Directory of C:\\tk\\229\\Music\r\n\r\n12/09/2026  07:33 AM                77 playlist.txt\r\n               1 File(s)             77 bytes\r\n\r\n     Total Files Listed:\r\n               3 File(s)            214 bytes\r\n               0 Dir(s)  28,628,013,056 bytes free\r\n",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\229\\Documents\r\n\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n\r\n Directory of C:\\tk\\229\\Music\r\n\r\n12/09/2026  07:33 AM                77 playlist.txt\r\n               1 File(s)             77 bytes\r\n\r\n     Total Files Listed:\r\n               3 File(s)            214 bytes\r\n               0 Dir(s)  31,719,342,080 bytes free\r\n",
       "err": "",
       "code": 0
     },
@@ -1843,7 +1843,7 @@
       "shell": "cmd",
       "cmd": "dir /a",
       "dir": "C:\\tk\\230",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\230\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  09:02 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  28,628,008,960 bytes free\r\n",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\230\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  09:13 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  31,719,337,984 bytes free\r\n",
       "err": "",
       "code": 0
     },
@@ -1859,7 +1859,7 @@
       "shell": "cmd",
       "cmd": "dir /o:-n",
       "dir": "C:\\tk\\232",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\232\r\n\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  09:02 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          .\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  28,628,000,768 bytes free\r\n",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\232\r\n\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  09:13 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          .\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  31,719,329,792 bytes free\r\n",
       "err": "",
       "code": 0
     },
@@ -1867,7 +1867,7 @@
       "shell": "cmd",
       "cmd": "dir /o:s Documents",
       "dir": "C:\\tk\\233",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\233\\Documents\r\n\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          projects\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n               3 Dir(s)  28,627,996,672 bytes free\r\n",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\233\\Documents\r\n\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          projects\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n               3 Dir(s)  31,719,325,696 bytes free\r\n",
       "err": "",
       "code": 0
     },
@@ -1883,7 +1883,7 @@
       "shell": "cmd",
       "cmd": "dir /ad",
       "dir": "C:\\tk\\235",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\235\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  09:02 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  28,627,988,480 bytes free\r\n",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\235\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  09:13 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  31,719,317,504 bytes free\r\n",
       "err": "",
       "code": 0
     },
@@ -1891,7 +1891,7 @@
       "shell": "cmd",
       "cmd": "dir Documents\\notes.txt",
       "dir": "C:\\tk\\236",
-      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\236\\Documents\r\n\r\n12/09/2026  07:33 AM                63 notes.txt\r\n               1 File(s)             63 bytes\r\n               0 Dir(s)  28,627,984,384 bytes free\r\n",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\236\\Documents\r\n\r\n12/09/2026  07:33 AM                63 notes.txt\r\n               1 File(s)             63 bytes\r\n               0 Dir(s)  31,719,313,408 bytes free\r\n",
       "err": "",
       "code": 0
     },
