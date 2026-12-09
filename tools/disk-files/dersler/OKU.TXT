@@ -1,0 +1,40 @@
+IBM PC'NIN KISA HIKAYESI
+========================
+
+1980 yazinda IBM, Florida'daki Boca Raton'da kucuk bir ekip kurdu.
+Gorev: bir yil icinde kisisel bilgisayar cikarmak.
+
+Ekip hizli olmak icin hazir parcalar kullandi:
+  - Intel 8088 islemci
+  - Microsoft'tan isletim sistemi (PC-DOS)
+  - Microsoft'tan BASIC dili
+
+12 Agustos 1981'de IBM Personal Computer 5150 tanitildi.
+En ucuz modelin fiyati 1.565 dolardi.
+
+Neden bu kadar etkili oldu?
+
+1. Acik mimari: IBM teknik el kitabinda devre semalarini ve
+   BIOS kodunu yayinladi. Baska firmalar kart yapabildi.
+2. Genisleme yuvalari: ekran karti, bellek karti, seri port,
+   modem... kullanici ihtiyacina gore ekledi.
+3. Yazilim: VisiCalc ve sonra Lotus 1-2-3 gibi hesap tablolari
+   is dunyasini bilgisayara tasidi.
+
+Sonrasi:
+  1983  IBM PC/XT: 10 MB sabit disk, DOS 2.0 ve klasorler
+  1984  IBM PC/AT: 80286 islemci
+  1980'ler boyunca "IBM uyumlu" klonlar dunyayi doldurdu.
+
+Bugun kullandigin bilgisayarin cok uzak bir atasi bu kutudur:
+x86 komut seti, BIOS fikri, C: ve A: surucu harfleri hep
+buradan gelir.
+
+Bu dosyayi sayfa sayfa okumak icin:
+    TYPE OKU.TXT | MORE
+ya da kisaca:
+    MORE < OKU.TXT
+
+Her sayfa sonunda bir tusa bas.
+
+-- son --

@@ -1,0 +1,286 @@
+// The tutor: walks the learner through the course step by step, watches what they type and
+// what the screen shows, explains errors, asks recall and chapter questions.
+import { CHAPTERS, COACH, DICTIONARY } from "./lessons.js";
+
+const KEY = "ibmpc-kurs-v2";
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+export function initTutor({ machine, state, onTarget, toast }) {
+  // ----- course as one sequence: missions, then the chapter's quiz -----
+  const items = [];
+  CHAPTERS.forEach((c, ci) => {
+    c.missions.forEach((m, mi) => items.push({ type: "mission", c, ci, m, mi }));
+    if (c.quiz?.length) items.push({ type: "quiz", c, ci });
+  });
+  const missionCount = items.filter((i) => i.type === "mission").length;
+
+  const saved = JSON.parse(localStorage.getItem(KEY) || "{}");
+  const prog = { done: new Set(saved.done || []), step: saved.step || {}, quiz: saved.quiz || {}, current: saved.current || 0 };
+  const save = () => localStorage.setItem(KEY, JSON.stringify({ done: [...prog.done], step: prog.step, quiz: prog.quiz, current: prog.current }));
+  let current = Math.min(prog.current, items.length - 1);
+  let missionStart = Date.now();
+
+  // ----- what the learner typed (commands, one per Enter) -----
+  const log = []; // { cmd, t }
+  let line = "";
+  let lastEnter = 0;
+  const track = {
+    char(c) { line += c; },
+    backspace() { line = line.slice(0, -1); },
+    clear() { line = ""; },
+    recall() { const last = log[log.length - 1]; if (last) line = last.cmd; },
+    enter() { log.push({ cmd: line.trim(), t: Date.now() }); if (log.length > 300) log.shift(); line = ""; lastEnter = Date.now(); },
+  };
+  const trackText = (text) => { for (const ch of text) ch === "\n" ? track.enter() : track.char(ch); };
+
+  function ctxFor(lines) {
+    const since = log.filter((e) => e.t >= missionStart);
+    return {
+      lines,
+      state,
+      ran: (re) => since.some((e) => re.test(e.cmd)),
+      seen: (re) => lines.some((l) => re.test(l)),
+      count: (re) => lines.filter((l) => re.test(l)).length,
+      after(cmdRe, outRe) {
+        let idx = -1;
+        lines.forEach((l, i) => { if (cmdRe.test(l)) idx = i; });
+        return idx >= 0 && lines.slice(idx + 1).some((l) => outRe.test(l));
+      },
+    };
+  }
+
+  // ----- rendering -----
+  const view = $("#tab-ders");
+  const guide = $("#guide");
+
+  function stepIndex(m) { return prog.step[m.id] || 0; }
+
+  function go(i) {
+    current = Math.max(0, Math.min(items.length - 1, i));
+    prog.current = current;
+    missionStart = Date.now();
+    save();
+    const it = items[current];
+    if (it.type === "mission") startStep(it.m);
+    else onTarget(null);
+    render();
+  }
+
+  function startStep(m) {
+    const s = m.steps[stepIndex(m)];
+    s?.onStart?.(state);
+    onTarget(s?.target || null);
+  }
+
+  function header() {
+    const n = prog.done.size;
+    $("#progress-bar").style.width = `${(n / missionCount) * 100}%`;
+    $("#progress-text").textContent = `${n} / ${missionCount}`;
+  }
+
+  function render() {
+    header();
+    renderToc();
+    const it = items[current];
+    if (it.type === "quiz") return renderQuiz(it);
+    const { c, ci, m, mi } = it;
+    const idx = stepIndex(m);
+    const done = prog.done.has(m.id);
+    view.innerHTML = `
+      <p class="crumb">Bölüm ${ci + 1} · ${c.title} · Ders ${mi + 1}/${c.missions.length}</p>
+      <h2>${m.title}${done ? ' <span class="ok">tamam</span>' : ""}</h2>
+      <p class="why">${m.intro}</p>
+      ${m.real ? `<details class="real"${ci === 0 ? " open" : ""}><summary>Gerçek 5150'de</summary><p>${m.real}</p></details>` : ""}
+      <ol class="steps">${m.steps.map((s, i) => {
+        const st = done || i < idx ? "done" : i === idx ? "now" : "todo";
+        return `<li data-state="${st}"><div>${s.t}</div>${st === "now" ? stepTools(s) : ""}</li>`;
+      }).join("")}</ol>
+      <div id="coach" class="coach" hidden></div>
+      ${done ? recallHtml(m) : ""}
+      <div class="nav"><button data-go="-1" ${current === 0 ? "disabled" : ""}>← Önceki</button>
+      <button data-go="1" class="${done ? "primary-next" : ""}" ${current === items.length - 1 ? "disabled" : ""}>${done ? "Sonraki ders →" : "Atla →"}</button></div>`;
+    wireTools(view, m);
+    renderGuide();
+  }
+
+  function stepTools(s) {
+    return `<div class="tools-row">
+      ${s.cmd ? `<button class="cmd" data-type="${esc(s.cmd)}" title="Komutu senin yerine yazar">Yaz: ${esc(s.cmd)}</button>` : ""}
+      ${s.target ? `<button data-show="${s.target}">Göster</button>` : ""}
+      ${s.ack ? `<button class="ack" data-ack>${s.ack}</button>` : ""}
+    </div>`;
+  }
+
+  function recallHtml(m) {
+    if (!m.recall) return "";
+    return `<div class="recall"><b>Kendini yokla</b><p>${m.recall.q}</p>
+      <button data-reveal>Önce kendin cevapla, sonra göster</button><p class="answer" hidden>${m.recall.a}</p></div>`;
+  }
+
+  function wireTools(root, m) {
+    root.querySelectorAll("[data-type]").forEach((b) => b.addEventListener("click", () => {
+      if (!machine.on) { toast("Önce bilgisayarı aç: kırmızı şalter"); onTarget("power", true); return; }
+      const t = b.dataset.type + "\n";
+      trackText(t);
+      machine.typeText(t, 60);
+    }));
+    root.querySelectorAll("[data-show]").forEach((b) => b.addEventListener("click", () => onTarget(b.dataset.show, true)));
+    root.querySelectorAll("[data-ack]").forEach((b) => b.addEventListener("click", () => advance(m)));
+    root.querySelectorAll("[data-reveal]").forEach((b) => b.addEventListener("click", () => { b.nextElementSibling.hidden = false; b.remove(); }));
+    root.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(current + Number(b.dataset.go))));
+  }
+
+  function renderGuide() {
+    const it = items[current];
+    if (it.type !== "mission") { guide.hidden = true; return; }
+    const { m, ci, mi } = it;
+    const idx = stepIndex(m);
+    const done = prog.done.has(m.id);
+    guide.hidden = false;
+    if (done) {
+      guide.innerHTML = `<span class="g-tag">${ci + 1}.${mi + 1} ✓</span><div class="g-text">${m.title} tamam.</div><button data-go="1" class="primary-next">Sonraki ders →</button>`;
+    } else {
+      const s = m.steps[idx];
+      guide.innerHTML = `<span class="g-tag">${ci + 1}.${mi + 1} · ${idx + 1}/${m.steps.length}</span><div class="g-text">${s.t}</div>${stepTools(s)}`;
+    }
+    wireTools(guide, m);
+  }
+
+  function renderToc() {
+    const toc = $("#tab-icerik");
+    let html = "";
+    let k = 0;
+    CHAPTERS.forEach((c, ci) => {
+      html += `<h3>${ci + 1}. ${c.title}</h3><ol>`;
+      c.missions.forEach((m) => {
+        const i = items.findIndex((x) => x.m === m);
+        html += `<li><button data-jump="${i}" aria-current="${i === current}"><span class="mark">${prog.done.has(m.id) ? "✓" : ++k}</span>${m.title}</button></li>`;
+        if (prog.done.has(m.id)) k++;
+      });
+      const qi = items.findIndex((x) => x.type === "quiz" && x.c === c);
+      if (qi >= 0) {
+        const q = prog.quiz[c.id];
+        html += `<li><button data-jump="${qi}" aria-current="${qi === current}"><span class="mark">?</span>Bölüm soruları${q ? ` · ${q.score}/${c.quiz.length}` : ""}</button></li>`;
+      }
+      html += "</ol>";
+    });
+    toc.innerHTML = html;
+    toc.querySelectorAll("[data-jump]").forEach((b) => b.addEventListener("click", () => { go(Number(b.dataset.jump)); showTab("ders"); }));
+  }
+
+  // ----- quiz: answers stay hidden until the learner picks -----
+  function renderQuiz(it) {
+    const { c, ci } = it;
+    const res = prog.quiz[c.id] || { picks: [] };
+    view.innerHTML = `<p class="crumb">Bölüm ${ci + 1} · ${c.title}</p><h2>Bölüm soruları</h2>
+      <p class="why">Ezber değil hatırlama: önce kendin düşün, sonra seç. Cevap seçince açıklama gelir.</p>
+      ${c.quiz.map((q, qi) => {
+        const pick = res.picks[qi];
+        return `<div class="quiz-q"><p><b>${qi + 1}.</b> ${q.q}</p><div class="opts">${q.opts.map((o, oi) => {
+          const cls = pick == null ? "" : oi === q.a ? "right" : oi === pick ? "wrong" : "";
+          return `<button data-q="${qi}" data-o="${oi}" class="${cls}" ${pick != null ? "disabled" : ""}>${o}</button>`;
+        }).join("")}</div>${pick != null ? `<p class="why-ans">${pick === q.a ? "✓ Doğru." : "✗ Doğrusu: " + q.opts[q.a] + "."} ${q.why}</p>` : ""}</div>`;
+      }).join("")}
+      ${res.score != null ? `<p class="score">Sonuç: ${res.score} / ${c.quiz.length}${res.score < c.quiz.length ? " · yanlış olanların dersine dönüp tekrar et." : " · tam!"}</p>` : ""}
+      <div class="nav"><button data-go="-1">← Önceki</button><button data-go="1" class="primary-next" ${current === items.length - 1 ? "disabled" : ""}>Sonraki bölüm →</button></div>`;
+    view.querySelectorAll("[data-q]").forEach((b) => b.addEventListener("click", () => {
+      const r = prog.quiz[c.id] || { picks: [] };
+      r.picks[Number(b.dataset.q)] = Number(b.dataset.o);
+      if (r.picks.filter((p) => p != null).length === c.quiz.length) r.score = c.quiz.filter((q, i) => r.picks[i] === q.a).length;
+      prog.quiz[c.id] = r;
+      save();
+      renderQuiz(it);
+      header();
+    }));
+    view.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(current + Number(b.dataset.go))));
+    guide.hidden = true;
+  }
+
+  // ----- dictionary -----
+  function renderDict() {
+    const el = $("#tab-sozluk");
+    el.innerHTML = `<p class="why">Her komut, ne yaptığı ve bir örnek. <b>Yaz</b> örneği istemine yazar; Enter'a sen basarsın.</p>` +
+      DICTIONARY.map(([g, rows]) => `<h3>${g}</h3><dl class="dict">${rows.map(([k, d, ex]) =>
+        `<dt><code>${esc(k)}</code></dt><dd>${d}${ex ? ` <button class="mini" data-ex="${esc(ex)}">Yaz</button>` : ""}</dd>`).join("")}</dl>`).join("");
+    el.querySelectorAll("[data-ex]").forEach((b) => b.addEventListener("click", () => {
+      if (!machine.on) { toast("Önce bilgisayarı aç"); return; }
+      trackText(b.dataset.ex);
+      machine.typeText(b.dataset.ex, 50);
+    }));
+  }
+
+  function showTab(name) {
+    document.querySelectorAll("[data-tab]").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === name));
+    for (const t of ["ders", "icerik", "sozluk"]) $(`#tab-${t}`).hidden = t !== name;
+  }
+  document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
+
+  // ----- progress -----
+  function advance(m) {
+    const i = stepIndex(m) + 1;
+    prog.step[m.id] = i;
+    if (i >= m.steps.length) {
+      prog.done.add(m.id);
+      toast(`✓ Ders tamam: ${m.title}`);
+      onTarget(null);
+    } else {
+      toast(`✓ Adım ${i}/${m.steps.length}`);
+      startStep(m);
+    }
+    save();
+    render();
+  }
+
+  // coach: new error lines that appear just after the learner pressed Enter
+  let prevErr = new Set();
+  function coach(lines) {
+    const found = new Set();
+    let msg = null;
+    lines.forEach((l, row) => {
+      for (const [re, text] of COACH) {
+        if (re.test(l)) { const k = row + "|" + l; found.add(k); if (!prevErr.has(k) && Date.now() - lastEnter < 5000) msg = [l.trim(), text]; break; }
+      }
+    });
+    prevErr = found;
+    if (msg) {
+      const html = `<b>Ekranda:</b> <code>${esc(msg[0])}</code><br>${msg[1]}`;
+      const box = $("#coach");
+      if (box) { box.innerHTML = html; box.hidden = false; }
+      $("#coach-bubble").innerHTML = html;
+      $("#coach-bubble").hidden = false;
+      clearTimeout(coach.h);
+      coach.h = setTimeout(() => { $("#coach-bubble").hidden = true; }, 9000);
+    }
+  }
+
+  function tick(lines) {
+    coach(lines);
+    const it = items[current];
+    if (it.type !== "mission" || prog.done.has(it.m.id)) return;
+    const m = it.m;
+    const ctx = ctxFor(lines);
+    // several steps may already be satisfied (the learner ran ahead)
+    for (let guard = 0; guard < m.steps.length; guard++) {
+      if (prog.done.has(m.id)) break;
+      const s = m.steps[stepIndex(m)];
+      if (!s?.check) break;
+      let ok = false;
+      try { ok = s.check(ctx); } catch { ok = false; }
+      if (!ok) break;
+      advance(m);
+    }
+  }
+
+  $("#btn-reset").addEventListener("click", () => {
+    if (!confirm("Tüm ders ilerlemesi silinsin mi?")) return;
+    prog.done.clear(); prog.step = {}; prog.quiz = {};
+    go(0);
+  });
+  $("#coach-bubble").addEventListener("click", () => { $("#coach-bubble").hidden = true; });
+
+  renderDict();
+  showTab("ders");
+  go(current);
+  return { track, trackText, tick, progress: prog, go };
+}

@@ -17,10 +17,15 @@
     </div>
     <nav class="tools" aria-label="Kontroller">
       <div class="group">
-        <button id="btn-power" class="primary" aria-pressed="false">Aç</button>
+        <button id="btn-power" class="primary" aria-pressed="false" title="PC'yi aç/kapat (monitör kapalıysa onu da açar)">Aç</button>
+        <button id="btn-monitor" aria-pressed="false" title="Monitörün kendi düğmesi">Monitör</button>
         <button id="btn-diskA">A: çıkar</button>
         <button id="btn-diskB">B: boş disket tak</button>
         <button id="btn-case" aria-pressed="false">Kasayı aç</button>
+      </div>
+      <div class="group">
+        <button id="btn-use" aria-pressed="false" title="Ekrana yaklaş ve kullan (ekrana çift tıklamak da olur)">Kullan</button>
+        <button id="btn-sharp" aria-pressed="false" title="Emülatör görüntüsünü piksel piksel, net göster">Net ekran</button>
       </div>
       <div class="group" role="group" aria-label="Görünüm">
         <button data-view="genel" aria-pressed="true">Genel</button>
@@ -35,7 +40,8 @@
           <div class="menu">
             <label class="file">Kendi .img dosyanı A:'ya tak<input id="img-input" type="file" accept=".img,.ima,.dsk,.flp" /></label>
             <button id="btn-save">A: diskini indir (.img)</button>
-            <p>Yaptığın dosyalar sayfa kapanınca silinir. Saklamak için diski indir, sonra yeniden tak.</p>
+            <button id="btn-wipe">Disketleri ilk hâline döndür</button>
+            <p>Sistem disketi ve boş disket bu tarayıcıda saklanır: sayfayı kapatsan da dosyaların kalır. Başka cihaza taşımak için diski indir.</p>
           </div>
         </details>
         <button id="btn-about" onclick="document.getElementById('about').showModal()">Hakkında</button>
@@ -43,14 +49,20 @@
     </nav>
   </header>
 
-  <aside id="lessons" aria-label="Dersler">
+  <aside id="lessons" aria-label="Kurs">
     <div class="lessons-head">
-      <h1>Kullanmayı öğren</h1>
+      <h1>IBM PC'yi sıfırdan öğren</h1>
       <div class="progress" aria-label="İlerleme"><div id="progress-bar"></div></div>
-      <span id="progress-text">0 / 10</span>
+      <span id="progress-text">0</span>
+      <div class="tabs" role="tablist">
+        <button role="tab" data-tab="ders" aria-selected="true">Ders</button>
+        <button role="tab" data-tab="icerik" aria-selected="false">İçindekiler</button>
+        <button role="tab" data-tab="sozluk" aria-selected="false">Komut sözlüğü</button>
+      </div>
     </div>
-    <ol id="mission-list"></ol>
-    <section id="mission"></section>
+    <section id="tab-ders" class="pane"></section>
+    <section id="tab-icerik" class="pane toc" hidden></section>
+    <section id="tab-sozluk" class="pane" hidden></section>
     <div class="lessons-foot">
       <details>
         <summary>Tuş rehberi</summary>
@@ -61,14 +73,16 @@
           <dt>CTRL + C</dt><dd>çalışan programı durdurur</dd>
           <dt>CTRL + Z / F6</dt><dd>COPY CON'da dosyayı bitirir</dd>
           <dt>ALT</dt><dd>EDIT'te menüyü açar</dd>
-          <dt>8 4 6 2</dt><dd>ok tuşları (sayı takımında)</dd>
           <dt>CTRL+ALT+DEL</dt><dd>yeniden başlatır</dd>
         </dl>
-        <p>Kendi klavyenle yazabilirsin; 3D tuşlara tıklamak da çalışır. Shift, Ctrl, Alt'a tıklayınca basılı kalır, sonraki tuşla bırakılır.</p>
+        <p>Kendi klavyenle yazarsın (Türkçe Q de olur; ı, ş, ğ gibi harfler i, s, g'ye döner, çünkü DOS'ta yoklar). 3D tuşlara tıklamak da çalışır: Shift, Ctrl, Alt basılı kalır, sonraki tuşla bırakılır.</p>
       </details>
       <button id="btn-reset" class="link">İlerlemeyi sıfırla</button>
     </div>
   </aside>
+
+  <div id="guide" class="guide" hidden></div>
+  <div id="coach-bubble" class="coach-bubble" role="status" hidden></div>
 
   <div id="info" class="card" hidden>
     <button id="info-close" aria-label="Kapat">×</button>
@@ -78,18 +92,20 @@
 
   <form class="typebar" onsubmit="return false">
     <label for="typebar-input">Yaz</label>
-    <input id="typebar-input" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="DIR yaz, gönder" />
-    <button id="typebar-send" type="button">Gönder ↵</button>
+    <input id="typebar-input" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="enter" placeholder="Dokun, yaz" />
+    <button id="typebar-enter" type="button" title="Enter">↵</button>
     <span class="special">
       <button type="button" data-sc="1d,2e,ae,9d" title="Ctrl+C: programı durdur">^C</button>
       <button type="button" data-sc="1d,2c,ac,9d" title="Ctrl+Z: dosya sonu">^Z</button>
       <button type="button" data-sc="38,b8" title="Alt: EDIT menüsü">Alt</button>
       <button type="button" data-sc="01,81" title="Esc">Esc</button>
+      <button type="button" data-sc="0f,8f" title="Tab">Tab</button>
       <button type="button" data-sc="3d,bd" title="F3: son komut">F3</button>
       <button type="button" data-sc="e0,48,e0,c8" title="Yukarı">↑</button>
       <button type="button" data-sc="e0,50,e0,d0" title="Aşağı">↓</button>
       <button type="button" data-sc="e0,4b,e0,cb" title="Sol">←</button>
       <button type="button" data-sc="e0,4d,e0,cd" title="Sağ">→</button>
+      <button type="button" data-sc="1d,38,53,d3,b8,9d" title="Ctrl+Alt+Del: yeniden başlat">C+A+Del</button>
     </span>
   </form>
 

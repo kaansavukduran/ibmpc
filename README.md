@@ -1,8 +1,18 @@
 # Sanal IBM PC 5150
 
 1981 IBM Personal Computer'ın tarayıcıda çalışan 3 boyutlu canlandırması.
-Kırmızı şalterle aç, disket tak, DOS komutları yaz, BASIC ile program yaz, kasayı açıp parçaları incele.
-Sağdaki ders paneli 10 görevle adım adım öğretir; görevler ekrandaki sonucu görünce kendiliğinden tamamlanır.
+Monitörün düğmesine bas, kırmızı şalterle PC'yi aç, disketi sürücüye tak, kendi klavyenle DOS komutları yaz,
+EDIT/EDLIN ile dosya düzenle, BASIC ile program yaz, disket biçimlendir, toplu iş dosyası yaz, kasayı açıp parçaları incele.
+
+**Kurs:** 7 bölüm, 32 ders, sıfırdan "gerçek bir IBM PC'nin başına oturunca kullanabilecek" seviyeye.
+Her ders adım adım ilerler: adımlar ekrandaki sonucu ve yazdığın komutu görünce kendiliğinden tamamlanır,
+3D işaretçi nereye tıklayacağını gösterir, hata yazarsan koç ekrandaki hata mesajını açıklar.
+Her derste "Gerçek 5150'de" notu, sonunda bir hatırlama sorusu, her bölüm sonunda cevabı seçince açılan sorular var.
+**Komut sözlüğü** her komutu bir örnekle dener.
+
+**Kullan modu:** ekrana yaklaşır, panel kapanır, o anki adım altta tek satır kalır. **Net ekran** emülatör görüntüsünü
+piksel piksel gösterir (telefonda kendiliğinden açılır). Türkçe Q klavye çalışır; telefonda yazdığın her harf canlı gider.
+Disketler tarayıcıda saklanır: sayfayı kapatsan da dosyaların durur.
 
 **Canlı:** https://kaansavukduran.github.io/ibmpc/
 
@@ -13,7 +23,9 @@ Sağdaki ders paneli 10 görevle adım adım öğretir; görevler ekrandaki sonu
 | 3D | Three.js, kodla üretilmiş model (`src/pc-model.js`): kasa, 2 disket sürücüsü, monitör, 83 tuşlu klavye, iç parçalar |
 | Ekran | v86 emülatörünün tuvali CRT gölgelendiricisine doku olarak gider (`src/crt.js`): eğri cam, tarama çizgileri, kapanınca çizgi-nokta |
 | Bilgisayar | [v86](https://github.com/copy/v86) (x86 → WebAssembly) + SeaBIOS + FreeDOS 1.3 disketi |
-| Dersler | `src/lessons.js`: 10 görev, kontrol 80×25 metin ekranından |
+| Kurs | `src/lessons.js` (içerik), `src/tutor.js` (adım takibi, koç, sorular, sözlük) |
+| Giriş | `src/input.js`: düzene göre karakter + özel tuşlar için XT tarama kodları, telefonda canlı alan |
+| Kalıcılık | `src/storage.js`: IndexedDB'de disket görüntüleri |
 
 ## Geliştirme
 
@@ -36,5 +48,5 @@ node tools/shot.mjs http://localhost:5173/ shots/test '[{"click":"#btn-power","w
 
 ## Lisanslar
 
-Kod: MIT. FreeDOS bileşenleri GPL / BSD / kamu malı (kaynaklar: https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.3/),
+Kod: [MIT](LICENSE). FreeDOS bileşenleri GPL / BSD / kamu malı (kaynaklar: https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.3/),
 v86 BSD-2, SeaBIOS LGPL. Bu proje IBM ile bağlantılı değildir.

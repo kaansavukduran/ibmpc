@@ -18,7 +18,7 @@ fs.writeSync(2, "created\n");
 await new Promise((r) => emu.add_listener("emulator-ready", r));
 if (process.env.EJECTB) emu.eject_fdb();
 fs.writeSync(2, "ready\n");
-for (let i = 0; i < 60 && !/A:\\>/.test(screen()); i++) await wait(500);
+for (let i = 0; i < 60 && !/^A>|A:\\>/m.test(screen()); i++) await wait(500);
 for (const c of cmds) { const t = c.startsWith("@") ? c.slice(1) : c + "\n"; if (c === "+B") { const b = fs.readFileSync("public/disks/bos-b.img"); await emu.set_fdb({ buffer: b.buffer.slice(b.byteOffset, b.byteOffset + b.length) }); } else if (c.startsWith("!")) { emu.keyboard_send_scancodes(c.slice(1).split(",").map(Number)); } else for (const ch of t) { emu.keyboard_send_text(ch); await wait(60); } await wait(+process.env.STEP || 3000); }
 fs.writeSync(1, screen() + "\n");
 emu.destroy(); process.exit(0);

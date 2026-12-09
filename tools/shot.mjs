@@ -15,8 +15,11 @@ let n = 0;
 for (const s of steps) {
   if (s.click) await page.click(s.click);
   if (s.eval) await page.evaluate(s.eval);
+  if (s.log) console.log(JSON.stringify(await page.evaluate(s.log)));
   if (s.type) await page.keyboard.type(s.type, { delay: 60 });
   if (s.press) await page.keyboard.press(s.press);
+  if (s.down) await page.keyboard.down(s.down);
+  if (s.up) await page.keyboard.up(s.up);
   if (s.wait) await page.waitForTimeout(s.wait);
   if (s.shot) { await page.screenshot({ path: `${out}-${s.shot}.png` }); n++; }
   if (s.screen) console.log((await page.evaluate(() => window.__pc.machine.screenLines().join("\n"))).trimEnd());

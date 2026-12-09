@@ -5,7 +5,9 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { buildPC } from "./pc-model.js";
 import { Beam } from "./crt.js";
 import { Machine } from "./emulator.js";
-import { MISSIONS, PART_INFO } from "./lessons.js";
+import { PART_INFO } from "./lessons.js";
+import { initTutor } from "./tutor.js";
+import { installKeyboard, installLiveInput } from "./input.js";
 import { MODIFIER_SC } from "./keyboard-layout.js";
 
 const $ = (s) => document.querySelector(s);
@@ -112,12 +114,24 @@ const state = {
   partsSeen: new Set(),
   editSeen: false,
   editClosed: false,
+  monitorOn: false, // the 5153 has its own switch; learners turn it on first
+  clicked: new Set(),
+  rebooted: false,
+  rebootReq: 0,
 };
 machine.diskA = "sistem";
 machine.diskB = null;
 
 function setStatus(t) { $("#status").textContent = t; }
 
+function updateBeam() { beam.set(state.on && state.monitorOn); }
+function setMonitor(on) {
+  state.monitorOn = on;
+  $("#btn-monitor").setAttribute("aria-pressed", on);
+  updateBeam();
+  if (state.on) setStatus(on ? "Açık · monitör açıldı" : "Açık · monitör kapalı (PC çalışmaya devam ediyor)");
+  else if (on) setStatus("Monitör açık · şimdi PC'nin kırmızı şalterine bas");
+}
 async function setPower(on) {
   if (on === state.on) return;
   state.on = on;
@@ -128,8 +142,9 @@ async function setPower(on) {
     setStatus("Açılıyor…");
     try {
       await machine.powerOn();
-      beam.set(true);
-      setStatus(state.diskA ? "Açık · A: diskinden yükleniyor" : "Açık · A: boş, disket yok");
+      updateBeam();
+      setStatus(!state.monitorOn ? "Açık · ama monitör kapalı: monitörün sağ alttaki düğmesine bas"
+        : state.diskA ? "Açık · A: diskinden yükleniyor" : "Açık · A: boş, disket yok");
       focusKeyboard();
     } catch (e) {
       state.on = false;
@@ -176,49 +191,56 @@ function pressKey(id, animateOnly = false) {
     return;
   }
   machine.sendScancodes([sc, sc | 0x80]);
+  if (sc === 0x1c) tutor.track.enter();
+  else if (sc === 0x0e) tutor.track.backspace();
+  else if (sc === 0x39) tutor.track.char(" ");
+  else if (k.def.label.length === 1 && !held.has(0x1d) && !held.has(0x38)) tutor.track.char(held.has(0x2a) || held.has(0x36) ? shiftOf(k.def.label) : k.def.label);
   if (held.size) {
     machine.sendScancodes([...held].map((s) => s | 0x80));
     held.clear();
     renderHeld();
   }
 }
+const SHIFTED = { 1: "!", 2: "@", 3: "#", 4: "$", 5: "%", 6: "^", 7: "&", 8: "*", 9: "(", 0: ")", "-": "_", "=": "+", "[": "{", "]": "}", ";": ":", "'": '"', "`": "~", "\\": "|", ",": "<", ".": ">", "/": "?" };
+const shiftOf = (c) => SHIFTED[c] || c;
 function renderHeld() {
   for (const [, k] of parts.keys) if (MODIFIER_SC.has(k.def.sc)) k.held = held.has(k.def.sc);
 }
 const codeToKey = new Map();
 for (const [id, k] of parts.keys) for (const c of k.def.codes || []) codeToKey.set(c, id);
-window.addEventListener("keydown", (e) => {
-  const id = codeToKey.get(e.code);
-  if (id) { const k = parts.keys.get(id); k.down = true; k.press = 1; }
-  if (state.on && ["Tab", "F1", "F3", "F5", "F6", "F7", "F10", "Backspace", "Space"].includes(e.code) && e.target === document.body) e.preventDefault();
-});
-window.addEventListener("keyup", (e) => {
-  const id = codeToKey.get(e.code);
-  if (id) parts.keys.get(id).down = false;
-});
+function keyVisual(code, down) {
+  const id = codeToKey.get(code);
+  if (!id) return;
+  const k = parts.keys.get(id);
+  k.down = down;
+  if (down) k.press = 1;
+}
 function focusKeyboard() {
   if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
 }
+window.addEventListener("blur", () => { for (const [, k] of parts.keys) k.down = false; });
 
-// typing bar (phones and tablets, or anyone who prefers it)
-const typeBar = $("#typebar-input");
-typeBar.addEventListener("keydown", (e) => {
-  e.stopPropagation(); // keep these keys away from the emulator's own listener
-  if (e.key === "Enter") {
-    e.preventDefault();
-    const t = typeBar.value;
-    typeBar.value = "";
-    machine.typeText(t + "\n");
+// Ctrl+Alt+Del from any source (own keyboard, 3D keys, button) marks a reboot request
+const mods = new Set();
+const rawSend = machine.sendScancodes.bind(machine);
+machine.sendScancodes = (codes) => {
+  for (const c of codes) {
+    if (c === 0x1d || c === 0x38) mods.add(c);
+    else if (c === 0x9d) mods.delete(0x1d);
+    else if (c === 0xb8) mods.delete(0x38);
+    else if (c === 0x53 && mods.has(0x1d) && mods.has(0x38)) { state.rebootReq = Date.now(); state.rebooted = false; machine.clearGrid(); }
   }
-});
-typeBar.addEventListener("keyup", (e) => e.stopPropagation());
-$("#typebar-send").addEventListener("click", () => {
-  const t = typeBar.value; typeBar.value = "";
-  machine.typeText(t + "\n");
-});
+  rawSend(codes);
+};
+
+// typing bar: on phones it is the keyboard (each letter goes in live)
+const typeBar = $("#typebar-input");
 document.querySelectorAll("[data-sc]").forEach((b) => b.addEventListener("click", () => {
+  if (!state.on) { toast("Önce bilgisayarı aç"); return; }
   const codes = b.dataset.sc.split(",").map((x) => parseInt(x, 16));
   machine.sendScancodes(codes);
+  if (b.dataset.sc === "3d,bd") tutor.track.recall();
+  if (b.dataset.sc.startsWith("1d,2e") || b.dataset.sc === "01,81") tutor.track.clear();
 }));
 
 // ---------- picking ----------
@@ -244,7 +266,10 @@ canvas.addEventListener("pointerup", (e) => {
   const d = pick(e);
   if (!d) { hideInfo(); return; }
   if (d.key) { pressKey(d.key); return; }
+  if (d.part) state.clicked.add(d.part);
+  if (d.action) state.clicked.add(d.action);
   if (d.action === "power") { setPower(!state.on); showInfo("power"); return; }
+  if (d.action === "monitorPower") { setMonitor(!state.monitorOn); showInfo("monitorPower"); return; }
   if (d.action === "diskA" || (d.action === "driveA")) { toggleDisk("A"); showInfo(d.part === "disk" ? "disk" : "driveA"); return; }
   if (d.action === "diskB" || (d.action === "driveB")) { toggleDisk("B"); showInfo(d.part === "disk" ? "disk" : "driveB"); return; }
   if (d.part) showInfo(d.part);
@@ -286,7 +311,9 @@ function setCase(open) {
 }
 
 // ---------- toolbar ----------
-$("#btn-power").addEventListener("click", () => setPower(!state.on));
+// toolbar shortcut: like a real desk where the monitor switch is left on, both come up
+$("#btn-power").addEventListener("click", () => { if (!state.on && !state.monitorOn) setMonitor(true); setPower(!state.on); });
+$("#btn-monitor").addEventListener("click", () => setMonitor(!state.monitorOn));
 $("#btn-case").addEventListener("click", () => setCase(!state.caseOpen));
 $("#btn-diskA").addEventListener("click", () => toggleDisk("A"));
 $("#btn-diskB").addEventListener("click", () => toggleDisk("B"));
@@ -308,7 +335,7 @@ $("#img-input").addEventListener("change", async (e) => {
 });
 $("#btn-save").addEventListener("click", () => {
   const blob = machine.saveDisk("A");
-  if (!blob) { setStatus("Önce bilgisayarı aç."); return; }
+  if (!blob) { toast("Önce bilgisayarı aç"); return; }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "disket-a.img";
@@ -317,70 +344,136 @@ $("#btn-save").addEventListener("click", () => {
 });
 updateDiskButtons();
 
-// ---------- lessons ----------
-const LS = "ibmpc-ders-v1";
-const done = new Set(JSON.parse(localStorage.getItem(LS) || "[]"));
-let current = MISSIONS.findIndex((m) => !done.has(m.id));
-if (current < 0) current = MISSIONS.length - 1;
-
-function renderLessons() {
-  const list = $("#mission-list");
-  list.innerHTML = "";
-  MISSIONS.forEach((m, i) => {
-    const li = document.createElement("li");
-    const b = document.createElement("button");
-    b.className = "mission-tab";
-    b.setAttribute("aria-current", i === current);
-    b.innerHTML = `<span class="mark">${done.has(m.id) ? "✓" : i + 1}</span><span>${m.title}</span>`;
-    b.addEventListener("click", () => { current = i; renderLessons(); });
-    li.append(b);
-    list.append(li);
-  });
-  const m = MISSIONS[current];
-  const d = $("#mission");
-  d.innerHTML = `
-    <h2>${current + 1}. ${m.title}${done.has(m.id) ? ' <span class="ok">tamam</span>' : ""}</h2>
-    <p class="why">${m.why}</p>
-    <ol class="steps">${m.steps.map((s) => `<li>${s}</li>`).join("")}</ol>
-    ${m.commands ? `<div class="assist"><span>Benim yerime yaz:</span>${m.commands.map((c) => `<button class="cmd" data-cmd="${c.replace(/"/g, "&quot;")}">${c.replace(/</g, "&lt;")}</button>`).join("")}</div>` : ""}
-    <p class="check">${done.has(m.id) ? "✓ Bu görev tamamlandı." : "Görev, ekrandaki sonucu görünce kendiliğinden tamamlanır."}</p>
-    <div class="nav"><button id="prev" ${current === 0 ? "disabled" : ""}>Önceki</button><button id="next" ${current === MISSIONS.length - 1 ? "disabled" : ""}>Sonraki</button></div>`;
-  d.querySelectorAll(".cmd").forEach((b) => b.addEventListener("click", () => {
-    if (!state.on) { setStatus("Önce bilgisayarı aç (kırmızı şalter)."); return; }
-    machine.typeText(b.dataset.cmd + "\n", 70);
-  }));
-  $("#prev").addEventListener("click", () => { current--; renderLessons(); });
-  $("#next").addEventListener("click", () => { current++; renderLessons(); });
-  $("#progress-bar").style.width = `${(done.size / MISSIONS.length) * 100}%`;
-  $("#progress-text").textContent = `${done.size} / ${MISSIONS.length}`;
-}
-renderLessons();
-$("#btn-reset").addEventListener("click", () => {
-  done.clear(); localStorage.removeItem(LS); current = 0; renderLessons();
+// ---------- the course ----------
+$("#typebar-enter").addEventListener("click", () => {
+  if (!state.on) { toast("Önce bilgisayarı aç"); return; }
+  machine.sendScancodes([0x1c, 0x9c]);
+  tutor.track.enter();
+  typeBar.value = "";
 });
 
 setInterval(() => {
   const lines = machine.screenLines();
   // EDIT counts once its screen was seen and then the prompt came back
-  const editOpen = lines.some((l) => /FreeDOS Edit/.test(l));
+  const editOpen = lines.some((l) => /FreeDOS Edit|File\s+Edit\s+Search/.test(l));
   if (editOpen) { state.editSeen = true; state.editClosed = false; }
-  else if (state.editSeen) state.editClosed = true;
-  let changed = false;
-  for (const m of MISSIONS) {
-    if (done.has(m.id)) continue;
-    try {
-      if (m.check({ lines, state })) { done.add(m.id); changed = true; toast(`✓ ${m.title}`); }
-    } catch { /* a check never breaks the page */ }
-  }
-  if (changed) {
-    localStorage.setItem(LS, JSON.stringify([...done]));
-    if (done.has(MISSIONS[current].id)) {
-      const next = MISSIONS.findIndex((m) => !done.has(m.id));
-      if (next >= 0) current = next;
-    }
-    renderLessons();
-  }
+  else if (state.editSeen && lines.some((l) => /^[A-Z]>/.test(l))) state.editClosed = true;
+  // a reboot is done when the BIOS shows up again after Ctrl+Alt+Del
+  if (state.rebootReq && !state.rebooted && lines.some((l) => /Booting from|SeaBIOS/i.test(l))) state.rebooted = true;
+  tutor.tick(lines);
 }, 400);
+
+// ---------- 3D pointer: shows where to click ----------
+const marker = new THREE.Group();
+{
+  const mat = new THREE.MeshBasicMaterial({ color: 0xffcf4a, transparent: true, opacity: 0.95, depthTest: false });
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(1.8, 4.6, 24), mat);
+  cone.rotation.x = Math.PI; // tip down
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2.6, 0.28, 8, 32), mat);
+  ring.rotation.x = Math.PI / 2;
+  ring.position.y = -4.2;
+  marker.add(cone, ring);
+  marker.renderOrder = 10;
+  marker.traverse((o) => { o.renderOrder = 10; });
+}
+marker.visible = false;
+scene.add(marker);
+let markerName = null;
+const box = new THREE.Box3();
+function targetObject(name) {
+  switch (name) {
+    case "power": return parts.powerRocker;
+    case "driveA": return parts.drives[0].group;
+    case "driveB": return parts.drives[1].group;
+    case "diskA": return state.diskA ? parts.drives[0].group : parts.diskA;
+    case "diskB": return state.diskB ? parts.drives[1].group : parts.diskB;
+    case "screen": case "monitor": return parts.crt;
+    case "monitorPower": return parts.monitorPower;
+    case "keyboard": return parts.keyboard;
+    case "unit": return parts.unit;
+    default: return null;
+  }
+}
+function setTarget(name, focus = false) {
+  markerName = name;
+  if (!focus || !name) return;
+  if (name === "screen" || name === "monitor") { goView("ekran"); return; }
+  if (name === "keyboard") { goView("klavye"); return; }
+  const obj = targetObject(name);
+  if (!obj) return;
+  const c = box.setFromObject(obj).getCenter(new THREE.Vector3());
+  const off = name === "power" ? new THREE.Vector3(70, 22, 30) : new THREE.Vector3(26, 34, 70);
+  camGoal = { pos: c.clone().add(off), target: c };
+}
+function updateMarker() {
+  const obj = markerName && targetObject(markerName);
+  if (!obj || useMode) { marker.visible = false; return; }
+  marker.visible = true;
+  box.setFromObject(obj);
+  const c = box.getCenter(new THREE.Vector3());
+  const bob = Math.sin(performance.now() / 260) * 1.2;
+  if (markerName === "power") {
+    // the switch is on the right side: point at it from the right
+    marker.rotation.set(0, 0, Math.PI / 2);
+    marker.position.set(box.max.x + 7 + bob, c.y, c.z);
+  } else {
+    marker.rotation.set(0, 0, 0);
+    marker.position.set(c.x, box.max.y + 7 + bob, c.z);
+  }
+}
+
+// ---------- usage mode: close to the screen, only the guide line left ----------
+let useMode = false;
+let panelWasOpen = true;
+function enterUse(on) {
+  if (on === useMode) return;
+  useMode = on;
+  document.body.classList.toggle("use", on);
+  $("#btn-use").setAttribute("aria-pressed", on);
+  $("#btn-use").textContent = on ? "Kullanımdan çık" : "Kullan";
+  const p = $("#lessons");
+  if (on) { panelWasOpen = !p.hidden; p.hidden = true; }
+  else p.hidden = !panelWasOpen;
+  $("#btn-lessons").setAttribute("aria-pressed", !p.hidden);
+  resize();
+  goView(on ? "ekran" : "genel");
+  // small screens: the 3D tube is too small to read, show the sharp picture
+  if (innerWidth < 700) setSharp(on);
+  if (on && matchMedia("(pointer: coarse)").matches) typeBar.focus();
+  else focusKeyboard();
+}
+$("#btn-use").addEventListener("click", () => enterUse(!useMode));
+canvas.addEventListener("dblclick", (e) => { if (pick(e)?.screen) enterUse(true); });
+
+// sharp screen: the emulator's own picture, pixel for pixel, on top of the scene
+function setSharp(on) {
+  document.body.classList.toggle("sharp", on);
+  $("#btn-sharp").setAttribute("aria-pressed", on);
+}
+$("#btn-sharp").addEventListener("click", () => setSharp(!document.body.classList.contains("sharp")));
+$("#v86").addEventListener("click", () => {
+  if (matchMedia("(pointer: coarse)").matches) typeBar.focus();
+  else focusKeyboard();
+});
+
+// ---------- disks survive page reloads ----------
+setInterval(() => { if (state.on) machine.persist(); }, 30000);
+document.addEventListener("visibilitychange", () => { if (document.hidden && state.on) machine.persist(); });
+addEventListener("pagehide", () => { if (state.on) machine.persist(); });
+$("#btn-wipe").addEventListener("click", async () => {
+  if (!confirm("Disketlerdeki tüm değişikliklerin silinsin mi? Bilgisayar kapanır, disketler ilk hâline döner.")) return;
+  await machine.resetDisks();
+  state.on = false;
+  beam.set(false);
+  $("#btn-power").setAttribute("aria-pressed", false);
+  $("#btn-power").textContent = "Aç";
+  setStatus("Disketler ilk hâline döndü · açmak için şaltere bas");
+});
+
+// start the course last: it points at 3D parts and reads the state above
+const tutor = initTutor({ machine, state, onTarget: setTarget, toast });
+installKeyboard({ machine, onKeyVisual: keyVisual, track: tutor.track });
+installLiveInput(typeBar, { machine, track: tutor.track });
 
 function toast(t) {
   const el = $("#toast");
@@ -395,7 +488,9 @@ let lastT = performance.now();
 const follow = (cur, goal, rate, dt) => cur + (goal - cur) * (1 - Math.exp(-rate * dt));
 const monHome = parts.monitor.position.clone();
 const coverHome = parts.cover.position.clone();
+const monPwrZ = parts.monitorPower.position.z;
 let texTimer = 0;
+let lastDraw = 0;
 
 function frame() {
   const nowT = performance.now();
@@ -455,8 +550,11 @@ function frame() {
     drv.led.material.emissive.setHex(lit ? 0xff2a10 : 0x000000);
     drv.led.material.emissiveIntensity = lit ? 2.2 : 0;
   });
-  parts.monitorLed.material.emissive.setHex(state.on ? 0x2aff55 : 0);
-  parts.monitorLed.material.emissiveIntensity = state.on ? 1.8 : 0;
+  const monLit = state.on && state.monitorOn;
+  parts.monitorLed.material.emissive.setHex(monLit ? 0x2aff55 : 0);
+  parts.monitorLed.material.emissiveIntensity = monLit ? 1.8 : 0;
+  // the monitor's push switch sits in when it is on
+  parts.monitorPower.position.z = follow(parts.monitorPower.position.z, monPwrZ - (state.monitorOn ? 0.35 : 0), 14, dt);
 
   // keys
   const now = performance.now();
@@ -490,11 +588,14 @@ function frame() {
   screenGlow.position.copy(parts.crt.getWorldPosition(new THREE.Vector3())).add(new THREE.Vector3(0, 0, 6));
   screenGlow.intensity = 900 * parts.crtMat.uniforms.uBright.value;
 
-  renderer.render(scene, camera);
+  updateMarker();
+  // the sharp screen covers the scene: draw it rarely and leave the CPU to the emulator
+  const covered = document.body.classList.contains("sharp");
+  if (!covered || nowT - lastDraw > 250) { renderer.render(scene, camera); lastDraw = nowT; }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
 goView("genel");
 
 // expose for tests
-window.__pc = { machine, state, setPower, toggleDisk, setCase, done };
+window.__pc = { machine, state, setPower, setMonitor, toggleDisk, setCase, tutor, enterUse, setSharp };

@@ -451,7 +451,8 @@ export function buildPC() {
   parts.crtMat = crtMat;
   // controls column on the right: power knob, LED, brightness/contrast
   const pwr = cyl(0.75, 0.9, M.beigeDark, 24); pwr.rotation.x = Math.PI / 2; pwr.position.set(16.2, 4.0, mfz + 0.4);
-  mon.add(tag(pwr, { part: "monitorPower" }));
+  mon.add(tag(pwr, { part: "monitorPower", action: "monitorPower" }));
+  parts.monitorPower = pwr;
   const mled = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 12), M.greenLedOff.clone());
   mled.position.set(16.2, 6.2, mfz + 0.05); mon.add(mled);
   parts.monitorLed = mled;

@@ -1,6 +1,7 @@
 // Wraps v86: power, floppies, keyboard and an 80x25 text mirror for lesson checks.
 import { V86 } from "v86";
 import wasmUrl from "v86/build/v86.wasm?url";
+import { loadDisk, saveDisk, clearDisks } from "./storage.js";
 
 const BASE = import.meta.env.BASE_URL;
 
@@ -27,11 +28,27 @@ export class Machine extends EventTarget {
     return this.images[name].slice(0);
   }
 
+  /** The learner's own copy of a floppy if one was saved, else the original image. */
+  async diskImage(drive) {
+    const saved = await loadDisk(drive);
+    if (saved) return saved;
+    return this.fetchImage(drive === "A" ? "disks/freedos-a.img" : "disks/bos-b.img");
+  }
+
+  /** Save the system disk and the blank disk as they are now (not images the user brought). */
+  async persist() {
+    if (!this.emu) return;
+    try {
+      if (this.diskA === "sistem") { const b = this.emu.get_disk_fda(); if (b) await saveDisk("A", b); }
+      if (this.diskB === "bos") { const b = this.emu.get_disk_fdb(); if (b) await saveDisk("B", b); }
+    } catch { /* a failed save never stops the machine */ }
+  }
+
   async create() {
     const [bios, vga, a] = await Promise.all([
       this.fetchImage("bios/seabios.bin"),
       this.fetchImage("bios/vgabios.bin"),
-      this.fetchImage("disks/freedos-a.img"),
+      this.diskImage("A"),
     ]);
     const opts = {
       wasm_path: wasmUrl,
@@ -45,7 +62,7 @@ export class Machine extends EventTarget {
       autostart: false,
     };
     // B: is always wired at boot so the BIOS counts two drives; it starts empty.
-    opts.fdb = { buffer: await this.fetchImage("disks/bos-b.img") };
+    opts.fdb = { buffer: await this.diskImage("B") };
     this.emu = new V86(opts);
     this.emu.add_listener("screen-put-char", ([r, c, ch]) => {
       if (r < 25 && c < 80) this.grid[r][c] = ch >= 32 && ch < 127 ? String.fromCharCode(ch) : " ";
@@ -75,8 +92,17 @@ export class Machine extends EventTarget {
     this.emit("power", true);
   }
 
+  /** Throw away the learner's saved disks and start from the original images. */
+  async resetDisks() {
+    if (this.on) { this.emu.stop(); this.on = false; this.clearGrid(); this.emit("power", false); }
+    try { this.emu?.destroy(); } catch { /* already gone */ }
+    this.emu = null;
+    await clearDisks();
+  }
+
   powerOff() {
     if (!this.on) return;
+    this.persist();
     this.emu.stop();
     this.on = false;
     this.clearGrid();
@@ -94,12 +120,13 @@ export class Machine extends EventTarget {
   async insertA(kind, buffer) {
     this.diskA = kind;
     if (!this.emu) return;
-    const buf = kind === "sistem" ? await this.fetchImage("disks/freedos-a.img") : buffer;
+    const buf = kind === "sistem" ? await this.diskImage("A") : buffer;
     await this.emu.set_fda({ buffer: buf });
     this.emit("disk", { drive: "A", kind });
   }
 
   ejectA() {
+    this.persist();
     this.diskA = null;
     this.emu?.eject_fda();
     this.emit("disk", { drive: "A", kind: null });
@@ -108,13 +135,14 @@ export class Machine extends EventTarget {
   async insertB(kind = "bos", buffer) {
     this.diskB = kind;
     if (this.emu) {
-      const buf = kind === "bos" ? await this.fetchImage("disks/bos-b.img") : buffer;
+      const buf = kind === "bos" ? await this.diskImage("B") : buffer;
       await this.emu.set_fdb({ buffer: buf });
     }
     this.emit("disk", { drive: "B", kind });
   }
 
   ejectB() {
+    this.persist();
     this.diskB = null;
     this.emu?.eject_fdb();
     this.emit("disk", { drive: "B", kind: null });
