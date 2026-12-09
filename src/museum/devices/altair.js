@@ -1,0 +1,303 @@
+// MITS Altair 8800 (1975): front panel lamps and switches driving a real Intel 8080 emulation.
+import { THREE, M, mat, box, cyl, group, paint, tag } from "../kit3d.js";
+import { mainboard, chipRow } from "../kits/retro3d.js";
+import { dip } from "../kit3d.js";
+import { I8080 } from "../kits/i8080.js";
+import { tone } from "../kits/sound.js";
+
+// Programs: the adding example from the operator's manual style, and our own lamp chaser.
+const ADD = [0x3a, 0x80, 0x00, 0x47, 0x3a, 0x81, 0x00, 0x80, 0x32, 0x82, 0x00, 0xc3, 0x00, 0x00];
+const CHASE = [0x11, 0x01, 0x00, 0x01, 0x00, 0x30, 0x1a, 0x1a, 0x1a, 0x0b, 0x78, 0xb1, 0xc2, 0x06, 0x00,
+  0xeb, 0x29, 0x7c, 0xb5, 0xc2, 0x19, 0x00, 0x21, 0x01, 0x00, 0xeb, 0xc3, 0x03, 0x00];
+
+class AltairOS {
+  constructor(ctx) {
+    this.ctx = ctx;
+    this.cpu = new I8080();
+    this.sw = 0;
+    this.running = false;
+    this.addrCnt = new Float32Array(16);
+    this.dataCnt = new Float32Array(8);
+    this.acc = 0;
+    this.lamps = { addr: new Float32Array(16), data: new Float32Array(8), run: 0, wait: 1, hlta: 0 };
+    this.cpu.onAccess = (a, v) => {
+      if (!this.running) return;
+      for (let i = 0; i < 16; i++) if (a & (1 << i)) this.addrCnt[i]++;
+      for (let i = 0; i < 8; i++) if (v & (1 << i)) this.dataCnt[i]++;
+      this.acc++;
+    };
+    this.state = { reset: 0, examined: new Set(), examNext: 0, deposits: 0, ran: 0, stops: 0, steps: 0, chase: false, mem: this.cpu.mem, sw: 0 };
+  }
+  boot() {
+    const m = this.cpu.mem;
+    for (let i = 0; i < 65536; i++) m[i] = (Math.random() * 256) | 0;
+    this.cpu.reset();
+    this.cpu.pc = (Math.random() * 65536) | 0;
+    this.running = false;
+    this.show();
+    this.ctx.setStatus("Açık · ışıklar rastgele: RESET'e bas");
+  }
+  off() { this.running = false; this.lamps.addr.fill(0); this.lamps.data.fill(0); this.lamps.run = this.lamps.wait = this.lamps.hlta = 0; }
+  show() {
+    const a = this.cpu.pc, d = this.cpu.mem[a];
+    for (let i = 0; i < 16; i++) this.lamps.addr[i] = (a >> i) & 1;
+    for (let i = 0; i < 8; i++) this.lamps.data[i] = (d >> i) & 1;
+    this.lamps.run = this.running ? 1 : 0;
+    this.lamps.wait = this.running ? 0 : 1;
+    this.lamps.hlta = this.cpu.halted ? 1 : 0;
+  }
+  action(id) {
+    if (!this.ctx.on) { if (id.startsWith("sw:")) this.flip(id); return; }
+    const c = this.cpu, s = this.state;
+    if (id.startsWith("sw:")) return this.flip(id);
+    tone(180, 0.02, { vol: 0.03 });
+    if (this.running && id !== "stop" && id !== "reset" && id !== "clr") return;
+    switch (id) {
+      case "stop": if (this.running) { this.running = false; s.stops++; } break;
+      case "run": if (!this.running) { this.running = true; c.halted = false; s.ran++; this.ctx.setStatus("Açık · çalışıyor"); } break;
+      case "step": c.halted = false; c.step(); s.steps++; break;
+      case "exam": c.pc = this.sw; s.examined.add(this.sw); break;
+      case "examnext": c.pc = (c.pc + 1) & 0xffff; s.examNext++; s.examined.add(c.pc); break;
+      case "dep": c.mem[c.pc] = this.sw & 255; s.deposits++; break;
+      case "depnext": c.pc = (c.pc + 1) & 0xffff; c.mem[c.pc] = this.sw & 255; s.deposits++; break;
+      case "reset": c.pc = 0; c.halted = false; s.reset++; this.running = false; this.ctx.setStatus("Açık · durdu"); break;
+      case "clr": break;
+    }
+    if (!this.running) { this.show(); if (id !== "run") this.ctx.setStatus("Açık · durdu"); }
+  }
+  flip(id) {
+    const i = Number(id.slice(3));
+    this.sw ^= 1 << i;
+    this.state.sw = this.sw;
+    tone(240, 0.015, { vol: 0.02 });
+  }
+  setSwitches(v) { this.sw = v & 0xffff; this.state.sw = this.sw; }
+  load(prog, at = 0) { prog.forEach((b, i) => (this.cpu.mem[at + i] = b)); }
+  tick(dt) {
+    const c = this.cpu;
+    c.inValue = this.sw >> 8; // sense switches A15-A8
+    if (!this.running) { this.show(); return; }
+    this.addrCnt.fill(0); this.dataCnt.fill(0); this.acc = 0;
+    let budget = Math.min(2e6 * dt, 80000);
+    while (budget > 0 && !c.halted) budget -= c.step();
+    if (c.halted) { this.running = false; this.show(); this.lamps.hlta = 1; return; }
+    const k = Math.max(1, this.acc);
+    for (let i = 0; i < 16; i++) this.lamps.addr[i] = this.lamps.addr[i] * 0.5 + (this.addrCnt[i] / k) * 0.5;
+    for (let i = 0; i < 8; i++) this.lamps.data[i] = this.lamps.data[i] * 0.5 + (this.dataCnt[i] / k) * 0.5;
+    this.lamps.run = 1; this.lamps.wait = 0;
+  }
+}
+
+// ---------- 3D ----------
+const PW = 42, PH = 14; // panel size in cm
+const ax = (i) => 17.5 - i * 2.2 - Math.floor(i / 3) * 0.25; // x for bit i (A15 at left)
+
+function panelTexture() {
+  return paint(2048, 683, (g, w, h) => {
+    const sx = w / PW, sy = h / PH;
+    const X = (x) => (x + PW / 2) * sx, Y = (y) => (PH / 2 - y) * sy;
+    g.fillStyle = "#1b1e26"; g.fillRect(0, 0, w, h);
+    g.fillStyle = "#2c56a8"; g.fillRect(0, 0, w, Y(5.2));
+    g.fillStyle = "#e9eef8"; g.font = `italic 800 ${1.5 * sy}px Arial`; g.textBaseline = "middle";
+    g.fillText("ALTAIR 8800", X(-20), Y(6.05));
+    g.font = `600 ${0.6 * sy}px Arial`;
+    g.fillText("COMPUTER", X(-5.6), Y(6.0));
+    g.textAlign = "center";
+    g.font = `600 ${0.42 * sy}px Arial`;
+    const st = ["INTE", "PROT", "MEMR", "INP", "M1", "OUT", "HLTA", "STACK", "WO", "INT"];
+    st.forEach((t, i) => g.fillText(t, X(-19 + i * 1.6), Y(4.95)));
+    g.fillText("WAIT", X(-20), Y(1.2)); g.fillText("HLDA", X(-18.6), Y(1.2));
+    for (let i = 0; i < 8; i++) g.fillText(`D${i}`, X(ax(i)), Y(4.95));
+    for (let i = 0; i < 16; i++) g.fillText(`A${i}`, X(ax(i)), Y(1.2));
+    // octal grouping lines under the switch row
+    g.strokeStyle = "#e9eef8"; g.lineWidth = 3;
+    for (let i = 0; i < 16; i += 3) { g.beginPath(); g.moveTo(X(ax(Math.min(15, i + 2)) - 0.9), Y(-2.95)); g.lineTo(X(ax(i) + 0.9), Y(-2.95)); g.stroke(); }
+    g.fillText("SENSE SW.", X(ax(11.5)), Y(-3.4)); g.fillText("DATA", X(ax(3.5)), Y(-3.4));
+    const ctl = [["STOP", "RUN"], ["SINGLE", "STEP"], ["EXAMINE", "EX. NEXT"], ["DEPOSIT", "DEP. NEXT"], ["RESET", "CLR"], ["PROTECT", "UNPROT."], ["AUX", "AUX"]];
+    ctl.forEach(([u, d], i) => { const x = -9 + i * 3.6; g.fillText(u, X(x), Y(-4.35)); g.fillText(d, X(x), Y(-6.85)); });
+    g.fillText("OFF", X(-18.5), Y(-4.35)); g.fillText("ON", X(-18.5), Y(-6.85));
+  });
+}
+
+function lamp(x, y, parent) {
+  const m = new THREE.MeshStandardMaterial({ color: 0x3a0a08, roughness: 0.3, emissive: 0xff2a10, emissiveIntensity: 0 });
+  const l = cyl(0.26, 0.5, m, 14, x, y, 0.25);
+  l.rotation.x = Math.PI / 2;
+  parent.add(l);
+  return m;
+}
+
+function toggle(x, y, parent, act, momentary = false) {
+  const g = group();
+  g.add(cyl(0.45, 0.4, M.steel, 16, 0, 0, 0.2));
+  g.children[0].rotation.x = Math.PI / 2;
+  const lever = group(cyl(0.14, 1.6, mat(0xd8dde2, 0.25, 0.85), 10, 0, 0.8, 0));
+  lever.position.z = 0.4;
+  g.add(lever);
+  g.position.set(x, y, 0);
+  parent.add(g);
+  if (momentary) {
+    const up = box(1.4, 1.5, 1.6, new THREE.MeshBasicMaterial({ visible: false }), 0, 0.9, 0.8, 0);
+    const dn = box(1.4, 1.5, 1.6, new THREE.MeshBasicMaterial({ visible: false }), 0, -0.9, 0.8, 0);
+    up.userData.act = act[0]; dn.userData.act = act[1];
+    g.add(up, dn);
+  } else tag(g, { act });
+  lever.rotation.x = momentary ? -0.0 : 0.5;
+  return lever;
+}
+
+function build() {
+  const root = new THREE.Group();
+  const parts = {};
+  const cover = mat(0x4a6890, 0.45, 0.35);
+  const al = group();
+  al.position.set(0, 0, 4);
+  // bottom chassis
+  al.add(box(43, 1, 45, mat(0x6d7378, 0.45, 0.5), 0, 0.5, 0, 0.3));
+  al.add(box(43, 16.5, 0.6, mat(0x6d7378, 0.45, 0.5), 0, 9, -22.2, 0.2));
+  for (const f of [-1, 1]) for (const z of [-1, 1]) al.add(box(2, 1, 2, M.rubber, f * 18, -0.4, z * 18, 0.3));
+  // front panel
+  const panel = group();
+  panel.add(box(PW + 1, PH + 3, 0.6, mat(0x15171c, 0.5), 0, 0, -0.3, 0.2));
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(PW, PH), new THREE.MeshStandardMaterial({ map: panelTexture(), roughness: 0.55 }));
+  face.position.z = 0.01;
+  panel.add(face);
+  panel.position.set(0, 9.5, 22.5);
+  al.add(panel);
+  // lamps
+  const L = { addr: [], data: [], st: [] };
+  for (let i = 0; i < 16; i++) L.addr[i] = lamp(ax(i), 2.0, panel);
+  for (let i = 0; i < 8; i++) L.data[i] = lamp(ax(i), 4.2, panel);
+  for (let i = 0; i < 10; i++) L.st[i] = lamp(-19 + i * 1.6, 4.2, panel);
+  L.wait = lamp(-20, 2.0, panel); L.hlda = lamp(-18.6, 2.0, panel);
+  // switches
+  const levers = [];
+  for (let i = 0; i < 16; i++) levers[i] = toggle(ax(i), -1.5, panel, `sw:${i}`);
+  const CTL = [["stop", "run"], ["step", "step"], ["exam", "examnext"], ["dep", "depnext"], ["reset", "clr"], ["prot", "unprot"], ["aux", "aux"]];
+  const ctlLevers = CTL.map((a, i) => toggle(-9 + i * 3.6, -5.6, panel, a, true));
+  const power = toggle(-18.5, -5.6, panel, "power");
+  tag(power.parent, { action: "power" });
+  // the lid (cover) lifts at the back
+  const lid = group();
+  const lidBox = box(43.4, 0.6, 44, cover, 0, 0, 0, 0.3);
+  lid.add(lidBox, box(0.6, 16, 44, cover, 21.7, -8, 0, 0.2), box(0.6, 16, 44, cover, -21.7, -8, 0, 0.2));
+  lid.position.set(0, 0, 22);
+  tag(lidBox, { action: "lid" });
+  const lidPivot = group(lid);
+  lidPivot.position.set(0, 17.2, -22);
+  al.add(lidPivot);
+  // inside: backplane with S-100 cards, power supply
+  const inner = group();
+  inner.add(box(34, 0.3, 12, M.pcb, 0, 1.3, -4, 0.05)); // backplane
+  const card = (name, label, x) => {
+    const c = group(box(0.25, 13, 25, mat(0x2a6b46, 0.55), 0, 6.5, 0, 0.05));
+    const chip = dip(40, label); chip.rotation.z = Math.PI / 2; chip.position.set(0.3, 7, 2); c.add(chip);
+    c.add(box(0.3, 0.6, 22, M.gold, 0, 0.3, 0, 0.02));
+    c.position.set(x, 1.5, -4);
+    tag(c, { part: name }); parts[name] = c; inner.add(c);
+  };
+  card("cpu", "8080", -6);
+  card("ram", "1K RAM", -3);
+  card("fp", "PANEL", 0);
+  const psu = group(box(8, 9, 8, mat(0x555a60, 0.5, 0.6), 0, 4.5, 0, 0.3), cyl(2.2, 7, mat(0x2a4a8a, 0.4), 20, 0, 4.5, 6));
+  psu.children[1].rotation.x = Math.PI / 2;
+  psu.position.set(14, 1, -8);
+  tag(psu, { part: "psu" }); parts.psu = psu;
+  inner.add(psu);
+  const slots = group(...Array.from({ length: 18 }, (_, i) => box(0.5, 1, 12, mat(0x222222, 0.6), -15 + i * 1.6, 1.9, -4, 0.05)));
+  tag(slots, { part: "bus" }); parts.bus = slots;
+  inner.add(slots);
+  al.add(inner);
+  root.add(al);
+
+  const swRest = (on) => (on ? -0.5 : 0.5);
+  return {
+    root, parts, power: power.parent,
+    lid: (p) => { lidPivot.rotation.x = -p * 1.4; },
+    tick: (dt, now, P) => {
+      const os = dev._os;
+      if (!os) return;
+      for (let i = 0; i < 16; i++) levers[i].rotation.x += (swRest((os.sw >> i) & 1) - levers[i].rotation.x) * 0.4;
+      power.rotation.x += ((P.on ? 0.5 : -0.5) - power.rotation.x) * 0.4;
+      const on = P.on && P.booted;
+      const set = (m, v) => { m.emissiveIntensity = on ? v * 2.4 : 0; };
+      if (on) os.tick(dt);
+      for (let i = 0; i < 16; i++) set(L.addr[i], os.lamps.addr[i]);
+      for (let i = 0; i < 8; i++) set(L.data[i], os.lamps.data[i]);
+      set(L.wait, os.lamps.wait);
+      set(L.hlda, 0);
+      [0, 0, os.lamps.run, 0, os.lamps.run, 0, os.lamps.hlta, 0, os.lamps.run, 0].forEach((v, i) => set(L.st[i], v));
+      ctlLevers.forEach((l) => (l.rotation.x *= 0.7));
+    },
+    pressCtl: (i, dir) => { ctlLevers[i].rotation.x = dir * 0.6; },
+  };
+}
+
+const CTL_INDEX = { stop: [0, 1], run: [0, -1], step: [1, 1], exam: [2, 1], examnext: [2, -1], dep: [3, 1], depnext: [3, -1], reset: [4, 1], clr: [4, -1] };
+
+const dev = {
+  noScreen: true,
+  build: () => { const b = build(); dev._b = b; return b; },
+  createOS: (ctx) => {
+    const os = new AltairOS(ctx);
+    const orig = os.action.bind(os);
+    os.action = (id) => { const c = CTL_INDEX[id]; if (c) dev._b?.pressCtl(c[0], c[1]); orig(id); };
+    dev._os = os;
+    return os;
+  },
+  runsOpen: false,
+  simNote: "Gerçek emülasyon: içeride gerçek bir Intel 8080 işlemcisi taklit edilir. Işıklar, gerçek paneldeki gibi işlemcinin bellek yoluna bağlıdır.",
+  views: {
+    genel: { pos: [36, 46, 92], target: [0, 9, 10] },
+    panel: { pos: [0, 12, 52], target: [0, 9.5, 20] },
+    ic: { pos: [0, 52, 32], target: [0, 4, 0] },
+  },
+  tourDir: [0.25, 1, 0.5],
+  spotBase: [-44, 34],
+  tour: [
+    { part: "cpu", name: "İşlemci kartı: Intel 8080", t: "2 MHz. Saniyede yaklaşık yarım milyon komut. Kart, arkadaki ortak yola (S-100) takılır.", like: "Aşçı.", out: "İşlemci kartı yok: ışıklar yanar ama hiçbir şey çalışmaz.", effect: "dead" },
+    { part: "ram", name: "Bellek kartı (1 KB)", t: "Altair yalnızca 256 bayt bellekle satılırdı. Bu kart 1 KB ekler.", like: "Çalışma masası.", out: "Bellek kartı yok: programını yazacak yer yok.", effect: "dead" },
+    { part: "fp", name: "Ön panel kartı", t: "Anahtarları ve ışıkları işlemcinin yoluna bağlar. Klavye ve ekran yerine bu var.", like: "Pilot kokpiti.", out: "Panel kartı yok: anahtarlar hiçbir şey yapmaz.", effect: "dead" },
+    { part: "bus", name: "S-100 yolu (18 yuva)", t: "Tüm kartların aynı 100 hatta bağlandığı ortak yol. Sonradan yüzlerce firma bu yola kart üretti: ilk 'standart'.", like: "Ortak koridor." },
+    { part: "psu", name: "Güç kaynağı", t: "Büyük trafo ve kondansatörler. Elektriği kartların kullandığı 8 ve 16 volta çevirir.", like: "Evin elektrik panosu.", out: "Güç kaynağı yok: hiçbir şey çalışmaz.", effect: "dead" },
+  ],
+  firstSteps: [
+    { t: "Açma anahtarı panelin <b>sol altında</b> (OFF/ON). Ona ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },
+    { t: "Işıklar rastgele: bellek açılışta karışık değerlerle doludur. <b>RESET</b> anahtarına bas (sağdan üçüncü, yukarı).", target: "act:reset", check: (S) => S.reset >= 1,
+      why: "RESET işlemcinin adres sayacını 0 yapar. Adres ışıkları (A15-A0) hepsi söner." },
+  ],
+  lessons: [
+    { title: "Belleğe bak: EXAMINE", steps: [
+      { t: "Alttaki 16 anahtar bir <b>adres</b> yazar: aşağı = 0, yukarı = 1. Hepsi aşağıyken <b>EXAMINE</b>'e bas.", target: "act:exam", check: (S) => S.examined.has(0),
+        why: "Veri ışıkları (D7-D0) o adresteki baytı ikili sayı olarak gösterir. Yanan ışık 1, sönük ışık 0." },
+      { t: "<b>EXAMINE NEXT</b> ile bir sonraki adrese geç. İki kez bas.", target: "act:examnext", check: (S) => S.examNext >= 2 },
+      { t: "Sağdaki ilk anahtarı (<b>A0</b>) yukarı kaldır, adres 1 olur. Sonra <b>EXAMINE</b>.", target: "act:sw:0", check: (S) => S.examined.has(1) && (S.sw & 1) === 1 },
+      { t: "A0'ı geri indir.", target: "act:sw:0", check: (S) => (S.sw & 1) === 0 },
+    ] },
+    { title: "Bayt yaz: DEPOSIT", steps: [
+      { t: "<b>RESET</b>'e bas: adres 0'a dön.", target: "act:reset", check: (S) => S.reset >= 2 },
+      { t: "İlk komut <b>3A</b> (LDA: bellekten oku). İkilik: 00111010. A5, A4, A3 ve A1'i yukarı kaldır, sonra <b>DEPOSIT</b>.",
+        target: "act:dep", check: (S) => S.mem[0] === 0x3a, doIt: (os) => { os.action("reset"); os.setSwitches(0x3a); os.action("dep"); },
+        why: "Her komut bir sayıdır. 8080'de 3A 'şu adresteki baytı A yazmacına al' demek." },
+      { t: "Programın kalanını tek tek girmek çok uzun. <b>⚡ Benim yerime yap</b> ile 13 baytı yaz. (İstersen DEPOSIT NEXT ile sen gir.)",
+        check: (S) => [0x3a, 0x80, 0x00, 0x47, 0x3a, 0x81, 0x00, 0x80, 0x32, 0x82, 0x00].every((b, i) => S.mem[i] === b),
+        doIt: (os) => { os.load(ADD); os.action("reset"); }, why: "Program: 80. adresteki sayıyı al, 81. adresteki ile topla, sonucu 82. adrese yaz, başa dön." },
+      { t: "Toplanacak sayılar: adres 80'e <b>5</b>, 81'e <b>7</b> yaz.", check: (S) => S.mem[0x80] === 5 && S.mem[0x81] === 7,
+        doIt: (os) => { os.setSwitches(0x80); os.action("exam"); os.setSwitches(5); os.action("dep"); os.setSwitches(7); os.action("depnext"); os.setSwitches(0); os.action("reset"); } },
+    ] },
+    { title: "Çalıştır ve sonucu oku", steps: [
+      { t: "<b>RESET</b>, sonra <b>RUN</b> (STOP/RUN anahtarını aşağı).", target: "act:run", check: (S) => S.ran >= 1 },
+      { t: "Işıklar titreşiyor: işlemci saniyede yüz binlerce kez çalışıyor. <b>STOP</b>'a bas.", target: "act:stop", check: (S) => S.stops >= 1 },
+      { t: "Sonucu oku: adres <b>82</b>'yi (10000010) gir ve <b>EXAMINE</b>. Veri ışıkları 00001100 = <b>12</b> göstermeli.",
+        target: "act:exam", check: (S) => S.examined.has(0x82) && S.mem[0x82] === 12, doIt: (os) => { os.setSwitches(0x82); os.action("exam"); },
+        why: "5 + 7 = 12. İkilik 1100: 8 + 4. Ekran yok, sonucu ışıklardan okursun." },
+    ] },
+    { title: "Işık yürüten program", steps: [
+      { t: "<b>⚡ Benim yerime yap</b>: ışık yürüten programı belleğe yükle.", check: (S) => S.mem[0] === 0x11 && S.mem[0x1c] === 0x00 && S.mem[0x1a] === 0xc3, doIt: (os) => { os.load(CHASE); os.action("reset"); } },
+      { t: "<b>RUN</b>'a bas ve adres ışıklarını izle: bir ışık soldan sağa kayar.", target: "act:run", check: (S) => S.ran >= 2, why: "Program aynı adresi çok sık okur; o adresin ışığı parlak yanar. Adresi her seferinde iki katına çıkarır, ışık kayar." },
+      { t: "<b>STOP</b>.", target: "act:stop", check: (S) => S.stops >= 2 },
+      { t: "<b>RESET</b>, sonra <b>SINGLE STEP</b>'e 5 kez bas: her basışta tek komut çalışır, adres ışıkları ilerler.", target: "act:step", check: (S) => S.steps >= 5 },
+    ] },
+  ],
+};
+export default dev;

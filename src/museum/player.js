@@ -177,10 +177,10 @@ function run(dev) {
       P.booted = !d;
       if (d) { setStatus("Açık ama çalışmıyor: bir parça eksik"); toast(d.out, 5000); }
       else {
+        setStatus("Açık");
         os.boot?.();
         const m = tourStops.find((s) => s.out && partOut(s.part));
         if (m) { toast(m.out, 5000); setStatus("Açık · ama bir parça eksik"); }
-        else setStatus("Açık");
       }
     } else {
       P.booted = false;
@@ -482,6 +482,7 @@ function run(dev) {
       ${s.why ? `<details class="g-why"><summary>Neden?</summary><p>${s.why}</p></details>` : ""}
       <div class="tools-row">
         ${s.type ? `<button data-type>⌨ Benim yerime yaz</button>` : ""}
+        ${s.doIt ? `<button data-do>⚡ Benim yerime yap</button>` : ""}
         ${s.ack || !s.check ? `<button class="big primary-next" data-ack>${s.ack || "Tamam"}</button>` : ""}
         ${s.target ? `<button data-show>Nerede?</button>` : ""}
       </div>`;
@@ -494,6 +495,7 @@ function run(dev) {
     el.querySelector("[data-ack]")?.addEventListener("click", () => { acked = true; tick(); });
     el.querySelector("[data-show]")?.addEventListener("click", () => showTarget(true));
     el.querySelector("[data-type]")?.addEventListener("click", () => typeText(cur().type));
+    el.querySelector("[data-do]")?.addEventListener("click", () => { if (!P.on || !P.booted) toast("Önce cihazı aç."); else cur().doIt(os); });
     el.querySelectorAll(".g-hide").forEach((b) => b.addEventListener("click", () => { el.hidden = true; showGuideBtn(true); }));
   }
   function showGuideBtn(on) { $("#btn-lessons").setAttribute("aria-pressed", !on); }

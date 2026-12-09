@@ -1,5 +1,6 @@
 // Device modules, loaded only when their page opens.
 export const LOADERS = {
+  altair: () => import("./altair.js"),
   spectrum: () => import("./spectrum.js"),
   c64: () => import("./c64.js"),
   apple2: () => import("./apple2.js"),
