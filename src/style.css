@@ -63,3 +63,38 @@ button.primary { background: var(--accent); color: #0b0d10; border-color: var(--
 .g-ok { border-left-color: #3ddc84; }
 .g-wrong { border-left-color: #ff6b6b; }
 .g-info { border-left-color: #6aa9ff; }
+/* BIOS overlay: generic UEFI look over the 3D scene */
+.bios { position: absolute; inset: 0; z-index: 5; background: #05080c; color: #d7e3ee; font: 13px/1.45 ui-monospace, Consolas, monospace; display: flex; flex-direction: column; overflow: auto; outline: none; }
+.bios button { font: inherit; }
+.bios-x { position: absolute; top: 6px; right: 8px; z-index: 2; background: none; border: 1px solid #334; color: #d7e3ee; border-radius: 4px; width: 28px; height: 28px; cursor: pointer; }
+.bios .leds { display: flex; gap: 6px; padding: 10px 44px 0 14px; }
+.bios .led { border: 1px solid #334; border-radius: 3px; padding: 1px 6px; color: #667; font-size: 11px; }
+.bios .led.on { background: #f2a33a; color: #111; border-color: #f2a33a; box-shadow: 0 0 8px #f2a33a; }
+.bios .post { padding: 12px 16px; }
+.bios .post .mark { font-size: 22px; font-weight: 700; letter-spacing: 4px; color: #6fb6ff; margin-bottom: 8px; }
+.bios .post pre { margin: 0 0 10px; white-space: pre-wrap; min-height: 6em; }
+.bios .hint { color: #8a98a8; font-size: 12px; }
+.bios .fail, .bios .okbox { border: 1px solid #a33; border-radius: 6px; padding: 10px 12px; margin-top: 8px; background: #1a0b0b; }
+.bios .okbox { border-color: #2c7a4b; background: #0b1a12; }
+.bios .fail h3, .bios .okbox h3 { margin: 0 0 6px; font-size: 15px; }
+.bios .bh { display: flex; flex-wrap: wrap; gap: 14px; padding: 10px 44px 8px 14px; background: #0c1520; border-bottom: 1px solid #1f3348; }
+.bios .bh b { color: #6fb6ff; }
+.bios .btabs { display: flex; flex-wrap: wrap; gap: 2px; padding: 6px 10px 0; border-bottom: 1px solid #1f3348; }
+.bios .btabs button { background: none; border: 0; border-bottom: 2px solid transparent; color: #9fb2c4; padding: 6px 10px; cursor: pointer; }
+.bios .btabs button.on { color: #fff; border-bottom-color: #6fb6ff; }
+.bios .bbody { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, 34%); min-height: 0; }
+.bios .brows { padding: 8px; display: flex; flex-direction: column; gap: 2px; }
+.bios .brow { display: flex; justify-content: space-between; gap: 12px; text-align: left; background: none; border: 1px solid transparent; color: inherit; padding: 6px 8px; border-radius: 4px; cursor: pointer; }
+.bios .brow.sel { background: #12304d; border-color: #2d5f8f; }
+.bios .brow.lock { color: #7c8794; }
+.bios .bv { color: #ffd479; white-space: nowrap; }
+.bios .bhelp { border-left: 1px solid #1f3348; padding: 10px 12px; background: #08101a; }
+.bios .bhelp h4 { margin: 0 0 6px; color: #6fb6ff; }
+.bios .bhelp .warn { color: #ffb36b; }
+.bios .bf { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-top: 1px solid #1f3348; background: #0c1520; }
+.bios .bf button, .bios .post button, .bios .bdlg button { background: #142233; color: #d7e3ee; border: 1px solid #2d4a68; border-radius: 4px; padding: 5px 10px; cursor: pointer; }
+.bios button.primary { background: #1f5f99; border-color: #3d86c8; }
+.bios .bdlg { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); width: min(420px, 90%); background: #0c1520; border: 1px solid #3d86c8; border-radius: 6px; padding: 14px; box-shadow: 0 8px 40px #000a; }
+.bios .bdlg h3 { margin: 0 0 8px; font-size: 14px; }
+.bios .bdlg ul { margin: 0 0 10px; padding-left: 18px; }
+@media (max-width: 700px) { .bios { position: fixed; z-index: 50; } .bios .bbody { grid-template-columns: 1fr; } .bios .bhelp { border-left: 0; border-top: 1px solid #1f3348; } }

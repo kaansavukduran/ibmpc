@@ -6,6 +6,8 @@ import { CHIPSETS, CPUS, GPUS, sockets, cpusForSocket, chipsetsForSocket, cpuGen
 import { boardLayout } from "./scene/parts/board-layout";
 import { check, dualChannelSlots, peakPowerW, type BoardSpec, type Build } from "./engine/compat";
 import { Guide, partName, type ClickResult, type GuideMode, type Install } from "./assembly/guide";
+import { BiosView } from "./bios/view";
+import { DEFAULTS as BIOS_DEFAULTS, type BiosSettings } from "./bios/model";
 import { CASES, COOLERS, PSU_WATTS, psuPreset, type CaseKind, type CoolerKind, type PsuStd } from "./data/classes";
 
 const SPEEDS: Record<MemType, number[]> = { DDR2: [800], DDR3: [1600], DDR4: [2666, 3200, 3600], DDR5: [4800, 5600, 6000, 6400] };
@@ -54,6 +56,7 @@ function render() {
       <div id="scene" role="img" aria-label="${t("scene.label")}"><div class="msg">${t("scene.loading")}</div></div>
       <aside>
         <section id="guide" class="guide" aria-live="polite"></section>
+        <section class="guide"><h2>BIOS</h2><button id="bios-open" type="button" class="primary">${t("bios.open")}</button><p class="note">${t("bios.note")}</p></section>
         <label>${t("pick.socket")}<select id="socket">${options(sockets().sort(), state.socket)}</select></label>
         <label>${t("pick.cpu")}<select id="cpu"></select></label>
         <label>${t("pick.chipset")}<select id="chipset"></select></label>
@@ -92,7 +95,10 @@ function render() {
       fn((e.target as HTMLSelectElement).value);
       update();
     });
+  app.querySelector("#bios-open")!.addEventListener("click", openBios);
   app.querySelector("#lang")!.addEventListener("click", () => {
+    bios?.close();
+    bios = null;
     setLang(getLang() === "tr" ? "en" : "tr");
     stage?.dispose();
     stage = null;
@@ -325,6 +331,19 @@ function onPick(part: string) {
   renderGuide();
 }
 
+// ---------------------------------------------------------------- BIOS
+const biosSettings: BiosSettings = { ...BIOS_DEFAULTS };
+// Flashback state belongs to the board: a new chipset means a board that was not updated.
+const biosFlash = { updated: false, chipset: "" };
+let bios: BiosView | null = null;
+function openBios() {
+  bios?.close();
+  const host = app.querySelector<HTMLElement>("#scene")!;
+  bios = new BiosView(host, build, biosSettings, biosFlash, () => {
+    if (bios?.closed) bios = null;
+  });
+}
+
 type StageMod = typeof import("./scene/stage");
 let stage: ReturnType<StageMod["createStage"]> | null = null;
 let buildBoard: typeof import("./scene/parts/motherboard").buildMotherboard | null = null;
@@ -352,6 +371,7 @@ async function mountScene() {
 let shown = "";
 function update() {
   panels();
+  if (biosFlash.chipset !== state.chipsetId) Object.assign(biosFlash, { updated: false, chipset: state.chipsetId });
   const key = `${state.form}|${state.mem}${guideKey()}`;
   if (stage && buildBoard && key !== shown) {
     if (guide && shown) {
