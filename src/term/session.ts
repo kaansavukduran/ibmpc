@@ -60,7 +60,7 @@ export class TermSession implements Host {
     private ev: SessionEvents = {},
     fs?: VFS,
   ) {
-    this.spec = { ...spec, ps: profile.ps ?? spec.ps };
+    this.spec = { ...spec, ps: profile.ps ?? spec.ps, unix: profile.unix };
     this.term = new Terminal({
       fontFamily: profile.fontFamily,
       fontSize: profile.fontSize,
@@ -245,7 +245,8 @@ export class TermSession implements Host {
         break;
       case 'gnome':
       case 'ptyxis':
-        t = `${sh.opt.user}@${sh.opt.host}: ${dir}`;
+        // dash does not set the window title
+        t = sh instanceof Shell && sh.posix && !sh.nest.length ? 'Terminal' : `${sh.opt.user}@${sh.opt.host}: ${dir}`;
         break;
       case 'mac':
         t = `${sh.opt.user} — ${this.mode === 'pager' ? 'less' : this.mode === 'editor' ? (this.spec.os === 'macos' ? 'pico' : 'nano') : '-zsh'} — ${c}×${r}`;

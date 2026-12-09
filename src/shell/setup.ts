@@ -24,8 +24,8 @@ export interface SystemSpec {
   user: string;
   /** Windows shell: '7' (PowerShell 7), '5' (Windows PowerShell 5.1) or 'cmd' */
   ps?: WinShell;
-  /** Linux shell other than bash: 'sh' (dash) */
-  unix?: 'sh';
+  /** Linux shell other than bash: 'sh' (dash) or 'fish' */
+  unix?: 'sh' | 'fish';
 }
 
 export function hostName(os: OsId) {

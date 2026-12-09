@@ -11,9 +11,14 @@ import { onboarding } from './onboarding';
 import { h } from './dom';
 
 /** first module for each level (0 = beginner) */
-const levelStart = (track: Track, level: number) => (track === 'windows' ? ['w0', 'w4', 'w6'] : track === 'cmd' ? ['c0', 'c3', 'c6'] : ['m0', 'm4', 'm7'])[level];
+const levelStart = (track: Track, level: number) => (track === 'windows' ? ['w0', 'w4', 'w6'] : track === 'cmd' ? ['c0', 'c3', 'c6'] : track === 'sh' ? ['s0', 's2', 's4'] : track === 'fish' ? ['f0', 'f2', 'f4'] : ['m0', 'm4', 'm7'])[level];
 /** the lesson path for an OS and its profile: cmd.exe has its own lessons */
-const trackOf = (os: OsId, profile?: string): Track => (os === 'windows' && profile && profileById(profile).ps === 'cmd' ? 'cmd' : os);
+const trackOf = (os: OsId, profile?: string): Track => {
+  const p = profile ? profileById(profile) : null;
+  if (os === 'windows' && p?.ps === 'cmd') return 'cmd';
+  if (os === 'linux' && p?.unix) return p.unix;
+  return os;
+};
 
 const HINTS: Record<string, Key> = {
   'paste-linux': 'hintPasteLinux',
@@ -138,12 +143,12 @@ export class App {
         return;
       }
       // PowerShell 7 and Windows PowerShell 5.1 are different programs: start the new one
-      const restart = p.os === 'windows' && p.ps !== this.session.spec.ps;
+      const restart = (p.os === 'windows' && p.ps !== this.session.spec.ps) || p.unix !== this.session.spec.unix;
       if (restart) this.flushSandbox();
       this.s.profile = p.id;
       this.persist();
       this.renderChrome();
-      this.session.spec = { ...this.session.spec, ps: p.ps };
+      this.session.spec = { ...this.session.spec, ps: p.ps, unix: p.unix };
       this.session.setProfile(p);
       this.renderKeys();
       if (restart) {
@@ -155,11 +160,20 @@ export class App {
       'select',
       { class: 'sel', 'aria-label': t('path') },
       h('option', { value: 'linux' }, t('pathLinux')),
+      h('option', { value: 'sh' }, t('pathSh')),
+      PROFILES.some((p) => p.id === 'gnome-fish' && p.status === 'ready') ? h('option', { value: 'fish' }, t('pathFish')) : null,
       h('option', { value: 'macos' }, t('pathMac')),
       h('option', { value: 'windows' }, t('pathWin')),
+      h('option', { value: 'cmd' }, t('pathCmd')),
     ) as HTMLSelectElement;
-    pathSel.value = this.os;
-    pathSel.onchange = () => this.switchOs(pathSel.value as OsId);
+    pathSel.value = this.track;
+    pathSel.onchange = () => {
+      // a learning path is an OS plus, for some, the window that runs another shell
+      const v = pathSel.value as Track;
+      const map: Record<Track, [OsId, string | undefined]> = { linux: ['linux', undefined], sh: ['linux', 'gnome-sh'], fish: ['linux', 'gnome-fish'], macos: ['macos', undefined], windows: ['windows', undefined], cmd: ['windows', 'wt-cmd'] };
+      const [os, prof] = map[v];
+      this.switchOs(os, prof);
+    };
 
     const tab = (mode: Settings['mode'], label: string) =>
       h('button', { class: `tab${this.s.mode === mode ? ' on' : ''}`, type: 'button', onclick: () => this.setMode(mode) }, label);
@@ -286,7 +300,7 @@ export class App {
     this.persist();
     this.runner?.dispose();
     this.runner = null;
-    this.session.spec = { os, user: this.s.user, ps: this.profile.ps };
+    this.session.spec = { os, user: this.s.user, ps: this.profile.ps, unix: this.profile.unix };
     this.renderChrome();
     this.session.setProfile(this.profile);
     this.renderTop();
@@ -411,7 +425,7 @@ export class App {
     if (this.s.mode === 'sandbox') {
       panel.replaceChildren(
         h('div', { class: 'p-head' }, h('h2', {}, t('sandbox'))),
-        h('div', { class: 'p-body md', html: md(t(this.track === 'cmd' ? 'sandboxIntroCmd' : this.os === 'windows' ? 'sandboxIntroWin' : 'sandboxIntro')) }),
+        h('div', { class: 'p-body md', html: md(t(this.track === 'cmd' ? 'sandboxIntroCmd' : this.track === 'sh' ? 'sandboxIntroSh' : this.track === 'fish' ? 'sandboxIntroFish' : this.os === 'windows' ? 'sandboxIntroWin' : 'sandboxIntro')) }),
         h('p', { class: 'p-note' }, t('simNote')),
         h('p', { class: 'p-note' }, t('browserKeys')),
         h(

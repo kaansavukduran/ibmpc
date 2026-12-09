@@ -172,9 +172,10 @@ export type Node =
   | { t: 'for'; v: string; words: string[] | null; body: Node }
   | { t: 'while'; cond: Node; body: Node; until: boolean }
   | { t: 'func'; name: string; body: Node }
-  | { t: 'group'; body: Node; subshell: boolean };
+  | { t: 'group'; body: Node; subshell: boolean }
+  | { t: 'case'; word: string; items: { pats: string[]; body: Node }[] };
 
-const RESERVED = new Set(['then', 'elif', 'else', 'fi', 'do', 'done', '}', 'in']);
+const RESERVED = new Set(['then', 'elif', 'else', 'fi', 'do', 'done', '}', 'in', 'esac']);
 
 export function parse(src: string): Node {
   const toks = lex(src);
@@ -216,6 +217,7 @@ function parseToks(toks: Tok[]): Node {
       if (!peek()) break;
       if (peek().t === 'w' && terms.includes((peek() as any).v)) break;
       if (isOp(')') && terms.includes(')')) break;
+      if (isOp(';;') && terms.includes(';;')) break;
       if (peek().t === 'op' && [';', '&', '&&', '||', '|', ')', ';;'].includes((peek() as any).v)) {
         throw new ShellSyntaxError(tokText(peek()));
       }
@@ -327,6 +329,46 @@ function parseToks(toks: Tok[]): Node {
           const body = list(['done']);
           expectW('done');
           return { t: 'while', cond, body, until: t.v === 'until' };
+        }
+        case 'case': {
+          p++;
+          if (!isW()) throw peek() ? new ShellSyntaxError(tokText(peek())) : new IncompleteInput('in');
+          const word = (peek() as any).v;
+          p++;
+          while (peek()?.t === 'nl') p++;
+          expectW('in');
+          const items: { pats: string[]; body: Node }[] = [];
+          while (true) {
+            while (peek() && (peek().t === 'nl')) p++;
+            if (!peek()) throw new IncompleteInput('esac');
+            if (isW('esac')) {
+              p++;
+              break;
+            }
+            if (isOp('(')) p++;
+            const pats: string[] = [];
+            if (!isW()) throw new ShellSyntaxError(tokText(peek()));
+            pats.push((peek() as any).v);
+            p++;
+            while (isOp('|')) {
+              p++;
+              if (!isW()) throw peek() ? new ShellSyntaxError(tokText(peek())) : new IncompleteInput('esac');
+              pats.push((peek() as any).v);
+              p++;
+            }
+            if (!peek()) throw new IncompleteInput('esac');
+            if (!isOp(')')) throw new ShellSyntaxError(tokText(peek()));
+            p++;
+            const body = list(['esac', ';;']);
+            items.push({ pats, body });
+            if (isOp(';;')) {
+              p++;
+              continue;
+            }
+            expectW('esac');
+            break;
+          }
+          return { t: 'case', word, items };
         }
         case '{': {
           p++;

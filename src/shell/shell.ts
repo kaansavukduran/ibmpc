@@ -501,6 +501,16 @@ export class Shell {
       case 'func':
         this.funcs.set(n.name, n.body);
         return 0;
+      case 'case': {
+        const word = (await this.expand(n.word, false)).join(' ');
+        for (const it of n.items) {
+          for (const pat of it.pats) {
+            const pp = (await this.expand(pat, false)).join(' ');
+            if (globToRegex(pp).test(word)) return this.exec(it.body, io);
+          }
+        }
+        return 0;
+      }
       case 'group': {
         if (n.subshell) {
           const saved = { cwd: this.cwd, vars: new Map(this.vars) };
@@ -890,6 +900,17 @@ export class Shell {
         return;
       }
       i += 1 + m[1].length;
+      if (m[1] === '@' && quoted) {
+        // "$@": every argument stays one word
+        this.positional.forEach((arg, k) => {
+          if (k > 0) {
+            cur = [];
+            fields.push(cur);
+          }
+          pushLit(arg, true);
+        });
+        return;
+      }
       pushExpanded(this.getVar(m[1]) ?? '', quoted);
     };
 

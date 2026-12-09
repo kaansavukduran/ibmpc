@@ -12,7 +12,7 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
     let step = 0;
     let computer: OsId | 'unknown' = prev?.os ?? detectOs() ?? 'unknown';
     let path: OsId = prev?.os ?? (computer === 'unknown' ? 'linux' : computer);
-    let shell: string = prev?.profile && ['winps', 'wt-winps'].includes(prev.profile) ? 'winps' : prev?.profile && ['conhost', 'wt-cmd'].includes(prev.profile) ? 'cmd' : path === 'linux' ? 'bash' : path === 'macos' ? 'zsh' : 'pwsh';
+    let shell: string = prev?.profile && ['winps', 'wt-winps'].includes(prev.profile) ? 'winps' : prev?.profile && ['conhost', 'wt-cmd'].includes(prev.profile) ? 'cmd' : prev?.profile === 'gnome-sh' ? 'sh' : prev?.profile === 'gnome-fish' ? 'fish' : path === 'linux' ? 'bash' : path === 'macos' ? 'zsh' : 'pwsh';
     let level: 0 | 1 | 2 = prev?.level ?? 0;
     let user = prev?.user ?? '';
     const box = h('div', { class: 'ob' });
@@ -78,7 +78,7 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
             { class: 'ob-grid' },
             ...SHELLS.map((s) => {
               const ready = s.status === 'ready';
-              const os: OsId | null = s.id === 'bash' ? 'linux' : s.id === 'zsh' ? 'macos' : ['pwsh', 'winps', 'cmd'].includes(s.id) ? 'windows' : null;
+              const os: OsId | null = ['bash', 'sh', 'fish'].includes(s.id) ? 'linux' : s.id === 'zsh' ? 'macos' : ['pwsh', 'winps', 'cmd'].includes(s.id) ? 'windows' : null;
               return card(
                 s.name,
                 s.os,
@@ -125,12 +125,12 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
           err.textContent = okName || !user ? '' : t('invalidUser');
           finish.disabled = !okName;
           const host = path === 'linux' ? 'kadikoy' : 'MacBook-Air';
-          preview.textContent = path === 'windows' ? (shell === 'cmd' ? `C:\\Users\\${user || '?'}>` : `PS C:\\Users\\${user || '?'}> `) : path === 'linux' ? `${user || '?'}@${host}:~$ ` : `${user || '?'}@${host} ~ % `;
+          preview.textContent = shell === 'sh' ? '$ ' : shell === 'fish' ? `${user || '?'}@${host} ~> ` : path === 'windows' ? (shell === 'cmd' ? `C:\\Users\\${user || '?'}>` : `PS C:\\Users\\${user || '?'}> `) : path === 'linux' ? `${user || '?'}@${host}:~$ ` : `${user || '?'}@${host} ~ % `;
         };
         input.addEventListener('input', upd);
         const done = () => {
           if (!USER_RE.test(user)) return;
-          resolve({ lang: lang(), os: path, level, user, profile: path === 'windows' ? (shell === 'winps' ? 'winps' : shell === 'cmd' ? 'wt-cmd' : 'wt') : undefined });
+          resolve({ lang: lang(), os: path, level, user, profile: path === 'windows' ? (shell === 'winps' ? 'winps' : shell === 'cmd' ? 'wt-cmd' : 'wt') : shell === 'sh' ? 'gnome-sh' : shell === 'fish' ? 'gnome-fish' : undefined });
         };
         input.addEventListener('keydown', (e) => e.key === 'Enter' && done());
         finish.onclick = done;
