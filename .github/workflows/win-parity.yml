@@ -1,0 +1,25 @@
+name: Windows parity (collect real output)
+
+on:
+  workflow_dispatch:
+  push:
+    branches-ignore: [main]
+    paths:
+      - 'tests/win-parity/**'
+      - '.github/workflows/win-parity.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  collect:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run the cases in pwsh, Windows PowerShell 5.1 and cmd
+        shell: pwsh
+        run: ./tests/win-parity/collect.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: win-parity
+          path: out/win-parity.json
