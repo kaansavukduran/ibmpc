@@ -48,6 +48,22 @@ export interface CommandDef {
 }
 
 export const registry = new Map<string, CommandDef>();
+/** a command as the user wrote it, for job lists */
+export function nodeText(n: Node): string {
+  switch (n.t) {
+    case 'simple':
+      return [...n.assigns.map(([k, v]) => `${k}=${v}`), ...n.words].join(' ');
+    case 'pipe':
+      return n.cmds.map(nodeText).join(' | ');
+    case 'andor':
+      return [nodeText(n.first), ...n.rest.map(([op, x]) => `${op} ${nodeText(x)}`)].join(' ');
+    case 'list':
+      return n.items.map((i) => nodeText(i.node)).join('; ');
+    default:
+      return '(job)';
+  }
+}
+
 export function def(name: string, d: CommandDef | CmdFn) {
   registry.set(name, typeof d === 'function' ? { fn: d, dir: '/usr/bin' } : d);
 }
@@ -65,6 +81,20 @@ class ReturnSignal {
   constructor(public code: number) {}
 }
 class Interrupt {}
+/** Ctrl+Z: the foreground command stops; remaining is the time it still needs */
+export class Suspend {
+  constructor(public remaining: number) {}
+}
+
+export interface Job {
+  id: number;
+  pid: number;
+  cmd: string;
+  state: 'Running' | 'Stopped' | 'Done' | 'Terminated';
+  /** Running: when it ends; Stopped: how long it still needs */
+  endAt: number;
+  remaining: number;
+}
 
 export interface ShellOptions {
   name: ShellName;
@@ -415,6 +445,13 @@ export class Shell {
         this.lastCode = 130;
         return 130;
       }
+      if (e instanceof Suspend) {
+        // the whole line becomes a stopped job
+        const job = this.addJob(src.trim(), 'Stopped', e.remaining);
+        this.write('\n' + this.jobLine(job));
+        this.lastCode = 148;
+        return 148;
+      }
       if (e instanceof IncompleteInput) throw e;
       if (e instanceof BadSubstitution) {
         const m = this.posix ? `${this.dashPrefix()}Bad substitution\n` : `${this.opt.name}: ${e.message}: bad substitution\n`;
@@ -514,15 +551,77 @@ export class Shell {
     this.interrupted = true;
   }
 
+  // ---------- job control ----------
+  jobs: Job[] = [];
+  private suspendReq = false;
+
+  /** Ctrl+Z */
+  suspend() {
+    this.suspendReq = true;
+  }
+
+  addJob(cmd: string, state: Job['state'], ms: number): Job {
+    const id = (this.jobs.length ? Math.max(...this.jobs.map((j) => j.id)) : 0) + 1;
+    const job: Job = { id, pid: this.pid + 17 + id * 23, cmd, state, endAt: Date.now() + ms, remaining: ms };
+    this.jobs.push(job);
+    return job;
+  }
+
+  /** "+" marks the current job, "-" the one before it */
+  jobMark(j: Job): string {
+    // the current job is the newest stopped one, else the newest one; finished jobs keep their place until reported
+    const all = this.jobs;
+    const stopped = all.filter((x) => x.state === 'Stopped');
+    const cur = stopped.length ? stopped[stopped.length - 1] : all[all.length - 1];
+    if (j === cur) return '+';
+    const rest = all.filter((x) => x !== cur);
+    return j === rest[rest.length - 1] ? '-' : ' ';
+  }
+
+  jobLine(j: Job, amp = false): string {
+    const st = j.state === 'Done' ? 'Done' : j.state;
+    if (this.opt.name === 'zsh') return `[${j.id}]  ${this.jobMark(j)} ${st.toLowerCase().padEnd(10)} ${j.cmd}\n`;
+    return `[${j.id}]${this.jobMark(j)}  ${st.padEnd(24)}${j.cmd}${amp && j.state === 'Running' ? ' &' : ''}\n`;
+  }
+
+  updateJobs() {
+    for (const j of this.jobs) if (j.state === 'Running' && Date.now() >= j.endAt) j.state = 'Done';
+  }
+
+  /** finished jobs, reported once before the next prompt */
+  jobNotices(): string {
+    this.updateJobs();
+    const done = this.jobs.filter((j) => j.state === 'Done' || j.state === 'Terminated');
+    const text = done.map((j) => this.jobLine(j)).join('');
+    this.jobs = this.jobs.filter((j) => !done.includes(j));
+    return text;
+  }
+
+  /** %1, %+, %-, %sleep or a pid */
+  findJob(spec?: string): Job | undefined {
+    this.updateJobs();
+    const live = this.jobs.filter((j) => j.state === 'Running' || j.state === 'Stopped');
+    if (!spec || spec === '%' || spec === '%+' || spec === '%%') return live.find((j) => this.jobMark(j) === '+');
+    if (spec === '%-') return live.find((j) => this.jobMark(j) === '-');
+    if (/^%\d+$/.test(spec)) return live.find((j) => j.id === +spec.slice(1));
+    if (spec.startsWith('%')) return live.find((j) => j.cmd.startsWith(spec.slice(1)));
+    return live.find((j) => j.pid === +spec);
+  }
+
   checkInterrupt() {
     if (this.interrupted) throw new Interrupt();
   }
 
   sleep(ms: number): Promise<void> {
+    this.suspendReq = false;
     return new Promise((res, rej) => {
       const start = Date.now();
       const tick = () => {
         if (this.interrupted) return rej(new Interrupt());
+        if (this.suspendReq) {
+          this.suspendReq = false;
+          return rej(new Suspend(Math.max(0, ms - (Date.now() - start))));
+        }
         if (Date.now() - start >= ms) return res();
         setTimeout(tick, Math.min(50, ms));
       };
@@ -569,12 +668,21 @@ export class Shell {
         let code = 0;
         for (const it of n.items) {
           if (it.bg) {
-            // background jobs run to completion immediately in this simulator
-            io.out(`[1] ${this.pid + 17}\n`);
+            // sleep runs in the background for its time; other commands finish at once
+            const text = nodeText(it.node);
+            const m = it.node.t === 'simple' && it.node.words[0] === 'sleep' ? parseFloat(it.node.words[1]) : NaN;
+            const job = this.addJob(text, 'Running', Number.isNaN(m) ? 0 : m * 1000);
+            if (io.isTTY || !this.scripting) io.out(this.opt.name === 'zsh' ? `[${job.id}] ${job.pid}\n` : `[${job.id}] ${job.pid}\n`);
+            if (Number.isNaN(m)) {
+              await this.exec(it.node, io);
+              job.state = 'Done';
+            }
+            code = 0;
+            this.lastCode = 0;
+            continue;
           }
           code = await this.exec(it.node, io);
           this.lastCode = code;
-          if (it.bg) io.out(`[1]+  Done                    ${'(job)'}\n`);
         }
         return code;
       }

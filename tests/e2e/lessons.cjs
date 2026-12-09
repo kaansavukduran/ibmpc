@@ -106,6 +106,7 @@ async function answerReads(page) {
             'tmux c': async () => { await page.keyboard.press('Control+b'); await page.keyboard.press('c'); },
             'tmux n': async () => { await page.keyboard.press('Control+b'); await page.keyboard.press('n'); },
             'tmux d': async () => { await page.keyboard.press('Control+b'); await page.keyboard.press('d'); },
+            'ctrl-z': async () => { await page.keyboard.type('sleep 100'); await page.keyboard.press('Enter'); await sleep(300); await page.keyboard.press('Control+z'); },
             'ctrl-c': () => page.keyboard.press('Control+c'),
             'ctrl-d': () => page.keyboard.press('Control+d'),
             'ctrl-l': () => page.keyboard.press('Control+l'),

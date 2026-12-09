@@ -338,6 +338,8 @@ export class TermSession implements Host {
     this.drawnRows = 0;
     this.drawnCursorRow = 0;
     this.mode = 'prompt';
+    // finished background jobs: bash and zsh report them before the prompt
+    if (this.sh instanceof Shell && !this.pending) this.out(this.sh.jobNotices());
     if (this.gitbash && !this.pending) this.out(this.gitbashHeader());
     this.out(this.promptText());
     if (this.nu && !this.pending) this.redraw();
@@ -679,6 +681,13 @@ export class TermSession implements Host {
     if (this.tmuxCur && this.mode === 'prompt' && this.tmuxKey(k)) return;
     switch (this.mode) {
       case 'running':
+        if (k === '\x1a' && this.sh instanceof Shell && !(this.sh instanceof NuShell)) {
+          // Ctrl+Z: the terminal shows ^Z and the command stops (sleep, fg)
+          this.emit('ctrl-z');
+          this.out('^Z');
+          this.sh.suspend();
+          return;
+        }
         if (k === '\x03') {
           this.emit('ctrl-c');
           this.out('^C');

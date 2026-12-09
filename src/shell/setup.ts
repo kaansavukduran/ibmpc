@@ -9,6 +9,7 @@ import './commands/git';
 import './commands/bsd';
 import './commands/obsd';
 import './commands/ssh';
+import './commands/archive';
 import { fedoraCnf } from './commands/distro';
 import { PACKAGES } from './commands/system';
 import { CmdShell } from '../cmd/shell';
