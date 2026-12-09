@@ -33,7 +33,8 @@ export type Expr =
   | { t: 'cast'; type: string; e: Expr }
   | { t: 'incr'; op: '++' | '--'; target: Expr };
 
-export type Arg = { t: 'param'; name: string; value?: Expr; src: string } | { t: 'val'; e: Expr };
+/** at: the token's place in the source line, for 5.1 error markers */
+export type Arg = ({ t: 'param'; name: string; value?: Expr; src: string } | { t: 'val'; e: Expr }) & { at?: [number, number] };
 export type Redir = { fd: 1 | 2; append: boolean; target: Expr };
 export type El =
   | { t: 'cmd'; name: Expr; args: Arg[]; start: number; end: number; invoke?: '&' | '.' }
@@ -440,14 +441,15 @@ class Parser {
           this.ws();
           value = this.argList();
         }
-        args.push({ t: 'param', name: m[1], value, src: this.s.slice(pstart, this.i) });
+        args.push({ t: 'param', name: m[1], value, src: this.s.slice(pstart, this.i), at: [pstart, pstart + m[0].length] });
         continue;
       }
       if (this.ch() === '-' && this.peek() === '-' && /\s/.test(this.peek(2) || ' ')) {
         this.i += 2;
         continue;
       }
-      args.push({ t: 'val', e: this.argList() });
+      const vstart = this.i;
+      args.push({ t: 'val', e: this.argList(), at: [vstart, this.i] });
     }
     return { t: 'cmd', name, args, start, end: this.i, invoke };
   }

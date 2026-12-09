@@ -6,12 +6,14 @@ import { VFS } from '../shell/vfs';
 import { modulesFor, NEXT_MODULES } from '../lessons/curriculum';
 import type { Lesson, Module } from '../lessons/types';
 import { LessonRunner, md, fill } from '../lessons/engine';
-import { Settings, save, clearAll, loadFs, saveFs, dropFs } from './store';
+import { Settings, Track, save, clearAll, loadFs, saveFs, dropFs } from './store';
 import { onboarding } from './onboarding';
 import { h } from './dom';
 
 /** first module for each level (0 = beginner) */
-const levelStart = (os: OsId, level: number) => (os === 'windows' ? ['w0', 'w4', 'w6'] : ['m0', 'm4', 'm7'])[level];
+const levelStart = (track: Track, level: number) => (track === 'windows' ? ['w0', 'w4', 'w6'] : track === 'cmd' ? ['c0', 'c3', 'c6'] : ['m0', 'm4', 'm7'])[level];
+/** the lesson path for an OS and its profile: cmd.exe has its own lessons */
+const trackOf = (os: OsId, profile?: string): Track => (os === 'windows' && profile && profileById(profile).ps === 'cmd' ? 'cmd' : os);
 
 const HINTS: Record<string, Key> = {
   'paste-linux': 'hintPasteLinux',
@@ -53,8 +55,9 @@ export class App {
     if (!s) {
       const r = await onboarding(root, null);
       s = { lang: r.lang, os: r.os, level: r.level, user: r.user, profile: r.profile ?? defaultProfile(r.os), mode: 'lessons', done: {}, current: {} };
-      const start = modulesFor(r.os).find((m) => m.id === levelStart(r.os, r.level)) ?? modulesFor(r.os)[0];
-      s.current[r.os] = start.lessons[0].id;
+      const tr = trackOf(r.os, s.profile);
+      const start = modulesFor(tr).find((m) => m.id === levelStart(tr, r.level)) ?? modulesFor(tr)[0];
+      s.current[tr] = start.lessons[0].id;
       save(s);
     }
     const app = new App(root, s);
@@ -69,8 +72,11 @@ export class App {
     const p = profileById(this.s.profile);
     return p.os === this.os ? p : profileById(defaultProfile(this.os));
   }
+  get track(): Track {
+    return trackOf(this.os, this.profile.id);
+  }
   get modules(): Module[] {
-    return modulesFor(this.os);
+    return modulesFor(this.track);
   }
   get vars() {
     return { user: this.s.user, host: hostName(this.os), home: homeOf({ os: this.os, user: this.s.user }), os: this.os };
@@ -140,7 +146,10 @@ export class App {
       this.session.spec = { ...this.session.spec, ps: p.ps };
       this.session.setProfile(p);
       this.renderKeys();
-      if (restart) this.enterMode();
+      if (restart) {
+        this.renderPanel();
+        this.enterMode();
+      }
     };
     const pathSel = h(
       'select',
@@ -209,7 +218,7 @@ export class App {
         bar = h(
           'div',
           { class: 'bar' },
-          h('div', { class: 'wt-tab' }, h('span', { class: `wt-ico${p.ps === '5' ? ' v5' : ''}`, 'aria-hidden': 'true' }), title, h('span', { class: 'wt-x', 'aria-hidden': 'true' }, '✕')),
+          h('div', { class: 'wt-tab' }, h('span', { class: `wt-ico${p.ps === '5' ? ' v5' : p.ps === 'cmd' ? ' cmd' : ''}`, 'aria-hidden': 'true' }), title, h('span', { class: 'wt-x', 'aria-hidden': 'true' }, '✕')),
           h('span', { class: 'wt-new', 'aria-hidden': 'true' }, '+'),
           h('span', { class: 'wt-drop', 'aria-hidden': 'true' }, '⌄'),
           h('span', { class: 'bar-pad' }),
@@ -217,7 +226,7 @@ export class App {
         );
         break;
       case 'conhost':
-        bar = h('div', { class: 'bar' }, h('span', { class: 'wt-ico v5', 'aria-hidden': 'true' }), title, h('span', { class: 'bar-pad' }), h('span', { class: 'wctl w11' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' })));
+        bar = h('div', { class: 'bar' }, h('span', { class: `wt-ico ${p.ps === 'cmd' ? 'cmd' : 'v5'}`, 'aria-hidden': 'true' }), title, h('span', { class: 'bar-pad' }), h('span', { class: 'wctl w11' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' })));
         break;
       default:
         bar = h('div', { class: 'bar' }, p.os === 'macos' ? h('div', { class: 'lights' }, h('i', { class: 'r' }), h('i', { class: 'y' }), h('i', { class: 'g' })) : null, title, h('span', { class: 'bar-pad' }));
@@ -267,7 +276,7 @@ export class App {
     this.runner?.dispose();
     this.runner = null;
     if (this.s.mode === 'sandbox') this.startSandbox();
-    else this.openLesson(this.s.current[this.os] ?? this.modules[0].lessons[0].id);
+    else this.openLesson(this.s.current[this.track] ?? this.modules[0].lessons[0].id);
   }
 
   private switchOs(os: OsId, profile?: string) {
@@ -348,7 +357,7 @@ export class App {
   openLesson(id: string) {
     const found = this.findLesson(id) ?? this.findLesson(this.modules[0].lessons[0].id)!;
     this.runner?.dispose();
-    this.s.current[this.os] = found.lesson.id;
+    this.s.current[this.track] = found.lesson.id;
     this.persist();
     this.runner = new LessonRunner(
       found.lesson,
@@ -356,7 +365,7 @@ export class App {
       this.vars,
       () => this.renderPanel(),
       () => {
-        this.s.done[`${this.os}:${found.lesson.id}`] = true;
+        this.s.done[`${this.track}:${found.lesson.id}`] = true;
         this.persist();
       },
     );
@@ -402,7 +411,7 @@ export class App {
     if (this.s.mode === 'sandbox') {
       panel.replaceChildren(
         h('div', { class: 'p-head' }, h('h2', {}, t('sandbox'))),
-        h('div', { class: 'p-body md', html: md(t(this.os === 'windows' ? 'sandboxIntroWin' : 'sandboxIntro')) }),
+        h('div', { class: 'p-body md', html: md(t(this.track === 'cmd' ? 'sandboxIntroCmd' : this.os === 'windows' ? 'sandboxIntroWin' : 'sandboxIntro')) }),
         h('p', { class: 'p-note' }, t('simNote')),
         h('p', { class: 'p-note' }, t('browserKeys')),
         h(
@@ -428,7 +437,7 @@ export class App {
     if (!r) return;
     const found = this.findLesson(r.lesson.id)!;
     const total = this.modules.reduce((n, m) => n + m.lessons.length, 0);
-    const doneCount = this.modules.reduce((n, m) => n + m.lessons.filter((l) => this.s.done[`${this.os}:${l.id}`]).length, 0);
+    const doneCount = this.modules.reduce((n, m) => n + m.lessons.filter((l) => this.s.done[`${this.track}:${l.id}`]).length, 0);
     const head = h(
       'div',
       { class: 'p-head' },
@@ -573,7 +582,7 @@ export class App {
                   {},
                   h(
                     'button',
-                    { type: 'button', class: `les${l.id === cur ? ' cur' : ''}${this.s.done[`${this.os}:${l.id}`] ? ' ok' : ''}`, onclick: () => this.openLesson(l.id) },
+                    { type: 'button', class: `les${l.id === cur ? ' cur' : ''}${this.s.done[`${this.track}:${l.id}`] ? ' ok' : ''}`, onclick: () => this.openLesson(l.id) },
                     h('span', { class: 'chk', 'aria-hidden': 'true' }),
                     tx(l.title),
                   ),
@@ -634,7 +643,8 @@ export class App {
               const r = await onboarding(this.root, this.s);
               Object.assign(this.s, { lang: r.lang, os: r.os, level: r.level, user: r.user });
               this.s.profile = r.profile ?? defaultProfile(r.os);
-              if (!this.s.current[r.os]) this.s.current[r.os] = (modulesFor(r.os).find((m) => m.id === levelStart(r.os, r.level)) ?? modulesFor(r.os)[0]).lessons[0].id;
+              const tr = trackOf(r.os, this.s.profile);
+              if (!this.s.current[tr]) this.s.current[tr] = (modulesFor(tr).find((m) => m.id === levelStart(tr, r.level)) ?? modulesFor(tr)[0]).lessons[0].id;
               this.persist();
               const app = new App(this.root, this.s);
               app.mount();
