@@ -1,6 +1,6 @@
 # PC Topla · Plan v0.2
 
-Tarih: 2026-12-09 · Uygulama sürümü: 0.4.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
+Tarih: 2026-12-09 · Uygulama sürümü: 0.5.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
 
 ## v0.2 kararları (Kaan, 2026-12-09, CONFIRMED)
 
@@ -20,7 +20,9 @@ Tarih: 2026-12-09 · Uygulama sürümü: 0.4.0 · Durum: Faz 0–4 başladı · 
 | 4 · Uyumluluk motoru | Başladı | `src/engine/compat.ts`: 9 kural (soket, RAM türü, CPU bellek türü, RAM hızı türe göre, çift kanal, form faktör, görüntü çıkışı, GPU boyu, PCIe nesli). v0.3.0: GPU boyu kuralı kullanıcı uzunluğunu kullanır; uzunluk yoksa BİLGİ, sınıra 10 mm yakınsa UYARI. Arayüzde ekran kartı seçimi, kart uzunluğu ve kasa sınırı girişi. v0.4.0: 3 yeni kural (yonga seti soketi, yonga seti CPU desteği ve BIOS güncellemesi = §5 kural 2 ve 3, K işlemci + kilitli yonga seti); RAM hızı kuralı, bellek hız aşırtmasına izin vermeyen yonga setinde UYARI verir. Toplam 12 kural. `tests/compat.test.ts`. Arayüzde canlı panel. |
 | 2 · 3B kit | Başladı | `src/scene/kit.ts`, `src/scene/parts/motherboard.ts`. Yerleşim testi: parçalar kart içinde ve çakışmıyor (`tests/board-layout.test.ts`). |
 
-Form faktör boyutları, yuva aralığı ve DIMM çentik konumları ASSUMED: ATX ve JEDEC belgeleri henüz okunmadı.
+v0.5.0: form faktör boyutları ve yuva sayısı SOURCED (Wikipedia "ATX" rev 1389040985, "Variants" tablosu). Not: Wikipedia bu bölümü "doğruluğu tartışmalı" olarak işaretli; ATX belirtim belgesi okunmadı. Yuva aralığı ve DIMM çentik konumları hâlâ ASSUMED (JEDEC belgeleri okunmadı).
+
+| 4 · Uyumluluk motoru, güç ve soğutma · v0.5.0 | Kısmen CONFIRMED | Kasa (4 sınıf), soğutucu (6 sınıf) ve güç kaynağı (9 güç, 2 standart, kablo sayısı) sınıfları: `src/data/classes.ts`, değerler ASSUMED. 5 yeni kural: güç kaynağı gücü + %30 pay (§5 kural 11), güç fişleri (kural 12), soğutucu kapasitesi ve kutu soğutucusu (kural 13), soğutucu yüksekliği (kural 8), radyatör yeri (kural 9). 12V-2x6 = 600 W SOURCED (Wikipedia "ATX"); PCIe 8 pin 150 W, 6 pin 75 W, yuva 75 W ASSUMED (PCI Express sayfası hız sınırı nedeniyle henüz okunamadı). Toplam 17 kural. |
 
 Faz 0 bulguları: `docs/research/data-sources.md`. Kısa özet: Wikidata CC0 ama dar; Wikipedia CC BY-SA 4.0; TechPowerUp ve NVIDIA otomatik kopyalamayı yasaklar.
 Örnek depolar (yalnız okundu): `kaansavukduran/gearsgears`, `kaansavukduran/ibmpc`.

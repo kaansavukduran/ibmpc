@@ -55,3 +55,19 @@ describe("derived values", () => {
     expect(gpuBandwidthGBs({ busBits: 128, memGbps: 18 })).toBe(288);
   });
 });
+
+describe("form factors and class values", () => {
+  it("form factor sizes cite a Wikipedia permanent link and note the disputed banner", async () => {
+    const { FORM_FACTORS, FORM_FACTOR_SOURCE } = await import("../src/data/formfactors");
+    expect(FORM_FACTOR_SOURCE.url).toMatch(/oldid=\d+$/);
+    expect(FORM_FACTOR_SOURCE.note).toContain("disputed");
+    expect(FORM_FACTORS.ATX).toMatchObject({ widthMm: 305, depthMm: 244, maxSlots: 7, status: "SOURCED" });
+  });
+  it("every power figure states its status and basis", async () => {
+    const { POWER } = await import("../src/data/classes");
+    for (const [k, v] of Object.entries(POWER)) {
+      expect(["SOURCED", "ASSUMED"], k).toContain(v.status);
+      expect(v.basis.length, k).toBeGreaterThan(10);
+    }
+  });
+});

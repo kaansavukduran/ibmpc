@@ -2,6 +2,7 @@
 import { cpuMemMax, type Chipset, type Cpu, type FormFactor, type Gpu, type L, type MemType, type PcieGen } from "../data/schema";
 import { cpuGen } from "../data/catalog";
 import { boardFitsCase } from "../data/formfactors";
+import { POWER, type CoolerSpec, type PsuSpec } from "../data/classes";
 
 export type Level = "error" | "warning" | "info";
 
@@ -34,6 +35,8 @@ export interface RamKit {
 export interface CaseSpec {
   maxForm: FormFactor;
   maxGpuMm: number;
+  maxCoolerMm?: number;
+  radiatorsMm?: number[];
 }
 
 export interface Build {
@@ -44,7 +47,20 @@ export interface Build {
   /** Length of the user's card in mm (partner cards differ from the reference). Falls back to gpu.lengthMm. */
   gpuLengthMm?: number;
   case?: CaseSpec;
+  psu?: PsuSpec;
+  cooler?: CoolerSpec;
 }
+
+/** CPU power the cooler and power supply must handle: the short-term limit when the source gives it, else TDP. */
+export const cpuPowerW = (c: Cpu) => c.maxPowerW ?? c.tdpW;
+
+/** Peak power estimate in W (model estimate): CPU limit + card board power + the rest of the system (ASSUMED). */
+export function peakPowerW(b: Build): number {
+  return (b.cpu ? cpuPowerW(b.cpu) : 0) + (b.gpu?.boardPowerW ?? 0) + POWER.restW.value;
+}
+
+/** Card power that must come through cables: board power minus what the slot gives. */
+export const gpuCableW = (g: Gpu) => Math.max(0, g.boardPowerW - POWER.slotW.value);
 
 type Rule = (b: Build) => Finding[];
 
@@ -135,6 +151,58 @@ export const RULES: Record<string, Rule> = {
       return [f("gpuLength", "warning", `Kart ${len} mm, kasa sınırı ${c.maxGpuMm} mm. Ön fanlar veya radyatör bu boşluğu azaltır.`, `The card is ${len} mm; the case limit is ${c.maxGpuMm} mm. Front fans or a radiator reduce this space.`, ["pcie16-0"])];
     return [];
   },
+
+  psuPower: (b) => {
+    const { psu, cpu } = b;
+    if (!psu || !cpu) return [];
+    const load = peakPowerW(b);
+    const want = Math.ceil((load * POWER.headroom.value) / 50) * 50;
+    if (psu.watts < load)
+      return [f("psuPower", "error", `Tepe yük tahmini ${load} W, güç kaynağı ${psu.watts} W. Yük altında sistem kapanır. En az ${want} W seç.`, `Peak load estimate is ${load} W; the power supply is ${psu.watts} W. Under load the system shuts down. Choose at least ${want} W.`, ["psu"])];
+    if (psu.watts < load * POWER.headroom.value)
+      return [f("psuPower", "warning", `Tepe yük tahmini ${load} W. ${psu.watts} W güç kaynağında %30 pay kalmıyor. ${want} W daha güvenli.`, `Peak load estimate is ${load} W. A ${psu.watts} W power supply leaves less than 30 % headroom. ${want} W is safer.`, ["psu"])];
+    return [];
+  },
+
+  psuPlugs: ({ psu, cpu, gpu }) => {
+    if (!psu) return [];
+    const out: Finding[] = [];
+    if (cpu && psu.eps < 1)
+      out.push(f("psuPlugs", "error", "Güç kaynağında işlemci (EPS 8 pin) kablosu yok. Anakart işlemciye güç veremez.", "The power supply has no CPU (EPS 8-pin) cable. The board cannot power the CPU.", ["eps", "psu"]));
+    if (gpu) {
+      const need = gpuCableW(gpu);
+      const have = psu.pcie8 * POWER.pcie8W.value + psu.h12v2x6 * POWER.h12v2x6W.value;
+      const n8 = Math.ceil(need / POWER.pcie8W.value);
+      if (need > 0 && have < need)
+        out.push(f("psuPlugs", "error", `Kart ${gpu.boardPowerW} W çeker. Yuva ${POWER.slotW.value} W verir; kalan ${need} W kablodan gelir. Bunun için en az ${n8} × PCIe 8 pin veya 1 × 12V-2x6 gerekir.`, `The card draws ${gpu.boardPowerW} W. The slot gives ${POWER.slotW.value} W; the other ${need} W comes through cables. That needs at least ${n8} × PCIe 8-pin or 1 × 12V-2x6.`, ["pcie16-0", "psu"]));
+    }
+    return out;
+  },
+
+  coolerCapacity: ({ cooler, cpu }) => {
+    if (!cooler || !cpu) return [];
+    const p = cpuPowerW(cpu);
+    if (cooler.kind === "stock") {
+      if (cpu.boxCooler === false)
+        return [f("coolerCapacity", "error", `${cpu.name} kutusunda soğutucu yok. Ayrı bir soğutucu al.`, `${cpu.name} comes without a cooler in the box. Buy a separate cooler.`, ["socket"])];
+      if (cpu.boxCooler === null)
+        return [f("coolerCapacity", "warning", `Kaynak, ${cpu.name} kutusunda soğutucu olup olmadığını belirtmiyor. Kutuyu veya satıcıyı kontrol et.`, `The source does not state whether ${cpu.name} has a cooler in the box. Check the box or the seller.`, ["socket"])];
+      return [];
+    }
+    return cooler.capacityW < p
+      ? [f("coolerCapacity", "warning", `İşlemci tepe gücü ${p} W, soğutucu sınıfı yaklaşık ${cooler.capacityW} W taşır. Uzun yükte işlemci saatini düşürür (thermal throttling).`, `CPU peak power is ${p} W; this cooler class moves about ${cooler.capacityW} W. Under long load the CPU lowers its clock (thermal throttling).`, ["socket"])]
+      : [];
+  },
+
+  coolerHeight: ({ cooler, case: c }) =>
+    cooler?.heightMm && c?.maxCoolerMm && cooler.heightMm > c.maxCoolerMm
+      ? [f("coolerHeight", "error", `Soğutucu ${cooler.heightMm} mm yüksek. Kasa en çok ${c.maxCoolerMm} mm alır; yan kapak kapanmaz.`, `The cooler is ${cooler.heightMm} mm tall. The case takes at most ${c.maxCoolerMm} mm; the side panel does not close.`, ["socket"])]
+      : [],
+
+  radiator: ({ cooler, case: c }) =>
+    cooler?.radiatorMm && c?.radiatorsMm && !c.radiatorsMm.includes(cooler.radiatorMm)
+      ? [f("radiator", "error", `${cooler.radiatorMm} mm radyatör bu kasaya sığmaz. Kasa radyatör yerleri: ${c.radiatorsMm.join(", ")} mm.`, `A ${cooler.radiatorMm} mm radiator does not fit this case. Radiator places in the case: ${c.radiatorsMm.join(", ")} mm.`, ["socket"])]
+      : [],
 
   pcieGen: ({ gpu, board, cpu }) => {
     if (!gpu || !board) return [];

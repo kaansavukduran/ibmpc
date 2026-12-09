@@ -4,14 +4,16 @@ import { FORM_FACTORS, FF_ORDER } from "./data/formfactors";
 import { cpuMemMax, gpuBandwidthGBs, type Chipset, type Cpu, type FormFactor, type Gpu, type MemType } from "./data/schema";
 import { CHIPSETS, CPUS, GPUS, sockets, cpusForSocket, chipsetsForSocket, cpuGen, gpuVendors } from "./data/catalog";
 import { boardLayout } from "./scene/parts/board-layout";
-import { check, dualChannelSlots, type BoardSpec, type Build } from "./engine/compat";
+import { check, dualChannelSlots, peakPowerW, type BoardSpec, type Build } from "./engine/compat";
+import { CASES, COOLERS, PSU_WATTS, psuPreset, type CaseKind, type CoolerKind, type PsuStd } from "./data/classes";
 
 const SPEEDS: Record<MemType, number[]> = { DDR2: [800], DDR3: [1600], DDR4: [2666, 3200, 3600], DDR5: [4800, 5600, 6000, 6400] };
 
 const byDate = (a: Cpu | Gpu | Chipset, b: Cpu | Gpu | Chipset) => b.released.localeCompare(a.released) || a.name.localeCompare(b.name);
 const firstSocket = sockets().includes("AM5") ? "AM5" : sockets()[0]!;
 const state = { form: "ATX" as FormFactor, socket: firstSocket, cpuId: cpusForSocket(firstSocket).sort(byDate)[0]!.id, mem: "DDR5" as MemType, mts: 6000, chipsetId: "",
-  gpuVendor: "none" as Gpu["vendor"] | "none", gpuId: "", gpuLen: null as number | null, caseMaxGpu: 330 };
+  gpuVendor: "none" as Gpu["vendor"] | "none", gpuId: "", gpuLen: null as number | null, caseMaxGpu: CASES.mid.maxGpuMm,
+  caseKind: "mid" as CaseKind, coolerKind: "tower" as CoolerKind, psuW: 750, psuStd: "ATX 3.x" as PsuStd, pcie8: psuPreset(750, "ATX 3.x").pcie8 };
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 document.documentElement.lang = getLang();
@@ -64,6 +66,16 @@ function render() {
           <label>${t("gpu.len")}<input id="gpulen" type="number" min="100" max="500" step="1" inputmode="numeric" value="${state.gpuLen ?? ""}" /></label>
           <label>${t("case.maxGpu")}<input id="casemax" type="number" min="150" max="500" step="1" inputmode="numeric" value="${state.caseMaxGpu}" /></label>
         </div>
+        <div class="row">
+          <label>${t("pick.case")}<select id="case">${options(Object.keys(CASES) as CaseKind[], state.caseKind, (k) => t(("case." + k) as Key))}</select></label>
+          <label>${t("pick.cooler")}<select id="cooler">${options(Object.keys(COOLERS) as CoolerKind[], state.coolerKind, (k) => t(("cooler." + k) as Key))}</select></label>
+        </div>
+        <div class="row">
+          <label>${t("pick.psu")}<select id="psuw">${options(PSU_WATTS, state.psuW, (w) => w + " W")}</select></label>
+          <label>${t("psu.std")}<select id="psustd">${options(["ATX12V 2.x", "ATX 3.x"] as PsuStd[], state.psuStd)}</select></label>
+          <label>${t("psu.pcie8")}<select id="pcie8">${options([0, 1, 2, 3, 4, 5, 6], state.pcie8)}</select></label>
+        </div>
+        <p class="note">${t("class.note")}</p>
         <section aria-labelledby="h-compat"><h2 id="h-compat">${t("compat.title")}</h2><ul id="findings" class="findings"></ul></section>
         <section aria-labelledby="h-cpu"><h2 id="h-cpu" class="cpu-name"></h2><dl id="cpufacts"></dl><p class="note" id="cpusrc"></p></section>
         <section aria-labelledby="h-gpu" id="gpusec"><h2 id="h-gpu" class="cpu-name"></h2><dl id="gpufacts"></dl><p class="note" id="gpusrc"></p></section>
@@ -99,7 +111,17 @@ function render() {
       update();
     });
   num("gpulen", (n) => (state.gpuLen = n));
-  num("casemax", (n) => (state.caseMaxGpu = n ?? 330));
+  num("casemax", (n) => (state.caseMaxGpu = n ?? CASES[state.caseKind].maxGpuMm));
+  const resetPsu = () => (state.pcie8 = psuPreset(state.psuW, state.psuStd).pcie8);
+  on("case", (v) => {
+    state.caseKind = v as CaseKind;
+    state.caseMaxGpu = CASES[state.caseKind].maxGpuMm;
+    app.querySelector<HTMLInputElement>("#casemax")!.value = String(state.caseMaxGpu);
+  });
+  on("cooler", (v) => (state.coolerKind = v as CoolerKind));
+  on("psuw", (v) => ((state.psuW = Number(v)), resetPsu()));
+  on("psustd", (v) => ((state.psuStd = v as PsuStd), resetPsu()));
+  on("pcie8", (v) => (state.pcie8 = Number(v)));
   void mountScene();
 }
 
@@ -109,7 +131,10 @@ function build(): Build {
   const dimms = state.form === "ITX" || (cs.dimmsMax ?? 4) < 4 ? 2 : 4;
   const board: BoardSpec = { socket: state.socket, mem: state.mem, form: state.form, dimmSlots: dimms, pcieGen: cs.gpuSlotGen ?? c.pcieGen, chipset: cs };
   return { cpu: c, board, ram: { type: state.mem, modules: 2, mts: state.mts, slots: dualChannelSlots(board.dimmSlots) },
-    gpu: gpu(), gpuLengthMm: state.gpuLen ?? undefined, case: { maxForm: "E-ATX", maxGpuMm: state.caseMaxGpu } };
+    gpu: gpu(), gpuLengthMm: state.gpuLen ?? undefined,
+    case: { ...CASES[state.caseKind], maxGpuMm: state.caseMaxGpu },
+    cooler: COOLERS[state.coolerKind],
+    psu: { ...psuPreset(state.psuW, state.psuStd), pcie8: state.pcie8 } };
 }
 
 function panels() {
@@ -119,6 +144,7 @@ function panels() {
   $("chipset").innerHTML = options(chipsetsForSocket(state.socket).sort(byDate).map((c) => c.id), state.chipsetId, (id) => CHIPSETS.find((c) => c.id === id)!.name);
   $("mem").innerHTML = options(socketMems(state.socket), state.mem);
   $("mts").innerHTML = options(SPEEDS[state.mem], state.mts);
+  $("pcie8").innerHTML = options([0, 1, 2, 3, 4, 5, 6], state.pcie8);
   const g = gpu();
   $("gpuwrap").hidden = !g;
   $("gpusec").hidden = !g;
@@ -187,7 +213,9 @@ function panels() {
   const L = boardLayout(state.form, state.mem);
   $("facts").innerHTML = (
     [
-      [t("board.size"), `${ff.widthMm} × ${ff.depthMm} mm`],
+      [t("board.size"), `${ff.widthMm} × ${ff.depthMm} mm (${esc(ff.sourceName)})`],
+      [t("power.peak"), `${peakPowerW(build())} W <span class="tag">${t("power.model")}</span>`],
+      [t("power.psu"), (() => { const p = build().psu!; return `${p.watts} W · EPS ${p.eps} · PCIe 8 pin ${p.pcie8} · 12V-2x6 ${p.h12v2x6}`; })()],
       ["RAM", `${L.dimmCount} × ${state.mem}`],
       ["PCIe x16 / x1", `${L.pcieX16} / ${L.pcieX1}`],
     ] as [string, string][]

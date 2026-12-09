@@ -34,7 +34,7 @@ dd { margin: 0; }
   header p { display: none; }
 }
 aside h2 { font-size: 14px; margin: 0 0 8px; }
-.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.row { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 8px; align-items: end; }
 .findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; line-height: 1.4; }
 .findings li { padding: 6px 8px; border-radius: 6px; border-left: 3px solid var(--line); background: var(--bg); }
 .findings b { font-size: 11px; letter-spacing: 0.04em; margin-right: 4px; }

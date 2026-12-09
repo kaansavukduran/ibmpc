@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { check, canBoot, RULES, type Build, type BoardSpec } from "../src/engine/compat";
+import { check, canBoot, peakPowerW, RULES, type Build, type BoardSpec } from "../src/engine/compat";
+import { CASES, COOLERS, psuPreset } from "../src/data/classes";
 import { CHIPSETS, CPUS, GPUS } from "../src/data/catalog";
 import type { Gpu } from "../src/data/schema";
 
@@ -87,6 +88,26 @@ describe("compatibility rules", () => {
     const ram = { type: "DDR5" as const, modules: 2, mts: 6000, slots: [0, 1] };
     expect(ids({ gpu, cpu: cpu("intel-core-i5-13400"), board: { ...brd("LGA1700", "DDR5", "intel-h610"), dimmSlots: 2 }, ram })).toContain("ramSpeed:warning");
     expect(ids({ board: brd("AM5", "DDR5", "amd-b450") })).toContain("chipsetSocket:error");
+  });
+  it("power supply: wattage with headroom and cable count", () => {
+    const c = cpu("intel-core-i5-13600k");
+    const big: Gpu = { ...gpu, boardPowerW: 450 };
+    const load = peakPowerW({ cpu: c, gpu: big });
+    expect(ids({ cpu: c, gpu: big, psu: psuPreset(550, "ATX12V 2.x") })).toContain(load > 550 ? "psuPower:error" : "psuPower:warning");
+    expect(ids({ cpu: c, gpu: big, psu: psuPreset(1000, "ATX 3.x") }).filter((x) => x.startsWith("psu"))).toEqual([]);
+    // 450 W card: 375 W through cables → 3 × 8-pin or one 12V-2x6.
+    expect(ids({ gpu: big, psu: { ...psuPreset(1000, "ATX12V 2.x"), pcie8: 2 } })).toContain("psuPlugs:error");
+    expect(ids({ gpu: big, psu: { ...psuPreset(1000, "ATX 3.x"), pcie8: 0, h12v2x6: 1 } })).not.toContain("psuPlugs:error");
+    expect(ids({ cpu: c, psu: { ...psuPreset(650, "ATX12V 2.x"), eps: 0 } })).toContain("psuPlugs:error");
+  });
+  it("cooler: box cooler, capacity, height and radiator size", () => {
+    expect(ids({ cpu: cpu("intel-core-i5-13600k"), cooler: COOLERS.stock })).toContain("coolerCapacity:warning"); // box cooler not stated
+    expect(ids({ cpu: cpu("amd-ryzen-7-1700x-pro"), cooler: COOLERS.stock })).toContain("coolerCapacity:error"); // no cooler in the box
+    expect(ids({ cpu: cpu("intel-core-i5-13600k"), cooler: COOLERS["low-profile"] })).toContain("coolerCapacity:warning");
+    expect(ids({ cpu: cpu("intel-core-i5-13600k"), cooler: COOLERS.aio360 })).toEqual([]);
+    expect(ids({ cooler: COOLERS["dual-tower"], case: { ...CASES.itx } })).toContain("coolerHeight:error");
+    expect(ids({ cooler: COOLERS.aio360, case: { ...CASES.matx } })).toContain("radiator:error");
+    expect(ids({ cooler: COOLERS.aio360, case: { ...CASES.mid } })).toEqual([]);
   });
   it("every rule has text in both languages", () => {
     expect(Object.keys(RULES).length).toBeGreaterThanOrEqual(9);
