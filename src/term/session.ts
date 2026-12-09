@@ -244,6 +244,12 @@ export class TermSession implements Host {
     if (sh.posix) return sh.root ? '# ' : '$ ';
     // Git Bash: the first line of the prompt (user, MSYSTEM, path) is printed by prompt()
     if (this.gitbash) return '$ ';
+    if (sh.opt.env === 'arch' || sh.opt.env === 'fedora') {
+      // PS1='[\u@\h \W]\$ ' (Arch /etc/skel/.bashrc, Fedora /etc/bashrc)
+      const cwd = sh.tildify(sh.cwd);
+      const w = cwd === '~' || cwd === '/' ? cwd : cwd.split('/').pop()!;
+      return `[${sh.opt.user}@${sh.opt.host} ${w}]${sh.root ? '#' : '$'} `;
+    }
     if (sh.opt.name === 'zsh') {
       const cwd = sh.tildify(sh.cwd);
       const short = cwd === '~' || cwd === '/' ? cwd : cwd.split('/').pop()!;
@@ -300,8 +306,14 @@ export class TermSession implements Host {
       case 'conhost':
         t = sh instanceof CmdShell ? sh.title : this.spec.ps === '5' ? 'Windows PowerShell' : 'PowerShell';
         break;
+      case 'kgx':
       case 'gnome':
       case 'ptyxis':
+        if (sh instanceof Shell && !(sh instanceof FishShell) && !(sh instanceof NuShell) && (sh.opt.env === 'arch' || sh.opt.env === 'fedora') && !sh.posix) {
+          // /etc/bash.bashrc (Arch) and /etc/bashrc (Fedora): printf "\033]0;%s@%s:%s\007"
+          t = `${sh.opt.user}@${sh.opt.host}:${dir}`;
+          break;
+        }
         // dash does not set the window title
         if (sh instanceof FishShell) t = sh.titleText(this.mode === 'running' ? this.running : undefined);
         else if (sh instanceof NuShell) t = sh.titleText();

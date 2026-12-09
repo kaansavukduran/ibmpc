@@ -4,13 +4,23 @@ const { chromium } = require('playwright');
 const SP = process.env.SHOTS || require('os').tmpdir();
 const BASE = process.env.BASE || 'http://localhost:4173/';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// answer questions of a running command: a password (hidden), or yes for [Y/n] and [y/N]
+async function answerReads(page) {
+  for (let i = 0; i < 4; i++) {
+    const st = await page.evaluate(() => (window.__tk.session.mode === 'read' ? { hidden: !!window.__tk.session.readState?.hidden } : null));
+    if (!st) return;
+    await page.keyboard.type(st.hidden ? 'pw' : 'y');
+    await page.keyboard.press('Enter');
+    await sleep(400);
+  }
+}
 (async () => {
   const browser = await chromium.launch();
   const failures = [];
   const errors = [];
-  const RUNS = (process.env.PATHS || 'linux,macos,windows,winps,cmd,sh,fish,nu,wsl,gitbash').split(',');
+  const RUNS = (process.env.PATHS || 'linux,macos,windows,winps,cmd,sh,fish,nu,wsl,gitbash,arch,fedora').split(',');
   for (const run of RUNS) {
-    const os = run === 'winps' || run === 'cmd' ? 'windows' : run === 'sh' || run === 'fish' || run === 'nu' || run === 'wsl' || run === 'gitbash' ? 'linux' : run;
+    const os = run === 'winps' || run === 'cmd' ? 'windows' : run === 'sh' || run === 'fish' || run === 'nu' || run === 'wsl' || run === 'gitbash' || run === 'arch' || run === 'fedora' ? 'linux' : run;
     const isCmd = run === 'cmd';
     const win = os === 'windows';
     // Windows Terminal (also with WSL) copies with Ctrl+C and pastes with Ctrl+V
@@ -31,6 +41,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     if (run === 'nu') await page.getByRole('button', { name: /^Nushell/ }).click();
     if (run === 'wsl') await page.getByRole('button', { name: /^WSL/ }).click();
     if (run === 'gitbash') await page.getByRole('button', { name: /^Git Bash/ }).click();
+    if (run === 'arch') await page.getByRole('button', { name: /^Arch Linux/ }).click();
+    if (run === 'fedora') await page.getByRole('button', { name: /^Fedora/ }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
     await page.locator('.ob-input').fill('kaan');
@@ -69,14 +81,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
           await page.keyboard.type(st.cmd, { delay: 2 });
           await page.keyboard.press('Enter');
           await sleep(100);
-          // sudo password prompt
-          const txt = await page.evaluate(() => window.__tk.session.mode);
-          if (txt === 'read') { await page.keyboard.type('pw'); await page.keyboard.press('Enter'); }
+          // sudo password prompt, package manager questions
+          await answerReads(page);
         } else if (st.kind === 'task') {
           await page.evaluate(() => { window.__tk.runner.runSolution(); });
           await sleep(1500);
           await sleep(100);
-          if ((await page.evaluate(() => window.__tk.session.mode)) === 'read') { await page.keyboard.type('pw'); await page.keyboard.press('Enter'); }
+          await answerReads(page);
         } else if (st.kind === 'key') {
           const k = Array.isArray(st.key) ? st.key[0] : st.key;
           const map = {

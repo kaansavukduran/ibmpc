@@ -92,6 +92,10 @@ code, pre, kbd { font-family: var(--mono); }
 .md p { margin: 0 0 10px; }
 .md ul, .md ol { margin: 0 0 10px; padding-left: 22px; }
 .md code { background: #0f1014; border: 1px solid #2a2d38; padding: 0 5px; border-radius: 5px; font-size: 14px; color: #ffd5c2; }
+.md-table { border-collapse: collapse; margin: 6px 0 10px; font-size: 13px; width: 100%; }
+.md-table th, .md-table td { border: 1px solid #2a2d38; padding: 4px 6px; text-align: left; vertical-align: top; }
+.md-table thead th { background: #1a1c23; }
+.md-table code { font-size: 12px; padding: 0 3px; }
 .md strong { color: #fff; }
 .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--fg2); margin: 14px 0 6px; }
 .lbl.task { color: var(--acc2); font-weight: 700; }
@@ -138,6 +142,12 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 1
 .chrome-gnome .bar, .chrome-ptyxis .bar { height: 46px; background: #303030; color: #fff; padding: 0 8px; }
 .chrome-ptyxis .bar { background: #222226; }
 .chrome-gnome, .chrome-ptyxis { border-radius: 12px; }
+/* GNOME Console (kgx): libadwaita header bar */
+.chrome-kgx { border-radius: 12px; }
+.chrome-kgx .bar { height: 46px; background: #2E2E32; color: #fff; padding: 0 8px; }
+/* Arch Linux and Fedora desktops */
+.wp-arch { background: radial-gradient(800px 480px at 50% 110%, #1793d1 0%, transparent 70%), linear-gradient(160deg, #0d1b26, #14303f); }
+.wp-fedora { background: radial-gradient(800px 480px at 70% 20%, #3c6eb4 0%, transparent 70%), linear-gradient(160deg, #0b1f3a, #294172); }
 .hb-left, .hb-right { display: flex; align-items: center; gap: 4px; min-width: 150px; }
 .hb-right { justify-content: flex-end; }
 .hb-btn { width: 34px; height: 34px; border: 0; border-radius: 7px; background: transparent; display: grid; place-items: center; }

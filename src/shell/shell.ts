@@ -41,8 +41,8 @@ export interface CommandDef {
   builtin?: boolean;
   /** the command prints its own --help text */
   ownHelp?: boolean;
-  /** a program that exists only in WSL or in Git Bash (no file for it elsewhere) */
-  env?: 'wsl' | 'gitbash';
+  /** a program that exists only in this environment or distribution (no file for it elsewhere) */
+  env?: Env;
 }
 
 export const registry = new Map<string, CommandDef>();
@@ -72,9 +72,11 @@ export interface ShellOptions {
   home: string;
   /** Ubuntu prints "x: command not found" via command-not-found handler */
   ubuntuCnf?: boolean;
-  /** bash on Windows: Ubuntu in WSL 2, or Git Bash (MSYS2) */
-  env?: 'wsl' | 'gitbash';
+  /** bash on Windows (Ubuntu in WSL 2, Git Bash), or another Linux distribution (Arch, Fedora) */
+  env?: Env;
 }
+
+export type Env = 'wsl' | 'gitbash' | 'arch' | 'fedora';
 
 export interface ExecRecord {
   line: string;
@@ -108,8 +110,10 @@ export class Shell {
   private aliasDepth = new Set<string>();
   startTime = Date.now();
   sudoUntil = 0;
+  /** sudo's lecture was shown (Arch and Fedora show it once) */
+  lectured = false;
   /** extra message for an unknown command (Ubuntu command-not-found) */
-  cnfHook?: (name: string) => string | null;
+  cnfHook?: (name: string, io: IO) => string | null | Promise<string | null>;
   /** dash: line numbers in error messages */
   lineBase = 1;
   curLine = 1;
@@ -151,6 +155,14 @@ export class Shell {
       env.WSL_INTEROP = '/run/WSL/1_interop';
       env.WSLENV = 'WT_SESSION:WT_PROFILE_ID:';
       env.WT_SESSION = '6c4b8e2a-1f3d-4a7b-9c2e-5d8f0a1b3c4e';
+    } else if (opt.env === 'arch') {
+      // Arch merged /usr/sbin into /usr/bin (2025)
+      env.PATH = '/usr/local/sbin:/usr/local/bin:/usr/bin';
+      env.SHELL = '/usr/bin/bash';
+    } else if (opt.env === 'fedora') {
+      // Fedora 42 merged /usr/sbin into /usr/bin; ~/.bashrc adds the user bin folders
+      env.PATH = `${opt.home}/.local/bin:${opt.home}/bin:/usr/local/bin:/usr/bin`;
+      env.SHELL = '/bin/bash';
     } else if (opt.env === 'gitbash') {
       const u = opt.user;
       env.PATH = `/c/Users/${u}/bin:/ucrt64/bin:/usr/local/bin:/usr/bin:/bin:/c/Windows/System32:/c/Windows:/c/Windows/System32/Wbem:/c/Windows/System32/WindowsPowerShell/v1.0/:/cmd:/c/Users/${u}/AppData/Local/Microsoft/WindowsApps`;
@@ -679,8 +691,10 @@ export class Shell {
         io.err(this.shErr(name, 'ENOENT'));
         return 127;
       }
-      const extra = this.posix ? null : this.cnfHook?.(name);
+      const extra = this.posix ? null : await this.cnfHook?.(name, io);
       io.err(extra ?? this.shErr(name, 'notfound'));
+      // Fedora's PackageKit can install the program and then run it
+      if (extra === '' && this.resolveCommand(name)) return this.invoke(words, io);
       return 127;
     }
     if (resolved.kind === 'script') {

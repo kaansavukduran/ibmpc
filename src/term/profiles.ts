@@ -1,7 +1,7 @@
 import type { ITheme } from '@xterm/xterm';
 import type { OsId, Unix } from '../shell/setup';
 
-export type Chrome = 'gnome' | 'ptyxis' | 'mac' | 'iterm' | 'konsole' | 'xterm' | 'plain' | 'wezterm' | 'wt' | 'conhost' | 'mintty';
+export type Chrome = 'gnome' | 'ptyxis' | 'mac' | 'iterm' | 'konsole' | 'xterm' | 'plain' | 'wezterm' | 'wt' | 'conhost' | 'mintty' | 'kgx';
 
 export interface Profile {
   id: string;
@@ -209,6 +209,19 @@ export const PROFILES: Profile[] = [
   });
 }
 
+// other Linux distributions: Arch (GNOME Console) and Fedora 45 (Ptyxis)
+{
+  const ADWAITA = '"Adwaita Mono", "DejaVu Sans Mono", "DejaVu Mono", monospace';
+  const px = PROFILES.find((p) => p.id === 'ptyxis')!;
+  PROFILES.push({
+    id: 'kgx-arch', name: 'GNOME Console + Arch Linux', os: 'linux', unix: 'arch', status: 'ready', rank: 23, chrome: 'kgx', dark: true,
+    theme: { background: '#1E1E1E', foreground: '#FFFFFF', cursor: '#FFFFFF', selectionBackground: '#3D3846', ...GNOME_PALETTE },
+    fontFamily: ADWAITA, fontSize: 15, cursorStyle: 'block', cursorBlink: true, rightClick: 'menu', middlePaste: true,
+    copyKeys: 'Ctrl+Shift+C', pasteKeys: 'Ctrl+Shift+V', wallpaper: 'arch',
+  });
+  PROFILES.push({ ...px, id: 'ptyxis-fedora', name: 'Ptyxis + Fedora 45', unix: 'fedora', rank: 24, fontFamily: ADWAITA, wallpaper: 'fedora' });
+}
+
 export function profileById(id: string): Profile {
   return PROFILES.find((p) => p.id === id && p.status === 'ready') ?? PROFILES[0];
 }
@@ -232,5 +245,7 @@ export const SHELLS = [
   { id: 'gitbash', name: 'Git Bash', os: 'Windows', status: 'ready' as const, release: 'v1.5' },
   { id: 'sh', name: 'sh (POSIX, dash)', os: 'Linux, macOS', status: 'ready' as const },
   { id: 'fish', name: 'fish', os: 'Linux, macOS', status: 'ready' as const, release: 'v1.3' },
+  { id: 'arch', name: 'Arch Linux (bash, pacman)', os: 'Linux', status: 'ready' as const, release: 'v1.6' },
+  { id: 'fedora', name: 'Fedora (bash, dnf)', os: 'Linux', status: 'ready' as const, release: 'v1.6' },
   { id: 'nu', name: 'Nushell', os: 'Linux, macOS, Windows', status: 'ready' as const, release: 'v1.4' },
 ];

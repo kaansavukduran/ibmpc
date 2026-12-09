@@ -6,6 +6,7 @@ import './commands/text';
 import './commands/system';
 import './commands/windows';
 import './commands/git';
+import { fedoraCnf } from './commands/distro';
 import { PACKAGES } from './commands/system';
 import { CmdShell } from '../cmd/shell';
 import { FishShell } from '../fish/shell';
@@ -36,11 +37,19 @@ export interface SystemSpec {
   unix?: Unix;
 }
 
-export type Unix = 'sh' | 'fish' | 'nu' | 'wsl' | 'gitbash';
+export type Unix = 'sh' | 'fish' | 'nu' | 'wsl' | 'gitbash' | 'arch' | 'fedora';
+
+/** Linux distributions other than Ubuntu */
+export const DISTROS = ['arch', 'fedora'] as const;
+export function isDistro(u?: Unix): u is 'arch' | 'fedora' {
+  return u === 'arch' || u === 'fedora';
+}
 
 /** the host name; WSL and Git Bash run on a Windows computer */
 export function hostName(os: OsId, unix?: Unix) {
   if (unix === 'wsl' || unix === 'gitbash') return 'DESKTOP-KADIKOY';
+  if (unix === 'arch') return 'archlinux';
+  if (unix === 'fedora') return 'fedora';
   return os === 'linux' ? 'kadikoy' : os === 'windows' ? 'DESKTOP-KADIKOY' : 'MacBook-Air';
 }
 
@@ -55,10 +64,91 @@ export function homeShown(spec: SystemSpec) {
 }
 
 export function shellOptions(spec: SystemSpec): ShellOptions {
-  const env = spec.unix === 'wsl' || spec.unix === 'gitbash' ? spec.unix : undefined;
+  const env = spec.unix === 'wsl' || spec.unix === 'gitbash' || isDistro(spec.unix) ? spec.unix : undefined;
   return spec.os === 'linux'
-    ? { name: spec.unix === 'sh' ? 'sh' : 'bash', flavor: 'gnu', user: spec.user, host: hostName('linux', spec.unix), home: homeOf(spec), ubuntuCnf: spec.unix !== 'gitbash', env }
+    ? { name: spec.unix === 'sh' ? 'sh' : 'bash', flavor: 'gnu', user: spec.user, host: hostName('linux', spec.unix), home: homeOf(spec), ubuntuCnf: spec.unix !== 'gitbash' && !isDistro(spec.unix), env }
     : { name: 'zsh', flavor: 'bsd', user: spec.user, host: hostName('macos'), home: homeOf(spec) };
+}
+
+const OS_RELEASE: Record<'ubuntu' | 'arch' | 'fedora', string> = {
+  ubuntu: 'PRETTY_NAME="Ubuntu 24.04.3 LTS"\nNAME="Ubuntu"\nVERSION_ID="24.04"\nVERSION="24.04.3 LTS (Noble Numbat)"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL="https://www.ubuntu.com/"\nUBUNTU_CODENAME=noble\n',
+  // Arch is a rolling release: no version number
+  arch: 'NAME="Arch Linux"\nPRETTY_NAME="Arch Linux"\nID=arch\nBUILD_ID=rolling\nANSI_COLOR="38;2;23;147;209"\nHOME_URL="https://archlinux.org/"\nDOCUMENTATION_URL="https://wiki.archlinux.org/"\nSUPPORT_URL="https://bbs.archlinux.org/"\nBUG_REPORT_URL="https://gitlab.archlinux.org/groups/archlinux/-/issues"\nPRIVACY_POLICY_URL="https://terms.archlinux.org/docs/privacy-policy/"\nLOGO=archlinux-logo\n',
+  fedora: 'NAME="Fedora Linux"\nVERSION="45 (Workstation Edition)"\nID=fedora\nVERSION_ID=45\nVERSION_CODENAME=""\nPLATFORM_ID="platform:f45"\nPRETTY_NAME="Fedora Linux 45 (Workstation Edition)"\nANSI_COLOR="0;38;2;60;110;180"\nLOGO=fedora-logo-icon\nCPE_NAME="cpe:/o:fedoraproject:fedora:45"\nDEFAULT_HOSTNAME="fedora"\nHOME_URL="https://fedoraproject.org/"\nSUPPORT_URL="https://ask.fedoraproject.org/"\nBUG_REPORT_URL="https://bugzilla.redhat.com/"\nREDHAT_SUPPORT_PRODUCT="Fedora"\nREDHAT_SUPPORT_PRODUCT_VERSION=45\nSUPPORT_END=2027-12-08\nVARIANT="Workstation Edition"\nVARIANT_ID=workstation\n',
+};
+
+/** Ubuntu's programs that Arch and Fedora do not have */
+const UBUNTU_ONLY = ['apt', 'apt-get'];
+
+/** /etc/skel/.bashrc of Arch Linux */
+const ARCH_BASHRC = `#
+# ~/.bashrc
+#
+
+# If not running interactively, don't do anything
+[[ $- != *i* ]] && return
+
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+PS1='[\\u@\\h \\W]\\$ '
+`;
+
+/** /etc/skel/.bashrc of Fedora (the prompt comes from /etc/bashrc) */
+const FEDORA_BASHRC = `# .bashrc
+
+# Source global definitions
+if [ -f /etc/bashrc ]; then
+    . /etc/bashrc
+fi
+
+# User specific environment
+if ! [[ "$PATH" =~ "$HOME/.local/bin:$HOME/bin:" ]]; then
+    PATH="$HOME/.local/bin:$HOME/bin:$PATH"
+fi
+export PATH
+
+# Uncomment the following line if you don't like systemctl's auto-paging feature:
+# export SYSTEMD_PAGER=
+
+# User specific aliases and functions
+if [ -d ~/.bashrc.d ]; then
+    for rc in ~/.bashrc.d/*; do
+        if [ -f "$rc" ]; then
+            . "$rc"
+        fi
+    done
+fi
+unset rc
+`;
+
+/** files of Arch and Fedora: package manager, sudoers, kernel */
+function addDistro(fs: VFS, spec: SystemSpec) {
+  const file = (p: string, content: string, mode = 0o644) => {
+    fs.writeFile(p, content);
+    fs.lookup(p)!.mode = mode;
+  };
+  const bin = (p: string) => file(p, '#!binary\n', 0o755);
+  for (const [name, d] of registry) if (d.env === spec.unix) bin(`${d.dir ?? '/usr/bin'}/${name}`);
+  if (spec.unix === 'arch') {
+    bin('/usr/bin/makepkg');
+    file('/etc/pacman.conf', '#\n# /etc/pacman.conf\n#\n[options]\nHoldPkg     = pacman glibc\nArchitecture = auto\nColor\nCheckSpace\nParallelDownloads = 5\nSigLevel    = Required DatabaseOptional\nLocalFileSigLevel = Optional\n\n[core]\nInclude = /etc/pacman.d/mirrorlist\n\n[extra]\nInclude = /etc/pacman.d/mirrorlist\n');
+    fs.mkdir('/etc/pacman.d', true);
+    file('/etc/pacman.d/mirrorlist', '## Worldwide\nServer = https://geo.mirror.pkgbuild.com/$repo/os/$arch\n');
+    fs.mkdir('/var/lib/pacman/local', true);
+    file('/etc/sudoers', '## Uncomment to allow members of group wheel to execute any command\n%wheel ALL=(ALL:ALL) ALL\n', 0o440);
+  } else {
+    fs.mkdir('/etc/dnf', true);
+    file('/etc/dnf/dnf.conf', '# see `man dnf.conf` for defaults and possible options\n\n[main]\n');
+    fs.mkdir('/etc/yum.repos.d', true);
+    file('/etc/yum.repos.d/fedora.repo', '[fedora]\nname=Fedora $releasever - $basearch\nmetalink=https://mirrors.fedoraproject.org/metalink?repo=fedora-$releasever&arch=$basearch\nenabled=1\ngpgcheck=1\n');
+    file('/etc/fedora-release', 'Fedora release 45 (Forty Five)\n');
+    file('/etc/redhat-release', 'Fedora release 45 (Forty Five)\n');
+    file('/etc/bashrc', '# /etc/bashrc\n\n# System wide functions and aliases\n# Environment stuff goes in /etc/profile\n\n  [ "$PS1" = "\\\\s-\\\\v\\\\\\$ " ] && PS1="[\\u@\\h \\W]\\\\$ "\n', 0o644);
+    file('/etc/sudoers', '## Allows people in group wheel to run all commands\n%wheel\tALL=(ALL)\tALL\n', 0o440);
+  }
+  // the user is in the group wheel (sudo rights)
+  file('/etc/group', `root:x:0:\nwheel:x:10:${spec.user}\n${spec.user}:x:1000:\n`);
+  fs.mkdir('/usr/share/bash-completion', true);
 }
 
 const BASHRC = `# ~/.bashrc: executed by bash(1) for non-login shells.
@@ -131,7 +221,7 @@ export function createFs(spec: SystemSpec): VFS {
     const hn = hostName('linux', spec.unix);
     file('/etc/hostname', hn + '\n');
     file('/etc/hosts', (spec.unix === 'wsl' ? '# This file was automatically generated by WSL. To stop automatic generation of this file, add the following entry to /etc/wsl.conf:\n# [network]\n# generateHosts = false\n' : '') + `127.0.0.1\tlocalhost\n127.0.1.1\t${hn}\n` + '\n# The following lines are desirable for IPv6 capable hosts\n::1     ip6-localhost ip6-loopback\n');
-    file('/etc/os-release', 'PRETTY_NAME="Ubuntu 24.04.3 LTS"\nNAME="Ubuntu"\nVERSION_ID="24.04"\nVERSION="24.04.3 LTS (Noble Numbat)"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL="https://www.ubuntu.com/"\nUBUNTU_CODENAME=noble\n');
+    file('/etc/os-release', OS_RELEASE[isDistro(spec.unix) ? spec.unix : 'ubuntu']);
     const loginShell = spec.unix === 'fish' ? '/usr/bin/fish' : spec.unix === 'nu' ? '/usr/bin/nu' : '/bin/bash';
     file('/etc/passwd', `root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n${spec.user}:x:1000:1000:${spec.user}:${home}:${loginShell}\n`);
     file('/etc/shadow', `root:*:20000:0:99999:7:::\n${spec.user}:$y$j9T$...:20000:0:99999:7:::\n`, 0o640);
@@ -139,12 +229,20 @@ export function createFs(spec: SystemSpec): VFS {
     file('/var/log/syslog', 'Dec  9 09:12:01 kadikoy systemd[1]: Started Daily apt download activities.\nDec  9 09:12:04 kadikoy kernel: [    0.000000] Linux version 6.8.0-88-generic\nDec  9 09:13:10 kadikoy NetworkManager[812]: <info>  device (wlp2s0): state change: activated\n', 0o640);
     for (const [name, d] of registry) {
       if (d.builtin || d.only === 'bsd' || d.env || name in PACKAGES || ['sh', 'dash', 'bash'].includes(name)) continue;
+      // Arch and Fedora have no apt
+      if (isDistro(spec.unix) && UBUNTU_ONLY.includes(name)) continue;
       bin(`/usr/bin/${name}`);
     }
+    if (isDistro(spec.unix)) addDistro(fs, spec);
     for (const n of EXTRA_BINARIES) bin(`/usr/bin/${n}`);
     bin('/usr/bin/bash');
-    bin('/usr/bin/dash');
-    fs.symlink('dash', '/usr/bin/sh');
+    if (isDistro(spec.unix)) {
+      // Arch and Fedora: sh is bash
+      fs.symlink('bash', '/usr/bin/sh');
+    } else {
+      bin('/usr/bin/dash');
+      fs.symlink('dash', '/usr/bin/sh');
+    }
     if (spec.unix === 'fish') bin('/usr/bin/fish');
     if (spec.unix === 'nu') bin('/usr/bin/nu');
     if (spec.unix === 'wsl') addWsl(fs, spec);
@@ -182,14 +280,24 @@ export function createFs(spec: SystemSpec): VFS {
     fs.lookup(`${home}/${f}`)!.mode = 0o755;
   }
   if (spec.os === 'linux') {
-    fs.writeFile(`${home}/.bashrc`, BASHRC);
-    fs.writeFile(`${home}/.profile`, PROFILE);
-    fs.writeFile(`${home}/.bash_logout`, '# ~/.bash_logout: executed by bash(1) when login shell exits.\n');
+    if (spec.unix === 'arch') {
+      fs.writeFile(`${home}/.bashrc`, ARCH_BASHRC);
+      fs.writeFile(`${home}/.bash_profile`, '#\n# ~/.bash_profile\n#\n\n[[ -f ~/.bashrc ]] && . ~/.bashrc\n');
+      fs.writeFile(`${home}/.bash_logout`, '#\n# ~/.bash_logout\n#\n');
+    } else if (spec.unix === 'fedora') {
+      fs.writeFile(`${home}/.bashrc`, FEDORA_BASHRC);
+      fs.writeFile(`${home}/.bash_profile`, '# .bash_profile\n\n# Get the aliases and functions\nif [ -f ~/.bashrc ]; then\n\t. ~/.bashrc\nfi\n\n# User specific environment and startup programs\n');
+      fs.writeFile(`${home}/.bash_logout`, '# ~/.bash_logout\n');
+    } else {
+      fs.writeFile(`${home}/.bashrc`, BASHRC);
+      fs.writeFile(`${home}/.profile`, PROFILE);
+      fs.writeFile(`${home}/.bash_logout`, '# ~/.bash_logout: executed by bash(1) when login shell exits.\n');
+    }
   } else {
     fs.writeFile(`${home}/.zprofile`, '# Set PATH, MANPATH, etc., for Homebrew.\neval "$(/opt/homebrew/bin/brew shellenv)"\n');
     fs.mkdir(`${home}/.zsh_sessions`);
   }
-  for (const p of [`${home}/.bashrc`, `${home}/.profile`, `${home}/.bash_logout`, `${home}/.zprofile`]) {
+  for (const p of [`${home}/.bashrc`, `${home}/.profile`, `${home}/.bash_profile`, `${home}/.bash_logout`, `${home}/.zprofile`]) {
     const n = fs.lookup(p);
     if (n) n.mode = 0o644;
   }
@@ -273,6 +381,18 @@ export function createShell(spec: SystemSpec, host: Host, fs?: VFS): AnyShell {
     theFs.group = GITBASH_GROUP;
     theFs.fileMode = 0o644;
     theFs.dirMode = 0o755;
+    return sh;
+  }
+  if (spec.unix === 'arch') {
+    // /etc/skel/.bashrc of Arch
+    sh.aliases.set('ls', 'ls --color=auto');
+    sh.aliases.set('grep', 'grep --color=auto');
+    return sh;
+  }
+  if (spec.unix === 'fedora') {
+    // /etc/profile.d/colorls.sh and colorgrep.sh of Fedora
+    for (const [k, v] of Object.entries({ 'l.': 'ls -d .* --color=auto', ll: 'ls -l --color=auto', ls: 'ls --color=auto', grep: 'grep --color=auto', egrep: 'grep -E --color=auto', fgrep: 'grep -F --color=auto' })) sh.aliases.set(k, v);
+    sh.cnfHook = (name, io) => fedoraCnf(sh, name, io);
     return sh;
   }
   if (spec.os === 'linux' && spec.unix !== 'sh') {

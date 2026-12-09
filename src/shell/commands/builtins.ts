@@ -314,6 +314,32 @@ B('type', (ctx) => {
   return code;
 });
 
+// command -v NAME: how the shell would run NAME (used in scripts to test for a program)
+B('command', async (ctx) => {
+  const { sh } = ctx;
+  const a = ctx.args;
+  if (a[0] === '-v' || a[0] === '-V') {
+    let code = 0;
+    for (const n of a.slice(1)) {
+      if (a[0] === '-V') {
+        const r = await sh.invoke(['type', n], { stdin: '', out: ctx.out, err: ctx.err, isTTY: ctx.isTTY, inTTY: ctx.inTTY });
+        if (r) code = 1;
+        continue;
+      }
+      if (sh.aliases.has(n)) ctx.out(`alias ${n}='${sh.aliases.get(n)}'\n`);
+      else if (sh.funcs.has(n) || registry.get(n)?.builtin) ctx.out(n + '\n');
+      else {
+        const p = n.includes('/') ? (sh.fs.lookup(sh.abs(n)) ? n : null) : sh.which(n);
+        if (p) ctx.out(p + '\n');
+        else code = 1;
+      }
+    }
+    return code;
+  }
+  if (!a.length) return 0;
+  return sh.invoke(a, { stdin: ctx.stdin, out: ctx.out, err: ctx.err, isTTY: ctx.isTTY, inTTY: ctx.inTTY });
+});
+
 B('exit', (ctx) => {
   const code = ctx.args[0] !== undefined ? Number(ctx.args[0]) & 255 : ctx.sh.lastCode;
   throw new ExitSignal(code);
