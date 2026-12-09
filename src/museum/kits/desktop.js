@@ -705,7 +705,7 @@ export function desktopOS(ctx, cfg) {
   // ---------- phases ----------
   let postInfo = null;
   function startPost() {
-    phase = "post"; t0 = performance.now();
+    phase = "post"; t0 = performance.now(); state.started = false; state.desktop = false; // a reboot (also after saving setup) has not started anything yet
     const f = bios?.fatal();
     if (f) { phase = "dead"; state.fatal = f.why; bios.playBeep(f.beep); ctx.setStatus("Açık · bip kodu"); return; }
     if (!bios) afterPost();

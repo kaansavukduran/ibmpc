@@ -246,6 +246,7 @@ P1: IBM PC kodunu "makine çekirdeği + IBM PC modülü" diye ayırmak. Hiçbir 
 | K2 Lisans kaydı | Bitti | `docs/LISANSLAR.md`: kod, npm kütüphaneleri, BIOS dosyaları, FreeDOS disketindeki 23 paket (sürüm ve lisans her paketin kendi LSM kaydından), demo ROM'lar, yazı tipleri ve bilinçli olarak dağıtılmayanlar |
 | Dürüstlük etiketi | Bitti | Her cihaz sayfasında adın yanında seviye rozeti: 'Gerçek emülasyon' (IBM PC), 'Gerçek işlemci emülasyonu' (Altair), 'Simülasyon + gerçek emülasyon (ROM)' (NES, Game Boy), 'Öğretici simülasyon' (diğerleri); üstüne gelince ne çalıştığı yazar |
 | Kavram yolları (bölüm 8.2) | Bitti | Ana sayfada 5 yol (Açılış, Komut satırı, Grafik arayüz, Depolama, İşlemci), toplam 30 durak, 22 cihaz. Her durak cihazı doğrudan ilgili derste açar (`device.html?d=…&ders=N`); bitirilen dersler ✓ ile, yol ilerlemesi 'n / toplam' olarak görünür. Veri `src/museum/paths.js`, ilerleme her cihazın kendi ders kaydından okunur |
+| Ustalık rozetleri (bölüm 8.3) | Bitti (7 rozet) | Ana sayfada 7 rozet: BIOS açılış sırası (386 PC), MS-DOS (386 PC), bash (Linux), BASIC programı (C64), kaset (Spectrum), 8080'i komut komut izleme (Altair), PC toplama (Atölyede 3 dönem). Sınav kapalı kitaptır (`device.html?d=…&sinav=…`): ders baştan başlar, kartta yalnız hedef cümlesi ve adım noktaları görünür; adım metni, 'Neden?', 'Benim yerime yaz/yap' ve 'Nerede?' gizli (yalnız Altair'de programı yükleme adımında ⚡ serbest). Denetimler dersin kendi denetimleridir. Rozet ve tarihi tarayıcıda saklanır. Plandaki 'Gerçek 5150'yi kullanabilirim' rozeti yok: IBM PC sayfasının kendi kursu var, bu sisteme bağlanmadı. Bu iş sırasında bulunan hata düzeltildi: BIOS'ta ayar kaydedilip yeniden başlarken önceki açılışın 'başladı' bilgisi silinmiyordu, ders son adımı açılış bitmeden geçiyordu |
 | Açık işler | Yapılmadı | BASIC makinelerinde (C64, Apple II, PET, Spectrum, TRS-80) işlemci emüle edilmediği için CPU penceresi bilinçli olarak yok; CD tabanlı konsollar (PS1 ve sonrası) için gerçek emülasyon yok, BIOS dosyası gerektiriyor |
 
 ---
@@ -276,3 +277,4 @@ P1: IBM PC kodunu "makine çekirdeği + IBM PC modülü" diye ayırmak. Hiçbir 
 - 2.2 · 2026-12-09 · Cihaz sayfalarında dürüstlük rozeti (bölüm 5).
 - 2.3 · 2026-12-09 · K2 lisans kaydı (`docs/LISANSLAR.md`).
 - 2.4 · 2026-12-09 · Kavram yolları (bölüm 8.2): ana sayfada 5 yol, derse doğrudan bağlantı ve ilerleme.
+- 2.5 · 2026-12-09 · Ustalık rozetleri (bölüm 8.3): 7 kapalı kitap sınav. BIOS dersinde yeniden başlatma hatası düzeltildi.

@@ -13,6 +13,7 @@ import { EN as CAT_EN } from "./catalog-en.js";
 import { LESSONS_EN } from "./lessons-en.js";
 import { TOUR_EN } from "./tour-en.js";
 import { screenEn, installScreenEn } from "./screen-en.js";
+import { BADGES, earnBadge } from "./badges.js";
 
 applyStatic();
 if (lang === "en") installScreenEn();
@@ -533,6 +534,10 @@ function run(dev) {
   const wantRaw = new URLSearchParams(location.search).get("ders");
   const want = wantRaw === null || wantRaw === "" ? NaN : Number(wantRaw);
   if (Number.isInteger(want) && want >= 0 && want < LESSONS.length && want !== prog.l) { prog.l = want; prog.s = 0; }
+  // mastery badge exam (?sinav=badgeId): the lesson restarts and the card shows only the goal, no help
+  let exam = BADGES.find((b) => b.d === id && b.id === new URLSearchParams(location.search).get("sinav") && b.l < LESSONS.length) || null;
+  if (exam) { prog.l = exam.l; prog.s = 0; }
+  const inExam = () => exam && prog.l === exam.l;
   function S() {
     return { ...os.state, on: P.on, booted: P.booted, caseOpen: P.caseOpen, tourOn: P.tourOn, sharp: P.sharp, seen: P.seen,
       removedEver: P.removedEver, removedCount: [...removed.values()].filter((r) => r.out).length, flags: P.flags,
@@ -568,6 +573,24 @@ function run(dev) {
       bindGuide(); return;
     }
     const s = L.steps[prog.s];
+    if (!s && inExam()) {
+      earnBadge(exam.id);
+      el.innerHTML = `<div class="g-head"><span class="g-tag">${t("Sınav")}</span><span class="g-title">${lang === "en" ? exam.titleEn : exam.title}</span></div>
+        <div class="g-text g-done">🏅 ${t("Rozeti kazandın! Yardım almadan yaptın.")}</div>
+        <div class="tools-row"><a class="big primary-next m-btn" href="./index.html#rozetler">${t("Rozetlerim →")}</a><button data-exit>${t("Derslere dön")}</button></div>`;
+      bindGuide(); return;
+    }
+    if (inExam()) {
+      el.innerHTML = `<div class="g-head"><span class="g-tag g-exam">${t("Sınav")}</span><span class="g-title">${lang === "en" ? exam.titleEn : exam.title}</span><button class="g-list g-hide" title="${t("Kartı gizle")}">–</button></div>
+      <div class="g-steps">${L.steps.map((_, i) => `<i class="${i < prog.s ? "d" : i === prog.s ? "n" : ""}"></i>`).join("")}</div>
+      <div class="g-text">${lang === "en" ? exam.goalEn : exam.goal}</div>
+      <p class="g-why">${t("Kapalı kitap: adımlar, açıklamalar ve 'Benim yerime yap' gizli. Noktalar ilerledikçe doğru yoldasın.")}</p>
+      <div class="tools-row">
+        ${s.doIt && exam.allowDo?.includes(prog.s) ? `<button data-do>${t("⚡ Benim yerime yap")}</button>` : ""}
+        <button data-exit>${t("Sınavdan çık")}</button>
+      </div>`;
+      bindGuide(); return;
+    }
     if (!s) {
       el.innerHTML = `<div class="g-head"><span class="g-tag">${t("Ders")} ${prog.l + 1} / ${LESSONS.length}</span><span class="g-title">${L.title}</span><button class="g-list" data-panel>☰</button></div>
         <div class="g-text g-done">✓ ${t("Bu dersi bitirdin!")}</div>
@@ -593,6 +616,7 @@ function run(dev) {
     el.querySelector("[data-next]")?.addEventListener("click", () => { prog.l++; prog.s = 0; saveProg(); startStep(); });
     el.querySelector("[data-ack]")?.addEventListener("click", () => { acked = true; tick(); });
     el.querySelector("[data-show]")?.addEventListener("click", () => showTarget(true));
+    el.querySelector("[data-exit]")?.addEventListener("click", () => { exam = null; history.replaceState(null, "", `?d=${id}`); prog.s = Math.min(prog.s, LESSONS[prog.l]?.steps.length ?? 0); renderGuide(); });
     el.querySelector("[data-type]")?.addEventListener("click", () => typeText(cur().type));
     el.querySelector("[data-do]")?.addEventListener("click", () => { if (!P.on || !P.booted) toast(t("Önce cihazı aç.")); else cur().doIt(os); });
     el.querySelectorAll(".g-hide").forEach((b) => b.addEventListener("click", () => { el.hidden = true; showGuideBtn(true); }));
@@ -612,7 +636,7 @@ function run(dev) {
   function tick() {
     const s = cur();
     if (!s) return;
-    const ok = s.check ? s.check(S(), os) : acked;
+    const ok = s.check ? s.check(S(), os) : acked || inExam();
     if (ok && (acked || !s.ack || s.check)) {
       prog.s++;
       if (prog.s >= LESSONS[prog.l].steps.length) { if (!prog.done.includes(prog.l)) prog.done.push(prog.l); }
@@ -630,7 +654,7 @@ function run(dev) {
       <h3>Bu cihaz</h3><ul class="dev-specs">${meta.specs.map((x) => `<li>${x}</li>`).join("")}</ul>
       <p class="dim">${simNote()}</p>`;
     $("#lesson-list").querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", () => {
-      prog.l = Number(b.dataset.l); prog.s = 0; saveProg(); startStep(); openPanel(false); $("#guide").hidden = false;
+      exam = null; prog.l = Number(b.dataset.l); prog.s = 0; saveProg(); startStep(); openPanel(false); $("#guide").hidden = false;
     }));
   }
   $("#btn-lessons").addEventListener("click", () => {

@@ -160,6 +160,7 @@ body:not(.on) .guide { bottom: 12px; }
 .guide[hidden] { display: none; }
 .g-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
 .g-tag { font: 700 11px var(--mono); color: #ffcf4a; white-space: nowrap; }
+.g-tag.g-exam { color: #17181b; background: #f0c85a; padding: 2px 6px; border-radius: 4px; }
 .g-title { font-size: 12px; color: var(--dim); flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .g-list { padding: 4px 9px; font-size: 14px; }
 .g-steps { display: flex; gap: 4px; margin-bottom: 8px; }
