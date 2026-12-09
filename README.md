@@ -46,7 +46,7 @@ Ayrıntı / details: [PLAN.md](PLAN.md).
 
 ## Lisanslar / Licenses
 
-- Kod / code: lisans henüz seçilmedi (öneri: MIT) / licence not chosen yet (proposal: MIT).
+- Kod / code: [MIT](LICENSE).
 - [xterm.js](https://github.com/xtermjs/xterm.js) (MIT).
 - Ubuntu Mono yazı tipi / font: Ubuntu Font Licence 1.0. DejaVu Mono: Bitstream Vera / DejaVu licence.
 - Kılavuz sayfaları bu proje için yeniden yazıldı; asıl kılavuzlardan kopyalanmadı.
