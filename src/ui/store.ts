@@ -1,6 +1,9 @@
 import type { Lang } from '../i18n';
 import type { OsId } from '../shell/setup';
 
+/** a lesson path: an OS, or cmd.exe on Windows */
+export type Track = OsId | 'cmd';
+
 export interface Settings {
   lang: Lang;
   os: OsId;
@@ -11,7 +14,7 @@ export interface Settings {
   /** completed lessons, key = `${os}:${lessonId}` */
   done: Record<string, true>;
   /** current lesson per OS path */
-  current: Partial<Record<OsId, string>>;
+  current: Partial<Record<Track, string>>;
 }
 
 const KEY = 'terminal-kadikoy.v1';

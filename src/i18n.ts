@@ -30,6 +30,10 @@ const S = {
     tr: 'Serbest pratik modundasın. İstediğin komutu dene. Dosyaların bu tarayıcıda saklanır.\n\nKomut listesi için `help` (Linux) veya `ls /usr/bin` yaz.',
     en: 'You are in free practice mode. Try any command. Your files are saved in this browser.\n\nFor a list of commands, type `help` (Linux) or `ls /usr/bin`.',
   },
+  sandboxIntroCmd: {
+    tr: 'Serbest pratik modundasın. İstediğin komutu dene. Dosyaların bu tarayıcıda saklanır.\n\nKomut listesi için `help` yaz. Bir komutun yardımı için `dir /?` yaz.',
+    en: 'You are in free practice mode. Try any command. Your files are saved in this browser.\n\nFor a list of commands, type `help`. For help on a command, type `dir /?`.',
+  },
   sandboxIntroWin: {
     tr: 'Serbest pratik modundasın. İstediğin komutu dene. Dosyaların bu tarayıcıda saklanır.\n\nKomut listesi için `Get-Command` yaz. Bir komutun yardımı için `Get-Help Get-ChildItem` yaz.',
     en: 'You are in free practice mode. Try any command. Your files are saved in this browser.\n\nFor a list of commands, type `Get-Command`. For help on a command, type `Get-Help Get-ChildItem`.',

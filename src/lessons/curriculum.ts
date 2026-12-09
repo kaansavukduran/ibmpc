@@ -2,6 +2,7 @@ import type { Module, Step, CheckCtx } from './types';
 import type { T } from '../i18n';
 import type { VFS } from '../shell/vfs';
 import type { OsId } from '../shell/setup';
+import { CMD } from './cmd';
 import { WINDOWS } from './windows';
 
 // ---------------------------------------------------------------- helpers
@@ -733,11 +734,11 @@ export const NEXT_MODULES: T[] = [
   t('git ile sürüm kontrolü', 'Version control with git'),
   t('vim düzenleyicisi', 'The vim editor'),
   t('tmux ile oturum yönetimi', 'Sessions with tmux'),
-  t('cmd (Windows Komut İstemi)', 'cmd (Windows Command Prompt)'),
   t('fish ve Nushell', 'fish and Nushell'),
 ];
 
-export function modulesFor(os: OsId): Module[] {
+export function modulesFor(os: OsId | 'cmd'): Module[] {
+  if (os === 'cmd') return CMD;
   if (os === 'windows') return WINDOWS;
   return CURRICULUM.filter((m) => !m.only || m.only === os).map((m) => ({ ...m, lessons: m.lessons.filter((l) => !l.only || l.only === os) }));
 }

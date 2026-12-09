@@ -8,9 +8,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const browser = await chromium.launch();
   const failures = [];
   const errors = [];
-  const RUNS = (process.env.PATHS || 'linux,macos,windows,winps').split(',');
+  const RUNS = (process.env.PATHS || 'linux,macos,windows,winps,cmd').split(',');
   for (const run of RUNS) {
-    const os = run === 'winps' ? 'windows' : run;
+    const os = run === 'winps' || run === 'cmd' ? 'windows' : run;
+    const isCmd = run === 'cmd';
     const win = os === 'windows';
     const ctx = await browser.newContext({ viewport: { width: 1400, height: 860 }, permissions: ['clipboard-read', 'clipboard-write'] });
     const page = await ctx.newPage();
@@ -22,6 +23,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.getByRole('button', { name: os === 'linux' ? /^Linux/ : os === 'windows' ? /^Windows/ : /^macOS/ }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
     if (run === 'winps') await page.getByRole('button', { name: /^Windows PowerShell 5\.1/ }).click();
+    if (isCmd) await page.getByRole('button', { name: /^Komut İstemi/ }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
     await page.locator('.ob-input').fill('kaan');
@@ -69,8 +71,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         } else if (st.kind === 'key') {
           const k = Array.isArray(st.key) ? st.key[0] : st.key;
           const map = {
-            tab: async () => { await page.keyboard.type(win ? 'Get-Chi' : 'cd D'); await page.keyboard.press('Tab'); if (!win) await page.keyboard.press('Tab'); },
-            escape: async () => { await page.keyboard.type('Get-Date'); await page.keyboard.press('Escape'); },
+            tab: async () => { await page.keyboard.type(isCmd ? 'cd Doc' : win ? 'Get-Chi' : 'cd D'); await page.keyboard.press('Tab'); if (!win) await page.keyboard.press('Tab'); },
+            'shift-tab': async () => { await page.keyboard.press('Escape'); await page.keyboard.type('dir D'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab'); },
+            escape: async () => { await page.keyboard.type(isCmd ? 'dir' : 'Get-Date'); await page.keyboard.press('Escape'); },
             'right-click': () => page.locator('.term-host').click({ button: 'right' }),
             up: () => page.keyboard.press('ArrowUp'),
             'ctrl-c': () => page.keyboard.press('Control+c'),

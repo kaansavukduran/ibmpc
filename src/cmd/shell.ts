@@ -131,9 +131,17 @@ class Parser {
       this.depth--;
       if (this.s[this.i] !== ')') throw new IncompleteInput();
       this.i++;
+      // only redirections may follow a block; `else` is read by if
       const redirs: Redir[] = [];
-      const rest = this.simpleText(redirs);
-      if (rest.trim()) throw new CmdSyntax(rest.trim().split(/\s+/)[0]);
+      for (;;) {
+        const save = this.i;
+        this.ws();
+        if (!/^[012]?(>>|>|<)/.test(this.s.slice(this.i))) {
+          this.i = save;
+          break;
+        }
+        this.simpleRedir(redirs);
+      }
       return { t: 'group', body, redirs };
     }
     const help = /^(if|for)\s+\/\?/i.test(this.s.slice(this.i));
@@ -224,6 +232,19 @@ class Parser {
     // parse once to find where the body ends; it is parsed again for each item
     this.seq();
     return { t: 'for', mode, root, opts, v: v[1], set, body: this.s.slice(st, this.i) };
+  }
+  /** one redirection at the current place */
+  simpleRedir(redirs: Redir[]) {
+    const r = /^([012])?(>>|>|<)(&[12])?/.exec(this.s.slice(this.i))!;
+    this.i += r[0].length;
+    const fd = (r[1] ? Number(r[1]) : r[2] === '<' ? 0 : 1) as 0 | 1 | 2;
+    if (r[3]) {
+      redirs.push({ fd, append: false, target: '', dup: Number(r[3][1]) as 1 | 2 });
+      return;
+    }
+    const t = this.word();
+    if (!t) throw new CmdSyntax('newline');
+    redirs.push({ fd, append: r[2] === '>>', target: t.replace(/"/g, '') });
   }
   /** text of a simple command; redirections are taken out, the spaces around them stay */
   simpleText(redirs: Redir[]): string {
@@ -708,7 +729,8 @@ export class CmdShell {
       const args = splitArgs(rest);
       if (args.includes('/?') && def.help) {
         io.out(def.help);
-        return (this.errorlevel = def.internal ? 0 : 0);
+        // cmd sets ERRORLEVEL 1 after showing help
+        return (this.errorlevel = 1);
       }
       const code = await def.run({ sh: this, io, args, raw: rest, name });
       if (code !== 0 || !def.internal) this.errorlevel = code;
@@ -769,7 +791,6 @@ export class CmdShell {
       // the interactive prompt comes back after a batch file
       if (!saved.batch) this.echoOn = saved.echo;
     }
-    if (this.echoOn && !saved.batch) io.out('\n');
     return (this.errorlevel = code);
   }
 
