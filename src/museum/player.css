@@ -47,3 +47,10 @@ body:not(.on) .typebar { display: none; }
   #devpanel { left: 6px; right: 6px; width: auto; top: 104px; max-height: 42dvh; }
   #devpanel .cw-mem code { margin-right: 3px; font-size: 10px; }
 }
+.cw-asm { margin-top: 8px; border-top: 1px solid var(--line); padding-top: 6px; }
+.cw-asm summary { cursor: pointer; font-weight: 600; }
+.cw-asm textarea { width: 100%; box-sizing: border-box; margin: 6px 0; font: 12px/1.4 ui-monospace, Menlo, Consolas, monospace;
+  background: rgba(0,0,0,.35); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px; resize: vertical; }
+.cw-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+.cw-row select { flex: 1; min-width: 0; background: rgba(0,0,0,.35); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px; }
+.cw-msg { font-size: 11px; }

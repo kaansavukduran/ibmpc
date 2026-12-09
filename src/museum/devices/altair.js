@@ -5,6 +5,35 @@ import { dip } from "../kit3d.js";
 import { I8080 } from "../kits/i8080.js";
 import { tone } from "../kits/sound.js";
 import { dis8080, gloss, hx } from "../kits/dis8080.js";
+import { assemble } from "../kits/asm8080.js";
+import { lang } from "../i18n.js";
+const TT = (tr, en) => (lang === "en" ? en : tr);
+
+// Example programs for the assembler. Comments are shown in the user's language.
+const EXAMPLES = [
+  { tr: "Toplama: 5 + 7", en: "Add: 5 + 7", src: (T) => `        ORG 0
+        LDA 80h     ; ${T("80. adresteki sayıyı A'ya al", "A = byte at address 80")}
+        MOV B,A     ; ${T("B'ye sakla", "keep it in B")}
+        LDA 81h     ; ${T("ikinci sayı", "second number")}
+        ADD B       ; A = A + B
+        STA 82h     ; ${T("sonucu 82'ye yaz", "write the result to 82")}
+        HLT
+        ORG 80h
+        DB 5, 7` },
+  { tr: "Çarpma: 6 × 7 (döngü)", en: "Multiply: 6 × 7 (loop)", src: (T) => `        ORG 0
+        MVI A,0     ; ${T("toplam = 0", "total = 0")}
+        MVI B,6     ; ${T("eklenecek sayı", "number to add")}
+        MVI C,7     ; ${T("kaç kez", "how many times")}
+dongu:  ADD B       ; ${T("toplama B'yi ekle", "add B to the total")}
+        DCR C       ; ${T("sayacı 1 azalt", "count down")}
+        JNZ dongu   ; ${T("sıfır değilse başa dön", "loop until zero")}
+        STA 82h     ; ${T("sonuç: 82. adres", "result at address 82")}
+        HLT` },
+  { tr: "Anahtarları oku (sonsuz döngü)", en: "Read the switches (endless loop)", src: (T) => `        ORG 0
+oku:    IN 0FFh     ; ${T("üstteki 8 anahtarı (A15-A8) oku", "read the top 8 switches (A15-A8)")}
+        STA 82h     ; ${T("belleğe yaz", "store it")}
+        JMP oku     ; ${T("tekrar: STOP ile dur", "again: press STOP to end")}` },
+];
 
 // Programs: the adding example from the operator's manual style, and our own lamp chaser.
 const ADD = [0x3a, 0x80, 0x00, 0x47, 0x3a, 0x81, 0x00, 0x80, 0x32, 0x82, 0x00, 0xc3, 0x00, 0x00];
@@ -27,7 +56,7 @@ class AltairOS {
       for (let i = 0; i < 8; i++) if (v & (1 << i)) this.dataCnt[i]++;
       this.acc++;
     };
-    this.state = { reset: 0, examined: new Set(), examNext: 0, deposits: 0, ran: 0, stops: 0, steps: 0, chase: false, mem: this.cpu.mem, sw: 0 };
+    this.state = { reset: 0, examined: new Set(), examNext: 0, deposits: 0, ran: 0, stops: 0, steps: 0, chase: false, mem: this.cpu.mem, sw: 0, asmLoaded: 0, asmErrors: 0, asmOpen: false };
   }
   boot() {
     const m = this.cpu.mem;
@@ -36,7 +65,7 @@ class AltairOS {
     this.cpu.pc = (Math.random() * 65536) | 0;
     this.running = false;
     this.show();
-    this.ctx.setStatus("Açık · ışıklar rastgele: RESET'e bas");
+    this.ctx.setStatus(TT("Açık · ışıklar rastgele: RESET'e bas", "On · random lights: press RESET"));
   }
   off() { this.running = false; this.lamps.addr.fill(0); this.lamps.data.fill(0); this.lamps.run = this.lamps.wait = this.lamps.hlta = 0; }
   show() {
@@ -55,16 +84,16 @@ class AltairOS {
     if (this.running && id !== "stop" && id !== "reset" && id !== "clr") return;
     switch (id) {
       case "stop": if (this.running) { this.running = false; s.stops++; } break;
-      case "run": if (!this.running) { this.running = true; c.halted = false; s.ran++; this.ctx.setStatus("Açık · çalışıyor"); } break;
+      case "run": if (!this.running) { this.running = true; c.halted = false; s.ran++; this.ctx.setStatus(TT("Açık · çalışıyor", "On · running")); } break;
       case "step": c.halted = false; c.step(); s.steps++; break;
       case "exam": c.pc = this.sw; s.examined.add(this.sw); break;
       case "examnext": c.pc = (c.pc + 1) & 0xffff; s.examNext++; s.examined.add(c.pc); break;
       case "dep": c.mem[c.pc] = this.sw & 255; s.deposits++; break;
       case "depnext": c.pc = (c.pc + 1) & 0xffff; c.mem[c.pc] = this.sw & 255; s.deposits++; break;
-      case "reset": c.pc = 0; c.halted = false; s.reset++; this.running = false; this.ctx.setStatus("Açık · durdu"); break;
+      case "reset": c.pc = 0; c.halted = false; s.reset++; this.running = false; this.ctx.setStatus(TT("Açık · durdu", "On · stopped")); break;
       case "clr": break;
     }
-    if (!this.running) { this.show(); if (id !== "run") this.ctx.setStatus("Açık · durdu"); }
+    if (!this.running) { this.show(); if (id !== "run") this.ctx.setStatus(TT("Açık · durdu", "On · stopped")); }
   }
   flip(id) {
     const i = Number(id.slice(3));
@@ -81,7 +110,7 @@ class AltairOS {
     this.addrCnt.fill(0); this.dataCnt.fill(0); this.acc = 0;
     let budget = Math.min(2e6 * dt, 80000);
     while (budget > 0 && !c.halted) budget -= c.step();
-    if (c.halted) { this.running = false; this.show(); this.lamps.hlta = 1; return; }
+    if (c.halted) { this.running = false; this.show(); this.lamps.hlta = 1; this.ctx.setStatus(TT("Açık · HLT: işlemci durdu", "On · HLT: the CPU halted")); return; }
     const k = Math.max(1, this.acc);
     for (let i = 0; i < 16; i++) this.lamps.addr[i] = this.lamps.addr[i] * 0.5 + (this.addrCnt[i] / k) * 0.5;
     for (let i = 0; i < 8; i++) this.lamps.data[i] = this.lamps.data[i] * 0.5 + (this.dataCnt[i] / k) * 0.5;
@@ -253,14 +282,26 @@ const cpuPanel = {
         <button data-a="stop">${T("Durdur", "Stop")}</button>
         <button data-a="reset">RESET</button>
       </div>
+      <details class="cw-asm"${os.state.asmOpen ? " open" : ""}><summary>${T("Kendi programın: assembly", "Your own program: assembly")}</summary>
+        <div class="cw-row"><select aria-label="${T("Örnek", "Example")}">${EXAMPLES.map((x, i) => `<option value="${i}">${T(x.tr, x.en)}</option>`).join("")}</select>
+          <button data-ex>${T("Örneği koy", "Use example")}</button></div>
+        <textarea spellcheck="false" wrap="off" rows="9" aria-label="${T("Assembly kodu", "Assembly code")}"></textarea>
+        <div class="cw-row"><button data-asm class="primary">${T("Derle ve yükle", "Assemble and load")}</button><span class="cw-msg dim"></span></div>
+      </details>
       <p class="dim cw-note">${T("Değişen yazmaçlar sarı yanar. Bayraklar: S işaret, Z sıfır, AC yarım elde, P eşlik, CY elde.",
         "Changed registers light up yellow. Flags: S sign, Z zero, AC aux carry, P parity, CY carry.")}</p>`;
     el.addEventListener("click", (e) => {
       if (e.target.closest("[data-close]")) return close();
+      if (e.target.closest("[data-ex]")) { el.querySelector("textarea").value = EXAMPLES[+el.querySelector("select").value].src(T); return; }
+      if (e.target.closest("[data-asm]")) { os.assemble(el.querySelector("textarea").value); cpuPanel.update(el, os, { lang, on: true }); return; }
       const b = e.target.closest("[data-a]");
       if (b) { os.action(b.dataset.a); cpuPanel.update(el, os, { lang, on: true }); }
     });
     el._en = en;
+    el.querySelector("textarea").value = EXAMPLES[1].src(T);
+    el.querySelector("select").value = "1";
+    el.querySelector("details").addEventListener("toggle", (e) => { os.state.asmOpen = e.target.open; });
+    os._cw = { el, T };
   },
   snap: (c) => ({ A: c.a, B: c.b, C: c.c, D: c.d, E: c.e, H: c.h, L: c.l, PC: c.pc, SP: c.sp, S: c.fs, Z: c.fz, AC: c.fac, P: c.fp, CY: c.fcy }),
   update(el, os, { on }) {
@@ -308,6 +349,24 @@ const dev = {
     const os = new AltairOS(ctx);
     const orig = os.action.bind(os);
     os.action = (id) => { const c = CTL_INDEX[id]; if (c) dev._b?.pressCtl(c[0], c[1]); orig(id); };
+    os.assemble = (src) => {
+      const cw = os._cw, en = cw?.el._en, T = cw ? cw.T : (tr) => tr;
+      if (cw) cw.el.querySelector("textarea").value = src;
+      const r = assemble(src, en);
+      const out = cw?.el.querySelector(".cw-msg");
+      if (r.errors.length) {
+        if (out) out.textContent = r.errors.slice(0, 3).map((x) => `${T("satır", "line")} ${x.n}: ${x.e}`).join(" · ");
+        os.state.asmErrors++;
+        return r;
+      }
+      os.running = false;
+      for (const [a, b] of r.bytes) os.cpu.mem[a] = b;
+      os.cpu.pc = r.org; os.cpu.halted = false;
+      os.state.asmLoaded++;
+      os.show();
+      if (out) out.textContent = T(`${r.size} bayt yüklendi, PC = ${hx(r.org, 4)}h. Tek komut ya da Çalıştır.`, `${r.size} bytes loaded, PC = ${hx(r.org, 4)}h. Step or Run.`);
+      return r;
+    };
     dev._os = os;
     return os;
   },
@@ -373,6 +432,20 @@ const dev = {
       { t: "Bir kez daha: <b>STA 0082h</b> sonucu belleğe yazar. Bellek tablosunda 0080 satırında 05 07 0C'yi gör.", check: (S, os) => os.cpu.mem[0x82] === 12 && os.cpu.pc === 11,
         doIt: (os) => os.action("step"), why: "Hesap işlemcide yapılır, sonuç belleğe geri yazılır. Bugünkü işlemciler de aynı döngüyü yapar: oku, işle, yaz." },
     ], recap: "Işıkların arkasında yazmaçlar, program sayacı ve bayraklar var. Her komut bir sayıdır; işlemci onu okur, çalıştırır, sıradakine geçer." },
+    { title: "Kendi programını yaz: assembly", steps: [
+      { t: "<b>CPU penceresi</b>'ni aç ve alttaki <b>Kendi programın: assembly</b> bölümünü aç.", check: (S) => S.asmOpen,
+        doIt: () => { const b = document.getElementById("devpanel"); if (b?.hidden) document.getElementById("btn-panel")?.click(); const d = b?.querySelector(".cw-asm"); if (d) d.open = true; },
+        why: "Ön panelde her baytı anahtarlarla tek tek girmek yerine komutları adlarıyla yazarsın: MVI, ADD, JNZ. Bunları sayılara çeviren programa 'assembler' denir. 1975'te Altair sahipleri bunu çoğu zaman kâğıt üstünde, elle yapardı." },
+      { t: "Kutuda çarpma programı hazır: 6'yı 7 kez toplar. <b>Derle ve yükle</b>'ye bas.", check: (S) => S.asmLoaded >= 1,
+        doIt: (os) => os.assemble(EXAMPLES[1].src(os._cw?.T || ((tr) => tr))),
+        why: "8080'de çarpma komutu yok. Çarpma, toplamanın döngüyle tekrarıdır: DCR C sayacı azaltır, JNZ sıfır olmadıkça geri atlar." },
+      { t: "<b>Çalıştır</b>'a bas. Program HLT'de durur; 82. adreste <b>2A</b> (42) olmalı.", check: (S, os) => os.cpu.halted && os.cpu.mem[0x82] === 42,
+        doIt: (os) => os.action("run"), why: "2A on altılık (hex) sayıdır: 2 × 16 + 10 = 42. Panelde de görebilirsin: adres 82'yi EXAMINE et." },
+      { t: "Şimdi sen değiştir: <code>MVI C,7</code> satırını <code>MVI C,9</code> yap, yeniden derle ve çalıştır. Sonuç <b>36</b> (54) olur.",
+        check: (S, os) => os.cpu.halted && os.cpu.mem[0x82] === 54,
+        doIt: (os) => { os.assemble(EXAMPLES[1].src(os._cw?.T || ((tr) => tr)).replace("MVI C,7", "MVI C,9")); os.action("run"); },
+        why: "6 × 9 = 54 = 36h. Programı değiştirmek artık bir satır yazmak; ön panelde aynı değişiklik için doğru adresi bulup 8 anahtarı kurman gerekirdi." },
+    ], recap: "Assembly, makine kodunun okunabilir hâlidir: her satır bir komuttur ve assembler onu bayta çevirir. Döngü, karşılaştırma ve atlama ile işlemci 'akıllı' görünen her şeyi yapar." },
     { title: "Işık yürüten program", steps: [
       { t: "<b>⚡ Benim yerime yap</b>: ışık yürüten programı belleğe yükle.", check: (S) => S.mem[0] === 0x11 && S.mem[0x1c] === 0x00 && S.mem[0x1a] === 0xc3, doIt: (os) => { os.load(CHASE); os.action("reset"); } },
       { t: "<b>RUN</b>'a bas ve adres ışıklarını izle: bir ışık soldan sağa kayar.", target: "act:run", check: (S) => S.ran >= 2, why: "Program aynı adresi çok sık okur; o adresin ışığı parlak yanar. Adresi her seferinde iki katına çıkarır, ışık kayar." },
