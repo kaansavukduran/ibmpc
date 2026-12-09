@@ -1,0 +1,78 @@
+{
+ "vendor": "NVIDIA",
+ "vendorName": "NVIDIA",
+ "note": "Desktop GeForce series. Architecture and ray tracing per series.",
+ "families": [
+  {
+   "id": "geforce-10",
+   "page": "List_of_Nvidia_graphics_processing_units",
+   "heading": "GeForce 10 series",
+   "year": 2016,
+   "arch": "Pascal",
+   "prefix": [
+    "GeForce"
+   ],
+   "rayTracing": false,
+   "exclude": [
+    "MX",
+    "Mobile",
+    "Max-Q"
+   ]
+  },
+  {
+   "id": "geforce-16",
+   "page": "List_of_Nvidia_graphics_processing_units",
+   "heading": "GeForce GTX 16 series",
+   "year": 2019,
+   "arch": "Turing",
+   "prefix": [
+    "GeForce"
+   ],
+   "rayTracing": false
+  },
+  {
+   "id": "geforce-rtx-20",
+   "page": "List_of_Nvidia_graphics_processing_units",
+   "heading": "GeForce RTX 20 series",
+   "year": 2018,
+   "arch": "Turing",
+   "prefix": [
+    "GeForce"
+   ],
+   "rayTracing": true
+  },
+  {
+   "id": "geforce-rtx-30",
+   "page": "List_of_Nvidia_graphics_processing_units",
+   "heading": "GeForce RTX 30 series",
+   "year": 2020,
+   "arch": "Ampere",
+   "prefix": [
+    "GeForce"
+   ],
+   "rayTracing": true
+  },
+  {
+   "id": "geforce-rtx-40",
+   "page": "List_of_Nvidia_graphics_processing_units",
+   "heading": "GeForce RTX 40 series",
+   "year": 2022,
+   "arch": "Ada Lovelace",
+   "prefix": [
+    "GeForce"
+   ],
+   "rayTracing": true
+  },
+  {
+   "id": "geforce-rtx-50",
+   "page": "List_of_Nvidia_graphics_processing_units",
+   "heading": "GeForce RTX 50 series",
+   "year": 2025,
+   "arch": "Blackwell",
+   "prefix": [
+    "GeForce"
+   ],
+   "rayTracing": true
+  }
+ ]
+}

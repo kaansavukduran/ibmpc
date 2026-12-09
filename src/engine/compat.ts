@@ -39,6 +39,8 @@ export interface Build {
   board?: BoardSpec;
   ram?: RamKit;
   gpu?: Gpu | null;
+  /** Length of the user's card in mm (partner cards differ from the reference). Falls back to gpu.lengthMm. */
+  gpuLengthMm?: number;
   case?: CaseSpec;
 }
 
@@ -90,10 +92,17 @@ export const RULES: Record<string, Rule> = {
       ? [f("display", "error", `${cpu.name} işlemcide grafik birimi yok. Ekran kartı olmadan görüntü çıkmaz.`, `${cpu.name} has no integrated graphics. Without a graphics card there is no picture.`, ["pcie16-0"])]
       : [],
 
-  gpuLength: ({ gpu, case: c }) =>
-    gpu && c && gpu.lengthMm > c.maxGpuMm
-      ? [f("gpuLength", "error", `Kart ${gpu.lengthMm} mm. Kasa en çok ${c.maxGpuMm} mm kart alır.`, `The card is ${gpu.lengthMm} mm. The case takes cards up to ${c.maxGpuMm} mm.`, ["pcie16-0"])]
-      : [],
+  gpuLength: ({ gpu, gpuLengthMm, case: c }) => {
+    if (!gpu || !c) return [];
+    const len = gpuLengthMm ?? gpu.lengthMm;
+    if (len === undefined)
+      return [f("gpuLength", "info", "Kart uzunluğu bilinmiyor. Kartının uzunluğunu üreticinin sayfasından oku ve gir.", "The card length is unknown. Read your card's length on the maker's page and enter it.", ["pcie16-0"])];
+    if (len > c.maxGpuMm)
+      return [f("gpuLength", "error", `Kart ${len} mm. Kasa en çok ${c.maxGpuMm} mm kart alır.`, `The card is ${len} mm. The case takes cards up to ${c.maxGpuMm} mm.`, ["pcie16-0"])];
+    if (len > c.maxGpuMm - 10)
+      return [f("gpuLength", "warning", `Kart ${len} mm, kasa sınırı ${c.maxGpuMm} mm. Ön fanlar veya radyatör bu boşluğu azaltır.`, `The card is ${len} mm; the case limit is ${c.maxGpuMm} mm. Front fans or a radiator reduce this space.`, ["pcie16-0"])];
+    return [];
+  },
 
   pcieGen: ({ gpu, board, cpu }) => {
     if (!gpu || !board) return [];

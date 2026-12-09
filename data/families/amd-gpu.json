@@ -1,0 +1,103 @@
+{
+ "vendor": "AMD",
+ "vendorName": "AMD",
+ "note": "Desktop Radeon series 2016+. Architecture from the table where present.",
+ "families": [
+  {
+   "id": "radeon-400",
+   "page": "List_of_AMD_graphics_processing_units",
+   "heading": "Radeon 400 series",
+   "year": 2016,
+   "arch": "GCN 4",
+   "prefix": [
+    "Radeon"
+   ],
+   "rayTracing": false,
+   "archCheck": "^GCN 4"
+  },
+  {
+   "id": "radeon-500",
+   "page": "List_of_AMD_graphics_processing_units",
+   "heading": "Radeon 500 series",
+   "year": 2017,
+   "arch": "GCN 4",
+   "prefix": [
+    "Radeon"
+   ],
+   "rayTracing": false,
+   "archCheck": "^GCN 4"
+  },
+  {
+   "id": "radeon-rx-vega",
+   "page": "List_of_AMD_graphics_processing_units",
+   "heading": "Radeon RX Vega series",
+   "year": 2017,
+   "arch": "GCN 5",
+   "prefix": [
+    "Radeon"
+   ],
+   "rayTracing": false,
+   "archCheck": "^GCN 5"
+  },
+  {
+   "id": "radeon-vii",
+   "page": "List_of_AMD_graphics_processing_units",
+   "heading": "Radeon VII series",
+   "year": 2019,
+   "arch": "GCN 5",
+   "prefix": [
+    "Radeon"
+   ],
+   "rayTracing": false,
+   "archCheck": "^GCN 5"
+  },
+  {
+   "id": "radeon-rx-5000",
+   "page": "List_of_AMD_graphics_processing_units",
+   "heading": "Radeon RX 5000 series",
+   "year": 2019,
+   "arch": "RDNA",
+   "prefix": [
+    "Radeon"
+   ],
+   "rayTracing": false,
+   "archCheck": "^RDNA( 1)?\\b(?! ?\\d)"
+  },
+  {
+   "id": "radeon-rx-6000",
+   "page": "List_of_AMD_graphics_processing_units",
+   "heading": "Radeon RX 6000 series",
+   "year": 2020,
+   "arch": "RDNA 2",
+   "prefix": [
+    "Radeon"
+   ],
+   "rayTracing": true,
+   "archCheck": "^RDNA 2"
+  },
+  {
+   "id": "radeon-rx-7000",
+   "page": "List_of_AMD_graphics_processing_units",
+   "heading": "Radeon RX 7000 series",
+   "year": 2022,
+   "arch": "RDNA 3",
+   "prefix": [
+    "Radeon"
+   ],
+   "rayTracing": true,
+   "archCheck": "^RDNA 3"
+  },
+  {
+   "id": "radeon-rx-9000",
+   "page": "List_of_AMD_graphics_processing_units",
+   "heading": "Radeon RX 9000 series",
+   "year": 2025,
+   "arch": "RDNA 4",
+   "prefix": [
+    "Radeon"
+   ],
+   "rayTracing": true,
+   "archCheck": "^RDNA 4"
+  }
+ ]
+}

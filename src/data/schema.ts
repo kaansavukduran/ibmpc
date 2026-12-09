@@ -96,11 +96,11 @@ export interface Gpu extends Base {
   pcieGen: PcieGen;
   pcieLanes: 16 | 8 | 4;
   boardPowerW: number;
-  /** Reference board length in mm. Partner cards differ: the builder lets the user change it. */
-  lengthMm: number;
-  slots: number;
-  power: ("6pin" | "8pin" | "12VHPWR" | "12V-2x6")[];
-  outputs: ("HDMI" | "DP" | "DVI" | "VGA" | "USB-C")[];
+  /** Board length in mm. Not in the source tables and partner cards differ: absent = the user sets it. */
+  lengthMm?: number;
+  slots?: number;
+  power?: ("6pin" | "8pin" | "12VHPWR" | "12V-2x6")[];
+  outputs?: ("HDMI" | "DP" | "DVI" | "VGA" | "USB-C")[];
   rayTracing: boolean;
 }
 
@@ -156,8 +156,10 @@ export function validate(p: Part): Issue[] {
     if (!p.mem.length) bad("mem", "no memory type");
     if (!p.socket) bad("socket", "empty");
   } else if (p.kind === "gpu") {
-    for (const f of ["shaders", "boostMHz", "vramGB", "busBits", "memGbps", "boardPowerW", "lengthMm", "slots"] as const) if (!pos(p[f])) bad(f, "must be > 0");
-    if (!p.outputs.length) bad("outputs", "no display output");
+    for (const f of ["shaders", "boostMHz", "vramGB", "busBits", "memGbps", "boardPowerW"] as const) if (!pos(p[f])) bad(f, "must be > 0");
+    for (const f of ["lengthMm", "slots"] as const) if (p[f] !== undefined && !pos(p[f])) bad(f, "must be > 0");
+    if (p.outputs && !p.outputs.length) bad("outputs", "no display output");
+    if (![4, 8, 16].includes(p.pcieLanes)) bad("pcieLanes", "must be 4, 8 or 16");
   } else if (p.kind === "chipset") {
     if (!p.sockets.length) bad("sockets", "no socket");
     if (!p.mem.length) bad("mem", "no memory type");

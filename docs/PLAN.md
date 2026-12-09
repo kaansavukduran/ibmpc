@@ -1,6 +1,6 @@
 # PC Topla · Plan v0.2
 
-Tarih: 2026-12-09 · Durum: Faz 0 ve Faz 1 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
+Tarih: 2026-12-09 · Uygulama sürümü: 0.3.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
 
 ## v0.2 kararları (Kaan, 2026-12-09, CONFIRMED)
 
@@ -14,8 +14,9 @@ Tarih: 2026-12-09 · Durum: Faz 0 ve Faz 1 başladı · Önceki sürüm: v0.1 (S
 |---|---|---|
 | 0 · veri kaynakları ve lisans | Kısmen CONFIRMED | `docs/research/data-sources.md`: Wikidata, Wikipedia, TechPowerUp, NVIDIA koşulları okundu. AMD ve Intel okunamadı (OPEN). Şema: `src/data/schema.ts`, `tests/schema.test.ts`. |
 | 1 · iskelet | CONFIRMED | Vite + TS + Three.js, 25 test geçer, `tsc` temiz, build geçer. Playwright ekran görüntüsü: ATX, ITX, telefon (390 px); konsol hatası 0. |
-| 3 · Katman A verisi, ilk dilim (CPU) | Kısmen CONFIRMED | 256 CPU: AM4 99, AM5 49, LGA1700 86, LGA1851 22. `data/cpu/*.json`, aile alıntıları `data/families/*.json`, kaynak listesi `data/SOURCES.md`. ASSUMED alanlar: çıkış tarihi 41 (Alder Lake tablosunda tarih yok), bellek hızı 27 (Raptor Lake Refresh), PCIe hattı 9 (Picasso). Eksik: Athlon masaüstü, Threadripper, Gorgon Point AM5, GPU verisi. |
-| 4 · Uyumluluk motoru | Başladı | `src/engine/compat.ts`: 9 kural (soket, RAM türü, CPU bellek türü, RAM hızı türe göre, çift kanal, form faktör, görüntü çıkışı, GPU boyu, PCIe nesli). `tests/compat.test.ts`. Arayüzde canlı panel. |
+| 3 · Katman A verisi, ilk dilim (CPU) | Kısmen CONFIRMED | 256 CPU: AM4 99, AM5 49, LGA1700 86, LGA1851 22. `data/cpu/*.json`, aile alıntıları `data/families/*.json`, kaynak listesi `data/SOURCES.md`. ASSUMED alanlar: çıkış tarihi 41 (Alder Lake tablosunda tarih yok), bellek hızı 27 (Raptor Lake Refresh), PCIe hattı 9 (Picasso). Eksik: Athlon masaüstü, Threadripper, Gorgon Point AM5. |
+| 3 · Katman A verisi, ikinci dilim (GPU) · v0.3.0 | Kısmen CONFIRMED | 135 masaüstü ekran kartı: NVIDIA 67 (GeForce 10, GTX 16, RTX 20–50), AMD 60 (RX 400–9000, Vega, Radeon VII), Intel 8 (Arc A, Arc B). `data/gpu/*.json`, ayıklayıcı `tools/wp_gpus.py`, seri ayarları `data/families/*-gpu.json`. ASSUMED alanlar: PCIe nesli ve hat sayısı 14 (GTX 16 ve RTX 20 tablolarında veri yolu sütunu yok), çıkış tarihi 1. Kart uzunluğu, yuva genişliği, güç fişi ve çıkışlar kaynak tablolarda yok: kullanıcı uzunluğu girer. Atlananlar: farklı mimarideki OEM yeniden adlandırmaları (R5/R7 430–450, RX 455, Radeon 520/530), aynı bellek boyutlu sonraki çip varyantları (en eski satır tutulur). Bellek boyutu iki değerli satırlarda yalnız ilk değer alınır (ör. RX 9060 XT 16 GB yok). |
+| 4 · Uyumluluk motoru | Başladı | `src/engine/compat.ts`: 9 kural (soket, RAM türü, CPU bellek türü, RAM hızı türe göre, çift kanal, form faktör, görüntü çıkışı, GPU boyu, PCIe nesli). v0.3.0: GPU boyu kuralı kullanıcı uzunluğunu kullanır; uzunluk yoksa BİLGİ, sınıra 10 mm yakınsa UYARI. Arayüzde ekran kartı seçimi, kart uzunluğu ve kasa sınırı girişi. `tests/compat.test.ts`. Arayüzde canlı panel. |
 | 2 · 3B kit | Başladı | `src/scene/kit.ts`, `src/scene/parts/motherboard.ts`. Yerleşim testi: parçalar kart içinde ve çakışmıyor (`tests/board-layout.test.ts`). |
 
 Form faktör boyutları, yuva aralığı ve DIMM çentik konumları ASSUMED: ATX ve JEDEC belgeleri henüz okunmadı.

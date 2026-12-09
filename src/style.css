@@ -15,9 +15,9 @@ html, body { margin: 0; height: 100%; }
 header { display: flex; align-items: center; gap: 16px; padding: 10px 16px; border-bottom: 1px solid var(--line); }
 header h1 { font-size: 18px; margin: 0; }
 header p { margin: 0; color: var(--dim); font-size: 13px; flex: 1; }
-button, select { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+button, select, input { font: inherit; color: var(--fg); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
 button:hover, select:hover { border-color: var(--accent); }
-button:focus-visible, select:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 main { display: grid; grid-template-columns: 1fr 300px; min-height: 0; }
 #scene { position: relative; min-height: 0; }
 #scene canvas { display: block; width: 100%; height: 100%; }
@@ -48,3 +48,8 @@ aside h2 { font-size: 14px; margin: 0 0 8px; }
 .tag { font-size: 11px; color: #daaa3f; border: 1px solid #6c5a2a; border-radius: 4px; padding: 0 4px; }
 a { color: var(--accent); }
 main { grid-template-columns: 1fr 340px; }
+
+input { cursor: text; width: 100%; box-sizing: border-box; }
+[hidden] { display: none !important; }
+aside select { width: 100%; min-width: 0; text-overflow: ellipsis; }
+aside label { min-width: 0; }

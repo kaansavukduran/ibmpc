@@ -1,22 +1,25 @@
 import "./style.css";
 import { t, getLang, setLang, pick, type Key } from "./i18n";
 import { FORM_FACTORS, FF_ORDER } from "./data/formfactors";
-import { cpuMemMax, type Cpu, type FormFactor, type MemType } from "./data/schema";
-import { CPUS, sockets, cpusForSocket } from "./data/catalog";
+import { cpuMemMax, gpuBandwidthGBs, type Cpu, type FormFactor, type Gpu, type MemType } from "./data/schema";
+import { CPUS, GPUS, sockets, cpusForSocket, gpuVendors } from "./data/catalog";
 import { boardLayout } from "./scene/parts/board-layout";
 import { check, dualChannelSlots, type BoardSpec, type Build } from "./engine/compat";
 
 const SPEEDS: Record<MemType, number[]> = { DDR2: [800], DDR3: [1600], DDR4: [2666, 3200, 3600], DDR5: [4800, 5600, 6000, 6400] };
 
-const byDate = (a: Cpu, b: Cpu) => b.released.localeCompare(a.released) || a.name.localeCompare(b.name);
+const byDate = (a: Cpu | Gpu, b: Cpu | Gpu) => b.released.localeCompare(a.released) || a.name.localeCompare(b.name);
 const firstSocket = sockets().includes("AM5") ? "AM5" : sockets()[0]!;
-const state = { form: "ATX" as FormFactor, socket: firstSocket, cpuId: cpusForSocket(firstSocket).sort(byDate)[0]!.id, mem: "DDR5" as MemType, mts: 6000 };
+const state = { form: "ATX" as FormFactor, socket: firstSocket, cpuId: cpusForSocket(firstSocket).sort(byDate)[0]!.id, mem: "DDR5" as MemType, mts: 6000,
+  gpuVendor: "none" as Gpu["vendor"] | "none", gpuId: "", gpuLen: null as number | null, caseMaxGpu: 330 };
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 document.documentElement.lang = getLang();
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 const cpu = () => CPUS.find((c) => c.id === state.cpuId)!;
+const gpu = () => (state.gpuVendor === "none" ? null : (GPUS.find((g) => g.id === state.gpuId) ?? null));
+const gpusOf = (v: string) => GPUS.filter((g) => g.vendor === v).sort(byDate);
 /** Memory types the chosen socket can use: union over its CPUs. */
 const socketMems = (s: string) => [...new Set(cpusForSocket(s).flatMap((c) => c.mem))].sort().reverse() as MemType[];
 
@@ -25,6 +28,7 @@ function normalise() {
   if (!list.some((c) => c.id === state.cpuId)) state.cpuId = list.sort(byDate)[0]!.id;
   const mems = socketMems(state.socket);
   if (!mems.includes(state.mem)) state.mem = mems[0]!;
+  if (state.gpuVendor !== "none" && !gpusOf(state.gpuVendor).some((g) => g.id === state.gpuId)) state.gpuId = gpusOf(state.gpuVendor)[0]!.id;
   if (!SPEEDS[state.mem].includes(state.mts)) state.mts = SPEEDS[state.mem]![SPEEDS[state.mem]!.length - 1]!;
 }
 
@@ -50,8 +54,15 @@ function render() {
           <label>RAM<select id="mem"></select></label>
           <label>${t("pick.ramSpeed")}<select id="mts"></select></label>
         </div>
+        <label>${t("pick.gpuVendor")}<select id="gpuv">${options(["none", ...gpuVendors()], state.gpuVendor, (v) => (v === "none" ? t("gpu.none") : v))}</select></label>
+        <label id="gpuwrap">${t("pick.gpu")}<select id="gpu"></select></label>
+        <div class="row">
+          <label>${t("gpu.len")}<input id="gpulen" type="number" min="100" max="500" step="1" inputmode="numeric" value="${state.gpuLen ?? ""}" /></label>
+          <label>${t("case.maxGpu")}<input id="casemax" type="number" min="150" max="500" step="1" inputmode="numeric" value="${state.caseMaxGpu}" /></label>
+        </div>
         <section aria-labelledby="h-compat"><h2 id="h-compat">${t("compat.title")}</h2><ul id="findings" class="findings"></ul></section>
         <section aria-labelledby="h-cpu"><h2 id="h-cpu" class="cpu-name"></h2><dl id="cpufacts"></dl><p class="note" id="cpusrc"></p></section>
+        <section aria-labelledby="h-gpu" id="gpusec"><h2 id="h-gpu" class="cpu-name"></h2><dl id="gpufacts"></dl><p class="note" id="gpusrc"></p></section>
         <section><dl id="facts"></dl></section>
         <p class="note">${t("status.dev")}</p>
         <p class="note">${t("data.license")} ${t("note.brand")}</p>
@@ -73,13 +84,24 @@ function render() {
   on("ff", (v) => (state.form = v as FormFactor));
   on("mem", (v) => (state.mem = v as MemType));
   on("mts", (v) => (state.mts = Number(v)));
+  on("gpuv", (v) => (state.gpuVendor = v as typeof state.gpuVendor));
+  on("gpu", (v) => (state.gpuId = v));
+  const num = (id: string, fn: (n: number | null) => void) =>
+    app.querySelector<HTMLInputElement>("#" + id)!.addEventListener("input", (e) => {
+      const v = (e.target as HTMLInputElement).valueAsNumber;
+      fn(Number.isFinite(v) && v > 0 ? v : null);
+      update();
+    });
+  num("gpulen", (n) => (state.gpuLen = n));
+  num("casemax", (n) => (state.caseMaxGpu = n ?? 330));
   void mountScene();
 }
 
 function build(): Build {
   const c = cpu();
   const board: BoardSpec = { socket: state.socket, mem: state.mem, form: state.form, dimmSlots: state.form === "ITX" ? 2 : 4, pcieGen: c.pcieGen };
-  return { cpu: c, board, ram: { type: state.mem, modules: 2, mts: state.mts, slots: dualChannelSlots(board.dimmSlots) }, gpu: null };
+  return { cpu: c, board, ram: { type: state.mem, modules: 2, mts: state.mts, slots: dualChannelSlots(board.dimmSlots) },
+    gpu: gpu(), gpuLengthMm: state.gpuLen ?? undefined, case: { maxForm: "E-ATX", maxGpuMm: state.caseMaxGpu } };
 }
 
 function panels() {
@@ -88,6 +110,10 @@ function panels() {
   $("cpu").innerHTML = options(cpusForSocket(state.socket).sort(byDate).map((c) => c.id), state.cpuId, (id) => CPUS.find((c) => c.id === id)!.name);
   $("mem").innerHTML = options(socketMems(state.socket), state.mem);
   $("mts").innerHTML = options(SPEEDS[state.mem], state.mts);
+  const g = gpu();
+  $("gpuwrap").hidden = !g;
+  $("gpusec").hidden = !g;
+  if (g) $("gpu").innerHTML = options(gpusOf(state.gpuVendor).map((x) => x.id), state.gpuId, (id) => GPUS.find((x) => x.id === id)!.name);
 
   const findings = check(build());
   $("findings").innerHTML = findings.length
@@ -111,6 +137,24 @@ function panels() {
   ];
   $("cpufacts").innerHTML = rows.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
   $("cpusrc").innerHTML = `${t("cpu.sources")}: ` + c.sources.map((s) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.title)}</a>`).join(", ");
+
+  if (g) {
+    const gm = (k: string) => (g.fieldStatus?.[k] === "ASSUMED" ? ` <span class="tag">${t("cpu.assumed")}</span>` : "");
+    $("h-gpu").textContent = g.name;
+    const gr: [string, string][] = [
+      [t("gpu.shaders"), `${g.shaders} · ${esc(g.chip)} · ${esc(g.arch)}`],
+      [t("gpu.clock"), `${g.boostMHz} MHz`],
+      [t("gpu.vram"), `${g.vramGB} GB ${esc(g.memType)} · ${g.busBits}-bit`],
+      [t("gpu.bandwidth"), `${Math.round(gpuBandwidthGBs(g))} GB/s`],
+      [t("gpu.pcie"), `${g.pcieGen}.0 x${g.pcieLanes}` + gm("pcieGen") + gm("pcieLanes")],
+      [t("gpu.power"), `${g.boardPowerW} W`],
+      [t("gpu.rt"), g.rayTracing ? t("yes") : t("no")],
+      [t("cpu.released"), g.released + gm("released")],
+      ...(g.launchUsd ? [[t("cpu.price"), `$${g.launchUsd}`] as [string, string]] : []),
+    ];
+    $("gpufacts").innerHTML = gr.map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`).join("");
+    $("gpusrc").innerHTML = `${t("cpu.sources")}: ` + g.sources.map((x) => `<a href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.title)}</a>`).join(", ");
+  }
 
   const ff = FORM_FACTORS[state.form];
   const L = boardLayout(state.form, state.mem);

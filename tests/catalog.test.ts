@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { ALL_PARTS, CPUS } from "../src/data/catalog";
-import { validateAll, releaseYear } from "../src/data/schema";
+import { ALL_PARTS, CPUS, GPUS } from "../src/data/catalog";
+import { validateAll, releaseYear, gpuBandwidthGBs } from "../src/data/schema";
 import amdFam from "../data/families/amd-cpu.json";
 import intelFam from "../data/families/intel-cpu.json";
 
@@ -31,5 +31,34 @@ describe("catalog data", () => {
   });
   it("release years stay inside 2006–2026", () => {
     for (const c of CPUS) expect(releaseYear(c.released)).toBeGreaterThanOrEqual(2006);
+  });
+});
+
+describe("graphics card data", () => {
+  it("has cards from all three makers, 2016 or later", () => {
+    for (const v of ["NVIDIA", "AMD", "Intel"]) expect(GPUS.filter((g) => g.vendor === v).length, v).toBeGreaterThan(5);
+    for (const g of GPUS) expect(releaseYear(g.released), g.id).toBeGreaterThanOrEqual(2016);
+  });
+  it("cites a Wikipedia permanent link for every card", () => {
+    for (const g of GPUS) for (const s of g.sources) expect(s.url, g.id).toMatch(/^https:\/\/en\.wikipedia\.org\/w\/index\.php\?title=.+&oldid=\d+$/);
+  });
+  it("ids are unique across all parts", () => {
+    expect(new Set(ALL_PARTS.map((p) => p.id)).size).toBe(ALL_PARTS.length);
+  });
+  it("bandwidth from bus width and data rate is plausible", () => {
+    for (const g of GPUS) {
+      const bw = gpuBandwidthGBs(g);
+      expect(bw, g.id).toBeGreaterThan(30);
+      expect(bw, g.id).toBeLessThan(2000);
+    }
+  });
+  it("spot values match the source table", () => {
+    const get = (id: string) => GPUS.find((g) => g.id === id)!;
+    expect(get("nvidia-geforce-rtx-4090")).toMatchObject({ shaders: 16384, vramGB: 24, busBits: 384, boardPowerW: 450, pcieGen: 4 });
+    expect(get("amd-radeon-rx-7900-xtx")).toMatchObject({ shaders: 6144, vramGB: 24, memType: "GDDR6", busBits: 384 });
+    expect(get("intel-arc-b580")).toMatchObject({ shaders: 2560, vramGB: 12, pcieLanes: 8 });
+  });
+  it("ray tracing hardware starts with Turing RTX, RDNA 2 and Arc", () => {
+    for (const g of GPUS) if (/GTX|RX [45]\d\d\b|Vega|Radeon VII|RX 5\d00/.test(g.name)) expect(g.rayTracing, g.id).toBe(false);
   });
 });

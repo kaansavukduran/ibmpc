@@ -8,9 +8,9 @@ Plan: [docs/PLAN.md](docs/PLAN.md) · Veri kaynakları / data sources: [docs/res
 ## Durum / Status
 
 - 3B çalışma masası, parametrik anakart (E-ATX, ATX, mATX, ITX; DDR2–DDR5), TR + EN.
-- 256 masaüstü işlemci (AM4, AM5, LGA1700, LGA1851), her biri Wikipedia sürüm bağlantısı ile.
+- 256 masaüstü işlemci (AM4, AM5, LGA1700, LGA1851) ve 135 masaüstü ekran kartı (NVIDIA, AMD, Intel; 2016–2026), her biri Wikipedia sürüm bağlantısı ile.
 - Uyumluluk motoru: 9 kural, canlı panel.
-- Ekran kartı, anakart modeli, güç kaynağı ve kasa verisi henüz yok.
+- Anakart modeli, güç kaynağı ve kasa verisi henüz yok. Sürüm / version: 0.3.0.
 
 ## Geliştirme / Development
 
@@ -26,7 +26,8 @@ npm run build   # dist/ (GitHub Pages)
 ## Veri / Data
 
 `data/` klasörü CC BY-SA 4.0 — [data/LICENSE.md](data/LICENSE.md), kaynaklar [data/SOURCES.md](data/SOURCES.md).
-Veri üretimi / regenerate: `python3 -I tools/wp_cpus.py <sayfa-klasörü> data/families/amd-cpu.json data/cpu/amd.json`
+Veri üretimi / regenerate: `python3 -I tools/wp_cpus.py <sayfa-klasörü> data/families/amd-cpu.json data/cpu/amd.json`,
+`python3 -I tools/wp_gpus.py <sayfa-klasörü> data/families/nvidia-gpu.json data/gpu/nvidia.json`, `python3 -I tools/sources_md.py`
 
 ## Lisans / License
 

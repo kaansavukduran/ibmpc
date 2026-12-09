@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { check, canBoot, RULES, type Build, type BoardSpec } from "../src/engine/compat";
-import { CPUS } from "../src/data/catalog";
+import { CPUS, GPUS } from "../src/data/catalog";
 import type { Gpu } from "../src/data/schema";
 
 const cpu = (id: string) => {
@@ -56,6 +56,19 @@ describe("compatibility rules", () => {
   it("ATX board does not fit an ITX case; long card does not fit", () => {
     expect(ids({ board: am4, case: { maxForm: "ITX", maxGpuMm: 400 } })).toContain("formFactor:error");
     expect(ids({ gpu, case: { maxForm: "ATX", maxGpuMm: 280 } })).toContain("gpuLength:error");
+  });
+  it("card length: user value wins; unknown length asks for it; near the limit warns", () => {
+    const { lengthMm: _drop, ...noLen } = gpu;
+    const c = { maxForm: "ATX" as const, maxGpuMm: 330 };
+    expect(ids({ gpu: noLen, case: c })).toEqual(["gpuLength:info"]);
+    expect(ids({ gpu: noLen, gpuLengthMm: 340, case: c })).toEqual(["gpuLength:error"]);
+    expect(ids({ gpu, gpuLengthMm: 325, case: c })).toEqual(["gpuLength:warning"]);
+    expect(ids({ gpu, gpuLengthMm: 250, case: c })).toEqual([]);
+  });
+  it("a real catalog card on a PCIe 3.0 board gets the x8 note", () => {
+    const g = GPUS.find((x) => x.id === "nvidia-geforce-rtx-4060")!;
+    const r = check({ gpu: g, board: { ...am4, pcieGen: 3 } });
+    expect(r[0]!.msg.en).toContain("x8");
   });
   it("PCIe generation mismatch is info, with the x8 note", () => {
     const r = check({ gpu, board: { ...am4, pcieGen: 3 } });

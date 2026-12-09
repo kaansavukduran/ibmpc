@@ -12,7 +12,7 @@ used = {}
 counts = {}
 for path in sorted(glob.glob(os.path.join(root, "data", "*", "*.json"))):
     data = json.load(open(path, encoding="utf-8"))
-    rows = data if isinstance(data, list) else [f["source"] | {"_fam": True} for f in data.get("families", [])]
+    rows = data if isinstance(data, list) else [f["source"] | {"_fam": True} for f in data.get("families", []) if "source" in f]
     for r in rows:
         srcs = r.get("sources", []) if "sources" in r else []
         if r.get("_fam"):

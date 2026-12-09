@@ -1,0 +1,53 @@
+{
+ "vendor": "Intel",
+ "vendorName": "Intel",
+ "note": "Arc desktop cards.",
+ "families": [
+  {
+   "id": "arc-alchemist",
+   "page": "List_of_Intel_graphics_processing_units",
+   "heading": "Desktop",
+   "headingIndex": 0,
+   "year": 2022,
+   "arch": "Xe-HPG (Alchemist)",
+   "prefix": [
+    "Arc",
+    "Intel Arc"
+   ],
+   "rayTracing": true,
+   "rename": [
+    [
+     "^Arc \\d ",
+     "Arc "
+    ],
+    [
+     " \\d+ ?GB$",
+     ""
+    ]
+   ]
+  },
+  {
+   "id": "arc-battlemage",
+   "page": "List_of_Intel_graphics_processing_units",
+   "heading": "Desktop",
+   "headingIndex": 1,
+   "year": 2024,
+   "arch": "Xe2-HPG (Battlemage)",
+   "prefix": [
+    "Arc",
+    "Intel Arc"
+   ],
+   "rayTracing": true,
+   "rename": [
+    [
+     "^Arc \\d ",
+     "Arc "
+    ],
+    [
+     " \\d+ ?GB$",
+     ""
+    ]
+   ]
+  }
+ ]
+}
