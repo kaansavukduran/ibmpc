@@ -20,6 +20,25 @@ export default pcDevice({
     about: ["Windows 11", "", "Intel Core Ultra X9 388H (Panther Lake)", "Üretim: Intel 18A süreci", "16 çekirdek, Xe3 grafik", "NPU: 50 TOPS'a kadar", "Bellek: 32 GB LPDDR5X", "", "(Müze canlandırması)"],
     shutdownLabel: "Güç: Kapat",
   },
+  swaps: {
+    "ram": [
+      {
+        "id": "32",
+        "name": "32 GB",
+        "t": "Bu dizüstünün belleği."
+      },
+      {
+        "id": "16",
+        "name": "16 GB",
+        "t": "Daha ucuz yapılandırma: lehimli, sonradan artırılamaz. Yapay zekâ özellikleri yine çalışır.",
+        "about": [
+          "Bellek: 32 GB LPDDR5X",
+          "Bellek: 16 GB LPDDR5X"
+        ],
+        "memKB": 16777216
+      }
+    ]
+  },
   tour: {
     cpu: { name: "Core Ultra seri 3 (Panther Lake)", t: "Ocak 2026'da (CES) tanıtıldı; Intel'in 18A sürecinde üretilen ilk istemci yongası. Üç tür çekirdek: güçlü P, verimli E ve çok az enerji harcayan LP-E.", like: "Üç farklı vardiyalı mutfak.", out: "Yonga yok.", effect: "dead" },
     npu: { name: "NPU (50 TOPS'a kadar)", t: "Intel'in açıkladığı değer. Yerel yapay zekâ işlerini işlemciden alır.", like: "Hızlı hesap yardımcısı." },

@@ -115,6 +115,15 @@ export function pcDevice(spec) {
       return base / k;
     } });
   }
+  // part lab: the About window shows the installed part (option.about = [old line, new line])
+  if (spec.swaps && osCfg.about) {
+    const base = osCfg.about;
+    Object.defineProperty(osCfg, "about", { get: () => {
+      let lines = base;
+      for (const [p, opts] of Object.entries(spec.swaps)) { const o = opts.find((x) => x.id === spec._ctx?.swap?.(p)); if (o?.about) lines = lines.map((l) => (l === o.about[0] ? o.about[1] : l)); }
+      return lines;
+    } });
+  }
   if (spec.build && !spec.firstSteps) spec.firstSteps = [
     { t: spec.powerHint || "Açma düğmesine ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },
     { t: spec.bootHint || "Açılışı izle.", target: "screen", check: (S) => S.started || S.desktop },

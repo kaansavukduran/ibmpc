@@ -18,6 +18,24 @@ export default pcDevice({
     finder: "Finder",
     shutdownLabel: "Kapat...",
   },
+  swaps: {
+    "ram": [
+      {
+        "id": "8",
+        "name": "8 GB",
+        "t": "Temel model."
+      },
+      {
+        "id": "16",
+        "name": "16 GB",
+        "t": "Satın alırken seçilir: bellek yonganın yanında aynı pakette, sonradan eklenemez.",
+        "about": [
+          "Bellek: 8 GB birleşik bellek",
+          "Bellek: 16 GB birleşik bellek"
+        ]
+      }
+    ]
+  },
   tour: {
     cpu: { name: "Apple M1 (yonga üstü sistem)", t: "İşlemci, ekran kartı, Neural Engine ve bellek denetleyicisi tek pakette. ARM mimarisi: telefonlardaki gibi az enerji harcar, bu yüzden fansız çalışabilir.", like: "Mutfak, ressam ve hesap makinesi aynı odada.", out: "Yonga yok: hiçbir şey çalışmaz.", effect: "dead" },
     ram: { name: "Birleşik bellek (8 GB)", t: "İşlemci ve ekran kartı aynı belleği paylaşır: veri kopyalanmaz. Gerçekte yonga paketine lehimlidir, sonradan artırılamaz (burada eğitim için sökülebilir).", like: "Herkesin ortak masası.", out: "Bellek yok: açılmaz.", effect: "dead" },

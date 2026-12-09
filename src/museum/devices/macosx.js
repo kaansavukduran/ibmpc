@@ -34,6 +34,35 @@ export default pcDevice({
     finder: "Finder",
     shutdownLabel: "Kapat",
   },
+  swaps: {
+    "ram": [
+      {
+        "id": "256",
+        "name": "256 MB",
+        "t": "Rahat çalışmaya yeterli bellek."
+      },
+      {
+        "id": "128",
+        "name": "128 MB",
+        "t": "Mac OS X 10.0'ın istediği en az bellek: açılır ama yavaştır, sürekli diske yazar.",
+        "about": [
+          "Bellek: 256 MB",
+          "Bellek: 128 MB"
+        ],
+        "speed": 0.75
+      },
+      {
+        "id": "1g",
+        "name": "1 GB",
+        "t": "Bol bellek: program açmak hızlanır.",
+        "about": [
+          "Bellek: 256 MB",
+          "Bellek: 1 GB"
+        ],
+        "speed": 1.1
+      }
+    ]
+  },
   tour: {
     cpu: { name: "İşlemci: PowerPC G4", t: "IBM, Motorola ve Apple'ın ortak mimarisi. AltiVec birimi aynı anda birçok sayıyla işlem yapardı (vektör). Apple 2006'da Intel'e, 2020'de kendi yongalarına geçti.", like: "Çok elli aşçı." },
     gpu: { name: "Ekran kartı (AGP)", t: "Aqua arayüzünün saydamlık ve gölgeleri, ekran kartının yardımıyla çizilirdi.", like: "Ressam." },

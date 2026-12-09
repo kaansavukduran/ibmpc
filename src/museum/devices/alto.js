@@ -17,8 +17,35 @@ export default pcDevice({
     apps: ["notes", "paint", "files", "calc", "about"],
     icons: ["notes", "paint", "files"],
     names: { notes: "Bravo (metin)", paint: "Çizim", files: "Dosyalar", calc: "Hesap", about: "Alto hakkında" },
-    about: ["Xerox Alto, 1973", "Xerox PARC araştırma bilgisayarı", "", "606×808 dikey ekran", "Üç düğmeli fare", "Ethernet ile lazer yazıcıya bağlı", "", "(Müze canlandırması)"],
+    about: ["Xerox Alto, 1973", "Xerox PARC araştırma bilgisayarı", "", "606×808 dikey ekran", "Bellek: 128 KB", "Üç düğmeli fare", "Ethernet ile lazer yazıcıya bağlı", "", "(Müze canlandırması)"],
     shutdownLabel: "Kapat",
+  },
+  swaps: {
+    "ram": [
+      {
+        "id": "128",
+        "name": "128 KB",
+        "t": "Fabrika belleği: 16 bitlik sözcüklerle 64K sözcük."
+      },
+      {
+        "id": "256",
+        "name": "256 KB",
+        "t": "Bellek kartı eklenince büyük Smalltalk görüntüleri ve uzun belgeler sığar.",
+        "about": [
+          "Bellek: 128 KB",
+          "Bellek: 256 KB"
+        ]
+      },
+      {
+        "id": "512",
+        "name": "512 KB",
+        "t": "Sonraki Alto II'lerde ulaşılan en yüksek bellek. Bellek o yıllarda çok pahalıydı; her Alto'da yoktu.",
+        "about": [
+          "Bellek: 128 KB",
+          "Bellek: 512 KB"
+        ]
+      }
+    ]
   },
   tour: {
     cpu: { name: "İşlemci: TTL yongalardan kurulu", t: "Tek bir mikroişlemci yoktu: işlemci, kartlara dizilmiş onlarca basit mantık yongasından (TTL) ve mikrokoddan oluşuyordu. Aynı işlemci ekranı ve diski de sürüyordu.", like: "Tek beyin yerine bir orkestra." },

@@ -142,6 +142,24 @@ const spec = {
     bye: (g, W, H) => { g.fillStyle = "#fff"; g.fillRect(0, 0, W, H); g.fillStyle = "#000"; g.font = "13px Geneva, Arial"; g.textAlign = "center"; g.fillText("Macintosh'unuzu güvenle kapatabilirsiniz.", W / 2, H / 2); g.textAlign = "left"; },
   },
   tourOrder: ["cpu", "ram", "rom", "iwm", "floppy", "crt", "psu", "kbd"],
+  swaps: {
+    "ram": [
+      {
+        "id": "128",
+        "name": "128 KB",
+        "t": "Fabrika belleği: Mac'in arayüzü için azdı, disket sık sık değiştirilirdi."
+      },
+      {
+        "id": "512",
+        "name": "512 KB ('Fat Mac' yükseltmesi)",
+        "t": "Apple anakartı değiştirerek 512 KB'a yükseltiyordu; aynı yıl 512K modeli de satışa çıktı. Programlar ve belgeler artık belleğe sığar.",
+        "about": [
+          "Bellek: 128 KB",
+          "Bellek: 512 KB"
+        ]
+      }
+    ]
+  },
   tour: {
     cpu: { name: "İşlemci: Motorola 68000", t: "8 MHz, 32 bit iç yapı. Grafik arayüzü akıcı çizebilecek kadar güçlü, ama pahalıydı.", like: "Ressam-aşçı.", out: "İşlemci yok: açılış sesi gelir ama ekran boş kalır.", effect: "dead" },
     ram: { name: "Bellek: 16 × 4164 = 128 KB", t: "Ekran görüntüsü bile bu belleğin 22 KB'ını kaplıyordu. Kısa sürede 512 KB'lık 'Fat Mac' geldi.", like: "Küçük çalışma masası.", out: "Bellek yok: 'üzgün Mac' hata ekranı (burada: boş ekran).", effect: "dead" },

@@ -118,6 +118,33 @@ const spec = {
     shutdownLabel: "Kapat",
   },
   tourOrder: ["cpu", "chips", "ram", "wom", "floppy", "psu", "kbd"],
+  swaps: {
+    "ram": [
+      {
+        "id": "256",
+        "name": "256 KB",
+        "t": "Fabrika belleği: hem görüntü hem program için çip belleği."
+      },
+      {
+        "id": "512",
+        "name": "512 KB (ön kapak kartı)",
+        "t": "Ön kapağın arkasındaki yuvaya 256 KB'lık kart takılırdı; çoğu Amiga 1000 sahibi bunu yaptı, birçok program 512 KB ister.",
+        "about": [
+          "Bellek: 256 KB (çip belleği)",
+          "Bellek: 512 KB (çip belleği)"
+        ]
+      },
+      {
+        "id": "fast",
+        "name": "512 KB + 2 MB hızlı bellek (yan genişleme)",
+        "t": "Yandaki genişleme yolu üzerinden ek 'hızlı bellek' (fast RAM): sadece işlemcinin kullandığı, görüntü çiplerinin beklemediği bellek.",
+        "about": [
+          "Bellek: 256 KB (çip belleği)",
+          "Bellek: 512 KB çip + 2 MB hızlı"
+        ]
+      }
+    ]
+  },
   tour: {
     cpu: { name: "İşlemci: Motorola 68000", t: "7,16 MHz. İşin çoğunu özel yongalara bıraktığı için aynı anda birçok program akıcı çalıştı (çoklu görev).", like: "İşleri dağıtan şef.", out: "İşlemci yok: hiçbir şey çalışmaz.", effect: "dead" },
     chips: { name: "Özel yongalar: Agnus, Denise, Paula", t: "Agnus belleği ve çizimi yönetir, Denise görüntüyü üretir, Paula sesi ve diski. Amiga'nın 'üç kız kardeşi': oyunları ve videoyu bu yüzden çok iyi yapardı.", like: "Şefin üç uzman yardımcısı.", out: "Özel yongalar yok: ekran ve ses gelmez.", effect: "dead" },

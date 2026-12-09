@@ -84,6 +84,33 @@ const spec = {
     shutdownLabel: "Kapat",
   },
   tourOrder: ["cpu", "tos", "ram", "glue", "midi", "floppy", "kbd"],
+  swaps: {
+    "ram": [
+      {
+        "id": "512",
+        "name": "512 KB",
+        "t": "520ST'nin fabrika belleği."
+      },
+      {
+        "id": "1m",
+        "name": "1 MB",
+        "t": "Bellek yükseltmesi ya da 1040ST: aynı makine, iki kat bellek. Müzik ve resim programları rahatlar.",
+        "about": [
+          "Bellek: 512 KB",
+          "Bellek: 1 MB"
+        ]
+      },
+      {
+        "id": "4m",
+        "name": "4 MB",
+        "t": "Mega ST'lerde ulaşılan en yüksek bellek: masaüstü yayıncılık için.",
+        "about": [
+          "Bellek: 512 KB",
+          "Bellek: 4 MB"
+        ]
+      }
+    ]
+  },
   tour: {
     cpu: { name: "İşlemci: Motorola 68000", t: "8 MHz: Mac ile aynı işlemci, ama çok daha ucuza. Slogan: 'Fiyatsız güç' (Power without the price).", like: "Aşçı.", out: "İşlemci yok.", effect: "dead" },
     tos: { name: "TOS ROM'ları", t: "İşletim sistemi (TOS) ve GEM masaüstü ROM'da: disket beklemeden birkaç saniyede açılır.", like: "Ezber tarif.", out: "ROM yok: açılmaz.", effect: "dead" },

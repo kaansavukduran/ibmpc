@@ -27,6 +27,25 @@ export default pcDevice({
     about: ["Windows 11 Home, 24H2", "Copilot+ PC", "", "Yonga: ARM tabanlı, 12 çekirdek", "NPU: 45 TOPS", "Bellek: 16 GB", "", "(Müze canlandırması)"],
     shutdownLabel: "Güç: Kapat",
   },
+  swaps: {
+    "ram": [
+      {
+        "id": "16",
+        "name": "16 GB",
+        "t": "Copilot+ PC için en az bellek."
+      },
+      {
+        "id": "32",
+        "name": "32 GB",
+        "t": "Satın alırken seçilir (lehimli). Yerel yapay zekâ modelleri ve çok sekme için daha rahat.",
+        "about": [
+          "Bellek: 16 GB",
+          "Bellek: 32 GB"
+        ],
+        "memKB": 33554432
+      }
+    ]
+  },
   tour: {
     cpu: { name: "Yonga üstü sistem (ARM)", t: "İşlemci, ekran kartı ve NPU tek yongada. Telefon yongaları gibi verimli.", like: "Her şeyin olduğu küçük mutfak.", out: "Yonga yok.", effect: "dead" },
     npu: { name: "NPU: 40+ TOPS", t: "'Copilot+' etiketinin şartı: saniyede en az 40 trilyon işlem yapan yapay zekâ birimi.", like: "Hızlı hesap yapan yardımcı.", out: "NPU yok: yapay zekâ özellikleri çalışmaz (burada asistan sessiz kalır)." },
