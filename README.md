@@ -7,8 +7,10 @@ Plan: [docs/PLAN.md](docs/PLAN.md) · Veri kaynakları / data sources: [docs/res
 
 ## Durum / Status
 
-Faz 1 (iskelet): 3B çalışma masası, parametrik anakart (E-ATX, ATX, mATX, ITX; DDR2–DDR5), TR + EN, testler.
-Parça verisi henüz girilmedi.
+- 3B çalışma masası, parametrik anakart (E-ATX, ATX, mATX, ITX; DDR2–DDR5), TR + EN.
+- 256 masaüstü işlemci (AM4, AM5, LGA1700, LGA1851), her biri Wikipedia sürüm bağlantısı ile.
+- Uyumluluk motoru: 9 kural, canlı panel.
+- Ekran kartı, anakart modeli, güç kaynağı ve kasa verisi henüz yok.
 
 ## Geliştirme / Development
 
@@ -20,6 +22,11 @@ npm run build   # dist/ (GitHub Pages)
 ```
 
 `main` dalına her push GitHub Actions ile GitHub Pages'e yayınlanır.
+
+## Veri / Data
+
+`data/` klasörü CC BY-SA 4.0 — [data/LICENSE.md](data/LICENSE.md), kaynaklar [data/SOURCES.md](data/SOURCES.md).
+Veri üretimi / regenerate: `python3 -I tools/wp_cpus.py <sayfa-klasörü> data/families/amd-cpu.json data/cpu/amd.json`
 
 ## Lisans / License
 

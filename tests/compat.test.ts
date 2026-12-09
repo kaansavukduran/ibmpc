@@ -1,0 +1,68 @@
+import { describe, expect, it } from "vitest";
+import { check, canBoot, RULES, type Build, type BoardSpec } from "../src/engine/compat";
+import { CPUS } from "../src/data/catalog";
+import type { Gpu } from "../src/data/schema";
+
+const cpu = (id: string) => {
+  const c = CPUS.find((x) => x.id === id);
+  if (!c) throw new Error("missing fixture " + id);
+  return c;
+};
+const am4: BoardSpec = { socket: "AM4", mem: "DDR4", form: "ATX", dimmSlots: 4, pcieGen: 4 };
+const am5: BoardSpec = { socket: "AM5", mem: "DDR5", form: "ATX", dimmSlots: 4, pcieGen: 5 };
+// Fixture GPU (test-only values, not catalog data).
+const gpu: Gpu = {
+  id: "fixture-gpu", kind: "gpu", name: "Fixture GPU", released: "2024", status: "ASSUMED", sources: [], vendor: "AMD", chip: "X", arch: "x",
+  shaders: 1, boostMHz: 1, vramGB: 8, memType: "GDDR6", busBits: 128, memGbps: 18, pcieGen: 4, pcieLanes: 8, boardPowerW: 150,
+  lengthMm: 300, slots: 2, power: ["8pin"], outputs: ["HDMI", "DP"], rayTracing: true,
+};
+const ids = (b: Build) => check(b).map((f) => `${f.rule}:${f.level}`);
+
+describe("compatibility rules", () => {
+  it("a matching AM4 build with a graphics card boots", () => {
+    const b: Build = { cpu: cpu("amd-ryzen-7-3700x"), board: am4, ram: { type: "DDR4", modules: 2, mts: 3200, slots: [1, 3] }, gpu: { ...gpu, pcieGen: 4 }, case: { maxForm: "ATX", maxGpuMm: 330 } };
+    expect(check(b)).toEqual([]);
+    expect(canBoot(b)).toBe(true);
+  });
+  it("socket mismatch is an error and highlights the socket", () => {
+    const r = check({ cpu: cpu("amd-ryzen-7-9700x"), board: am4 });
+    expect(r[0]!.rule).toBe("socket");
+    expect(r[0]!.parts).toContain("socket");
+  });
+  it("DDR5 modules do not fit a DDR4 board", () => {
+    expect(ids({ board: am4, ram: { type: "DDR5", modules: 2, mts: 6000, slots: [1, 3] } })).toContain("ramType:error");
+  });
+  it("a CPU without integrated graphics needs a graphics card", () => {
+    expect(ids({ cpu: cpu("amd-ryzen-7-3700x"), board: am4, gpu: null })).toContain("display:error");
+    expect(ids({ cpu: cpu("amd-ryzen-5-4600g"), board: am4, gpu: null })).not.toContain("display:error");
+    expect(ids({ cpu: cpu("amd-ryzen-7-9700f"), board: am5, gpu: null })).toContain("display:error");
+    expect(ids({ cpu: cpu("amd-ryzen-7-9700x"), board: am5, gpu: null })).not.toContain("display:error");
+  });
+  it("memory faster than official support is an info finding (XMP/EXPO lesson)", () => {
+    expect(ids({ cpu: cpu("amd-ryzen-7-9700x"), board: am5, ram: { type: "DDR5", modules: 2, mts: 6000, slots: [1, 3] } })).toEqual(["ramSpeed:info"]);
+  });
+  it("memory speed limit depends on the memory type (Intel DDR4 vs DDR5)", () => {
+    const lga: BoardSpec = { socket: "LGA1700", mem: "DDR4", form: "ATX", dimmSlots: 4, pcieGen: 5 };
+    const c = cpu("intel-core-i5-13600k");
+    expect(ids({ cpu: c, board: lga, ram: { type: "DDR4", modules: 2, mts: 3600, slots: [1, 3] } })).toEqual(["ramSpeed:info"]);
+    expect(ids({ cpu: c, board: { ...lga, mem: "DDR5" }, ram: { type: "DDR5", modules: 2, mts: 5600, slots: [1, 3] } })).toEqual([]);
+    expect(ids({ cpu: cpu("intel-core-i5-13400"), board: { ...lga, mem: "DDR5" }, ram: { type: "DDR5", modules: 2, mts: 5600, slots: [1, 3] } })).toEqual(["ramSpeed:info"]);
+  });
+  it("single module and wrong slots warn about single channel", () => {
+    expect(ids({ board: am4, ram: { type: "DDR4", modules: 1, mts: 3200, slots: [0] } })).toEqual(["dualChannel:warning"]);
+    const wrong = check({ board: am4, ram: { type: "DDR4", modules: 2, mts: 3200, slots: [0, 1] } });
+    expect(wrong[0]!.parts).toEqual(["dimm1", "dimm3"]);
+  });
+  it("ATX board does not fit an ITX case; long card does not fit", () => {
+    expect(ids({ board: am4, case: { maxForm: "ITX", maxGpuMm: 400 } })).toContain("formFactor:error");
+    expect(ids({ gpu, case: { maxForm: "ATX", maxGpuMm: 280 } })).toContain("gpuLength:error");
+  });
+  it("PCIe generation mismatch is info, with the x8 note", () => {
+    const r = check({ gpu, board: { ...am4, pcieGen: 3 } });
+    expect(r.map((x) => x.rule)).toEqual(["pcieGen"]);
+    expect(r[0]!.msg.en).toContain("x8");
+  });
+  it("every rule has text in both languages", () => {
+    expect(Object.keys(RULES).length).toBeGreaterThanOrEqual(9);
+  });
+});

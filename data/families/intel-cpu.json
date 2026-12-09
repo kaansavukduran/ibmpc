@@ -1,0 +1,152 @@
+{
+ "vendor": "Intel",
+ "note": "Family-level facts. Tables and facts come from each architecture article. pcieLanes = lanes for devices, without the DMI chipset link.",
+ "families": [
+  {
+   "id": "alder-lake-s",
+   "page": "Alder_Lake",
+   "heading": "Desktop processors (Alder Lake-S)",
+   "layout": "intel",
+   "year": 2021,
+   "socket": "LGA1700",
+   "arch": "Golden Cove + Gracemont",
+   "mem": [
+    "DDR4",
+    "DDR5"
+   ],
+   "memMaxMTs": 4800,
+   "pcieGen": 5,
+   "pcieLanes": 20,
+   "note": "The desktop table has no release dates: released is ASSUMED (family year).",
+   "source": {
+    "page": "Alder_Lake",
+    "revision": 1384313871,
+    "quote": "I/O LGA 1700 socket for desktop processors. ... All the CPUs support up to 128 GB of DDR4-3200 or DDR5-4800 RAM in dual channel mode ... All the CPUs support 16x PCI Express Gen 5 and 4x PCI Express Gen 4 lanes ... Chipset link DMI 4.0 ×8"
+   },
+   "memMaxByType": {
+    "DDR4": 3200,
+    "DDR5": 4800
+   }
+  },
+  {
+   "id": "raptor-lake-s",
+   "page": "Raptor_Lake",
+   "heading": "Raptor Lake-S",
+   "layout": "intel",
+   "year": 2022,
+   "socket": "LGA1700",
+   "arch": "Raptor Cove + Gracemont",
+   "mem": [
+    "DDR4",
+    "DDR5"
+   ],
+   "memMaxMTs": 4800,
+   "pcieGen": 5,
+   "pcieLanes": 20,
+   "overridesRegex": [
+    {
+     "match": "^Core i[79] |^Core i5 13600",
+     "set": {
+      "memMaxMTs": 5600,
+      "memMaxByType": {
+       "DDR4": 3200,
+       "DDR5": 5600
+      }
+     }
+    }
+   ],
+   "source": {
+    "page": "Raptor_Lake",
+    "revision": 1384563389,
+    "quote": "Common features of Raptor Lake desktop CPUs: Socket: LGA 1700 . ... All models support up to DDR4-3200 or DDR5-4800. The i5-13600 (K/KF/T) and all models above it support DDR5 speeds up to 5600 MT/s with max 2 DIMMs slotted, 4400 MT/s if 4 DIMMs are slotted. All models provide 28 PCI Express lanes: 16 PCIe 5.0 lanes 4 PCIe 4.0 lanes 8 DMI lanes"
+   },
+   "memMaxByType": {
+    "DDR4": 3200,
+    "DDR5": 4800
+   }
+  },
+  {
+   "id": "raptor-lake-s-refresh",
+   "page": "Raptor_Lake",
+   "heading": "Raptor Lake-S Refresh",
+   "layout": "intel",
+   "year": 2023,
+   "socket": "LGA1700",
+   "arch": "Raptor Cove + Gracemont",
+   "mem": [
+    "DDR4",
+    "DDR5"
+   ],
+   "memMaxMTs": 4800,
+   "pcieGen": 5,
+   "pcieLanes": 20,
+   "overridesRegex": [
+    {
+     "match": "^Core i[79] |^Core i5 14600",
+     "set": {
+      "memMaxMTs": 5600,
+      "memMaxByType": {
+       "DDR4": 3200,
+       "DDR5": 5600
+      }
+     }
+    }
+   ],
+   "fieldStatus": {
+    "memMaxMTs": "ASSUMED"
+   },
+   "note": "The refresh section states the same silicon as Raptor Lake but no memory limits: memMaxMTs follows the Raptor Lake-S rule and is ASSUMED. Some 14th-gen models use Alder Lake silicon (listed in the article).",
+   "source": {
+    "page": "Raptor_Lake",
+    "revision": 1384563389,
+    "quote": "Raptor Lake-S Refresh uses the same B0 and C0 silicon steppings as Raptor Lake with no physical changes. (Raptor Lake: Socket: LGA 1700 . All models support up to DDR4-3200 or DDR5-4800. ... 16 PCIe 5.0 lanes 4 PCIe 4.0 lanes 8 DMI lanes)"
+   },
+   "memMaxByType": {
+    "DDR4": 3200,
+    "DDR5": 4800
+   }
+  },
+  {
+   "id": "arrow-lake-s",
+   "page": "Arrow_Lake_(microprocessor)",
+   "heading": "Arrow Lake-S",
+   "headingIndex": 0,
+   "layout": "intel",
+   "year": 2024,
+   "socket": "LGA1851",
+   "arch": "Lion Cove + Skymont",
+   "mem": [
+    "DDR5"
+   ],
+   "memMaxMTs": 5600,
+   "pcieGen": 5,
+   "pcieLanes": 24,
+   "source": {
+    "page": "Arrow_Lake_(microprocessor)",
+    "revision": 1388009853,
+    "quote": "Socket(s) LGA 1851 ... Arrow Lake is Intel's first desktop architecture to feature DDR5 memory support exclusively ... Arrow Lake-S desktop processors support the same DDR5-5600 UDIMM speeds as Raptor Lake ... PCIe lanes 20 PCIe 5.0 lanes 4 PCIe 4.0 lanes DMI version DMI 4.0 x8"
+   }
+  },
+  {
+   "id": "arrow-lake-s-refresh",
+   "page": "Arrow_Lake_(microprocessor)",
+   "heading": "Arrow Lake-S",
+   "headingIndex": 1,
+   "layout": "intel",
+   "year": 2026,
+   "socket": "LGA1851",
+   "arch": "Lion Cove + Skymont",
+   "mem": [
+    "DDR5"
+   ],
+   "memMaxMTs": 5600,
+   "pcieGen": 5,
+   "pcieLanes": 24,
+   "source": {
+    "page": "Arrow_Lake_(microprocessor)",
+    "revision": 1388009853,
+    "quote": "Socket(s) LGA 1851 ... Arrow Lake is Intel's first desktop architecture to feature DDR5 memory support exclusively ... Arrow Lake-S desktop processors support the same DDR5-5600 UDIMM speeds as Raptor Lake ... PCIe lanes 20 PCIe 5.0 lanes 4 PCIe 4.0 lanes DMI version DMI 4.0 x8"
+   }
+  }
+ ]
+}

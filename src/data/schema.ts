@@ -18,6 +18,8 @@ export interface Source {
   type: SourceType;
   /** License of the copied values. Wikipedia values are CC BY-SA 4.0. */
   license?: "CC0" | "CC BY-SA 4.0" | "link-only";
+  /** Wikipedia revision id: the url is a permanent link to this revision. */
+  revision?: number;
 }
 
 /** Tier A: 2016–2026, full depth. Tier B: 2006–2015. */
@@ -45,6 +47,10 @@ interface Base {
   sources: Source[];
   /** Launch price in USD at the release date. Never a current price. */
   launchUsd?: number;
+  /** Product family (e.g. "vermeer"). Family-level facts live in data/families/. */
+  family?: string;
+  /** Per-field status when a field is weaker than the record status (e.g. a date that was missing). */
+  fieldStatus?: Partial<Record<string, Status>>;
 }
 
 export interface Cpu extends Base {
@@ -65,10 +71,15 @@ export interface Cpu extends Base {
   maxPowerW?: number;
   igpu: string | null;
   mem: MemType[];
+  /** Highest official memory speed (over all supported types). */
   memMaxMTs: number;
+  /** Official speed per memory type, for CPUs that support more than one type. */
+  memMaxByType?: Partial<Record<MemType, number>>;
   pcieGen: PcieGen;
+  /** CPU PCIe lanes for devices (graphics, M.2), without the chipset link. */
   pcieLanes: number;
-  boxCooler: boolean;
+  /** Cooler in the retail box. null = not stated in the source. */
+  boxCooler: boolean | null;
 }
 
 export interface Gpu extends Base {
@@ -128,6 +139,7 @@ function base(p: Base, out: Issue[]) {
     if (s.type === "wikipedia" && s.license !== "CC BY-SA 4.0") bad("sources", "Wikipedia values are CC BY-SA 4.0: set license");
   }
   if (p.launchUsd !== undefined && !(p.launchUsd > 0)) bad("launchUsd", "must be > 0");
+  for (const [f, st] of Object.entries(p.fieldStatus ?? {})) if (!STATUSES.includes(st!)) bad(`fieldStatus.${f}`, "unknown status");
 }
 
 const pos = (v: unknown) => typeof v === "number" && Number.isFinite(v) && v > 0;
@@ -165,4 +177,7 @@ export function validateAll(parts: Part[]): Issue[] {
 }
 
 /** Derived value used by the performance model: memory bandwidth in GB/s. */
+/** Official memory speed of a CPU for one memory type. */
+export const cpuMemMax = (c: Pick<Cpu, "memMaxMTs" | "memMaxByType">, t: MemType) => c.memMaxByType?.[t] ?? c.memMaxMTs;
+
 export const gpuBandwidthGBs = (g: Pick<Gpu, "busBits" | "memGbps">) => (g.busBits / 8) * g.memGbps;

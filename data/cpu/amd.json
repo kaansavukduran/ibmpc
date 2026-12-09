@@ -1,0 +1,6795 @@
+[
+ {
+  "id": "amd-ryzen-7-1800x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 1800X",
+  "family": "summit-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.6,
+  "boostGHz": 4.1,
+  "l3MB": 16.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2017-03",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 499.0
+ },
+ {
+  "id": "amd-ryzen-7-1700x-pro",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 1700X PRO",
+  "family": "summit-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.4,
+  "boostGHz": 3.9,
+  "l3MB": 16.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2017-06",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-7-1700x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 1700X",
+  "family": "summit-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.4,
+  "boostGHz": 3.9,
+  "l3MB": 16.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2017-03",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 399.0
+ },
+ {
+  "id": "amd-ryzen-7-1700-pro",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 1700 PRO",
+  "family": "summit-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.0,
+  "boostGHz": 3.75,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2017-06",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-7-1700",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 1700",
+  "family": "summit-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.0,
+  "boostGHz": 3.75,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2017-03",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 329.0
+ },
+ {
+  "id": "amd-ryzen-5-1600x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 1600X",
+  "family": "summit-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.6,
+  "boostGHz": 4.1,
+  "l3MB": 16.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2017-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 249.0
+ },
+ {
+  "id": "amd-ryzen-5-1600-pro",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 1600 PRO",
+  "family": "summit-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.2,
+  "boostGHz": 3.7,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2017-06",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-5-1600",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 1600",
+  "family": "summit-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.2,
+  "boostGHz": 3.7,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2017-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 219.0
+ },
+ {
+  "id": "amd-ryzen-5-1500x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 1500X",
+  "family": "summit-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.5,
+  "boostGHz": 3.9,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2017-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 189.0
+ },
+ {
+  "id": "amd-ryzen-5-1500-pro",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 1500 PRO",
+  "family": "summit-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.5,
+  "boostGHz": 3.9,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2017-06",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-5-1400",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 1400",
+  "family": "summit-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.2,
+  "boostGHz": 3.45,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2017-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 169.0
+ },
+ {
+  "id": "amd-ryzen-3-1300x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 1300X",
+  "family": "summit-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.5,
+  "boostGHz": 3.9,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2017-07",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 129.0
+ },
+ {
+  "id": "amd-ryzen-3-1300-pro",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 1300 PRO",
+  "family": "summit-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.5,
+  "boostGHz": 3.9,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2017-06",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-3-1200-pro",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 1200 PRO",
+  "family": "summit-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.1,
+  "boostGHz": 3.45,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2017-06",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-3-1200",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 1200",
+  "family": "summit-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.1,
+  "boostGHz": 3.45,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2017-07",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 109.0
+ },
+ {
+  "id": "amd-ryzen-5-2400g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 2400G",
+  "family": "raven-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.6,
+  "boostGHz": 3.9,
+  "l3MB": 4.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2018-02",
+  "igpu": "RX Vega 11",
+  "boxCooler": null,
+  "launchUsd": 169.0
+ },
+ {
+  "id": "amd-ryzen-5-2400ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 2400GE",
+  "family": "raven-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.2,
+  "boostGHz": 3.8,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2018-04",
+  "igpu": "RX Vega 11",
+  "boxCooler": null
+ },
+ {
+  "id": "amd-ryzen-3-2200g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 2200G",
+  "family": "raven-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.5,
+  "boostGHz": 3.7,
+  "l3MB": 4.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2018-02",
+  "igpu": "Vega 8",
+  "boxCooler": null,
+  "launchUsd": 99.0
+ },
+ {
+  "id": "amd-ryzen-3-2200ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 2200GE",
+  "family": "raven-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.2,
+  "boostGHz": 3.6,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2018-04",
+  "igpu": "Vega 8",
+  "boxCooler": null
+ },
+ {
+  "id": "amd-ryzen-7-2700x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 2700X",
+  "family": "pinnacle-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.7,
+  "boostGHz": 4.3,
+  "l3MB": 16.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2018-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 329.0
+ },
+ {
+  "id": "amd-ryzen-7-2700",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 2700",
+  "family": "pinnacle-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.2,
+  "boostGHz": 4.1,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2018-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 299.0
+ },
+ {
+  "id": "amd-ryzen-7-2700e",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 2700E",
+  "family": "pinnacle-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 2.8,
+  "boostGHz": 4.0,
+  "l3MB": 16.0,
+  "tdpW": 45.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2018-09",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-5-2600x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 2600X",
+  "family": "pinnacle-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.6,
+  "boostGHz": 4.2,
+  "l3MB": 16.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2018-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 229.0
+ },
+ {
+  "id": "amd-ryzen-5-2600",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 2600",
+  "family": "pinnacle-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.4,
+  "boostGHz": 3.9,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2018-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 199.0
+ },
+ {
+  "id": "amd-ryzen-5-2600e",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 2600E",
+  "family": "pinnacle-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.1,
+  "boostGHz": 4.0,
+  "l3MB": 16.0,
+  "tdpW": 45.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2018-09",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-5-1600-af",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 1600 (AF)",
+  "family": "pinnacle-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.2,
+  "boostGHz": 3.6,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2019-10",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 85.0
+ },
+ {
+  "id": "amd-ryzen-5-2500x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 2500X",
+  "family": "pinnacle-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.6,
+  "boostGHz": 4.0,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2018-09",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-3-2300x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 2300X",
+  "family": "pinnacle-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.5,
+  "boostGHz": 4.0,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2018-09",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-3-1200-af",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 1200 (AF)",
+  "family": "pinnacle-ridge",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.1,
+  "boostGHz": 3.4,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2020-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 60.0
+ },
+ {
+  "id": "amd-ryzen-5-pro-3400g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 PRO 3400G",
+  "family": "picasso",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.7,
+  "boostGHz": 4.2,
+  "l3MB": 4.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2019-09",
+  "igpu": "Radeon RX Vega 11",
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-ryzen-5-3400g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 3400G",
+  "family": "picasso",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.7,
+  "boostGHz": 4.2,
+  "l3MB": 4.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2019-07",
+  "igpu": "Radeon RX Vega 11",
+  "boxCooler": null,
+  "launchUsd": 149.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-ryzen-5-pro-3400ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 PRO 3400GE",
+  "family": "picasso",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.3,
+  "boostGHz": 4.0,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2019-09",
+  "igpu": "Radeon RX Vega 11",
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-ryzen-5-pro-3350g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 PRO 3350G",
+  "family": "picasso",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.6,
+  "boostGHz": 4.0,
+  "l3MB": 4.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2020-07",
+  "igpu": "Radeon Vega 10",
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-ryzen-5-pro-3350ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 PRO 3350GE",
+  "family": "picasso",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.3,
+  "boostGHz": 3.9,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2020-07",
+  "igpu": "Radeon Vega 10",
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-ryzen-3-pro-3200g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 PRO 3200G",
+  "family": "picasso",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.6,
+  "boostGHz": 4.0,
+  "l3MB": 4.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2019-09",
+  "igpu": "Radeon Vega 8",
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-ryzen-3-3200g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 3200G",
+  "family": "picasso",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.6,
+  "boostGHz": 4.0,
+  "l3MB": 4.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2019-07",
+  "igpu": "Radeon Vega 8",
+  "boxCooler": null,
+  "launchUsd": 99.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-ryzen-3-3200ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 3200GE",
+  "family": "picasso",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.3,
+  "boostGHz": 3.8,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2019-07",
+  "igpu": "Radeon Vega 8",
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-ryzen-3-pro-3200ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 PRO 3200GE",
+  "family": "picasso",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.3,
+  "boostGHz": 3.8,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2019-09",
+  "igpu": "Radeon Vega 8",
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-ryzen-9-3950x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 3950X",
+  "family": "matisse",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 16,
+  "threads": 32,
+  "baseGHz": 3.5,
+  "boostGHz": 4.7,
+  "l3MB": 64.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2019-11",
+  "igpu": null,
+  "boxCooler": false,
+  "launchUsd": 749.0
+ },
+ {
+  "id": "amd-ryzen-9-3900xt",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 3900XT",
+  "family": "matisse",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 12,
+  "threads": 24,
+  "baseGHz": 3.8,
+  "boostGHz": 4.7,
+  "l3MB": 64.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2020-07",
+  "igpu": null,
+  "boxCooler": false,
+  "launchUsd": 499.0
+ },
+ {
+  "id": "amd-ryzen-9-3900x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 3900X",
+  "family": "matisse",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 12,
+  "threads": 24,
+  "baseGHz": 3.8,
+  "boostGHz": 4.6,
+  "l3MB": 64.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2019-07",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 499.0
+ },
+ {
+  "id": "amd-ryzen-9-3900",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 3900",
+  "family": "matisse",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 12,
+  "threads": 24,
+  "baseGHz": 3.1,
+  "boostGHz": 4.3,
+  "l3MB": 64.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2019-10",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-7-3800xt",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 3800XT",
+  "family": "matisse",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.9,
+  "boostGHz": 4.7,
+  "l3MB": 32.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2020-07",
+  "igpu": null,
+  "boxCooler": false,
+  "launchUsd": 399.0
+ },
+ {
+  "id": "amd-ryzen-7-3800x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 3800X",
+  "family": "matisse",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.9,
+  "boostGHz": 4.5,
+  "l3MB": 32.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2019-07",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 399.0
+ },
+ {
+  "id": "amd-ryzen-7-3700x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 3700X",
+  "family": "matisse",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.6,
+  "boostGHz": 4.4,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2019-07",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 329.0
+ },
+ {
+  "id": "amd-ryzen-5-3600xt",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 3600XT",
+  "family": "matisse",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.8,
+  "boostGHz": 4.5,
+  "l3MB": 32.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2020-07",
+  "igpu": null,
+  "boxCooler": false,
+  "launchUsd": 249.0
+ },
+ {
+  "id": "amd-ryzen-5-3600x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 3600X",
+  "family": "matisse",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.8,
+  "boostGHz": 4.4,
+  "l3MB": 32.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2019-07",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 249.0
+ },
+ {
+  "id": "amd-ryzen-5-3600",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 3600",
+  "family": "matisse",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.6,
+  "boostGHz": 4.2,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2019-07",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 199.0
+ },
+ {
+  "id": "amd-ryzen-5-3500x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 3500X",
+  "family": "matisse",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 3.6,
+  "boostGHz": 4.1,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2019-10",
+  "igpu": null,
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-5-3500",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 3500",
+  "family": "matisse",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 3.6,
+  "boostGHz": 4.1,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2019-11",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-3-3300x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 3300X",
+  "family": "matisse",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.8,
+  "boostGHz": 4.3,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2020-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 119.0
+ },
+ {
+  "id": "amd-ryzen-3-3100",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 3100",
+  "family": "matisse",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.6,
+  "boostGHz": 3.9,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2020-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 99.0
+ },
+ {
+  "id": "amd-ryzen-7-4700le",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 4700LE",
+  "family": "renoir",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.6,
+  "boostGHz": 4.2,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2026-03",
+  "igpu": null,
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-5-4500",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 4500",
+  "family": "renoir",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.6,
+  "boostGHz": 4.1,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2022-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 129.0
+ },
+ {
+  "id": "amd-ryzen-3-4100",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 4100",
+  "family": "renoir",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.8,
+  "boostGHz": 4.0,
+  "l3MB": 4.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2022-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 99.0
+ },
+ {
+  "id": "amd-ryzen-7-4700g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 4700G",
+  "family": "renoir-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.6,
+  "boostGHz": 4.4,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2020-07",
+  "igpu": "Radeon Graphics",
+  "boxCooler": null
+ },
+ {
+  "id": "amd-ryzen-7-4700ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 4700GE",
+  "family": "renoir-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.1,
+  "boostGHz": 4.3,
+  "l3MB": 8.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2020-07",
+  "igpu": "Radeon Graphics",
+  "boxCooler": null
+ },
+ {
+  "id": "amd-ryzen-5-4600g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 4600G",
+  "family": "renoir-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.7,
+  "boostGHz": 4.2,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2020-07",
+  "igpu": "Radeon Graphics",
+  "boxCooler": null,
+  "launchUsd": 154.0
+ },
+ {
+  "id": "amd-ryzen-5-4600ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 4600GE",
+  "family": "renoir-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.3,
+  "boostGHz": 4.2,
+  "l3MB": 8.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2020-07",
+  "igpu": "Radeon Graphics",
+  "boxCooler": null
+ },
+ {
+  "id": "amd-ryzen-3-4300g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 4300G",
+  "family": "renoir-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.8,
+  "boostGHz": 4.0,
+  "l3MB": 4.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2020-07",
+  "igpu": "Radeon Graphics",
+  "boxCooler": null
+ },
+ {
+  "id": "amd-ryzen-3-4300ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 4300GE",
+  "family": "renoir-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 2",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.5,
+  "boostGHz": 4.0,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 2",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_2&oldid=1373859411",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1373859411
+   }
+  ],
+  "released": "2020-07",
+  "igpu": "Radeon Graphics",
+  "boxCooler": null
+ },
+ {
+  "id": "amd-ryzen-9-5950x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 5950X",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 16,
+  "threads": 32,
+  "baseGHz": 3.4,
+  "boostGHz": 4.9,
+  "l3MB": 64.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2020-11",
+  "igpu": null,
+  "boxCooler": false,
+  "launchUsd": 799.0
+ },
+ {
+  "id": "amd-ryzen-9-5900xt",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 5900XT",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 16,
+  "threads": 32,
+  "baseGHz": 3.3,
+  "boostGHz": 4.8,
+  "l3MB": 64.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2024-07",
+  "igpu": null,
+  "boxCooler": false,
+  "launchUsd": 349.0
+ },
+ {
+  "id": "amd-ryzen-9-5900x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 5900X",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 12,
+  "threads": 24,
+  "baseGHz": 3.7,
+  "boostGHz": 4.8,
+  "l3MB": 64.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2020-11",
+  "igpu": null,
+  "boxCooler": false,
+  "launchUsd": 549.0
+ },
+ {
+  "id": "amd-ryzen-9-5900",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 5900",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 12,
+  "threads": 24,
+  "baseGHz": 3.0,
+  "boostGHz": 4.7,
+  "l3MB": 64.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2021-01",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-9-pro-5945",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 PRO 5945",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 12,
+  "threads": 24,
+  "baseGHz": 3.0,
+  "boostGHz": 4.7,
+  "l3MB": 64.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2022-09",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-7-5800x3d",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 5800X3D",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.4,
+  "boostGHz": 4.5,
+  "l3MB": 96.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2022-04",
+  "igpu": null,
+  "boxCooler": false,
+  "launchUsd": 449.0
+ },
+ {
+  "id": "amd-ryzen-7-5800xt",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 5800XT",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.8,
+  "boostGHz": 4.8,
+  "l3MB": 32.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2024-07",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 249.0
+ },
+ {
+  "id": "amd-ryzen-7-5800x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 5800X",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.8,
+  "boostGHz": 4.7,
+  "l3MB": 32.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2020-11",
+  "igpu": null,
+  "boxCooler": false,
+  "launchUsd": 449.0
+ },
+ {
+  "id": "amd-ryzen-7-5800",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 5800",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.4,
+  "boostGHz": 4.6,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2021-01",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-7-5700x3d",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 5700X3D",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.0,
+  "boostGHz": 4.1,
+  "l3MB": 96.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2024-01",
+  "igpu": null,
+  "boxCooler": false,
+  "launchUsd": 249.0
+ },
+ {
+  "id": "amd-ryzen-7-5700x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 5700X",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.4,
+  "boostGHz": 4.6,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2022-04",
+  "igpu": null,
+  "boxCooler": false,
+  "launchUsd": 299.0
+ },
+ {
+  "id": "amd-ryzen-7-pro-5845",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 PRO 5845",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.4,
+  "boostGHz": 4.6,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2022-09",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-5-5600x3d",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 5600X3D",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.3,
+  "boostGHz": 4.4,
+  "l3MB": 96.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2023-07",
+  "igpu": null,
+  "boxCooler": false,
+  "launchUsd": 229.0
+ },
+ {
+  "id": "amd-ryzen-5-5600xt",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 5600XT",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.7,
+  "boostGHz": 4.7,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2024-10",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 194.0
+ },
+ {
+  "id": "amd-ryzen-5-5600x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 5600X",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.7,
+  "boostGHz": 4.6,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2020-11",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 299.0
+ },
+ {
+  "id": "amd-ryzen-5-5600t",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 5600T",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.5,
+  "boostGHz": 4.5,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2024-10",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 186.0
+ },
+ {
+  "id": "amd-ryzen-5-5600",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 5600",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.5,
+  "boostGHz": 4.4,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2022-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 199.0
+ },
+ {
+  "id": "amd-ryzen-5-5600f",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 5600F",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.0,
+  "boostGHz": 4.0,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2025-09",
+  "igpu": null,
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-5-pro-5645",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 PRO 5645",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.7,
+  "boostGHz": 4.6,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2022-09",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-5-5500x3d",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 5500X3D",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.0,
+  "boostGHz": 4.0,
+  "l3MB": 96.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2025-06",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-5-5500f",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 5500F",
+  "family": "vermeer",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.0,
+  "boostGHz": 4.4,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2026-09",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 99.0
+ },
+ {
+  "id": "amd-ryzen-7-5700",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 5700",
+  "family": "cezanne",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.7,
+  "boostGHz": 4.6,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2022-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 175.0
+ },
+ {
+  "id": "amd-ryzen-5-5500",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 5500",
+  "family": "cezanne",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.6,
+  "boostGHz": 4.2,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2022-04",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 159.0
+ },
+ {
+  "id": "amd-ryzen-3-5100",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 5100",
+  "family": "cezanne",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.8,
+  "boostGHz": 4.2,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2023",
+  "igpu": null,
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-7-5705g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 5705G",
+  "family": "cezanne-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.8,
+  "boostGHz": 4.6,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2021",
+  "igpu": "Radeon Graphics (GCN 5)",
+  "boxCooler": false,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-ryzen-7-5700g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 5700G",
+  "family": "cezanne-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.8,
+  "boostGHz": 4.6,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2021-04",
+  "igpu": "Radeon Graphics (GCN 5)",
+  "boxCooler": true,
+  "launchUsd": 359.0
+ },
+ {
+  "id": "amd-ryzen-7-5705ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 5705GE",
+  "family": "cezanne-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.2,
+  "boostGHz": 4.6,
+  "l3MB": 16.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2021",
+  "igpu": "Radeon Graphics (GCN 5)",
+  "boxCooler": false,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-ryzen-7-5700ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 5700GE",
+  "family": "cezanne-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.2,
+  "boostGHz": 4.6,
+  "l3MB": 16.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2021-04",
+  "igpu": "Radeon Graphics (GCN 5)",
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-5-5600gt",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 5600GT",
+  "family": "cezanne-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.6,
+  "boostGHz": 4.6,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2024-01",
+  "igpu": "Radeon Graphics (GCN 5)",
+  "boxCooler": true,
+  "launchUsd": 140.0
+ },
+ {
+  "id": "amd-ryzen-5-5605g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 5605G",
+  "family": "cezanne-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.9,
+  "boostGHz": 4.4,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2021",
+  "igpu": "Radeon Graphics (GCN 5)",
+  "boxCooler": false,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-ryzen-5-5600g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 5600G",
+  "family": "cezanne-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.9,
+  "boostGHz": 4.4,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2021-04",
+  "igpu": "Radeon Graphics (GCN 5)",
+  "boxCooler": true,
+  "launchUsd": 259.0
+ },
+ {
+  "id": "amd-ryzen-5-5605ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 5605GE",
+  "family": "cezanne-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.4,
+  "boostGHz": 4.4,
+  "l3MB": 16.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2021",
+  "igpu": "Radeon Graphics (GCN 5)",
+  "boxCooler": false,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-ryzen-5-5600ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 5600GE",
+  "family": "cezanne-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.4,
+  "boostGHz": 4.4,
+  "l3MB": 16.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2021-04",
+  "igpu": "Radeon Graphics (GCN 5)",
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-5-5500gt",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 5500GT",
+  "family": "cezanne-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.6,
+  "boostGHz": 4.4,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2024-01",
+  "igpu": "Radeon Graphics (GCN 5)",
+  "boxCooler": true,
+  "launchUsd": 125.0
+ },
+ {
+  "id": "amd-ryzen-3-5305g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 5305G",
+  "family": "cezanne-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 4.0,
+  "boostGHz": 4.2,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2021",
+  "igpu": "Radeon Graphics (GCN 5)",
+  "boxCooler": false,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-ryzen-3-5300g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 5300G",
+  "family": "cezanne-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 4.0,
+  "boostGHz": 4.2,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2021-04",
+  "igpu": "Radeon Graphics (GCN 5)",
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-3-5305ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 5305GE",
+  "family": "cezanne-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.6,
+  "boostGHz": 4.2,
+  "l3MB": 8.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2021",
+  "igpu": "Radeon Graphics (GCN 5)",
+  "boxCooler": false,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-ryzen-3-5300ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 5300GE",
+  "family": "cezanne-apu",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen 3",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.6,
+  "boostGHz": 4.2,
+  "l3MB": 8.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 3,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 3",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_3&oldid=1389944301",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1389944301
+   }
+  ],
+  "released": "2021-04",
+  "igpu": "Radeon Graphics (GCN 5)",
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-9-7950x3d",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 7950X3D",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 16,
+  "threads": 32,
+  "baseGHz": 4.2,
+  "boostGHz": 5.7,
+  "l3MB": 128.0,
+  "tdpW": 120.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2023-02",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 699.0
+ },
+ {
+  "id": "amd-ryzen-9-7950x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 7950X",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 16,
+  "threads": 32,
+  "baseGHz": 4.5,
+  "boostGHz": 5.7,
+  "l3MB": 64.0,
+  "tdpW": 170.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2022-09",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 699.0
+ },
+ {
+  "id": "amd-ryzen-9-7900x3d",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 7900X3D",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 12,
+  "threads": 24,
+  "baseGHz": 4.4,
+  "boostGHz": 5.6,
+  "l3MB": 128.0,
+  "tdpW": 120.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2023-02",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 599.0
+ },
+ {
+  "id": "amd-ryzen-9-7900x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 7900X",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 12,
+  "threads": 24,
+  "baseGHz": 4.7,
+  "boostGHz": 5.6,
+  "l3MB": 64.0,
+  "tdpW": 170.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2022-09",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 549.0
+ },
+ {
+  "id": "amd-ryzen-9-7900",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 7900",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 12,
+  "threads": 24,
+  "baseGHz": 3.7,
+  "boostGHz": 5.4,
+  "l3MB": 64.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2023-01",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": true,
+  "launchUsd": 429.0
+ },
+ {
+  "id": "amd-ryzen-9-pro-7945",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 PRO 7945",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 12,
+  "threads": 24,
+  "baseGHz": 3.7,
+  "boostGHz": 5.4,
+  "l3MB": 64.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2023-06",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-7-7800x3d",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 7800X3D",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 4.2,
+  "boostGHz": 5.0,
+  "l3MB": 96.0,
+  "tdpW": 120.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2023-04",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 449.0
+ },
+ {
+  "id": "amd-ryzen-7-7700x3d",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 7700X3D",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 4.0,
+  "boostGHz": 4.5,
+  "l3MB": 96.0,
+  "tdpW": 120.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2026-07",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 329.0
+ },
+ {
+  "id": "amd-ryzen-7-7700x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 7700X",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 4.5,
+  "boostGHz": 5.4,
+  "l3MB": 32.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2022-09",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 399.0
+ },
+ {
+  "id": "amd-ryzen-7-7700",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 7700",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.8,
+  "boostGHz": 5.3,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2023-01",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": true,
+  "launchUsd": 329.0
+ },
+ {
+  "id": "amd-ryzen-7-pro-7745",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 PRO 7745",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.8,
+  "boostGHz": 5.3,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2023-06",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-5-7600x3d",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 7600X3D",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 4.1,
+  "boostGHz": 4.7,
+  "l3MB": 96.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2024-08",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 299.0
+ },
+ {
+  "id": "amd-ryzen-5-7600x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 7600X",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 4.7,
+  "boostGHz": 5.3,
+  "l3MB": 32.0,
+  "tdpW": 105.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2022-09",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 299.0
+ },
+ {
+  "id": "amd-ryzen-5-7600",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 7600",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.8,
+  "boostGHz": 5.1,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2023-01",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": true,
+  "launchUsd": 229.0
+ },
+ {
+  "id": "amd-ryzen-5-pro-7645",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 PRO 7645",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.8,
+  "boostGHz": 5.1,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2023-06",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-5-7500x3d",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 7500X3D",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 4.0,
+  "boostGHz": 4.5,
+  "l3MB": 96.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2025-11",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-5-7500",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 7500",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.7,
+  "boostGHz": 5.0,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2026-09",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": true,
+  "launchUsd": 189.0
+ },
+ {
+  "id": "amd-ryzen-5-7500f",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 7500F",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.7,
+  "boostGHz": 5.0,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2023-07",
+  "igpu": null,
+  "boxCooler": true,
+  "launchUsd": 179.0
+ },
+ {
+  "id": "amd-ryzen-5-7400f",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 7400F",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.7,
+  "boostGHz": 4.7,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2025-01",
+  "igpu": null,
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-5-7400",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 7400",
+  "family": "raphael",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.3,
+  "boostGHz": 4.3,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2025-09",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-7-8700f",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 8700F",
+  "family": "phoenix",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 4.1,
+  "boostGHz": 5.0,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 4,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2024-04",
+  "igpu": null,
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-5-8400f",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 8400F",
+  "family": "phoenix",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 4.2,
+  "boostGHz": 4.7,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 4,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2024-04",
+  "igpu": null,
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-7-8700g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 8700G",
+  "family": "phoenix-apu",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 4.2,
+  "boostGHz": 5.1,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 4,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2024-01",
+  "igpu": "780M",
+  "boxCooler": true,
+  "launchUsd": 329.0
+ },
+ {
+  "id": "amd-ryzen-7-pro-8700ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 PRO 8700GE",
+  "family": "phoenix-apu",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.6,
+  "boostGHz": 5.1,
+  "l3MB": 16.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 4,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2024-04",
+  "igpu": "780M",
+  "boxCooler": false,
+  "launchUsd": 299.0
+ },
+ {
+  "id": "amd-ryzen-5-8600g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 8600G",
+  "family": "phoenix-apu",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 4.3,
+  "boostGHz": 5.0,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 4,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2024-01",
+  "igpu": "760M",
+  "boxCooler": true,
+  "launchUsd": 229.0
+ },
+ {
+  "id": "amd-ryzen-5-pro-8600ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 PRO 8600GE",
+  "family": "phoenix-apu",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.9,
+  "boostGHz": 5.0,
+  "l3MB": 16.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 4,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "released": "2024-04",
+  "igpu": "760M",
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-5-8500g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 8500G",
+  "family": "phoenix-apu",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 4.1,
+  "boostGHz": 5.0,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 4,
+  "pcieLanes": 10,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "pCores": 2,
+  "eCores": 4,
+  "released": "2024-01",
+  "igpu": "740M",
+  "boxCooler": true,
+  "launchUsd": 179.0
+ },
+ {
+  "id": "amd-ryzen-5-8500ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 8500GE",
+  "family": "phoenix-apu",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.9,
+  "boostGHz": 5.0,
+  "l3MB": 16.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 4,
+  "pcieLanes": 10,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "pCores": 2,
+  "eCores": 4,
+  "released": "2024-04",
+  "igpu": "740M",
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-3-8300g",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 8300G",
+  "family": "phoenix-apu",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 4.0,
+  "boostGHz": 4.9,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 4,
+  "pcieLanes": 10,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "pCores": 1,
+  "eCores": 3,
+  "released": "2024-01",
+  "igpu": "740M",
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-3-8300ge",
+  "kind": "cpu",
+  "name": "AMD Ryzen 3 8300GE",
+  "family": "phoenix-apu",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 4",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 4.0,
+  "boostGHz": 4.9,
+  "l3MB": 8.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5200,
+  "pcieGen": 4,
+  "pcieLanes": 10,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_4&oldid=1387717058",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387717058
+   }
+  ],
+  "pCores": 1,
+  "eCores": 3,
+  "released": "2024-04",
+  "igpu": "740M",
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-9-9950x3d2-dual-edition",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 9950X3D2 Dual Edition",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 16,
+  "threads": 32,
+  "baseGHz": 4.3,
+  "boostGHz": 5.6,
+  "l3MB": 192.0,
+  "tdpW": 200.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2026-04",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 899.0
+ },
+ {
+  "id": "amd-ryzen-9-9950x3d",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 9950X3D",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 16,
+  "threads": 32,
+  "baseGHz": 4.3,
+  "boostGHz": 5.7,
+  "l3MB": 128.0,
+  "tdpW": 170.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2025-03",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 699.0
+ },
+ {
+  "id": "amd-ryzen-9-pro-9965x3d",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 PRO 9965X3D",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 16,
+  "threads": 32,
+  "baseGHz": 4.3,
+  "boostGHz": 5.5,
+  "l3MB": 128.0,
+  "tdpW": 170.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2026-06",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-9-pro-9965",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 PRO 9965",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 16,
+  "threads": 32,
+  "baseGHz": 4.3,
+  "boostGHz": 5.5,
+  "l3MB": 64.0,
+  "tdpW": 170.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2026-06",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-9-9950x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 9950X",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 16,
+  "threads": 32,
+  "baseGHz": 4.3,
+  "boostGHz": 5.7,
+  "l3MB": 64.0,
+  "tdpW": 170.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2024-08",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 649.0
+ },
+ {
+  "id": "amd-ryzen-9-pro-9955",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 PRO 9955",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 12,
+  "threads": 24,
+  "baseGHz": 3.4,
+  "boostGHz": 5.4,
+  "l3MB": 64.0,
+  "tdpW": 120.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2026-06",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-9-pro-9945",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 PRO 9945",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 12,
+  "threads": 24,
+  "baseGHz": 3.4,
+  "boostGHz": 5.4,
+  "l3MB": 64.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2025-09",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-9-9900x3d",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 9900X3D",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 12,
+  "threads": 24,
+  "baseGHz": 4.4,
+  "boostGHz": 5.5,
+  "l3MB": 128.0,
+  "tdpW": 120.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2025-03",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 599.0
+ },
+ {
+  "id": "amd-ryzen-9-9900x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 9 9900X",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 12,
+  "threads": 24,
+  "baseGHz": 4.4,
+  "boostGHz": 5.6,
+  "l3MB": 64.0,
+  "tdpW": 120.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2024-08",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 499.0
+ },
+ {
+  "id": "amd-ryzen-7-9850x3d",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 9850X3D",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 4.7,
+  "boostGHz": 5.6,
+  "l3MB": 96.0,
+  "tdpW": 120.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2026-01",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 499.0
+ },
+ {
+  "id": "amd-ryzen-7-9800x3d",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 9800X3D",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 4.7,
+  "boostGHz": 5.2,
+  "l3MB": 96.0,
+  "tdpW": 120.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2024-11",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 479.0
+ },
+ {
+  "id": "amd-ryzen-7-pro-9755",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 PRO 9755",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.8,
+  "boostGHz": 5.4,
+  "l3MB": 32.0,
+  "tdpW": 120.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2026-06",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-7-pro-9745",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 PRO 9745",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.8,
+  "boostGHz": 5.4,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2025-09",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-7-9700x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 9700X",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.8,
+  "boostGHz": 5.5,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2024-08",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 359.0
+ },
+ {
+  "id": "amd-ryzen-7-9700f",
+  "kind": "cpu",
+  "name": "AMD Ryzen 7 9700F",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.8,
+  "boostGHz": 5.5,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2025-09",
+  "igpu": null,
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-5-pro-9655",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 PRO 9655",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.9,
+  "boostGHz": 5.4,
+  "l3MB": 32.0,
+  "tdpW": 120.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2026-06",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false
+ },
+ {
+  "id": "amd-ryzen-5-9600x",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 9600X",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.9,
+  "boostGHz": 5.4,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2024-08",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": false,
+  "launchUsd": 279.0
+ },
+ {
+  "id": "amd-ryzen-5-9600",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 9600",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.8,
+  "boostGHz": 5.2,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2025-02",
+  "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "boxCooler": true
+ },
+ {
+  "id": "amd-ryzen-5-9500f",
+  "kind": "cpu",
+  "name": "AMD Ryzen 5 9500F",
+  "family": "granite-ridge",
+  "vendor": "AMD",
+  "socket": "AM5",
+  "arch": "Zen 5",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.8,
+  "boostGHz": 5.0,
+  "l3MB": 32.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD Ryzen processors",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_Ryzen_processors&oldid=1388877718",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877718
+   },
+   {
+    "title": "Zen 5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_5&oldid=1388877841",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388877841
+   }
+  ],
+  "released": "2025-09",
+  "igpu": null,
+  "boxCooler": true
+ }
+]

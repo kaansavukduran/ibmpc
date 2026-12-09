@@ -33,3 +33,18 @@ dd { margin: 0; }
   aside { border-left: 0; border-top: 1px solid var(--line); }
   header p { display: none; }
 }
+aside h2 { font-size: 14px; margin: 0 0 8px; }
+.row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.findings { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: 13px; line-height: 1.4; }
+.findings li { padding: 6px 8px; border-radius: 6px; border-left: 3px solid var(--line); background: var(--bg); }
+.findings b { font-size: 11px; letter-spacing: 0.04em; margin-right: 4px; }
+.lvl-error { border-left-color: #e5534b !important; }
+.lvl-error b { color: #f47067; }
+.lvl-warning { border-left-color: #c69026 !important; }
+.lvl-warning b { color: #daaa3f; }
+.lvl-info { border-left-color: var(--accent) !important; }
+.lvl-info b { color: var(--accent); }
+.lvl-ok { border-left-color: #46954a !important; }
+.tag { font-size: 11px; color: #daaa3f; border: 1px solid #6c5a2a; border-radius: 4px; padding: 0 4px; }
+a { color: var(--accent); }
+main { grid-template-columns: 1fr 340px; }

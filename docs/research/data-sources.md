@@ -26,9 +26,21 @@ SPARQL sorgusu: üretici AMD (Q128896) veya Intel (Q248), sınıfa göre sayım.
 
 Hedef: yaklaşık 950 CPU, 450 GPU (PLAN §4.1). Wikidata hedefin yaklaşık %15'ini taşır. Bu yüzden ana kaynak Wikipedia model tabloları olur.
 
-## Karar (PROPOSED, Kaan onayı bekler)
+## Karar (CONFIRMED, Kaan 2026-12-09)
 
 1. Kod: MIT. `data/` klasörü: **CC BY-SA 4.0**. Her kayıt kaynak makaleyi ve bağlantıyı taşır.
 2. Kaynak sırası: Wikidata (CC0) > Wikipedia tabloları (CC BY-SA) > üretici sayfası (yalnız doğrulama bağlantısı).
 3. Benchmark kalibrasyonu: TechPowerUp dışındaki inceleme sitelerinin koşulları ayrıca okunur. Okunana kadar kalibrasyon verisi girilmez.
 4. Durum etiketleri (gearsgears biçimi): `SOURCED` (kaynakta var), `CROSSCHECKED` (iki kaynak aynı), `DISPUTED` (kaynaklar farklı), `ASSUMED`.
+
+## Wikipedia erişimi (gözlem)
+
+- `action=parse` API'si ve özel istemci adı (User-Agent) ile yapılan istekler hız sınırına takıldı ("too many requests").
+- REST adresi (`/api/rest_v1/page/html/<başlık>`) varsayılan istemciyle çalıştı. Yine de sık istek sınırlandı. Bu yüzden istekler 20 saniye arayla yapıldı.
+- Kaydedilen sayfalar yalnız ayrıştırılır (`tools/wp_cpus.py`), çalıştırılmaz.
+
+## Çıkarım yöntemi
+
+1. Model tabloları: AMD için "List of AMD Ryzen processors", Intel için her mimari makalesi.
+2. Aile bilgisi (soket, bellek, PCIe): mimari makalesindeki "Common features" cümlesi. Cümle `data/families/*.json` içinde alıntı olarak durur; test, alıntının soketi ve bellek hızını içerdiğini denetler.
+3. Eksik değer tahmin edilmez: satır atlanır ve listelenir. Tarih yoksa aile yılı yazılır ve alan `ASSUMED` olur.

@@ -14,6 +14,8 @@ Tarih: 2026-12-09 · Durum: Faz 0 ve Faz 1 başladı · Önceki sürüm: v0.1 (S
 |---|---|---|
 | 0 · veri kaynakları ve lisans | Kısmen CONFIRMED | `docs/research/data-sources.md`: Wikidata, Wikipedia, TechPowerUp, NVIDIA koşulları okundu. AMD ve Intel okunamadı (OPEN). Şema: `src/data/schema.ts`, `tests/schema.test.ts`. |
 | 1 · iskelet | CONFIRMED | Vite + TS + Three.js, 25 test geçer, `tsc` temiz, build geçer. Playwright ekran görüntüsü: ATX, ITX, telefon (390 px); konsol hatası 0. |
+| 3 · Katman A verisi, ilk dilim (CPU) | Kısmen CONFIRMED | 256 CPU: AM4 99, AM5 49, LGA1700 86, LGA1851 22. `data/cpu/*.json`, aile alıntıları `data/families/*.json`, kaynak listesi `data/SOURCES.md`. ASSUMED alanlar: çıkış tarihi 41 (Alder Lake tablosunda tarih yok), bellek hızı 27 (Raptor Lake Refresh), PCIe hattı 9 (Picasso). Eksik: Athlon masaüstü, Threadripper, Gorgon Point AM5, GPU verisi. |
+| 4 · Uyumluluk motoru | Başladı | `src/engine/compat.ts`: 9 kural (soket, RAM türü, CPU bellek türü, RAM hızı türe göre, çift kanal, form faktör, görüntü çıkışı, GPU boyu, PCIe nesli). `tests/compat.test.ts`. Arayüzde canlı panel. |
 | 2 · 3B kit | Başladı | `src/scene/kit.ts`, `src/scene/parts/motherboard.ts`. Yerleşim testi: parçalar kart içinde ve çakışmıyor (`tests/board-layout.test.ts`). |
 
 Form faktör boyutları, yuva aralığı ve DIMM çentik konumları ASSUMED: ATX ve JEDEC belgeleri henüz okunmadı.
@@ -405,5 +407,5 @@ Toplam tahmin: 230–335 saat (ASSUMED). Her faz kendi başına yayınlanabilir.
 
 v0.1 soruları kapandı (v0.2 kararları).
 
-1. `data/` klasörünün lisansı CC BY-SA 4.0 olsun mu? Wikipedia tablolarını kullanmak için gerekir.
+1. ~~`data/` lisansı~~: CC BY-SA 4.0 (Kaan, 2026-12-09, CONFIRMED). `data/LICENSE.md`.
 2. AMD ve Intel kullanım koşulları otomatik okunamadı. Elle okunmalı.

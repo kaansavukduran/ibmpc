@@ -1,0 +1,4869 @@
+[
+ {
+  "id": "intel-core-i9-12900ks",
+  "kind": "cpu",
+  "name": "Intel Core i9 12900KS",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 16,
+  "threads": 24,
+  "baseGHz": 3.4,
+  "boostGHz": 5.5,
+  "l3MB": 30.0,
+  "tdpW": 150.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "pCores": 8,
+  "eCores": 8,
+  "maxPowerW": 241.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 739.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-12900k",
+  "kind": "cpu",
+  "name": "Intel Core i9 12900K",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 16,
+  "threads": 24,
+  "baseGHz": 3.2,
+  "boostGHz": 5.2,
+  "l3MB": 30.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "pCores": 8,
+  "eCores": 8,
+  "maxPowerW": 241.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 589.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-12900kf",
+  "kind": "cpu",
+  "name": "Intel Core i9 12900KF",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 16,
+  "threads": 24,
+  "baseGHz": 3.2,
+  "boostGHz": 5.2,
+  "l3MB": 30.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "pCores": 8,
+  "eCores": 8,
+  "maxPowerW": 241.0,
+  "released": "2021",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 564.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-12900",
+  "kind": "cpu",
+  "name": "Intel Core i9 12900",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 16,
+  "threads": 24,
+  "baseGHz": 2.4,
+  "boostGHz": 5.1,
+  "l3MB": 30.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "pCores": 8,
+  "eCores": 8,
+  "maxPowerW": 202.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 489.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-12900f",
+  "kind": "cpu",
+  "name": "Intel Core i9 12900F",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 16,
+  "threads": 24,
+  "baseGHz": 2.4,
+  "boostGHz": 5.1,
+  "l3MB": 30.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "pCores": 8,
+  "eCores": 8,
+  "maxPowerW": 202.0,
+  "released": "2021",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 464.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-12900t",
+  "kind": "cpu",
+  "name": "Intel Core i9 12900T",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 16,
+  "threads": 24,
+  "baseGHz": 1.4,
+  "boostGHz": 4.9,
+  "l3MB": 30.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "pCores": 8,
+  "eCores": 8,
+  "maxPowerW": 106.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 489.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-12700k",
+  "kind": "cpu",
+  "name": "Intel Core i7 12700K",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 12,
+  "threads": 20,
+  "baseGHz": 3.6,
+  "boostGHz": 5.0,
+  "l3MB": 25.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "pCores": 8,
+  "eCores": 4,
+  "maxPowerW": 190.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 409.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-12700kf",
+  "kind": "cpu",
+  "name": "Intel Core i7 12700KF",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 12,
+  "threads": 20,
+  "baseGHz": 3.6,
+  "boostGHz": 5.0,
+  "l3MB": 25.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "pCores": 8,
+  "eCores": 4,
+  "maxPowerW": 190.0,
+  "released": "2021",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 384.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-12700",
+  "kind": "cpu",
+  "name": "Intel Core i7 12700",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 12,
+  "threads": 20,
+  "baseGHz": 2.1,
+  "boostGHz": 4.9,
+  "l3MB": 25.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "pCores": 8,
+  "eCores": 4,
+  "maxPowerW": 180.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 339.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-12700f",
+  "kind": "cpu",
+  "name": "Intel Core i7 12700F",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 12,
+  "threads": 20,
+  "baseGHz": 2.1,
+  "boostGHz": 4.9,
+  "l3MB": 25.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "pCores": 8,
+  "eCores": 4,
+  "maxPowerW": 180.0,
+  "released": "2021",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 314.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-12700t",
+  "kind": "cpu",
+  "name": "Intel Core i7 12700T",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 12,
+  "threads": 20,
+  "baseGHz": 1.4,
+  "boostGHz": 4.7,
+  "l3MB": 25.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "pCores": 8,
+  "eCores": 4,
+  "maxPowerW": 99.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 339.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-12600k",
+  "kind": "cpu",
+  "name": "Intel Core i5 12600K",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 10,
+  "threads": 16,
+  "baseGHz": 3.7,
+  "boostGHz": 4.9,
+  "l3MB": 20.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "pCores": 6,
+  "eCores": 4,
+  "maxPowerW": 150.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 289.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-12600kf",
+  "kind": "cpu",
+  "name": "Intel Core i5 12600KF",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 10,
+  "threads": 16,
+  "baseGHz": 3.7,
+  "boostGHz": 4.9,
+  "l3MB": 20.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "pCores": 6,
+  "eCores": 4,
+  "maxPowerW": 150.0,
+  "released": "2021",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 264.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-12600",
+  "kind": "cpu",
+  "name": "Intel Core i5 12600",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.3,
+  "boostGHz": 4.8,
+  "l3MB": 18.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "maxPowerW": 117.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 223.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-12600t",
+  "kind": "cpu",
+  "name": "Intel Core i5 12600T",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 2.1,
+  "boostGHz": 4.6,
+  "l3MB": 18.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "maxPowerW": 74.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 223.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-12500",
+  "kind": "cpu",
+  "name": "Intel Core i5 12500",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.0,
+  "boostGHz": 4.6,
+  "l3MB": 18.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "maxPowerW": 117.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 202.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-12500t",
+  "kind": "cpu",
+  "name": "Intel Core i5 12500T",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 2.0,
+  "boostGHz": 4.4,
+  "l3MB": 18.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "maxPowerW": 74.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 202.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-12490f",
+  "kind": "cpu",
+  "name": "Intel Core i5 12490F",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.0,
+  "boostGHz": 4.6,
+  "l3MB": 20.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "maxPowerW": 117.0,
+  "released": "2021",
+  "igpu": null,
+  "boxCooler": null,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-12400",
+  "kind": "cpu",
+  "name": "Intel Core i5 12400",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 2.5,
+  "boostGHz": 4.4,
+  "l3MB": 18.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "maxPowerW": 117.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 192.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-12400f",
+  "kind": "cpu",
+  "name": "Intel Core i5 12400F",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 2.5,
+  "boostGHz": 4.4,
+  "l3MB": 18.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "maxPowerW": 117.0,
+  "released": "2021",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 167.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-12400t",
+  "kind": "cpu",
+  "name": "Intel Core i5 12400T",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 1.8,
+  "boostGHz": 4.2,
+  "l3MB": 18.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "maxPowerW": 74.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 192.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-12300",
+  "kind": "cpu",
+  "name": "Intel Core i3 12300",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.5,
+  "boostGHz": 4.4,
+  "l3MB": 12.0,
+  "tdpW": 60.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "maxPowerW": 89.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 143.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-12300t",
+  "kind": "cpu",
+  "name": "Intel Core i3 12300T",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 2.3,
+  "boostGHz": 4.2,
+  "l3MB": 12.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "maxPowerW": 69.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 143.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-12100",
+  "kind": "cpu",
+  "name": "Intel Core i3 12100",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.3,
+  "boostGHz": 4.3,
+  "l3MB": 12.0,
+  "tdpW": 60.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "maxPowerW": 89.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 122.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-12100f",
+  "kind": "cpu",
+  "name": "Intel Core i3 12100F",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.3,
+  "boostGHz": 4.3,
+  "l3MB": 12.0,
+  "tdpW": 58.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "maxPowerW": 89.0,
+  "released": "2021",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 97.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-12100t",
+  "kind": "cpu",
+  "name": "Intel Core i3 12100T",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 2.2,
+  "boostGHz": 4.1,
+  "l3MB": 12.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "maxPowerW": 69.0,
+  "released": "2021",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 122.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g7400",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G7400",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.7,
+  "boostGHz": 3.7,
+  "l3MB": 6.0,
+  "tdpW": 46.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "released": "2021",
+  "igpu": "UHD Graphics 710",
+  "boxCooler": null,
+  "launchUsd": 64.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g7400t",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G7400T",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.1,
+  "boostGHz": 3.1,
+  "l3MB": 6.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "released": "2021",
+  "igpu": "UHD Graphics 710",
+  "boxCooler": null,
+  "launchUsd": 64.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-celeron-g6900",
+  "kind": "cpu",
+  "name": "Intel Celeron G6900",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.4,
+  "boostGHz": 3.4,
+  "l3MB": 4.0,
+  "tdpW": 46.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "released": "2021",
+  "igpu": "UHD Graphics 710",
+  "boxCooler": null,
+  "launchUsd": 42.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-celeron-g6900t",
+  "kind": "cpu",
+  "name": "Intel Celeron G6900T",
+  "family": "alder-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Golden Cove + Gracemont",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 2.8,
+  "boostGHz": 2.8,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Alder Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Alder_Lake&oldid=1384313871",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384313871
+   }
+  ],
+  "released": "2021",
+  "igpu": "UHD Graphics 710",
+  "boxCooler": null,
+  "launchUsd": 42.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-13900ks",
+  "kind": "cpu",
+  "name": "Intel Core i9 13900KS",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 24,
+  "threads": 32,
+  "baseGHz": 3.2,
+  "boostGHz": 6.0,
+  "l3MB": 36.0,
+  "tdpW": 150.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 253.0,
+  "released": "2023-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 699.0
+ },
+ {
+  "id": "intel-core-i9-13900k",
+  "kind": "cpu",
+  "name": "Intel Core i9 13900K",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 24,
+  "threads": 32,
+  "baseGHz": 3.0,
+  "boostGHz": 5.8,
+  "l3MB": 36.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 253.0,
+  "released": "2022-10",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 589.0
+ },
+ {
+  "id": "intel-core-i9-13900kf",
+  "kind": "cpu",
+  "name": "Intel Core i9 13900KF",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 24,
+  "threads": 32,
+  "baseGHz": 3.0,
+  "boostGHz": 5.8,
+  "l3MB": 36.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 253.0,
+  "released": "2022-10",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 564.0
+ },
+ {
+  "id": "intel-core-i9-13900",
+  "kind": "cpu",
+  "name": "Intel Core i9 13900",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 24,
+  "threads": 32,
+  "baseGHz": 2.0,
+  "boostGHz": 5.6,
+  "l3MB": 36.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 219.0,
+  "released": "2023-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 549.0
+ },
+ {
+  "id": "intel-core-i9-13900f",
+  "kind": "cpu",
+  "name": "Intel Core i9 13900F",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 24,
+  "threads": 32,
+  "baseGHz": 2.0,
+  "boostGHz": 5.6,
+  "l3MB": 36.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 219.0,
+  "released": "2023-01",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 524.0
+ },
+ {
+  "id": "intel-core-i9-13900e",
+  "kind": "cpu",
+  "name": "Intel Core i9 13900E",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 24,
+  "threads": 32,
+  "baseGHz": 1.8,
+  "boostGHz": 5.2,
+  "l3MB": 36.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "released": "2022",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 554.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-13900te",
+  "kind": "cpu",
+  "name": "Intel Core i9 13900TE",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 24,
+  "threads": 32,
+  "baseGHz": 1.0,
+  "boostGHz": 5.0,
+  "l3MB": 36.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "released": "2022",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 554.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-13900t",
+  "kind": "cpu",
+  "name": "Intel Core i9 13900T",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 24,
+  "threads": 32,
+  "baseGHz": 1.1,
+  "boostGHz": 5.3,
+  "l3MB": 36.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 106.0,
+  "released": "2023-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 549.0
+ },
+ {
+  "id": "intel-core-i7-13790f",
+  "kind": "cpu",
+  "name": "Intel Core i7 13790F",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 16,
+  "threads": 24,
+  "baseGHz": 2.1,
+  "boostGHz": 5.2,
+  "l3MB": 33.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 8,
+  "maxPowerW": 219.0,
+  "released": "2023-02",
+  "igpu": null,
+  "boxCooler": null
+ },
+ {
+  "id": "intel-core-i7-13700k",
+  "kind": "cpu",
+  "name": "Intel Core i7 13700K",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 16,
+  "threads": 24,
+  "baseGHz": 3.4,
+  "boostGHz": 5.4,
+  "l3MB": 30.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 8,
+  "maxPowerW": 253.0,
+  "released": "2022-10",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 409.0
+ },
+ {
+  "id": "intel-core-i7-13700kf",
+  "kind": "cpu",
+  "name": "Intel Core i7 13700KF",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 16,
+  "threads": 24,
+  "baseGHz": 3.4,
+  "boostGHz": 5.4,
+  "l3MB": 30.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 8,
+  "maxPowerW": 253.0,
+  "released": "2022-10",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 384.0
+ },
+ {
+  "id": "intel-core-i7-13700",
+  "kind": "cpu",
+  "name": "Intel Core i7 13700",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 16,
+  "threads": 24,
+  "baseGHz": 2.1,
+  "boostGHz": 5.2,
+  "l3MB": 30.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 8,
+  "maxPowerW": 219.0,
+  "released": "2023-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 384.0
+ },
+ {
+  "id": "intel-core-i7-13700f",
+  "kind": "cpu",
+  "name": "Intel Core i7 13700F",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 16,
+  "threads": 24,
+  "baseGHz": 2.1,
+  "boostGHz": 5.2,
+  "l3MB": 30.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 8,
+  "maxPowerW": 219.0,
+  "released": "2023-01",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 359.0
+ },
+ {
+  "id": "intel-core-i7-13700e",
+  "kind": "cpu",
+  "name": "Intel Core i7 13700E",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 16,
+  "threads": 24,
+  "baseGHz": 1.9,
+  "boostGHz": 5.1,
+  "l3MB": 30.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 8,
+  "released": "2022",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 390.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-13700te",
+  "kind": "cpu",
+  "name": "Intel Core i7 13700TE",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 16,
+  "threads": 24,
+  "baseGHz": 1.1,
+  "boostGHz": 4.8,
+  "l3MB": 30.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 8,
+  "released": "2022",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 390.0,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-13700t",
+  "kind": "cpu",
+  "name": "Intel Core i7 13700T",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 16,
+  "threads": 24,
+  "baseGHz": 1.4,
+  "boostGHz": 4.9,
+  "l3MB": 30.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 8,
+  "maxPowerW": 106.0,
+  "released": "2023-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 384.0
+ },
+ {
+  "id": "intel-core-i5-13600k",
+  "kind": "cpu",
+  "name": "Intel Core i5 13600K",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 14,
+  "threads": 20,
+  "baseGHz": 3.5,
+  "boostGHz": 5.1,
+  "l3MB": 24.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 181.0,
+  "released": "2022-10",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 319.0
+ },
+ {
+  "id": "intel-core-i5-13600kf",
+  "kind": "cpu",
+  "name": "Intel Core i5 13600KF",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 14,
+  "threads": 20,
+  "baseGHz": 3.5,
+  "boostGHz": 5.1,
+  "l3MB": 24.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 181.0,
+  "released": "2022-10",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 294.0
+ },
+ {
+  "id": "intel-core-i5-13600",
+  "kind": "cpu",
+  "name": "Intel Core i5 13600",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 14,
+  "threads": 20,
+  "baseGHz": 2.7,
+  "boostGHz": 5.0,
+  "l3MB": 24.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 154.0,
+  "released": "2023-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 255.0
+ },
+ {
+  "id": "intel-core-i5-13600t",
+  "kind": "cpu",
+  "name": "Intel Core i5 13600T",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 14,
+  "threads": 20,
+  "baseGHz": 1.8,
+  "boostGHz": 4.8,
+  "l3MB": 24.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 92.0,
+  "released": "2023-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null
+ },
+ {
+  "id": "intel-core-i5-13500",
+  "kind": "cpu",
+  "name": "Intel Core i5 13500",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 14,
+  "threads": 20,
+  "baseGHz": 2.5,
+  "boostGHz": 4.8,
+  "l3MB": 24.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 154.0,
+  "released": "2023-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 232.0
+ },
+ {
+  "id": "intel-core-i5-13500t",
+  "kind": "cpu",
+  "name": "Intel Core i5 13500T",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 14,
+  "threads": 20,
+  "baseGHz": 1.6,
+  "boostGHz": 4.6,
+  "l3MB": 24.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 92.0,
+  "released": "2023-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null
+ },
+ {
+  "id": "intel-core-i5-13490f",
+  "kind": "cpu",
+  "name": "Intel Core i5 13490F",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 10,
+  "threads": 16,
+  "baseGHz": 2.5,
+  "boostGHz": 4.8,
+  "l3MB": 24.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 4,
+  "maxPowerW": 148.0,
+  "released": "2023-02",
+  "igpu": null,
+  "boxCooler": null
+ },
+ {
+  "id": "intel-core-i5-13400",
+  "kind": "cpu",
+  "name": "Intel Core i5 13400",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 10,
+  "threads": 16,
+  "baseGHz": 2.5,
+  "boostGHz": 4.6,
+  "l3MB": 20.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 4,
+  "maxPowerW": 148.0,
+  "released": "2023-01",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 221.0
+ },
+ {
+  "id": "intel-core-i5-13400f",
+  "kind": "cpu",
+  "name": "Intel Core i5 13400F",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 10,
+  "threads": 16,
+  "baseGHz": 2.5,
+  "boostGHz": 4.6,
+  "l3MB": 20.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 4,
+  "maxPowerW": 148.0,
+  "released": "2023-01",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 196.0
+ },
+ {
+  "id": "intel-core-i5-13400t",
+  "kind": "cpu",
+  "name": "Intel Core i5 13400T",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 10,
+  "threads": 16,
+  "baseGHz": 1.3,
+  "boostGHz": 4.4,
+  "l3MB": 20.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 4,
+  "maxPowerW": 82.0,
+  "released": "2023-01",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 221.0
+ },
+ {
+  "id": "intel-core-i3-13100",
+  "kind": "cpu",
+  "name": "Intel Core i3 13100",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.4,
+  "boostGHz": 4.5,
+  "l3MB": 12.0,
+  "tdpW": 60.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "maxPowerW": 110.0,
+  "released": "2023-01",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 134.0
+ },
+ {
+  "id": "intel-core-i3-13100f",
+  "kind": "cpu",
+  "name": "Intel Core i3 13100F",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.4,
+  "boostGHz": 4.5,
+  "l3MB": 12.0,
+  "tdpW": 58.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "maxPowerW": 110.0,
+  "released": "2023-01",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 109.0
+ },
+ {
+  "id": "intel-core-i3-13100t",
+  "kind": "cpu",
+  "name": "Intel Core i3 13100T",
+  "family": "raptor-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 2.5,
+  "boostGHz": 4.2,
+  "l3MB": 12.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "maxPowerW": 69.0,
+  "released": "2023-01",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 134.0
+ },
+ {
+  "id": "intel-core-i9-14900ks",
+  "kind": "cpu",
+  "name": "Intel Core i9 14900KS",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 24,
+  "threads": 32,
+  "baseGHz": 3.2,
+  "boostGHz": 6.2,
+  "l3MB": 36.0,
+  "tdpW": 150.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 253.0,
+  "released": "2024-03",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 689.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-14900k",
+  "kind": "cpu",
+  "name": "Intel Core i9 14900K",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 24,
+  "threads": 32,
+  "baseGHz": 3.2,
+  "boostGHz": 6.0,
+  "l3MB": 36.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 253.0,
+  "released": "2023-10",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 589.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-14900kf",
+  "kind": "cpu",
+  "name": "Intel Core i9 14900KF",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 24,
+  "threads": 32,
+  "baseGHz": 3.2,
+  "boostGHz": 6.0,
+  "l3MB": 36.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 253.0,
+  "released": "2023-10",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 564.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-14900",
+  "kind": "cpu",
+  "name": "Intel Core i9 14900",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 24,
+  "threads": 32,
+  "baseGHz": 2.0,
+  "boostGHz": 5.8,
+  "l3MB": 36.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 219.0,
+  "released": "2024-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 549.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-14900f",
+  "kind": "cpu",
+  "name": "Intel Core i9 14900F",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 24,
+  "threads": 32,
+  "baseGHz": 2.0,
+  "boostGHz": 5.8,
+  "l3MB": 36.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 219.0,
+  "released": "2024-01",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 524.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-14900t",
+  "kind": "cpu",
+  "name": "Intel Core i9 14900T",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 24,
+  "threads": 32,
+  "baseGHz": 1.1,
+  "boostGHz": 5.5,
+  "l3MB": 36.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 106.0,
+  "released": "2024-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 549.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-14790f",
+  "kind": "cpu",
+  "name": "Intel Core i7 14790F",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 16,
+  "threads": 24,
+  "baseGHz": 2.1,
+  "boostGHz": 5.4,
+  "l3MB": 36.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 8,
+  "maxPowerW": 219.0,
+  "released": "2024-01",
+  "igpu": null,
+  "boxCooler": null,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-14700k",
+  "kind": "cpu",
+  "name": "Intel Core i7 14700K",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 20,
+  "threads": 28,
+  "baseGHz": 3.4,
+  "boostGHz": 5.6,
+  "l3MB": 33.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 12,
+  "maxPowerW": 253.0,
+  "released": "2023-10",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 409.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-14700kf",
+  "kind": "cpu",
+  "name": "Intel Core i7 14700KF",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 20,
+  "threads": 28,
+  "baseGHz": 3.4,
+  "boostGHz": 5.6,
+  "l3MB": 33.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 12,
+  "maxPowerW": 253.0,
+  "released": "2023-10",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 384.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-14700",
+  "kind": "cpu",
+  "name": "Intel Core i7 14700",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 20,
+  "threads": 28,
+  "baseGHz": 2.1,
+  "boostGHz": 5.4,
+  "l3MB": 33.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 12,
+  "maxPowerW": 219.0,
+  "released": "2024-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 384.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-14700f",
+  "kind": "cpu",
+  "name": "Intel Core i7 14700F",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 20,
+  "threads": 28,
+  "baseGHz": 2.1,
+  "boostGHz": 5.4,
+  "l3MB": 33.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 12,
+  "maxPowerW": 219.0,
+  "released": "2024-01",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 359.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-14700t",
+  "kind": "cpu",
+  "name": "Intel Core i7 14700T",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 20,
+  "threads": 28,
+  "baseGHz": 1.3,
+  "boostGHz": 5.2,
+  "l3MB": 33.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 8,
+  "eCores": 12,
+  "maxPowerW": 106.0,
+  "released": "2024-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 384.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-14600k",
+  "kind": "cpu",
+  "name": "Intel Core i5 14600K",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 14,
+  "threads": 20,
+  "baseGHz": 3.5,
+  "boostGHz": 5.3,
+  "l3MB": 24.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 181.0,
+  "released": "2023-10",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 319.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-14600kf",
+  "kind": "cpu",
+  "name": "Intel Core i5 14600KF",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 14,
+  "threads": 20,
+  "baseGHz": 3.5,
+  "boostGHz": 5.3,
+  "l3MB": 24.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 181.0,
+  "released": "2023-10",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 294.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-14600",
+  "kind": "cpu",
+  "name": "Intel Core i5 14600",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 14,
+  "threads": 20,
+  "baseGHz": 2.7,
+  "boostGHz": 5.2,
+  "l3MB": 24.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 154.0,
+  "released": "2024-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 255.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-14600t",
+  "kind": "cpu",
+  "name": "Intel Core i5 14600T",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 14,
+  "threads": 20,
+  "baseGHz": 1.8,
+  "boostGHz": 5.1,
+  "l3MB": 24.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 5600
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 92.0,
+  "released": "2024-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 255.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-14500",
+  "kind": "cpu",
+  "name": "Intel Core i5 14500",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 14,
+  "threads": 20,
+  "baseGHz": 2.6,
+  "boostGHz": 5.0,
+  "l3MB": 24.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 154.0,
+  "released": "2024-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 232.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-14500t",
+  "kind": "cpu",
+  "name": "Intel Core i5 14500T",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 14,
+  "threads": 20,
+  "baseGHz": 1.7,
+  "boostGHz": 4.8,
+  "l3MB": 24.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 92.0,
+  "released": "2024-01",
+  "igpu": "UHD Graphics 770",
+  "boxCooler": null,
+  "launchUsd": 232.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-14490f",
+  "kind": "cpu",
+  "name": "Intel Core i5 14490F",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 10,
+  "threads": 16,
+  "baseGHz": 2.8,
+  "boostGHz": 4.9,
+  "l3MB": 24.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 4,
+  "maxPowerW": 148.0,
+  "released": "2024-01",
+  "igpu": null,
+  "boxCooler": null,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-14400",
+  "kind": "cpu",
+  "name": "Intel Core i5 14400",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 10,
+  "threads": 16,
+  "baseGHz": 2.5,
+  "boostGHz": 4.7,
+  "l3MB": 20.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 4,
+  "maxPowerW": 148.0,
+  "released": "2024-01",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 221.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-14400f",
+  "kind": "cpu",
+  "name": "Intel Core i5 14400F",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 10,
+  "threads": 16,
+  "baseGHz": 2.5,
+  "boostGHz": 4.7,
+  "l3MB": 20.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 4,
+  "maxPowerW": 148.0,
+  "released": "2024-01",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 196.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-14400t",
+  "kind": "cpu",
+  "name": "Intel Core i5 14400T",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 10,
+  "threads": 16,
+  "baseGHz": 1.5,
+  "boostGHz": 4.5,
+  "l3MB": 20.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "pCores": 6,
+  "eCores": 4,
+  "maxPowerW": 82.0,
+  "released": "2024-01",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 221.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-14100",
+  "kind": "cpu",
+  "name": "Intel Core i3 14100",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.5,
+  "boostGHz": 4.7,
+  "l3MB": 12.0,
+  "tdpW": 60.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "maxPowerW": 110.0,
+  "released": "2024-01",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 134.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-14100f",
+  "kind": "cpu",
+  "name": "Intel Core i3 14100F",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.5,
+  "boostGHz": 4.7,
+  "l3MB": 12.0,
+  "tdpW": 58.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "maxPowerW": 110.0,
+  "released": "2024-01",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 109.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-14100t",
+  "kind": "cpu",
+  "name": "Intel Core i3 14100T",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 2.7,
+  "boostGHz": 4.4,
+  "l3MB": 12.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "maxPowerW": 69.0,
+  "released": "2024-01",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 134.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-processor-300",
+  "kind": "cpu",
+  "name": "Intel Processor 300",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.9,
+  "boostGHz": 3.9,
+  "l3MB": 6.0,
+  "tdpW": 46.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "released": "2024-01",
+  "igpu": "UHD Graphics 710",
+  "boxCooler": null,
+  "launchUsd": 82.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-processor-300t",
+  "kind": "cpu",
+  "name": "Intel Processor 300T",
+  "family": "raptor-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1700",
+  "arch": "Raptor Cove + Gracemont",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.4,
+  "boostGHz": 3.4,
+  "l3MB": 6.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "memMaxMTs": 4800,
+  "memMaxByType": {
+   "DDR4": 3200,
+   "DDR5": 4800
+  },
+  "pcieGen": 5,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Raptor Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Raptor_Lake&oldid=1384563389",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1384563389
+   }
+  ],
+  "released": "2024-01",
+  "igpu": "UHD Graphics 710",
+  "boxCooler": null,
+  "launchUsd": 82.0,
+  "fieldStatus": {
+   "memMaxMTs": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-ultra-9-285k",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 9 285K",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 24,
+  "threads": 24,
+  "baseGHz": 3.7,
+  "boostGHz": 5.7,
+  "l3MB": 36.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 250.0,
+  "released": "2024-10",
+  "igpu": "Intel Graphics (4 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 589.0
+ },
+ {
+  "id": "intel-core-ultra-9-285",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 9 285",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 24,
+  "threads": 24,
+  "baseGHz": 2.5,
+  "boostGHz": 5.4,
+  "l3MB": 36.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 182.0,
+  "released": "2025-01",
+  "igpu": "Intel Graphics (4 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 549.0
+ },
+ {
+  "id": "intel-core-ultra-9-285t",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 9 285T",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 24,
+  "threads": 24,
+  "baseGHz": 1.4,
+  "boostGHz": 5.3,
+  "l3MB": 36.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 112.0,
+  "released": "2025-01",
+  "igpu": "Intel Graphics (4 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 549.0
+ },
+ {
+  "id": "intel-core-ultra-7-265k",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 7 265K",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 20,
+  "threads": 20,
+  "baseGHz": 3.9,
+  "boostGHz": 5.5,
+  "l3MB": 30.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 8,
+  "eCores": 12,
+  "maxPowerW": 250.0,
+  "released": "2024-10",
+  "igpu": "Intel Graphics (4 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 394.0
+ },
+ {
+  "id": "intel-core-ultra-7-265kf",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 7 265KF",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 20,
+  "threads": 20,
+  "baseGHz": 3.9,
+  "boostGHz": 5.5,
+  "l3MB": 30.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 8,
+  "eCores": 12,
+  "maxPowerW": 250.0,
+  "released": "2024-10",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 379.0
+ },
+ {
+  "id": "intel-core-ultra-7-265",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 7 265",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 20,
+  "threads": 20,
+  "baseGHz": 2.4,
+  "boostGHz": 5.2,
+  "l3MB": 30.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 8,
+  "eCores": 12,
+  "maxPowerW": 182.0,
+  "released": "2025-01",
+  "igpu": "Intel Graphics (4 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 384.0
+ },
+ {
+  "id": "intel-core-ultra-7-265f",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 7 265F",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 20,
+  "threads": 20,
+  "baseGHz": 2.4,
+  "boostGHz": 5.2,
+  "l3MB": 30.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 8,
+  "eCores": 12,
+  "maxPowerW": 182.0,
+  "released": "2025-01",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 369.0
+ },
+ {
+  "id": "intel-core-ultra-7-265t",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 7 265T",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 20,
+  "threads": 20,
+  "baseGHz": 1.5,
+  "boostGHz": 5.2,
+  "l3MB": 30.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 8,
+  "eCores": 12,
+  "maxPowerW": 112.0,
+  "released": "2025-01",
+  "igpu": "Intel Graphics (4 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 384.0
+ },
+ {
+  "id": "intel-core-ultra-5-245k",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 5 245K",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 14,
+  "threads": 14,
+  "baseGHz": 4.2,
+  "boostGHz": 5.2,
+  "l3MB": 24.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 159.0,
+  "released": "2024-10",
+  "igpu": "Intel Graphics (4 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 309.0
+ },
+ {
+  "id": "intel-core-ultra-5-245kf",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 5 245KF",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 14,
+  "threads": 14,
+  "baseGHz": 4.2,
+  "boostGHz": 5.2,
+  "l3MB": 24.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 159.0,
+  "released": "2024-10",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 294.0
+ },
+ {
+  "id": "intel-core-ultra-5-245",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 5 245",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 14,
+  "threads": 14,
+  "baseGHz": 3.5,
+  "boostGHz": 5.1,
+  "l3MB": 24.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 121.0,
+  "released": "2025-01",
+  "igpu": "Intel Graphics (4 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 270.0
+ },
+ {
+  "id": "intel-core-ultra-5-245t",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 5 245T",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 14,
+  "threads": 14,
+  "baseGHz": 2.2,
+  "boostGHz": 5.1,
+  "l3MB": 24.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 114.0,
+  "released": "2025-01",
+  "igpu": "Intel Graphics (4 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 270.0
+ },
+ {
+  "id": "intel-core-ultra-5-235",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 5 235",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 14,
+  "threads": 14,
+  "baseGHz": 3.4,
+  "boostGHz": 5.0,
+  "l3MB": 24.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 121.0,
+  "released": "2025-01",
+  "igpu": "Intel Graphics (3 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 247.0
+ },
+ {
+  "id": "intel-core-ultra-5-235t",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 5 235T",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 14,
+  "threads": 14,
+  "baseGHz": 2.2,
+  "boostGHz": 5.0,
+  "l3MB": 24.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 6,
+  "eCores": 8,
+  "maxPowerW": 114.0,
+  "released": "2025-01",
+  "igpu": "Intel Graphics (3 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 247.0
+ },
+ {
+  "id": "intel-core-ultra-5-225",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 5 225",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 10,
+  "threads": 10,
+  "baseGHz": 3.3,
+  "boostGHz": 4.9,
+  "l3MB": 20.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 6,
+  "eCores": 4,
+  "maxPowerW": 121.0,
+  "released": "2025-01",
+  "igpu": "Intel Graphics (2 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 236.0
+ },
+ {
+  "id": "intel-core-ultra-5-225f",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 5 225F",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 10,
+  "threads": 10,
+  "baseGHz": 3.3,
+  "boostGHz": 4.9,
+  "l3MB": 20.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 6,
+  "eCores": 4,
+  "maxPowerW": 121.0,
+  "released": "2025-01",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 221.0
+ },
+ {
+  "id": "intel-core-ultra-5-225t",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 5 225T",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 10,
+  "threads": 10,
+  "baseGHz": 2.5,
+  "boostGHz": 4.9,
+  "l3MB": 20.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 6,
+  "eCores": 4,
+  "maxPowerW": 114.0,
+  "released": "2025-01",
+  "igpu": "Intel Graphics (2 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 236.0
+ },
+ {
+  "id": "intel-core-ultra-3-205",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 3 205",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 8,
+  "threads": 8,
+  "baseGHz": 3.8,
+  "boostGHz": 4.9,
+  "l3MB": 15.0,
+  "tdpW": 57.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 4,
+  "eCores": 4,
+  "maxPowerW": 76.0,
+  "released": "2025",
+  "igpu": "Intel Graphics (2 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 130.0
+ },
+ {
+  "id": "intel-core-ultra-3-205t",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 3 205T",
+  "family": "arrow-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 8,
+  "threads": 8,
+  "baseGHz": 2.7,
+  "boostGHz": 4.9,
+  "l3MB": 15.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 4,
+  "eCores": 4,
+  "released": "2024",
+  "igpu": "Intel Graphics (2 Xe cores)",
+  "boxCooler": null,
+  "fieldStatus": {
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-ultra-7-270k-plus",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 7 270K Plus",
+  "family": "arrow-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 24,
+  "threads": 24,
+  "baseGHz": 3.7,
+  "boostGHz": 5.5,
+  "l3MB": 36.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 8,
+  "eCores": 16,
+  "maxPowerW": 250.0,
+  "released": "2026-03",
+  "igpu": "Intel Graphics (4 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 299.0
+ },
+ {
+  "id": "intel-core-ultra-5-250k-plus",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 5 250K Plus",
+  "family": "arrow-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 18,
+  "threads": 18,
+  "baseGHz": 4.2,
+  "boostGHz": 5.3,
+  "l3MB": 30.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 6,
+  "eCores": 12,
+  "maxPowerW": 159.0,
+  "released": "2026-03",
+  "igpu": "Intel Graphics (4 Xe cores)",
+  "boxCooler": null,
+  "launchUsd": 199.0
+ },
+ {
+  "id": "intel-core-ultra-5-250kf-plus",
+  "kind": "cpu",
+  "name": "Intel Core Ultra 5 250KF Plus",
+  "family": "arrow-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1851",
+  "arch": "Lion Cove + Skymont",
+  "cores": 18,
+  "threads": 18,
+  "baseGHz": 4.2,
+  "boostGHz": 5.3,
+  "l3MB": 30.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR5"
+  ],
+  "memMaxMTs": 5600,
+  "pcieGen": 5,
+  "pcieLanes": 24,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Arrow Lake (microprocessor)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Arrow_Lake_%28microprocessor%29&oldid=1388009853",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388009853
+   }
+  ],
+  "pCores": 6,
+  "eCores": 12,
+  "maxPowerW": 159.0,
+  "released": "2026-03",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 184.0
+ }
+]
