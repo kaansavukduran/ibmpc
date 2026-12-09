@@ -118,7 +118,7 @@ export class TermSession implements Host {
     this.mode = 'prompt';
     this.term.write('\x1bc'); // full reset through the write queue, after pending output
     if (this.spec.os === 'windows') {
-      this.out(this.spec.ps === '5' ? 'Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\nInstall the latest PowerShell for new features and improvements! https://aka.ms/PSWindows\n\n' : 'PowerShell 7.6.4\n');
+      this.out(this.spec.ps === '5' ? 'Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\nInstall the latest PowerShell for new features and improvements! https://aka.ms/PSWindows\n\n' : 'PowerShell 7.6.10\n');
     }
     if (this.spec.os === 'macos') {
       const d = new Date(Date.now() - 3600 * 1000 * 2);

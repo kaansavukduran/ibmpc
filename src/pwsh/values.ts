@@ -322,7 +322,8 @@ function table(rows: unknown[], cols: Col[], width: number, last = true): string
 }
 
 function listView(objs: unknown[], names: (o: unknown) => string[], flavor: PsFlavor): string {
-  let out = '';
+  // Windows PowerShell 5.1 writes one more empty line before a list
+  let out = flavor === '5' ? '\n' : '';
   for (const o of objs) {
     const ns = names(o);
     const w = Math.max(...ns.map((n) => n.length));
@@ -342,7 +343,8 @@ function cellStr(v: unknown): string {
 function shapeOf(v: unknown): string {
   if (v instanceof FileItem) return 'file';
   if (v instanceof ProcessItem) return 'proc';
-  if (v instanceof PSObj) return v.typeName + ':' + [...v.props.keys()].join(',');
+  // Out-Default keeps one table for objects with the same properties (Select-Object output of files and folders)
+  if (v instanceof PSObj) return (v.typeName.startsWith('Selected.') ? 'selected' : v.typeName) + ':' + [...v.props.keys()].join(',');
   if (v instanceof Hashtable) return 'hash';
   if (v instanceof Date) return 'date';
   if (v instanceof FormatText) return 'fmt';
@@ -383,7 +385,7 @@ function formatGroup(g: unknown[], shape: string, flavor: PsFlavor, width: numbe
     case 'hash': {
       const rows: [string, unknown][] = [];
       for (const h of g as Hashtable[]) for (const kv of h.map) rows.push(kv);
-      return '\n' + table(rows, [{ h: 'Name', get: (r) => (r as [string, unknown])[0] }, { h: 'Value', get: (r) => cellStr((r as [string, unknown])[1]) }], width) + '\n';
+      return '\n' + table(rows, [{ h: 'Name', w: 30, get: (r) => (r as [string, unknown])[0] }, { h: 'Value', get: (r) => cellStr((r as [string, unknown])[1]) }], width) + '\n';
     }
     default: {
       const o = g[0] as PSObj;
@@ -391,7 +393,8 @@ function formatGroup(g: unknown[], shape: string, flavor: PsFlavor, width: numbe
       const names = [...o.props.keys()].filter((k) => !k.startsWith('__'));
       if (o.has('__view') && o.get('__view') === 'list') return listView(g, (x) => [...(x as PSObj).props.keys()].filter((k) => !k.startsWith('__')), flavor);
       if (names.length > 4 && !o.has('__table')) return listView(g, () => names, flavor);
-      const cols: Col[] = names.map((n) => ({ h: n, get: (r) => cellStr((r as PSObj).get(n)), right: typeof o.get(n) === 'number' }));
+      const fixed = o.has('__widths') ? (o.get('__widths') as number[]) : [];
+      const cols: Col[] = names.filter((n) => n !== '__widths').map((n, i) => ({ h: n, w: fixed[i], get: (r) => cellStr((r as PSObj).get(n)), right: typeof o.get(n) === 'number' }));
       return '\n' + table(g, cols, width) + '\n';
     }
   }
@@ -409,9 +412,11 @@ export function fileTable(items: FileItem[], flavor: PsFlavor): string {
       out += '----                 -------------         ------ ----\n';
     }
     const d = it.LastWriteTime;
-    const when = flavor === '7' ? `${shortDate(d).padStart(10)}  ${shortTime(d).padStart(8)}` : `${shortDate(d).padStart(10)} ${shortTime(d).padStart(8)}`;
+    // checked against real output: the date-time column ends under "LastWriteTime" (column 34)
+    const when = `${shortDate(d)} ${shortTime(d).padStart(flavor === '7' ? 8 : 9)}`;
     const len = it.isDir ? '' : String(it.Length);
-    out += `${it.mode(flavor).padEnd(7)} ${when.padStart(flavor === '7' ? 26 : 25)} ${len.padStart(14)} ${it.Name}\n`;
+    const mode = it.mode(flavor);
+    out += `${mode}${when.padStart(34 - mode.length)} ${len.padStart(14)} ${it.Name}\n`;
   }
   return out + '\n';
 }

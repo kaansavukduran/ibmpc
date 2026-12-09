@@ -24,6 +24,11 @@ function Run($exe, $argv, $dir) {
   $psi = New-Object Diagnostics.ProcessStartInfo $exe
   foreach ($a in $argv) { $psi.ArgumentList.Add($a) }
   $psi.WorkingDirectory = $dir
+  if ($exe -ne 'pwsh.exe') {
+    # do not leak pwsh's module path and folder into Windows PowerShell or cmd
+    $psi.Environment.Remove('PSModulePath') | Out-Null
+    $psi.Environment['PATH'] = (($env:PATH -split ';') | Where-Object { $_ -notmatch '\\PowerShell\\7' }) -join ';'
+  }
   $psi.RedirectStandardOutput = $true
   $psi.RedirectStandardError = $true
   $psi.UseShellExecute = $false
@@ -39,7 +44,9 @@ $i = 0
 foreach ($c in $cases.ps) {
   foreach ($host_ in @(@{ n = '7'; exe = 'pwsh.exe' }, @{ n = '5'; exe = 'powershell.exe' })) {
     $i++; $dir = "$root\$i"; New-Home $dir
-    $r = Run $host_.exe @('-NoLogo', '-NoProfile', '-NonInteractive', '-Command', "`$PSStyle.OutputRendering='PlainText' 2>`$null; $c") $dir
+    # only PowerShell 7 has $PSStyle; 5.1 gets the command alone, so error positions stay true
+    $line = if ($host_.n -eq '7') { "`$PSStyle.OutputRendering='PlainText' 2>`$null; $c" } else { $c }
+    $r = Run $host_.exe @('-NoLogo', '-NoProfile', '-NonInteractive', '-Command', $line) $dir
     $results += [pscustomobject]@{ shell = $host_.n; cmd = $c; dir = $dir; out = $r.out; err = $r.err; code = $r.code }
   }
 }

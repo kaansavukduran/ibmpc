@@ -8,7 +8,7 @@ import { PSObj, Hashtable, ScriptBlock, FileItem, ProcessItem, FormatText, PsFla
 import { toInternal, toWin, DriveError, childCI, isHidden, isReadOnlyFolder, wild, hasWild } from './paths';
 import { CMDLETS, ALIASES, CmdletDef, PDef, Bound, EXTERNALS } from './cmdlets';
 
-export const PS_VERSION = { '7': '7.6.4', '5': '5.1.26100.2161' } as const;
+export const PS_VERSION = { '7': '7.6.10', '5': '5.1.26100.33822' } as const;
 
 export class PsError extends Error {
   constructor(
@@ -21,6 +21,10 @@ export class PsError extends Error {
   ) {
     super(msg);
   }
+  /** the part of the line the 5.1 marker (~~~) points at; default: the whole command */
+  extent?: [number, number];
+  /** 5.1 names binding errors after the cmdlet, not the alias that was typed */
+  canonical?: boolean;
 }
 class FlowSig {
   constructor(
@@ -52,6 +56,29 @@ export interface RunCtx {
 
 const RED7 = '\x1b[31;1m';
 
+/** the console host breaks long error text at word boundaries (checked against Windows PowerShell 5.1) */
+/** a parameter-binding error points at one token and names the cmdlet itself */
+export function at(e: PsError, where?: [number, number]) {
+  e.extent = where;
+  e.canonical = true;
+  return e;
+}
+
+function wrapWords(text: string, width: number): string[] {
+  const out: string[] = [];
+  for (const para of text.split('\n')) {
+    let line = '';
+    for (const w of para.split(' ')) {
+      if (line && (line + ' ' + w).length > width) {
+        out.push(line);
+        line = w;
+      } else line = line ? line + ' ' + w : w;
+    }
+    out.push(line);
+  }
+  return out;
+}
+
 function version(v: string) {
   const [Major, Minor, Build, Revision] = v.split('.').map(Number);
   return new PSObj('System.Version', { Major, Minor, Build: Build ?? -1, Revision: Revision ?? -1, __str: v });
@@ -82,6 +109,8 @@ export class PwshShell {
   nextPid = 9000;
   width = 120;
   demo = false;
+  /** parity tests: a home folder without the read-only special folders (like a CI runner) */
+  plainHome = false;
   startTime = Date.now();
 
   constructor(fs: VFS, o: { user: string; host: string; home: string; ps: PsFlavor }, host: Host) {
@@ -104,11 +133,11 @@ export class PwshShell {
       NUMBER_OF_PROCESSORS: '8',
       OS: 'Windows_NT',
       Path: [
+        ...(o.ps === '7' ? ['C:\\Program Files\\PowerShell\\7'] : []),
         'C:\\WINDOWS\\system32',
         'C:\\WINDOWS',
         'C:\\WINDOWS\\System32\\Wbem',
         'C:\\WINDOWS\\System32\\WindowsPowerShell\\v1.0\\',
-        ...(o.ps === '7' ? ['C:\\Program Files\\PowerShell\\7\\'] : []),
         `${winHome}\\AppData\\Local\\Microsoft\\WindowsApps`,
       ].join(';'),
       PATHEXT: '.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL',
@@ -163,7 +192,7 @@ export class PwshShell {
   item(internal: string): FileItem | null {
     const n = this.fs.lookup(internal);
     if (!n) return null;
-    return new FileItem(n, internal, toWin(internal), n.type === 'dir' && isReadOnlyFolder(internal, this.opt.home), isHidden(n.name));
+    return new FileItem(n, internal, toWin(internal), n.type === 'dir' && !this.plainHome && isReadOnlyFolder(internal, this.opt.home), isHidden(n.name));
   }
   /** paths matching p; wildcards expand in the last part */
   resolveItems(p: string): FileItem[] {
@@ -258,9 +287,9 @@ export class PwshShell {
   versionTable() {
     const h = new Hashtable();
     if (this.ps === '7') {
-      h.set('PSVersion', version('7.6.4'));
+      h.set('PSVersion', version('7.6.10'));
       h.set('PSEdition', 'Core');
-      h.set('GitCommitId', '7.6.4');
+      h.set('GitCommitId', '7.6.10');
       h.set('OS', 'Microsoft Windows 10.0.26100');
       h.set('Platform', 'Win32NT');
       h.set('PSCompatibleVersions', '{1.0, 2.0, 3.0, 4.0…}');
@@ -268,10 +297,10 @@ export class PwshShell {
       h.set('SerializationVersion', '1.1.0.1');
       h.set('WSManStackVersion', '3.0');
     } else {
-      h.set('PSVersion', version('5.1.26100.2161'));
+      h.set('PSVersion', version('5.1.26100.33822'));
       h.set('PSEdition', 'Desktop');
       h.set('PSCompatibleVersions', '{1.0, 2.0, 3.0, 4.0...}');
-      h.set('BuildVersion', '10.0.26100.2161');
+      h.set('BuildVersion', '10.0.26100.33822');
       h.set('CLRVersion', '4.0.30319.42000');
       h.set('WSManStackVersion', '3.0');
       h.set('PSRemotingProtocolVersion', '2.3');
@@ -288,12 +317,13 @@ export class PwshShell {
       return text.split('\n').map((l, i) => `${RED7}${i === 0 ? head : ''}${l}${RESET}`).join('\n') + '\n';
     }
     const el = ctx.el;
-    const start = el ? el.start : 0;
-    const end = el ? el.end : ctx.src.length;
+    const start = e.extent ? e.extent[0] : el ? el.start : 0;
+    const end = e.extent ? e.extent[1] : el ? el.end : ctx.src.length;
+    if (e.canonical) typed = undefined;
     const line = ctx.src.split('\n')[0];
     const extent = line.slice(start, end).trimEnd();
     const lines = [
-      `${cmdName ? (typed ?? cmdName) + ' : ' : ''}${text.replace(/\n/g, ' ')}`,
+      ...wrapWords(`${cmdName ? (typed ?? cmdName) + ' : ' : ''}${text}`, (this.host.cols?.() ?? this.width) - 1),
       `At line:1 char:${start + 1}`,
       `+ ${line}`,
       `+ ${' '.repeat(start)}${'~'.repeat(Math.max(1, extent.length))}`,
@@ -626,7 +656,7 @@ export class PwshShell {
     let msg =
       this.ps === '7'
         ? `The term '${name}' is not recognized as a name of a cmdlet, function, script file, or executable program.\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.`
-        : `The term '${name}' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the spelling of the name, or if a path was included, verify that the path is correct and try again.`;
+        : `The term '${name}' is not recognized as the name of a cmdlet, function, script file, or operable program.${here && !here.isDir ? '\n' : ' '}Check the spelling of the name, or if a path was included, verify that the path is correct and try again.`;
     void ctx;
     const e = new PsError(msg, 'ObjectNotFound', name, 'CommandNotFoundException', 'CommandNotFoundException');
     if (here && !here.isDir) {
@@ -671,6 +701,7 @@ export class PwshShell {
       input,
       ctx,
       name: display,
+      typed: name,
       error: (e: PsError) => {
         if (!silent) this.emitError(e, display, ctx, name);
         else this.ok = false;
@@ -696,8 +727,8 @@ export class PwshShell {
   async evalArgs(args: Arg[], ctx: RunCtx): Promise<ArgVal[]> {
     const out: ArgVal[] = [];
     for (const a of args) {
-      if (a.t === 'param') out.push({ param: a.name, value: a.value ? await this.eval(a.value, ctx) : undefined, hasValue: !!a.value, src: a.src });
-      else out.push({ value: await this.eval(a.e, ctx), bare: a.e.t === 'str' && !!a.e.bare });
+      if (a.t === 'param') out.push({ param: a.name, value: a.value ? await this.eval(a.value, ctx) : undefined, hasValue: !!a.value, src: a.src, at: a.at });
+      else out.push({ value: await this.eval(a.e, ctx), bare: a.e.t === 'str' && !!a.e.bare, at: a.at });
     }
     return out;
   }
@@ -1178,6 +1209,7 @@ export class PwshShell {
 }
 
 export interface ArgVal {
+  at?: [number, number];
   param?: string;
   value: unknown;
   hasValue?: boolean;
@@ -1466,6 +1498,7 @@ const esc = (s: string) => s.replace(/[\]\\^-]/g, '\\$&');
 // ------------------------------------------------------------------ parameter binding
 export function bind(def: CmdletDef, args: ArgVal[], flavor: PsFlavor): Bound {
   const named = new Map<string, unknown>();
+  const ats = new Map<string, [number, number] | undefined>();
   const common: Record<string, unknown> = {};
   const positional: unknown[] = [];
   const COMMON = ['ErrorAction', 'WarningAction', 'Verbose', 'Debug', 'WhatIf', 'Confirm', 'OutVariable', 'ErrorVariable'];
@@ -1486,7 +1519,7 @@ export function bind(def: CmdletDef, args: ArgVal[], flavor: PsFlavor): Bound {
     if (!p) {
       const pre = def.params.filter((x) => x.name.toLowerCase().startsWith(want));
       if (pre.length > 1) {
-        throw new PsError(`Parameter cannot be processed because the parameter name '${a.param}' is ambiguous. Possible matches include: ${pre.map((x) => '-' + x.name).join(' ')}.`, 'InvalidArgument', '', 'ParameterBindingException', `AmbiguousParameter,Microsoft.PowerShell.Commands.${def.name.replace('-', '')}Command`);
+        throw at(new PsError(`Parameter cannot be processed because the parameter name '${a.param}' is ambiguous. Possible matches include: ${pre.map((x) => '-' + x.name).join(' ')}.`, 'InvalidArgument', '', 'ParameterBindingException', `AmbiguousParameter,Microsoft.PowerShell.Commands.${def.name.replace('-', '')}Command`), a.at);
       }
       p = pre[0];
     }
@@ -1497,16 +1530,19 @@ export function bind(def: CmdletDef, args: ArgVal[], flavor: PsFlavor): Bound {
         else common[c.toLowerCase()] = a.hasValue ? a.value : true;
         continue;
       }
-      throw new PsError(`A parameter cannot be found that matches parameter name '${a.param}'.`, 'InvalidArgument', '', 'ParameterBindingException', `NamedParameterNotFound,Microsoft.PowerShell.Commands.${def.name.replace('-', '')}Command`);
+      throw at(new PsError(`A parameter cannot be found that matches parameter name '${a.param}'.`, 'InvalidArgument', '', 'ParameterBindingException', `NamedParameterNotFound,Microsoft.PowerShell.Commands.${def.name.replace('-', '')}Command`), a.at);
     }
     if (p.sw) named.set(p.name, a.hasValue ? truthy([a.value]) : true);
-    else if (a.hasValue) named.set(p.name, a.value);
-    else {
+    else if (a.hasValue) {
+      named.set(p.name, a.value);
+      ats.set(p.name, a.at);
+    } else {
       const next = args[i + 1];
       if (!next || next.param !== undefined) {
-        throw new PsError(`Missing an argument for parameter '${p.name}'. Specify a parameter of type '${p.type ?? 'System.String'}' and try again.`, 'InvalidArgument', '', 'ParameterBindingException', `MissingArgument,Microsoft.PowerShell.Commands.${def.name.replace('-', '')}Command`);
+        throw at(new PsError(`Missing an argument for parameter '${p.name}'. Specify a parameter of type '${p.type ?? (/^(Literal)?Path$/.test(p.name) ? 'System.String[]' : 'System.String')}' and try again.`, 'InvalidArgument', '', 'ParameterBindingException', `MissingArgument,Microsoft.PowerShell.Commands.${def.name.replace('-', '')}Command`), a.at);
       }
       named.set(p.name, next.value);
+      ats.set(p.name, next.at);
       i++;
     }
   }
@@ -1535,6 +1571,7 @@ export function bind(def: CmdletDef, args: ArgVal[], flavor: PsFlavor): Bound {
   void flavor;
   return {
     get: (n: string) => named.get(n),
+    at: (n: string) => ats.get(n),
     has: (n: string) => named.has(n),
     sw: (n: string) => truthy([named.get(n) ?? false]),
     rest,

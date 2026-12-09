@@ -1,6 +1,6 @@
 // PowerShell cmdlets and the Windows programs that the lessons use.
 import type { PwshShell, RunCtx } from './shell';
-import { PsError, PsExit, truthy, toNum, cmp, stripAnsi } from './shell';
+import { PsError, PsExit, truthy, toNum, cmp, stripAnsi, at } from './shell';
 import { PSObj, Hashtable, ScriptBlock, FileItem, ProcessItem, FormatText, PsFlavor, getProp, str, formatTable, formatList, propNames, typeNameOf, netDate } from './values';
 import { toWin, isHidden, wild, hasWild, DriveError } from './paths';
 import { FsError } from '../shell/vfs';
@@ -18,6 +18,8 @@ export interface Bound {
   get(n: string): unknown;
   has(n: string): boolean;
   sw(n: string): boolean;
+  /** where the value of a named parameter is in the source line */
+  at?(n: string): [number, number] | undefined;
   rest: unknown[];
   common: Record<string, unknown>;
 }
@@ -26,6 +28,8 @@ export interface Call {
   input: unknown[] | null;
   ctx: RunCtx;
   name: string;
+  /** the name as the user typed it (an alias, or another case) */
+  typed?: string;
   error(e: PsError): void;
 }
 export interface CmdletDef {
@@ -120,6 +124,23 @@ function fsCall<T>(c: Call, cmd: string, win: string, fn: () => T): T | undefine
     }
     throw e;
   }
+}
+/** a missing mandatory array parameter: the console asks for the values, one per line (empty line ends) */
+async function askMandatory(c: Call, cmd: string, param: string): Promise<string[]> {
+  const missing = () => c.error(new PsError(`Cannot process command because of one or more missing mandatory parameters: ${param}.`, 'InvalidArgument', '', 'ParameterBindingException', `MissingMandatoryParameter,${cmdId(cmd)}`));
+  c.sh.write(`\ncmdlet ${cmd} at command pipeline position 1\nSupply values for the following parameters:\n`);
+  const vals: string[] = [];
+  for (let i = 0; ; i++) {
+    const v = await c.sh.host.readLine(`${param}[${i}]: `);
+    if (v === null) {
+      if (!vals.length) missing();
+      return [];
+    }
+    if (v === '') break;
+    vals.push(v);
+  }
+  if (!vals.length) missing();
+  return vals;
 }
 const sortNames = (a: string, b: string) => a.toLowerCase().localeCompare(b.toLowerCase());
 
@@ -322,7 +343,8 @@ def({
   module: '',
   synopsis: 'Creates a new directory (a short form of New-Item -ItemType Directory).',
   params: [{ name: 'Path', pos: 0, rest: true }, { name: 'Name' }, { name: 'Force', sw: true }],
-  run: (b, c) => CMDLETS.get('new-item')!.run(bound({ Path: b.get('Path'), ItemType: 'Directory', ...(b.has('Name') ? { Name: b.get('Name') } : {}), Force: b.sw('Force') }), c),
+  // mkdir is a function that calls New-Item, so its errors name New-Item
+  run: (b, c) => CMDLETS.get('new-item')!.run(bound({ Path: b.get('Path'), ItemType: 'Directory', ...(b.has('Name') ? { Name: b.get('Name') } : {}), Force: b.sw('Force') }), { ...c, error: (e) => c.sh.emitError(e, 'New-Item', c.ctx, c.sh.ps === '7' ? 'New-Item' : c.typed) }),
 });
 
 def({
@@ -429,7 +451,8 @@ def({
     for (const p of paths(b, c)) {
       const it = sh.resolveItems(p)[0];
       if (!it) {
-        c.error(new PsError(`Cannot rename because item at '${p}' does not exist.`, 'InvalidOperation', '', 'PSInvalidOperationException', `InvalidOperation,${cmdId('Rename-Item')}`));
+        // 5.1 keeps its own message; PowerShell 7 uses the usual not-found error
+        c.error(c.sh.ps === '5' ? new PsError(`Cannot rename because item at '${p}' does not exist.`, 'InvalidOperation', '', 'PSInvalidOperationException', `InvalidOperation,${cmdId('Rename-Item')}`) : notFound(winOf(c, p), 'Rename-Item'));
         continue;
       }
       const target = it.path.slice(0, it.path.lastIndexOf('/')) + '/' + nn;
@@ -522,10 +545,15 @@ def({
   description: 'The Get-Content cmdlet gets the content of the item at the location specified by the path, such as the text in a file. It reads the content one line at a time and returns a collection of objects, each of which represents a line of content.',
   examples: [['Get-Content notes.txt', 'Shows the text of a file.'], ['Get-Content notes.txt -TotalCount 5', 'Shows the first 5 lines.'], ['Get-Content log.txt -Tail 3', 'Shows the last 3 lines.']],
   params: [{ name: 'Path', pos: 0, type: 'System.String[]', rest: true }, { name: 'TotalCount', aliases: ['First', 'Head'] }, { name: 'Tail', aliases: ['Last'] }, { name: 'Raw', sw: true }, { name: 'Wait', sw: true }, { name: 'Encoding' }, { name: 'LiteralPath' }],
-  run: (b, c) => {
+  run: async (b, c) => {
     const sh = c.sh;
     const out: unknown[] = [];
-    for (const p of paths(b, c)) {
+    let ps = paths(b, c);
+    if (!ps.length) {
+      ps = await askMandatory(c, 'Get-Content', 'Path');
+      if (!ps.length) return [];
+    }
+    for (const p of ps) {
       for (const it of itemsOrError(c, p, 'Get-Content')) {
         if (it.isDir) {
           c.error(
@@ -668,7 +696,7 @@ def({
     const fg = b.has('ForegroundColor') ? COLORS[str(b.get('ForegroundColor')).toLowerCase()] : null;
     const bg = b.has('BackgroundColor') ? COLORS[str(b.get('BackgroundColor')).toLowerCase()] : null;
     if (b.has('ForegroundColor') && !fg) {
-      c.error(new PsError(`Cannot bind parameter 'ForegroundColor'. Cannot convert value "${str(b.get('ForegroundColor'))}" to type "System.ConsoleColor". Error: "Unable to match the identifier name ${str(b.get('ForegroundColor'))} to a valid enumerator name. Specify one of the following enumerator names and try again:\nBlack, DarkBlue, DarkGreen, DarkCyan, DarkRed, DarkMagenta, DarkYellow, Gray, DarkGray, Blue, Green, Cyan, Red, Magenta, Yellow, White"`, 'InvalidArgument', '', 'ParameterBindingException', 'CannotConvertArgumentNoMessage,Microsoft.PowerShell.Commands.WriteHostCommand'));
+      c.error(at(new PsError(`Cannot bind parameter 'ForegroundColor'. Cannot convert value "${str(b.get('ForegroundColor'))}" to type "System.ConsoleColor". Error: "Unable to match the identifier name ${str(b.get('ForegroundColor'))} to a valid enumerator name. Specify one of the following enumerator names and try again:\nBlack, DarkBlue, DarkGreen, DarkCyan, DarkRed, DarkMagenta, DarkYellow, Gray, DarkGray, Blue, Green, Cyan, Red, Magenta, Yellow, White"`, 'InvalidArgument', '', 'ParameterBindingException', 'CannotConvertArgumentNoMessage,Microsoft.PowerShell.Commands.WriteHostCommand'), b.at?.('ForegroundColor')));
       return [];
     }
     if (fg || bg) {
@@ -988,7 +1016,9 @@ def({
       if (!groups.has(key)) groups.set(key, []);
       groups.get(key)!.push(x);
     }
-    return [...groups].map(([k, g]) => new PSObj('Microsoft.PowerShell.Commands.GroupInfo', { Count: g.length, Name: k, ...(b.sw('NoElement') ? {} : { Group: g.map((x) => (x instanceof FileItem ? x.Name : x)) }), __table: true }));
+    // PowerShell 7 shows files by their full path, 5.1 by their name
+    const shown = (x: unknown) => (x instanceof FileItem ? (c.sh.ps === '7' ? x.win : x.Name) : x);
+    return [...groups].map(([k, g]) => new PSObj('Microsoft.PowerShell.Commands.GroupInfo', { Count: g.length, Name: k, ...(b.sw('NoElement') ? {} : { Group: g.map(shown) }), __table: true, __widths: [5, 25] }));
   },
 });
 def({
@@ -1081,7 +1111,7 @@ def({
       out += `\n   TypeName: ${tn}\n\n${'Name'.padEnd(w)} ${'MemberType'.padEnd(tw)} Definition\n${'----'.padEnd(w)} ${'----------'.padEnd(tw)} ----------\n`;
       out += members.map(([n, t, d]) => `${n.padEnd(w)} ${t.padEnd(tw)} ${d}`).join('\n') + '\n\n';
     }
-    return [new FormatText(out)];
+    return [new FormatText(c.sh.ps === '5' ? '\n' + out : out)];
   },
 });
 const MEMBERS: Record<string, [string, string, string][]> = {
@@ -1449,12 +1479,16 @@ def({
   module: UTIL,
   synopsis: 'Gets the current date and time.',
   examples: [['Get-Date', 'The date and time now.'], ['Get-Date -Format "yyyy-MM-dd"', 'The date as 2026-12-09.'], ['(Get-Date).AddDays(7)', 'The date one week from now.']],
-  params: [{ name: 'Date', pos: 0 }, { name: 'Format' }, { name: 'UFormat' }, { name: 'Year' }, { name: 'Month' }, { name: 'Day' }],
+  params: [{ name: 'Date', pos: 0 }, { name: 'Format' }, { name: 'UFormat' }, { name: 'Year' }, { name: 'Month' }, { name: 'Day' }, { name: 'Hour' }, { name: 'Minute' }, { name: 'Second' }, { name: 'Millisecond' }],
   run: (b) => {
     let d = b.has('Date') ? new Date(str(b.get('Date'))) : new Date();
     if (b.has('Year')) d = new Date(d.setFullYear(toNum(b.get('Year'))));
     if (b.has('Month')) d = new Date(d.setMonth(toNum(b.get('Month')) - 1));
     if (b.has('Day')) d = new Date(d.setDate(toNum(b.get('Day'))));
+    if (b.has('Hour')) d = new Date(d.setHours(toNum(b.get('Hour'))));
+    if (b.has('Minute')) d = new Date(d.setMinutes(toNum(b.get('Minute'))));
+    if (b.has('Second')) d = new Date(d.setSeconds(toNum(b.get('Second'))));
+    if (b.has('Millisecond')) d = new Date(d.setMilliseconds(toNum(b.get('Millisecond'))));
     if (b.has('Format')) return [netDate(d, str(b.get('Format')))];
     if (b.has('UFormat')) return [str(b.get('UFormat')).replace(/%Y/g, String(d.getFullYear())).replace(/%m/g, String(d.getMonth() + 1).padStart(2, '0')).replace(/%d/g, String(d.getDate()).padStart(2, '0')).replace(/%H/g, String(d.getHours()).padStart(2, '0')).replace(/%M/g, String(d.getMinutes()).padStart(2, '0'))];
     return [d];
@@ -1519,7 +1553,7 @@ def({
     const sh = c.sh;
     const want = POLICIES.find((x) => x.toLowerCase() === str(b.get('ExecutionPolicy') ?? '').toLowerCase());
     if (!want) {
-      c.error(new PsError(`Cannot bind parameter 'ExecutionPolicy'. Cannot convert value "${str(b.get('ExecutionPolicy') ?? '')}" to type "Microsoft.PowerShell.ExecutionPolicy". Error: "Unable to match the identifier name ${str(b.get('ExecutionPolicy') ?? '')} to a valid enumerator name. Specify one of the following enumerator names and try again:\nUnrestricted, RemoteSigned, AllSigned, Restricted, Default, Bypass, Undefined"`, 'InvalidArgument', '', 'ParameterBindingException', 'CannotConvertArgumentNoMessage,Microsoft.PowerShell.Commands.SetExecutionPolicyCommand'));
+      c.error(at(new PsError(`Cannot bind parameter 'ExecutionPolicy'. Cannot convert value "${str(b.get('ExecutionPolicy') ?? '')}" to type "Microsoft.PowerShell.ExecutionPolicy". Error: "Unable to match the identifier name ${str(b.get('ExecutionPolicy') ?? '')} to a valid enumerator name. Specify one of the following enumerator names and try again:\nUnrestricted, RemoteSigned, AllSigned, Restricted, Default, Bypass, Undefined"`, 'InvalidArgument', '', 'ParameterBindingException', 'CannotConvertArgumentNoMessage,Microsoft.PowerShell.Commands.SetExecutionPolicyCommand'), b.at?.('ExecutionPolicy')));
       return [];
     }
     const scope = str(b.get('Scope') ?? 'LocalMachine').toLowerCase();
