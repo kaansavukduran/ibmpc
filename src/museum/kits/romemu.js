@@ -1,3 +1,4 @@
+import { audio } from "./sound.js";
 // Real emulation inside a console: the visitor loads their own ROM file (it never leaves the browser),
 // or the museum's own demo ROM (tools/demo-nes.py). Each system is an adapter with the same shape.
 const BUTTONS = ["a", "b", "select", "start", "up", "down", "left", "right"];
@@ -7,11 +8,13 @@ const ADAPTERS = {
     const { NES, Controller } = await import("jsnes");
     const map = { a: Controller.BUTTON_A, b: Controller.BUTTON_B, select: Controller.BUTTON_SELECT, start: Controller.BUTTON_START, up: Controller.BUTTON_UP, down: Controller.BUTTON_DOWN, left: Controller.BUTTON_LEFT, right: Controller.BUTTON_RIGHT };
     let fb = null;
-    const nes = new NES({ onFrame: (b) => (fb = b), emulateSound: false });
+    const snd = pcmOut();
+    const nes = new NES({ onFrame: (b) => (fb = b), onAudioSample: snd.push, sampleRate: snd.rate, emulateSound: !!snd.rate });
     return {
       w: 256, h: 240, crop: 8, fps: 60,
       load(bytes) { nes.loadROM(bytes); },
-      frame() { nes.frame(); },
+      frame() { nes.frame(); snd.flush(); },
+      stop() { snd.stop(); },
       down(b) { nes.buttonDown(1, map[b]); },
       up(b) { nes.buttonUp(1, map[b]); },
       reset() { nes.reset(); },
@@ -50,6 +53,32 @@ const ADAPTERS = {
   },
 };
 
+/** Streams emulator samples to the speakers: each frame's samples become one scheduled AudioBuffer. */
+function pcmOut() {
+  let a = null;
+  try { a = audio(); } catch { /* no audio */ }
+  if (!a) return { rate: 0, push() {}, flush() {}, stop() {} };
+  const gain = a.createGain(); gain.gain.value = 0.35; gain.connect(a.destination);
+  let L = [], R = [], at = 0, on = true;
+  return {
+    rate: a.sampleRate,
+    push(l, r) { L.push(l); R.push(r); },
+    flush() {
+      if (!L.length) return;
+      if (on) {
+        const b = a.createBuffer(2, L.length, a.sampleRate);
+        b.getChannelData(0).set(L); b.getChannelData(1).set(R);
+        const s = a.createBufferSource(); s.buffer = b; s.connect(gain);
+        const now = a.currentTime;
+        if (at < now + 0.02 || at > now + 0.3) at = now + 0.06;
+        s.start(at); at += b.duration;
+      }
+      L = []; R = [];
+    },
+    stop() { on = false; gain.disconnect(); },
+  };
+}
+
 export function canEmulate(kind) { return !!ADAPTERS[kind]; }
 
 /**
@@ -85,7 +114,7 @@ export async function startRom(kind, bytes) {
       g.imageSmoothingEnabled = false;
       g.drawImage(cv, 0, a.crop, a.w, sh, (W - dw) / 2, (H - dh) / 2, dw, dh);
     },
-    stop() { Object.values(timers).forEach(clearTimeout); },
+    stop() { Object.values(timers).forEach(clearTimeout); a.stop?.(); },
   };
   return host;
 }

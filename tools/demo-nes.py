@@ -71,7 +71,11 @@ btn(0x01, "nr", lambda: I("inc","zp",BX))
 # A pressed this frame (edge): next colour; B: colour 0
 I("lda","zp",PREV); I("and","imm",0x80); I("bne","rel","na")
 I("lda","zp",BTN); I("and","imm",0x80); I("beq","rel","na")
-I("inc","zp",COL); I("lda","zp",COL); I("cmp","imm",COLORS_N); I("bne","rel","na"); I("lda","imm",0); I("sta","zp",COL)
+I("inc","zp",COL); I("lda","zp",COL); I("cmp","imm",COLORS_N); I("bne","rel","snd"); I("lda","imm",0); I("sta","zp",COL)
+# a short square-wave note on pulse 1; pitch depends on the colour number
+L("snd"); I("lda","imm",0x01); I("sta","abs",0x4015); I("lda","imm",0x9F); I("sta","abs",0x4000)
+I("lda","zp",COL); I("asl","acc"); I("asl","acc"); I("asl","acc"); I("asl","acc"); I("clc"); I("adc","imm",0x70); I("sta","abs",0x4002)
+I("lda","imm",0x20); I("sta","abs",0x4003)
 L("na")
 I("lda","zp",BTN); I("and","imm",0x40); I("beq","rel","nb"); I("lda","imm",0); I("sta","zp",COL); L("nb")
 # sprite 0 = ball (tile 2) at BX,BY

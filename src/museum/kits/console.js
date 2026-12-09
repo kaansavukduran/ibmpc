@@ -284,6 +284,7 @@ export function consoleDevice(spec) {
     build({ scr }) { return spec.build ? spec.build(scr, spec) : buildConsole(scr, spec); },
     createOS(ctx) { return consoleOS(ctx, { ...spec.os, lw: spec.screen.lw, lh: spec.screen.lh }); },
     simNote: spec.simNote,
+    simNoteEn: spec.simNoteEn,
     views: spec.views || { genel: { pos: [40, 42, 70], target: [0, 14, 0] }, ekran: { pos: [0, 24, 40], target: [0, 22, -10] } },
     minDistance: spec.minDistance ?? 12,
     spotBase: spec.spotBase || [30, 14],

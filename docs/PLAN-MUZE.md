@@ -238,8 +238,8 @@ P1: IBM PC kodunu "makine çekirdeği + IBM PC modülü" diye ayırmak. Hiçbir 
 | Sandbox | Kısmen | S2 PC toplama, S3 BIOS laboratuvarı, S5 zaman yolculuğu (5 görev × 6 dönem) `lab.html`'de. S1 her cihazdaki parça sökmeyle; S4 ve S6 cihaz terminalleri ve BASIC'lere bağlantı |
 | Xerox Alto, IBM PC/AT | Bitti | Alto portre ekran ve Smalltalk benzeri masaüstü; PC/AT 286 POST ve CMOS pili turu |
 | İngilizce (i18n) | Büyük kısmı | TR/EN düğmesi; ana sayfa, katalog, oynatıcı, ders kartları ve 50 cihazın bütün dersleri (463 metin: adımlar, 'Neden?' açıklamaları, özetler) İngilizce. Donanım turu da İngilizce (720 metin). Hâlâ Türkçe: cihaz ekranlarının içi (uygulama adları, menüler), Atölye araçları |
-| Gerçek emülasyon: ROM | Bitti (NES, Game Boy) | jsnes (Apache-2.0) ve gameboy-emulator (ISC). Müzenin kendi yazdığı demo ROM'lar (`tools/demo-nes.py`, `tools/demo-gb.py`) ve kullanıcının kendi ROM'u (dosya tarayıcıdan çıkmaz). Ses kapalı. Game Boy'da MBC yok/MBC1/MBC3 kartuşlar |
-| Açık işler | Yapılmadı | Atölye araçlarının ve cihaz ekranlarının İngilizcesi; emülatörde ses; CD tabanlı konsollar (PS1 ve sonrası) için gerçek emülasyon yok, BIOS dosyası gerektiriyor |
+| Gerçek emülasyon: ROM | Bitti (NES, Game Boy) | jsnes (Apache-2.0) ve gameboy-emulator (ISC). Müzenin kendi yazdığı demo ROM'lar (`tools/demo-nes.py`, `tools/demo-gb.py`) ve kullanıcının kendi ROM'u (dosya tarayıcıdan çıkmaz). NES'te ses var; Game Boy'da ses kapalı (kütüphanenin ses yolu GitHub Pages'te olmayan bir tarayıcı izni istiyor). Game Boy'da MBC yok/MBC1/MBC3 kartuşlar |
+| Açık işler | Yapılmadı | Atölye araçlarının ve cihaz ekranlarının İngilizcesi; Game Boy emülatöründe ses; CD tabanlı konsollar (PS1 ve sonrası) için gerçek emülasyon yok, BIOS dosyası gerektiriyor |
 
 ---
 
@@ -250,3 +250,4 @@ P1: IBM PC kodunu "makine çekirdeği + IBM PC modülü" diye ayırmak. Hiçbir 
 - 0.3 · 2026-12-09 · Xerox Alto ve IBM PC/AT eklendi (katalog 50 cihaz). TR/EN dil düğmesi ve İngilizce katalog. Telefonda uzun ekranların araç çubuğu altında kalması düzeltildi.
 - 0.4 · 2026-12-09 · NES ve Game Boy'da gerçek emülasyon (demo ROM + kendi ROM'un). Bütün derslerin İngilizcesi.
 - 0.5 · 2026-12-09 · Donanım turunun İngilizcesi (720 metin).
+- 0.6 · 2026-12-09 · NES emülatöründe ses; demo ROM A tuşunda nota çalar.

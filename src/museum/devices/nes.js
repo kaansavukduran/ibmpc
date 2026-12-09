@@ -30,5 +30,6 @@ export default consoleDevice({
   },
   tourOrder: ["cart", "cpu", "gpu", "ram"],
   bootHint: "Açılış ekranı yok: oyunun başlık ekranı gelir.",
-  simNote: "İki katman: menüdeki mini oyunlar görsel simülasyon (özgün oyunlar, Nintendo karakteri ve logosu yok). <b>Demo ROM</b> ve <b>ROM yükle</b> ise gerçek emülasyon: jsnes (Apache-2.0) gerçek NES işlemcisini ve görüntü yongasını çalıştırır. Ses şimdilik kapalı. Yüklediğin dosya cihazından dışarı çıkmaz.",
+  simNoteEn: "Two layers: the menu's mini games are a visual simulation (original games, no Nintendo characters or logo). <b>Demo ROM</b> and <b>ROM yükle</b> (load ROM) are real emulation: jsnes (Apache-2.0) runs the real NES processor, picture chip and sound. The file you load never leaves your device.",
+  simNote: "İki katman: menüdeki mini oyunlar görsel simülasyon (özgün oyunlar, Nintendo karakteri ve logosu yok). <b>Demo ROM</b> ve <b>ROM yükle</b> ise gerçek emülasyon: jsnes (Apache-2.0) gerçek NES işlemcisini ve görüntü yongasını çalıştırır, sesi de. Yüklediğin dosya cihazından dışarı çıkmaz.",
 });

@@ -5,6 +5,8 @@ function ctx() {
   if (ac.state === "suspended") ac.resume();
   return ac;
 }
+/** The shared AudioContext (created on first use). */
+export function audio() { return ctx(); }
 /** Play a tone: freq in Hz, dur in seconds. Returns a promise resolved when it ends. */
 export function tone(freq, dur = 0.15, { type = "square", vol = 0.06 } = {}) {
   try {

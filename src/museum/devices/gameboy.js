@@ -38,5 +38,6 @@ export default consoleDevice({
       { t: "Bir oyun aç ve ekrana bak: sadece 4 ton var.", check: (S) => S.played.length > 0, doIt: (os) => os.play("labirent"), why: "Renkli ekran o gün pahalıydı ve pili hızla bitirirdi. Game Boy dört tonla yetindi; karşılığında ucuz, sağlam ve uzun pil ömürlü oldu. Bazen 'daha az teknoloji' daha iyi üründür." },
     ] },
   ],
+  simNoteEn: "Two layers: the menu's mini games are a visual simulation (original games, no Nintendo logo or characters). <b>Demo ROM</b> and <b>ROM yükle</b> (load ROM) are real emulation: gameboy-emulator (ISC) runs the real Game Boy processor and display circuit. Supported cartridges: no mapper, MBC1, MBC3. Sound is off. The file you load never leaves your device.",
   simNote: "İki katman: menüdeki mini oyunlar görsel simülasyon (özgün oyunlar; Nintendo logosu ve karakterleri yok). <b>Demo ROM</b> ve <b>ROM yükle</b> gerçek emülasyon: gameboy-emulator (ISC) gerçek Game Boy işlemcisini ve görüntü devresini çalıştırır. Desteklenen kartuşlar: MBC yok, MBC1, MBC3. Ses kapalı. Yüklediğin dosya cihazından dışarı çıkmaz.",
 });
