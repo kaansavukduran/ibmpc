@@ -93,7 +93,7 @@ export const MISSIONS = [
       "Değişikliği gör: <kbd>TYPE MEKTUP.TXT</kbd>",
     ],
     commands: ["EDIT MEKTUP.TXT"],
-    check: ({ lines, state }) => state.usedEdit && after(lines, />\s*TYPE\s+\S+/i, /\S/) && !after(lines, />\s*TYPE\s+\S+/i, /File not found/i),
+    check: ({ lines, state }) => state.editClosed && after(lines, />\s*TYPE\s+\S+/i, /\S/) && !after(lines, />\s*TYPE\s+\S+/i, /File not found/i),
   },
   {
     id: "basic",

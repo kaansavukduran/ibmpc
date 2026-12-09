@@ -69,11 +69,17 @@ const VIEWS = {
 let camGoal = null;
 function goView(name) {
   const v = VIEWS[name];
-  camGoal = { pos: new THREE.Vector3(...v.pos), target: new THREE.Vector3(...v.target) };
+  const target = new THREE.Vector3(...v.target);
+  const pos = new THREE.Vector3(...v.pos);
+  // narrow, tall screens: step back so the whole subject fits across
+  const aspect = canvas.clientWidth / canvas.clientHeight;
+  if (aspect < 1) pos.sub(target).multiplyScalar(Math.min(1.9, 1 / aspect ** 0.7)).add(target);
+  camGoal = { pos, target };
   document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === name));
 }
 camera.position.set(...VIEWS.genel.pos);
 controls.target.set(...VIEWS.genel.target);
+if (innerWidth < 700) document.getElementById("lessons").hidden = false;
 
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -104,7 +110,8 @@ const state = {
   diskB: false,
   caseOpen: false,
   partsSeen: new Set(),
-  usedEdit: false,
+  editSeen: false,
+  editClosed: false,
 };
 machine.diskA = "sistem";
 machine.diskB = null;
@@ -354,7 +361,10 @@ $("#btn-reset").addEventListener("click", () => {
 
 setInterval(() => {
   const lines = machine.screenLines();
-  if (lines.some((l) => />\s*EDIT\s+\S+/i.test(l))) state.usedEdit = true;
+  // EDIT counts once its screen was seen and then the prompt came back
+  const editOpen = lines.some((l) => /FreeDOS Edit/.test(l));
+  if (editOpen) { state.editSeen = true; state.editClosed = false; }
+  else if (state.editSeen) state.editClosed = true;
   let changed = false;
   for (const m of MISSIONS) {
     if (done.has(m.id)) continue;
