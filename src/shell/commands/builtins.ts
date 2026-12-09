@@ -68,7 +68,14 @@ B('cd', (ctx) => {
   return 0;
 });
 
+import { winPath } from './windows';
+
 B('pwd', (ctx) => {
+  // Git Bash: pwd -W prints the Windows path (C:/Users/...)
+  if (ctx.sh.opt.env === 'gitbash' && ctx.args.includes('-W')) {
+    ctx.out(winPath(ctx.sh.cwd, '/') + '\n');
+    return 0;
+  }
   ctx.out(ctx.sh.cwd + '\n');
   return 0;
 });

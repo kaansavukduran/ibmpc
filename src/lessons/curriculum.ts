@@ -6,6 +6,7 @@ import { CMD } from './cmd';
 import { SH } from './sh';
 import { FISH } from './fish';
 import { NU } from './nu';
+import { WSL, GITBASH } from './winbash';
 import { WINDOWS } from './windows';
 
 // ---------------------------------------------------------------- helpers
@@ -739,8 +740,10 @@ export const NEXT_MODULES: T[] = [
   t('tmux ile oturum yönetimi', 'Sessions with tmux'),
 ];
 
-export function modulesFor(os: OsId | 'cmd' | 'sh' | 'fish' | 'nu'): Module[] {
+export function modulesFor(os: OsId | 'cmd' | 'sh' | 'fish' | 'nu' | 'wsl' | 'gitbash'): Module[] {
   if (os === 'nu') return NU;
+  if (os === 'gitbash') return GITBASH;
+  if (os === 'wsl') return [...WSL, ...modulesFor('linux')];
   if (os === 'cmd') return CMD;
   if (os === 'sh') return SH;
   if (os === 'fish') return FISH;

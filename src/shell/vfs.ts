@@ -89,6 +89,10 @@ export class VFS {
   }
   now: () => number = () => Date.now();
 
+  /** modes of new files and folders (umask 002; Cygwin uses 022) */
+  fileMode = 0o664;
+  dirMode = 0o775;
+
   constructor() {
     this.root = this.mk('dir', '', 0o755, 'root', 'root');
   }
@@ -171,7 +175,7 @@ export class VFS {
     }
     const parent = this.parentDir(abs);
     this.needWrite(parent);
-    const f = this.mk('file', basename(abs), 0o664);
+    const f = this.mk('file', basename(abs), this.fileMode);
     f.content = content;
     f.parent = parent;
     parent.children!.set(f.name, f);
@@ -206,7 +210,7 @@ export class VFS {
     if (this.lookup(abs, false)) throw new FsError('EEXIST');
     const parent = this.parentDir(abs);
     this.needWrite(parent);
-    const d = this.mk('dir', basename(abs), 0o775);
+    const d = this.mk('dir', basename(abs), this.dirMode);
     d.parent = parent;
     parent.children!.set(d.name, d);
     parent.mtime = this.now();

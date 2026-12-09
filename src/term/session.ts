@@ -11,6 +11,7 @@ import { Profile } from './profiles';
 import { Pager } from './pager';
 import { Editor } from './editor';
 import { FishShell } from '../fish/shell';
+import { gitBranch } from '../shell/commands/git';
 import { NuShell } from '../nu/shell';
 import { highlight as nuHighlight, suggest as nuSuggest, completions as nuCompletions, nuEscape } from '../nu/interactive';
 import { highlight as fishHighlight, suggest as fishSuggest, completions as fishCompletions, fishEscape, abbrAt, blockDepth } from '../fish/interactive';
@@ -138,6 +139,10 @@ export class TermSession implements Host {
       this.out('Welcome to fish, the friendly interactive shell\nType \x1b[32mhelp\x1b[m for instructions on how to use fish\n');
     }
     if (this.nu) this.out(this.nu.banner());
+    if (this.sh instanceof Shell && this.sh.opt.env === 'wsl') {
+      const u = this.sh.opt.user;
+      this.out(`Welcome to Ubuntu 24.04.3 LTS (GNU/Linux 6.18.54.1-microsoft-standard-WSL2 x86_64)\n\n * Documentation:  https://help.ubuntu.com\n * Management:     https://landscape.canonical.com\n * Support:        https://ubuntu.com/pro\n\nThis message is shown once a day. To disable it please create the\n/home/${u}/.hushlogin file.\n`);
+    }
     if (this.spec.os === 'macos') {
       const d = new Date(Date.now() - 3600 * 1000 * 2);
       this.out(`Last login: ${strftime('%a %b %e %T', d)} on ttys000\n`);
@@ -166,6 +171,18 @@ export class TermSession implements Host {
 
   get fish(): FishShell | null {
     return this.sh instanceof FishShell ? this.sh : null;
+  }
+
+  /** Git Bash (bash of MSYS2 in MinTTY); null in a nested sh */
+  get gitbash(): Shell | null {
+    return this.sh instanceof Shell && !(this.sh instanceof FishShell) && !(this.sh instanceof NuShell) && this.sh.opt.env === 'gitbash' && !this.sh.posix ? this.sh : null;
+  }
+
+  /** PS1 of Git for Windows: an empty line, then user@host MSYSTEM path (branch) */
+  private gitbashHeader(): string {
+    const sh = this.gitbash!;
+    const b = gitBranch(sh);
+    return `\n\x1b[32m${sh.opt.user}@${sh.opt.host} \x1b[35mUCRT64 \x1b[33m${sh.tildify(sh.cwd)}\x1b[36m${b ? ` (${b})` : ''}\x1b[0m\n`;
   }
 
   get nu(): NuShell | null {
@@ -225,6 +242,8 @@ export class TermSession implements Host {
     if (sh instanceof FishShell) return this.pending ? '    '.repeat(Math.max(1, blockDepth(this.pending))) : sh.promptText();
     if (this.pending) return '> ';
     if (sh.posix) return sh.root ? '# ' : '$ ';
+    // Git Bash: the first line of the prompt (user, MSYSTEM, path) is printed by prompt()
+    if (this.gitbash) return '$ ';
     if (sh.opt.name === 'zsh') {
       const cwd = sh.tildify(sh.cwd);
       const short = cwd === '~' || cwd === '/' ? cwd : cwd.split('/').pop()!;
@@ -240,6 +259,7 @@ export class TermSession implements Host {
     this.drawnRows = 0;
     this.drawnCursorRow = 0;
     this.mode = 'prompt';
+    if (this.gitbash && !this.pending) this.out(this.gitbashHeader());
     this.out(this.promptText());
     if (this.nu && !this.pending) this.redraw();
     this.updateTitle();
@@ -266,7 +286,17 @@ export class TermSession implements Host {
     const dir = sh.tildify(sh.cwd);
     let t: string;
     switch (this.profile.chrome) {
+      case 'mintty':
+        // Git Bash sets the title to $MSYSTEM:$PWD
+        t = `UCRT64:${sh.cwd}`;
+        break;
       case 'wt':
+        if (sh instanceof Shell && sh.opt.env === 'wsl') {
+          // Ubuntu's .bashrc puts user@host: dir in the title
+          t = `${sh.opt.user}@${sh.opt.host}: ${dir}`;
+          break;
+        }
+      // falls through
       case 'conhost':
         t = sh instanceof CmdShell ? sh.title : this.spec.ps === '5' ? 'Windows PowerShell' : 'PowerShell';
         break;
@@ -344,7 +374,25 @@ export class TermSession implements Host {
     if (e.type !== 'keydown') return true;
     const mac = this.profile.os === 'macos';
     const k = e.key.toLowerCase();
-    if (this.profile.os === 'windows') {
+    if (this.profile.chrome === 'mintty') {
+      // MinTTY: Ctrl+Insert copies, Shift+Insert pastes; a selection is copied at once
+      if (e.ctrlKey && k === 'insert') {
+        e.preventDefault();
+        this.copy();
+        return false;
+      }
+      if (e.shiftKey && k === 'insert') {
+        e.preventDefault();
+        this.paste();
+        return false;
+      }
+      if (e.ctrlKey && !e.shiftKey && !e.altKey && k === 'v') {
+        e.preventDefault();
+        this.ev.onHint?.('paste-mintty');
+        return false;
+      }
+    }
+    if (this.profile.os === 'windows' || this.profile.chrome === 'wt') {
       // Windows Terminal and the console: Ctrl+C copies a selection (else it is an interrupt), Ctrl+V pastes
       if (e.ctrlKey && !e.altKey && k === 'c' && (e.shiftKey || this.term.hasSelection())) {
         e.preventDefault();
@@ -736,6 +784,8 @@ export class TermSession implements Host {
         this.emit('ctrl-l');
         this.term.write('\x1b[H\x1b[2J');
         this.drawnCursorRow = 0;
+        // bash draws the whole PS1 again; Git Bash's PS1 has two lines
+        if (this.gitbash && !this.pending) this.out(this.gitbashHeader());
         this.redraw();
         return;
       case '\x12':

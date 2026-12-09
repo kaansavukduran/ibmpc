@@ -30,7 +30,8 @@ Kaan'ın kararları (2026-12-09): ad "Terminal Kadıköy"; ilk sürüm Linux ve 
 | v1.3 sh (dash) kipi: dash hata biçimi ve satır numaraları, satır düzenleme yok, `case`, `${x#y}` biçimleri, `sh`/`dash`/`bash` iç içe kabuklar; 5 modül, 11 ders | YAPILDI | `src/lessons/sh.ts`, `tests/sh-parity.test.ts` (75 durumun 75'i gerçek dash ile aynı), `tests/sh-lessons.test.ts` |
 | v1.3 fish 3.7 motoru: liste değişkenleri, `set` kapsamları, `string`, `math`, `switch`, fonksiyonlar, `abbr`, örtük cd, `funcsave`; terminal tarafı: renklendirme, gri öneri, Tab listesi, kısaltma açma, `[durum]` istemi, ⏎ işareti; 5 modül, 12 ders | YAPILDI | `src/fish/`, `src/lessons/fish.ts`, `tests/fish-parity.test.ts` (119 durumun 119'u gerçek fish 3.7.0 ile aynı), `tests/fish-lessons.test.ts` |
 | v1.4 Nushell 0.117 motoru: tablo, kayıt ve liste değerleri; yuvarlak köşeli tablo çizimi; boru hattı komutları (`where`, `sort-by`, `select`, `get`, `each`, `math`, `str`, `into`, `to`/`from` json, csv, nuon); `let`/`mut`, `def`, `if`, `for`, `$env`; miette hata kutuları; terminal tarafı: renklendirme, gri ipucu, sağ istem, yeşil Tab menüsü; 5 modül, 11 ders | YAPILDI | `src/nu/`, `src/lessons/nu.ts`, `tests/nu.test.ts`, `tests/nu-lessons.test.ts`. Sınır: çıktılar Nushell kitabı ve komut belgeleriyle karşılaştırıldı, gerçek `nu` programıyla karşılaştırılmadı |
-| v1.5 WSL, Git Bash · v1.6 Arch, Fedora · v1.7 FreeBSD, tcsh · v1.8 OpenBSD ksh, Alpine · v1.9 SSH, tmux | PLANLANDI | Bölüm 4.3 |
+| v1.5 WSL 2 ve Git Bash: Windows Terminal + Ubuntu (WSL çekirdeği 6.18, `/mnt/c` sürücüsü, `cmd.exe`/`explorer.exe`/`notepad.exe`, `wslpath`, UNC uyarısı) ve MinTTY + Git Bash (Git for Windows 2.56.1(2): iki satırlı UCRT64 istemi, `/c` yolları, `C:/` yolları, `pwd -W`, Cygwin grup numarası, `cmd //c`); küçük git motoru (`init`, `status`, `add`, `commit`, `log`, `diff`, `branch`, `switch`, `config`; kimlik hatası, CRLF uyarısı); WSL için 1 modül + Linux müfredatı, Git Bash için 3 modül | YAPILDI | `src/shell/commands/windows.ts`, `src/shell/commands/git.ts`, `src/lessons/winbash.ts`, `tests/winbash.test.ts`, `tests/winbash-lessons.test.ts`. Sınır: çıktılar sürüm notları ve belgelerle karşılaştırıldı, gerçek Windows ile karşılaştırılmadı |
+| v1.6 Arch, Fedora · v1.7 FreeBSD, tcsh · v1.8 OpenBSD ksh, Alpine · v1.9 SSH, tmux | PLANLANDI | Bölüm 4.3 |
 | Sıradaki Linux/macOS modülleri: süreçler, sed/awk, arşivler, ağ, git, vim, tmux | PLANLANDI | `NEXT_MODULES` |
 
 ---
@@ -200,8 +201,8 @@ Durum: ÖNERİ (2026-12-09). Kaynaklı bilgiler bölüm 13'tedir. Sıra yaygınl
 | Ubuntu / Debian | bash; `/bin/sh` = dash | GNOME Terminal veya Ptyxis | apt | Var (Linux yolu) | v1 |
 | macOS | zsh (2019'dan beri) | Terminal.app | Homebrew (ek) | Var | v1 |
 | Windows | PowerShell, cmd | Windows Terminal, conhost | winget | Var | v1.1, v1.2 |
-| Windows + WSL | bash (Ubuntu) | Windows Terminal | apt | Linux motoru, Windows çerçevesi, `/mnt/c` | v1.5 |
-| Windows + Git Bash | bash (MSYS2) | MinTTY | yok | bash motoru, `/c/Users` yolları | v1.5 |
+| Windows + WSL | bash (Ubuntu) | Windows Terminal | apt | Linux motoru, Windows çerçevesi, `/mnt/c` | v1.5 (yapıldı) |
+| Windows + Git Bash | bash (MSYS2) | MinTTY | yok | bash motoru, `/c/Users` yolları | v1.5 (yapıldı) |
 | Arch Linux | Kurulu sistemde bash; kurulum ortamında zsh | Yok; kullanıcı seçer (Konsole, kitty, Alacritty, GNOME Console) | pacman | bash motoru + `pacman`, `archinstall` dersi | v1.6 |
 | Fedora | bash | Ptyxis (GNOME), Konsole (KDE) | dnf | bash motoru + `dnf`, SELinux mesajları | v1.6 |
 | FreeBSD | sh (14.0'dan beri root için de); csh/tcsh hâlâ var | Metin konsolu vt(4); masaüstünde seçime bağlı | pkg | Ayrı FreeBSD sh kipi (satır düzenleme ve geçmiş var), BSD komut seçenekleri (macOS'tan), `pkg`, `freebsd-version` | v1.7 |
@@ -538,6 +539,8 @@ Kaan bu önerilerden birini değiştirirse, etkilenen fazlar yeniden planlanır.
 | GNU Bash 5.3 | https://lists.gnu.org/archive/html/bug-bash/2025-07/msg00005.html · https://www.gnu.org/software/bash/manual/ | Resmî | 2026-12-09 |
 | zsh kılavuzu | https://zsh.sourceforge.io/Doc/ | Resmî | ders yazımında okunacak |
 | fish kılavuzu | https://fishshell.com/docs/current/ | Resmî | ders yazımında okunacak |
+| Git for Windows sürüm notları (2.56.1(2), Bash 5.3.20, Cygwin 3.6.12, MINGW64 → UCRT64) | https://raw.githubusercontent.com/git-for-windows/build-extra/main/ReleaseNotes.md | Resmî | 2026-12-09 |
+| WSL 2 çekirdeği 6.18 (linux-msft-wsl-6.18.54.1) | https://github.com/microsoft/WSL2-Linux-Kernel/releases · https://www.phoronix.com/news/WSL2-Linux-Kernel-Fence-Sharing | Resmî + ikincil | 2026-12-09 |
 | Nushell kitabı ve komut belgeleri (0.117) | https://github.com/nushell/nushell.github.io · https://github.com/nushell/nushell | Resmî | 2026-12-09 |
 | macOS Terminal kullanıcı kılavuzu | https://support.apple.com/guide/terminal/welcome/mac | Resmî | ders yazımında okunacak |
 

@@ -8,11 +8,13 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const browser = await chromium.launch();
   const failures = [];
   const errors = [];
-  const RUNS = (process.env.PATHS || 'linux,macos,windows,winps,cmd,sh,fish,nu').split(',');
+  const RUNS = (process.env.PATHS || 'linux,macos,windows,winps,cmd,sh,fish,nu,wsl,gitbash').split(',');
   for (const run of RUNS) {
-    const os = run === 'winps' || run === 'cmd' ? 'windows' : run === 'sh' || run === 'fish' || run === 'nu' ? 'linux' : run;
+    const os = run === 'winps' || run === 'cmd' ? 'windows' : run === 'sh' || run === 'fish' || run === 'nu' || run === 'wsl' || run === 'gitbash' ? 'linux' : run;
     const isCmd = run === 'cmd';
     const win = os === 'windows';
+    // Windows Terminal (also with WSL) copies with Ctrl+C and pastes with Ctrl+V
+    const winKeys = win || run === 'wsl';
     const ctx = await browser.newContext({ viewport: { width: 1400, height: 860 }, permissions: ['clipboard-read', 'clipboard-write'] });
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${run}: ${e.message}`));
@@ -20,13 +22,15 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.goto(BASE);
     // onboarding through the UI
     await page.getByRole('button', { name: 'Türkçe' }).click();
-    await page.getByRole('button', { name: os === 'linux' ? /^Linux/ : os === 'windows' ? /^Windows/ : /^macOS/ }).click();
+    await page.getByRole('button', { name: run === 'wsl' || run === 'gitbash' ? /^Windows/ : os === 'linux' ? /^Linux/ : os === 'windows' ? /^Windows/ : /^macOS/ }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
     if (run === 'winps') await page.getByRole('button', { name: /^Windows PowerShell 5\.1/ }).click();
     if (isCmd) await page.getByRole('button', { name: /^Komut İstemi/ }).click();
     if (run === 'sh') await page.getByRole('button', { name: /^sh \(POSIX/ }).click();
     if (run === 'fish') await page.getByRole('button', { name: /^fish/ }).click();
     if (run === 'nu') await page.getByRole('button', { name: /^Nushell/ }).click();
+    if (run === 'wsl') await page.getByRole('button', { name: /^WSL/ }).click();
+    if (run === 'gitbash') await page.getByRole('button', { name: /^Git Bash/ }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
     await page.locator('.ob-input').fill('kaan');
@@ -92,8 +96,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
             'pager-next': () => page.keyboard.press(' '),
             'editor-exit': () => page.keyboard.press('Control+x'),
             'editor-save': async () => { await page.keyboard.type('ekmek'); await page.keyboard.press('Control+o'); await page.keyboard.press('Enter'); },
-            copy: async () => { await page.evaluate(() => window.__tk.session.term.selectAll()); await page.keyboard.press(os === 'macos' ? 'Meta+c' : win ? 'Control+c' : 'Control+Shift+C'); },
-            paste: async () => { await page.keyboard.type('echo '); await page.keyboard.press(os === 'macos' ? 'Meta+v' : win ? 'Control+v' : 'Control+Shift+V'); },
+            copy: async () => { await page.evaluate(() => window.__tk.session.term.selectAll()); await page.keyboard.press(os === 'macos' ? 'Meta+c' : winKeys ? 'Control+c' : 'Control+Shift+C'); },
+            paste: async () => { await page.keyboard.type('echo '); await page.keyboard.press(os === 'macos' ? 'Meta+v' : winKeys ? 'Control+v' : 'Control+Shift+V'); },
           };
           if (map[k]) await map[k](); else failures.push(`${run} ${id} step ${st.idx}: no key driver for ${k}`);
         }

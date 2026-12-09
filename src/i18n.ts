@@ -42,6 +42,14 @@ const S = {
     tr: 'Serbest pratik modundasın. Bu pencerede **fish** çalışıyor. Gri öneriyi kabul etmek için → tuşuna bas.\n\nYardım için `help` yaz. Komutların listesi için `functions` yaz.',
     en: 'You are in free practice mode. This window runs **fish**. To accept the grey suggestion, press →.\n\nFor help, type `help`. For a list of functions, type `functions`.',
   },
+  sandboxIntroWsl: {
+    tr: 'Serbest pratik modundasın. Bu pencerede **WSL** içinde **Ubuntu bash** çalışıyor. Windows sürücüsü `/mnt/c` klasöründedir.\n\nWindows programlarını `.exe` uzantısıyla çalıştır. Örnek: `explorer.exe .`',
+    en: 'You are in free practice mode. This window runs **Ubuntu bash** in **WSL**. The Windows drive is in the folder `/mnt/c`.\n\nRun Windows programs with the `.exe` extension. Example: `explorer.exe .`',
+  },
+  sandboxIntroGitBash: {
+    tr: 'Serbest pratik modundasın. Bu pencerede **Git Bash** çalışıyor. `C:` sürücüsü `/c` klasöründedir.\n\n`git` hazırdır. Yapıştırmak için **Shift+Insert** kullan.',
+    en: 'You are in free practice mode. This window runs **Git Bash**. The drive `C:` is in the folder `/c`.\n\n`git` is ready. To paste, use **Shift+Insert**.',
+  },
   sandboxIntroNu: {
     tr: 'Serbest pratik modundasın. Bu pencerede **Nushell** çalışıyor. Komutlar metin değil, tablo ve kayıt verir.\n\nYardım için `help commands` yaz. Gri öneriyi kabul etmek için → tuşuna bas.',
     en: 'You are in free practice mode. This window runs **Nushell**. Commands give tables and records, not text.\n\nFor help, type `help commands`. To accept the grey suggestion, press →.',
@@ -80,6 +88,7 @@ const S = {
   readOnly: { tr: 'Salt Okunur', en: 'Read-Only' },
   preferences: { tr: 'Tercihler', en: 'Preferences' },
   hintPasteLinux: { tr: 'Linux terminalinde yapıştırmak için Ctrl+Shift+V kullan. Ctrl+V burada yapıştırmaz.', en: 'In a Linux terminal, paste with Ctrl+Shift+V. Ctrl+V does not paste here.' },
+  hintPasteMintty: { tr: 'Git Bash (MinTTY) içinde yapıştırmak için Shift+Insert kullan. Ctrl+V burada yapıştırmaz.', en: 'In Git Bash (MinTTY), paste with Shift+Insert. Ctrl+V does not paste here.' },
   hintPasteMac: { tr: 'macOS Terminal\'de yapıştırmak için Cmd+V kullan.', en: 'In macOS Terminal, paste with Cmd+V.' },
   hintCopyLinux: { tr: 'Ctrl+C kopyalamaz; çalışan komutu durdurur. Kopyalamak için Ctrl+Shift+C kullan.', en: 'Ctrl+C does not copy; it stops the running command. Copy with Ctrl+Shift+C.' },
   hintCopyMac: { tr: 'Ctrl+C kopyalamaz; çalışan komutu durdurur. Kopyalamak için Cmd+C kullan.', en: 'Ctrl+C does not copy; it stops the running command. Copy with Cmd+C.' },
@@ -117,6 +126,8 @@ const S = {
   pathSh: { tr: 'Linux (sh, dash)', en: 'Linux (sh, dash)' },
   pathFish: { tr: 'Linux (fish)', en: 'Linux (fish)' },
   pathNu: { tr: 'Linux (Nushell)', en: 'Linux (Nushell)' },
+  pathWsl: { tr: 'Windows (WSL, Ubuntu)', en: 'Windows (WSL, Ubuntu)' },
+  pathGitBash: { tr: 'Windows (Git Bash)', en: 'Windows (Git Bash)' },
   pathCmd: { tr: 'Windows (cmd)', en: 'Windows (cmd)' },
   pathMac: { tr: 'macOS (zsh)', en: 'macOS (zsh)' },
   pathWin: { tr: 'Windows (PowerShell)', en: 'Windows (PowerShell)' },

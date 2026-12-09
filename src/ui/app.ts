@@ -11,7 +11,7 @@ import { onboarding } from './onboarding';
 import { h } from './dom';
 
 /** first module for each level (0 = beginner) */
-const levelStart = (track: Track, level: number) => (track === 'windows' ? ['w0', 'w4', 'w6'] : track === 'cmd' ? ['c0', 'c3', 'c6'] : track === 'sh' ? ['s0', 's2', 's4'] : track === 'fish' ? ['f0', 'f2', 'f4'] : track === 'nu' ? ['n0', 'n2', 'n4'] : ['m0', 'm4', 'm7'])[level];
+const levelStart = (track: Track, level: number) => (track === 'windows' ? ['w0', 'w4', 'w6'] : track === 'cmd' ? ['c0', 'c3', 'c6'] : track === 'sh' ? ['s0', 's2', 's4'] : track === 'fish' ? ['f0', 'f2', 'f4'] : track === 'nu' ? ['n0', 'n2', 'n4'] : track === 'gitbash' ? ['g0', 'g1', 'g2'] : track === 'wsl' ? ['wsl0', 'm4', 'm7'] : ['m0', 'm4', 'm7'])[level];
 /** the lesson path for an OS and its profile: cmd.exe has its own lessons */
 const trackOf = (os: OsId, profile?: string): Track => {
   const p = profile ? profileById(profile) : null;
@@ -23,6 +23,7 @@ const trackOf = (os: OsId, profile?: string): Track => {
 const HINTS: Record<string, Key> = {
   'paste-linux': 'hintPasteLinux',
   'paste-mac': 'hintPasteMac',
+  'paste-mintty': 'hintPasteMintty',
   'copy-linux': 'hintCopyLinux',
   'copy-mac': 'hintCopyMac',
 };
@@ -80,11 +81,17 @@ export class App {
   get track(): Track {
     return trackOf(this.os, this.profile.id);
   }
+  /** the key of the saved sandbox files: WSL and Git Bash have their own */
+  get fsKey(): string {
+    const u = this.profile.unix;
+    return u === 'wsl' || u === 'gitbash' ? u : this.os;
+  }
   get modules(): Module[] {
     return modulesFor(this.track);
   }
   get vars() {
-    return { user: this.s.user, host: hostName(this.os), home: homeOf({ os: this.os, user: this.s.user }), os: this.os };
+    const unix = this.profile.unix;
+    return { user: this.s.user, host: hostName(this.os, unix), home: homeOf({ os: this.os, user: this.s.user, unix }), os: this.os };
   }
 
   private persist() {
@@ -163,6 +170,8 @@ export class App {
       h('option', { value: 'sh' }, t('pathSh')),
       PROFILES.some((p) => p.id === 'gnome-fish' && p.status === 'ready') ? h('option', { value: 'fish' }, t('pathFish')) : null,
       PROFILES.some((p) => p.id === 'gnome-nu' && p.status === 'ready') ? h('option', { value: 'nu' }, t('pathNu')) : null,
+      h('option', { value: 'wsl' }, t('pathWsl')),
+      h('option', { value: 'gitbash' }, t('pathGitBash')),
       h('option', { value: 'macos' }, t('pathMac')),
       h('option', { value: 'windows' }, t('pathWin')),
       h('option', { value: 'cmd' }, t('pathCmd')),
@@ -171,7 +180,7 @@ export class App {
     pathSel.onchange = () => {
       // a learning path is an OS plus, for some, the window that runs another shell
       const v = pathSel.value as Track;
-      const map: Record<Track, [OsId, string | undefined]> = { linux: ['linux', undefined], sh: ['linux', 'gnome-sh'], fish: ['linux', 'gnome-fish'], nu: ['linux', 'gnome-nu'], macos: ['macos', undefined], windows: ['windows', undefined], cmd: ['windows', 'wt-cmd'] };
+      const map: Record<Track, [OsId, string | undefined]> = { linux: ['linux', undefined], sh: ['linux', 'gnome-sh'], fish: ['linux', 'gnome-fish'], nu: ['linux', 'gnome-nu'], wsl: ['linux', 'wt-wsl'], gitbash: ['linux', 'mintty'], macos: ['macos', undefined], windows: ['windows', undefined], cmd: ['windows', 'wt-cmd'] };
       const [os, prof] = map[v];
       this.switchOs(os, prof);
     };
@@ -233,12 +242,16 @@ export class App {
         bar = h(
           'div',
           { class: 'bar' },
-          h('div', { class: 'wt-tab' }, h('span', { class: `wt-ico${p.ps === '5' ? ' v5' : p.ps === 'cmd' ? ' cmd' : ''}`, 'aria-hidden': 'true' }), title, h('span', { class: 'wt-x', 'aria-hidden': 'true' }, '✕')),
+          h('div', { class: 'wt-tab' }, h('span', { class: `wt-ico${p.ps === '5' ? ' v5' : p.ps === 'cmd' ? ' cmd' : p.unix === 'wsl' ? ' wsl' : ''}`, 'aria-hidden': 'true' }), title, h('span', { class: 'wt-x', 'aria-hidden': 'true' }, '✕')),
           h('span', { class: 'wt-new', 'aria-hidden': 'true' }, '+'),
           h('span', { class: 'wt-drop', 'aria-hidden': 'true' }, '⌄'),
           h('span', { class: 'bar-pad' }),
           h('span', { class: 'wctl w11' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' })),
         );
+        break;
+      case 'mintty':
+        // MinTTY: a plain Windows 11 title bar with the Git icon
+        bar = h('div', { class: 'bar' }, h('span', { class: 'wt-ico git', 'aria-hidden': 'true' }), title, h('span', { class: 'bar-pad' }), h('span', { class: 'wctl w11' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' })));
         break;
       case 'conhost':
         bar = h('div', { class: 'bar' }, h('span', { class: `wt-ico ${p.ps === 'cmd' ? 'cmd' : 'v5'}`, 'aria-hidden': 'true' }), title, h('span', { class: 'bar-pad' }), h('span', { class: 'wctl w11' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' })));
@@ -319,8 +332,10 @@ export class App {
 
   // ---------------------------------------------------------------- sandbox
   private sandboxFs(): VFS {
-    const spec = { os: this.os, user: this.s.user };
-    const data = loadFs(this.os, this.s.user);
+    // WSL and Git Bash keep their own files (other folders, other computer)
+    const unix = this.profile.unix;
+    const spec = { os: this.os, user: this.s.user, unix };
+    const data = loadFs(this.fsKey, this.s.user);
     if (data) {
       try {
         const fs = VFS.fromJSON(data);
@@ -343,7 +358,7 @@ export class App {
 
   private flushSandbox() {
     clearTimeout(this.saveTimer);
-    if (this.s.mode === 'sandbox' && this.session.sh) saveFs(this.os, this.s.user, this.session.sh.fs.toJSON());
+    if (this.s.mode === 'sandbox' && this.session.sh) saveFs(this.fsKey, this.s.user, this.session.sh.fs.toJSON());
   }
 
   private startSandbox() {
@@ -426,7 +441,7 @@ export class App {
     if (this.s.mode === 'sandbox') {
       panel.replaceChildren(
         h('div', { class: 'p-head' }, h('h2', {}, t('sandbox'))),
-        h('div', { class: 'p-body md', html: md(t(this.track === 'cmd' ? 'sandboxIntroCmd' : this.track === 'sh' ? 'sandboxIntroSh' : this.track === 'fish' ? 'sandboxIntroFish' : this.track === 'nu' ? 'sandboxIntroNu' : this.os === 'windows' ? 'sandboxIntroWin' : 'sandboxIntro')) }),
+        h('div', { class: 'p-body md', html: md(t(this.track === 'cmd' ? 'sandboxIntroCmd' : this.track === 'sh' ? 'sandboxIntroSh' : this.track === 'fish' ? 'sandboxIntroFish' : this.track === 'nu' ? 'sandboxIntroNu' : this.track === 'wsl' ? 'sandboxIntroWsl' : this.track === 'gitbash' ? 'sandboxIntroGitBash' : this.os === 'windows' ? 'sandboxIntroWin' : 'sandboxIntro')) }),
         h('p', { class: 'p-note' }, t('simNote')),
         h('p', { class: 'p-note' }, t('browserKeys')),
         h(
@@ -438,7 +453,7 @@ export class App {
               class: 'btn ghost',
               type: 'button',
               onclick: () => {
-                dropFs(this.os, this.s.user);
+                dropFs(this.fsKey, this.s.user);
                 this.startSandbox();
               },
             },

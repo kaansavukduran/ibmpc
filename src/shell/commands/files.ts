@@ -8,7 +8,15 @@ function isExec(n: VNode) {
 }
 
 function colorFor(n: VNode, name: string): string {
-  if (n.type === 'dir') return C.dir;
+  if (n.type === 'dir') {
+    // dircolors: sticky and other-writable (tw), other-writable (ow), sticky (st)
+    const ow = n.mode & 0o002;
+    const st = n.mode & 0o1000;
+    if (ow && st) return '\x1b[30;42m';
+    if (ow) return '\x1b[34;42m';
+    if (st) return '\x1b[37;44m';
+    return C.dir;
+  }
   if (n.type === 'link') return C.link;
   if (isExec(n)) return C.exe;
   if (/\.(tar|tgz|gz|zip|bz2|xz|7z|rar|deb)$/i.test(name)) return C.arch;
@@ -72,10 +80,12 @@ def('ls', async (ctx) => {
   const render = (entries: { name: string; node: VNode }[], showTotal: boolean): string => {
     if (long) {
       const rows = entries.map(({ name, node }) => {
-        const size = sizeOf(node);
+        // Cygwin (Git Bash) shows folders with size 0 and one link
+        const cyg = sh.opt.env === 'gitbash';
+        const size = cyg && node.type === 'dir' ? 0 : sizeOf(node);
         return {
           mode: modeString(node) + (isGnu ? '' : ' '),
-          nl: String(nlink(node)),
+          nl: cyg ? '1' : String(nlink(node)),
           owner: F.has('n') ? (node.owner === 'root' ? '0' : '1000') : node.owner,
           group: F.has('n') ? (node.group === 'root' ? '0' : '1000') : isGnu ? node.group : node.group === sh.opt.user ? 'staff' : node.group === 'root' ? 'wheel' : node.group,
           size: human ? humanSize(size) : String(size),
@@ -552,7 +562,7 @@ def('stat', (ctx) => {
     if (gnu(ctx)) {
       ctx.out(
         `  File: ${f}${n.type === 'link' ? ` -> ${n.target}` : ''}\n  Size: ${size}\tBlocks: ${Math.ceil(size / 4096) * 8}\tIO Block: 4096   ${kind}\n` +
-          `Access: (0${(n.mode & 0o777).toString(8)}/${modeString(n)})  Uid: ( ${n.owner === 'root' ? 0 : 1000}/${n.owner.padStart(8)})   Gid: ( ${n.group === 'root' ? 0 : 1000}/${n.group.padStart(8)})\n` +
+          `Access: (${(n.mode & 0o7777).toString(8).padStart(4, '0')}/${modeString(n)})  Uid: ( ${n.owner === 'root' ? 0 : 1000}/${n.owner.padStart(8)})   Gid: ( ${n.group === 'root' ? 0 : 1000}/${n.group.padStart(8)})\n` +
           `Modify: ${d}\n`,
       );
     } else ctx.out(`16777220 1234567 ${modeString(n)} 1 ${n.owner} staff 0 ${size} "${new Date(n.mtime).toDateString()}" ${f}\n`);

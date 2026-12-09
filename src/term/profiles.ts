@@ -1,7 +1,7 @@
 import type { ITheme } from '@xterm/xterm';
-import type { OsId } from '../shell/setup';
+import type { OsId, Unix } from '../shell/setup';
 
-export type Chrome = 'gnome' | 'ptyxis' | 'mac' | 'iterm' | 'konsole' | 'xterm' | 'plain' | 'wezterm' | 'wt' | 'conhost';
+export type Chrome = 'gnome' | 'ptyxis' | 'mac' | 'iterm' | 'konsole' | 'xterm' | 'plain' | 'wezterm' | 'wt' | 'conhost' | 'mintty';
 
 export interface Profile {
   id: string;
@@ -10,8 +10,10 @@ export interface Profile {
   os: OsId;
   /** PowerShell flavor for Windows windows */
   ps?: '7' | '5' | 'cmd';
-  /** Linux shell other than bash */
-  unix?: 'sh' | 'fish' | 'nu';
+  /** Linux shell other than bash, or bash on Windows (WSL, Git Bash) */
+  unix?: Unix;
+  /** the computer the window shows (WSL and Git Bash run Linux-like shells on Windows) */
+  hostOs?: OsId;
   /** ready now, or planned for a later release */
   status: 'ready' | 'soon';
   release?: string;
@@ -190,6 +192,23 @@ export const PROFILES: Profile[] = [
   PROFILES.push({ ...g, id: 'gnome-nu', name: 'GNOME Terminal + Nushell', unix: 'nu', rank: 22, lineHeight: 1 });
 }
 
+// bash on Windows: Ubuntu in WSL 2 (Windows Terminal) and Git Bash (MinTTY)
+{
+  const wt = PROFILES.find((p) => p.id === 'wt')!;
+  PROFILES.push({ ...wt, id: 'wt-wsl', name: 'Windows Terminal + WSL (Ubuntu)', os: 'linux', hostOs: 'windows', ps: undefined, unix: 'wsl', rank: 17, copyKeys: 'Ctrl+C', pasteKeys: 'Ctrl+V' });
+  PROFILES.push({
+    id: 'mintty', name: 'Git Bash (MinTTY)', os: 'linux', hostOs: 'windows', unix: 'gitbash', status: 'ready', rank: 18, chrome: 'mintty', dark: true,
+    // MinTTY's default colours
+    theme: {
+      background: '#000000', foreground: '#BFBFBF', cursor: '#BFBFBF', cursorAccent: '#000000', selectionBackground: '#BFBFBF', selectionForeground: '#000000',
+      black: '#000000', red: '#BF0000', green: '#00BF00', yellow: '#BFBF00', blue: '#0000BF', magenta: '#BF00BF', cyan: '#00BFBF', white: '#BFBFBF',
+      brightBlack: '#404040', brightRed: '#FF4040', brightGreen: '#40FF40', brightYellow: '#FFFF40', brightBlue: '#6060FF', brightMagenta: '#FF40FF', brightCyan: '#40FFFF', brightWhite: '#FFFFFF',
+    },
+    fontFamily: '"Lucida Console", Consolas, ' + DEJAVU, fontSize: 14, cursorStyle: 'block', cursorBlink: true, rightClick: 'menu', middlePaste: true,
+    copyKeys: 'Ctrl+Insert', pasteKeys: 'Shift+Insert', wallpaper: 'windows',
+  });
+}
+
 export function profileById(id: string): Profile {
   return PROFILES.find((p) => p.id === id && p.status === 'ready') ?? PROFILES[0];
 }
@@ -209,6 +228,8 @@ export const SHELLS = [
   { id: 'pwsh', name: 'PowerShell 7', os: 'Windows, macOS, Linux', status: 'ready' as const },
   { id: 'winps', name: 'Windows PowerShell 5.1', os: 'Windows', status: 'ready' as const },
   { id: 'cmd', name: 'Komut İstemi / Command Prompt (cmd)', os: 'Windows', status: 'ready' as const },
+  { id: 'wsl', name: 'WSL (Ubuntu bash)', os: 'Windows', status: 'ready' as const, release: 'v1.5' },
+  { id: 'gitbash', name: 'Git Bash', os: 'Windows', status: 'ready' as const, release: 'v1.5' },
   { id: 'sh', name: 'sh (POSIX, dash)', os: 'Linux, macOS', status: 'ready' as const },
   { id: 'fish', name: 'fish', os: 'Linux, macOS', status: 'ready' as const, release: 'v1.3' },
   { id: 'nu', name: 'Nushell', os: 'Linux, macOS, Windows', status: 'ready' as const, release: 'v1.4' },
