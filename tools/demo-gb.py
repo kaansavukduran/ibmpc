@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds public/roms/muze-demo.gb: a tiny original Game Boy program (32 KB, no mapper).
-D-pad moves a ball, A cycles the palette, B restores it. Written for the museum. The header's logo
+D-pad moves a ball, A cycles the palette and plays a note, B restores it. Written for the museum. The header's logo
 area is left empty on purpose: the museum does not copy logos, and emulators that skip the boot ROM do not check it."""
 import os, sys
 sys.path.insert(0, os.path.dirname(__file__))
@@ -51,6 +51,10 @@ text(4, 5, "MUZE DEMO"); text(12, 3, "A:RENK B:ESKI")
 E(0x3E, 80 + 16); LDMEM_A(0xFE00); E(0x3E, 76 + 8); LDMEM_A(0xFE01); E(0x3E, 1); LDMEM_A(0xFE02); E(0x3E, 0); LDMEM_A(0xFE03)
 E(0x3E, 0xE4); LDMEM_A(0xFF47); LDMEM_A(0xFF48)
 E(0x3E, 0x00); LDMEM_A(0xC000)
+# sound on: master switch, full volume both sides, every channel to both speakers; pulse 1 at 50% duty,
+# volume 15 fading out
+E(0x3E, 0x80); LDMEM_A(0xFF26); E(0x3E, 0x77); LDMEM_A(0xFF24); E(0x3E, 0xFF); LDMEM_A(0xFF25)
+E(0x3E, 0x00); LDMEM_A(0xFF10); E(0x3E, 0x80); LDMEM_A(0xFF11); E(0x3E, 0xF3); LDMEM_A(0xFF12)
 E(0x3E, 0x93); LDMEM_A(0xFF40)                # LCD on, BG + sprites, tiles at $8000
 
 L("main")
@@ -64,7 +68,8 @@ for bit, addr, op, n in ((4, 0xFE01, 0x34, "r"), (5, 0xFE01, 0x35, "l"), (6, 0xF
 # new presses = b & ~prev
 LDA_MEM(0xC000); E(0x2F, 0xA0, 0x57)          # ld a,(prev); cpl; and b; ld d,a
 E(0x78); LDMEM_A(0xC000)                      # prev = b
-BIT(0, D); JR("z", "na"); LDA_MEM(0xFF47); E(0x07, 0x07); LDMEM_A(0xFF47); L("na")
+# A: next palette and a short note whose pitch follows the palette (frequency $600 + palette: 256-512 Hz)
+BIT(0, D); JR("z", "na"); LDA_MEM(0xFF47); E(0x07, 0x07); LDMEM_A(0xFF47); LDMEM_A(0xFF13); E(0x3E, 0x86); LDMEM_A(0xFF14); L("na")
 BIT(1, D); JR("z", "nb"); E(0x3E, 0xE4); LDMEM_A(0xFF47); L("nb")
 # ball shade = opposite of the background shade: OBP0 colour 3 = (BGP colour 0) xor 3
 LDA_MEM(0xFF47); E(0xE6, 0x03, 0xEE, 0x03, 0x0F, 0x0F); LDMEM_A(0xFF48)   # and 3; xor 3; rrca; rrca

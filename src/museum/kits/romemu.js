@@ -22,7 +22,8 @@ const ADAPTERS = {
     };
   },
   async gb() {
-    // Without cross-origin isolation the library's audio worklet setup fails in a promise; sound stays off anyway.
+    // Without cross-origin isolation the library's own audio worklet setup fails in a promise. The museum takes
+    // the sound chip's samples itself instead and plays them through the same stream as the NES.
     addEventListener("unhandledrejection", (e) => { if (String(e.reason).includes("SharedArrayBuffer")) e.preventDefault(); });
     const mod = await import("gameboy-emulator");
     const Gameboy = mod.Gameboy || mod.default?.Gameboy;
@@ -32,6 +33,13 @@ const ADAPTERS = {
     const inp = gb.input, name = { a: "A", b: "B", select: "Select", start: "Start", up: "Up", down: "Down", left: "Left", right: "Right" };
     const per = gb.gpu.constructor.CyclesPerFrame;
     if (Array.isArray(gb.gpu.colors)) [[155, 188, 15], [139, 172, 15], [48, 98, 48], [15, 56, 15]].forEach(([r, g, b], i) => { if (gb.gpu.colors[i]) Object.assign(gb.gpu.colors[i], { red: r, green: g, blue: b }); });
+    const snd = pcmOut(), apu = gb.apu;
+    if (snd.rate) {
+      let dc = 0;   // the library's samples are 0..1: remove the steady offset so silence is silent
+      apu.ringBufferPlayer = { writeSample: (x) => { dc += (x - dc) * 0.003; snd.push(x - dc, x - dc); } };
+      apu.cyclesPerSample = 4194304 / snd.rate;   // the Game Boy clock divided by the speakers' sample rate
+      apu._isAudioEnabled = true;
+    }
     let cycles = 0;
     const boot = () => { gb.cpu.initialize(); gb.memory.reset(); gb.memory.writeByte(0xff40, 0x83); cycles = 0; };
     return {
@@ -42,9 +50,11 @@ const ADAPTERS = {
         gb.loadGame(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)); boot();
       },
       frame() {
-        while (cycles <= per) { const c = gb.cpu.tick(); gb.gpu.tick(c); cycles += c; }
+        while (cycles <= per) { const c = gb.cpu.tick(); gb.gpu.tick(c); if (snd.rate) apu.tick(c); cycles += c; }
         cycles %= per;
+        snd.flush();
       },
+      stop() { snd.stop(); apu._isAudioEnabled = false; },
       down(b) { inp["isPressing" + name[b]] = true; },
       up(b) { inp["isPressing" + name[b]] = false; },
       reset() { boot(); },
