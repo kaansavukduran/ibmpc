@@ -46,7 +46,7 @@ export const EN = {
   win11: { story: "Windows that requires modern security hardware.", specs: ["Requires UEFI, Secure Boot and TPM 2.0", "Centered taskbar", "PowerShell 7 and Windows Terminal"] },
   ipadpro: { story: "The line between tablet and laptop got thinner.", specs: ["Apple M1", "8-16 GB RAM", "Same chip as the Mac"] },
   steamdeck: { story: "A full Linux computer in your hands.", specs: ["AMD APU (Zen 2 + RDNA 2)", "16 GB RAM", "Linux-based SteamOS, desktop mode"] },
-  copilotpc: { story: "Laptops that do AI work on the device.", specs: ["NPU: an AI processor", "Arm (Snapdragon X) and x86 options", "Windows 11"] },
+  copilotpc: { story: "Laptops that do AI work on the device.", specs: ["NPU: an AI processor (at least 40 TOPS)", "Arm (Snapdragon X) and x86 options", "Windows 11"] },
   switch2: { story: "The Switch's successor: a bigger screen, a stronger chip, and controllers that can work like a mouse.", specs: ["Released June 5, 2025, at $449.99", "7.9 inch 1080p screen (up to 120 Hz), 4K on TV", "256 GB storage, magnetic controllers"] },
   pantherlake: { story: "Intel's first laptop processor made on the 18A process: a strong NPU for AI work.", specs: ["Core Ultra Series 3, announced at CES 2026", "Intel 18A process", "Up to 16 cores (4P + 8E + 4LP-E), NPU up to 50 TOPS"] },
   iphone18: { story: "Apple's first foldable iPhone, the Duo, was announced together with the iPhone 18 Pro.", specs: ["Announced September 9, 2026", "A20 Pro chip (2 nm), variable aperture", "iPhone Duo: foldable, 7.6 inch inner screen, pen support"] },
