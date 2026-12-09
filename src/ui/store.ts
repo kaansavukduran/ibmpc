@@ -2,7 +2,7 @@ import type { Lang } from '../i18n';
 import type { OsId } from '../shell/setup';
 
 /** a lesson path: an OS, or cmd.exe on Windows */
-export type Track = OsId | 'cmd' | 'sh' | 'fish' | 'nu';
+export type Track = OsId | 'cmd' | 'sh' | 'fish' | 'nu' | 'wsl' | 'gitbash';
 
 export interface Settings {
   lang: Lang;
@@ -50,9 +50,9 @@ export function clearAll() {
   }
 }
 
-const fsKey = (os: OsId, user: string) => `terminal-kadikoy.fs.${os}.${user}`;
+const fsKey = (os: string, user: string) => `terminal-kadikoy.fs.${os}.${user}`;
 
-export function loadFs(os: OsId, user: string): unknown | null {
+export function loadFs(os: string, user: string): unknown | null {
   try {
     const raw = localStorage.getItem(fsKey(os, user));
     return raw ? JSON.parse(raw) : null;
@@ -61,7 +61,7 @@ export function loadFs(os: OsId, user: string): unknown | null {
   }
 }
 
-export function saveFs(os: OsId, user: string, data: unknown) {
+export function saveFs(os: string, user: string, data: unknown) {
   try {
     localStorage.setItem(fsKey(os, user), JSON.stringify(data));
   } catch {
@@ -69,7 +69,7 @@ export function saveFs(os: OsId, user: string, data: unknown) {
   }
 }
 
-export function dropFs(os: OsId, user: string) {
+export function dropFs(os: string, user: string) {
   try {
     localStorage.removeItem(fsKey(os, user));
   } catch {

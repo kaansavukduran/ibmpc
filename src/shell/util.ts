@@ -137,6 +137,8 @@ export function modeString(n: VNode): string {
   const bits = 'rwxrwxrwx';
   let s = '';
   for (let i = 0; i < 9; i++) s += m & (1 << (8 - i)) ? bits[i] : '-';
+  // the sticky bit (as on /tmp): t, or T without x for others
+  if (m & 0o1000) s = s.slice(0, 8) + (m & 0o001 ? 't' : 'T');
   return t + s;
 }
 

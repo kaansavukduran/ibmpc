@@ -31,6 +31,28 @@ def('hostname', (ctx) => {
 
 def('uname', (ctx) => {
   const a = ctx.args.join('');
+  const env = ctx.sh.opt.env;
+  if (env === 'gitbash') {
+    // MSYS2 runtime of Git for Windows (Cygwin 3.6.12)
+    const sys = 'MINGW64_NT-10.0-26100';
+    if (a.includes('a')) ctx.out(`${sys} ${ctx.sh.opt.host} 3.6.12-2f7a3a50.x86_64 2026-10-28 14:02 UTC x86_64 Msys\n`);
+    else if (a.includes('r')) ctx.out('3.6.12-2f7a3a50.x86_64\n');
+    else if (a.includes('o')) ctx.out('Msys\n');
+    else if (a.includes('m')) ctx.out('x86_64\n');
+    else if (a.includes('n')) ctx.out(ctx.sh.opt.host + '\n');
+    else ctx.out(sys + '\n');
+    return 0;
+  }
+  if (env === 'wsl') {
+    const k = '6.18.54.1-microsoft-standard-WSL2';
+    if (a.includes('a')) ctx.out(`Linux ${ctx.sh.opt.host} ${k} #1 SMP PREEMPT_DYNAMIC Tue Sep 30 18:04:12 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n`);
+    else if (a.includes('r')) ctx.out(k + '\n');
+    else if (a.includes('o')) ctx.out('GNU/Linux\n');
+    else if (a.includes('m')) ctx.out('x86_64\n');
+    else if (a.includes('n')) ctx.out(ctx.sh.opt.host + '\n');
+    else ctx.out('Linux\n');
+    return 0;
+  }
   if (gnu(ctx)) {
     if (a.includes('a')) ctx.out(`Linux ${ctx.sh.opt.host} 6.8.0-88-generic #89-Ubuntu SMP PREEMPT_DYNAMIC Sat Oct 11 01:02:46 UTC 2025 x86_64 x86_64 x86_64 GNU/Linux\n`);
     else if (a.includes('r')) ctx.out('6.8.0-88-generic\n');

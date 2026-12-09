@@ -41,6 +41,8 @@ export interface CommandDef {
   builtin?: boolean;
   /** the command prints its own --help text */
   ownHelp?: boolean;
+  /** a program that exists only in WSL or in Git Bash (no file for it elsewhere) */
+  env?: 'wsl' | 'gitbash';
 }
 
 export const registry = new Map<string, CommandDef>();
@@ -70,6 +72,8 @@ export interface ShellOptions {
   home: string;
   /** Ubuntu prints "x: command not found" via command-not-found handler */
   ubuntuCnf?: boolean;
+  /** bash on Windows: Ubuntu in WSL 2, or Git Bash (MSYS2) */
+  env?: 'wsl' | 'gitbash';
 }
 
 export interface ExecRecord {
@@ -139,6 +143,26 @@ export class Shell {
       TERM: opt.flavor === 'bsd' ? 'xterm-256color' : 'xterm-256color',
       HOSTNAME: opt.host,
     };
+    if (opt.env === 'wsl') {
+      // WSL adds the Windows PATH after the Linux one
+      const u = opt.user;
+      env.PATH += `:/mnt/c/Windows/System32:/mnt/c/Windows:/mnt/c/Windows/System32/Wbem:/mnt/c/Windows/System32/WindowsPowerShell/v1.0/:/mnt/c/Users/${u}/AppData/Local/Microsoft/WindowsApps`;
+      env.WSL_DISTRO_NAME = 'Ubuntu';
+      env.WSL_INTEROP = '/run/WSL/1_interop';
+      env.WSLENV = 'WT_SESSION:WT_PROFILE_ID:';
+      env.WT_SESSION = '6c4b8e2a-1f3d-4a7b-9c2e-5d8f0a1b3c4e';
+    } else if (opt.env === 'gitbash') {
+      const u = opt.user;
+      env.PATH = `/c/Users/${u}/bin:/ucrt64/bin:/usr/local/bin:/usr/bin:/bin:/c/Windows/System32:/c/Windows:/c/Windows/System32/Wbem:/c/Windows/System32/WindowsPowerShell/v1.0/:/cmd:/c/Users/${u}/AppData/Local/Microsoft/WindowsApps`;
+      env.SHELL = '/usr/bin/bash';
+      env.TERM = 'xterm';
+      env.MSYSTEM = 'UCRT64';
+      env.HOSTNAME = opt.host;
+      env.USERNAME = u;
+      env.USERPROFILE = `C:\\Users\\${u}`;
+      env.OS = 'Windows_NT';
+      env.COMPUTERNAME = opt.host;
+    }
     for (const [k, v] of Object.entries(env)) {
       this.vars.set(k, v);
       if (k !== 'HOSTNAME') this.exported.add(k);
@@ -190,6 +214,11 @@ export class Shell {
   // ---------- path helpers ----------
   abs(p: string): string {
     if (p === '~' || p.startsWith('~/')) p = this.opt.home + p.slice(1);
+    // Git Bash (Cygwin) also takes Windows paths: C:\Users or C:/Users is /c/Users
+    if (this.opt.env === 'gitbash') {
+      const m = /^([A-Za-z]):(?:[\\/](.*))?$/.exec(p);
+      if (m) p = `/${m[1].toLowerCase()}/${(m[2] ?? '').replace(/\\/g, '/')}`;
+    }
     return this.fs.resolve(this.cwd, p);
   }
 
@@ -765,6 +794,11 @@ export class Shell {
       const p = join(dir, name);
       const node = this.fs.lookup(p);
       if (node && node.type === 'file' && node.mode & 0o111) return { kind: 'script', path: p };
+      // Git Bash finds Windows programs without the .exe ending
+      if (this.opt.env === 'gitbash') {
+        const e = this.fs.lookup(p + '.exe');
+        if (e && e.type === 'file' && e.mode & 0o111) return { kind: 'script', path: p + '.exe' };
+      }
     }
     return null;
   }

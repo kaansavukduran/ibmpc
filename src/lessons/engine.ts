@@ -104,7 +104,7 @@ export class LessonRunner {
   }
 
   begin() {
-    const spec = { os: this.vars.os, user: this.vars.user, ps: this.session.spec.ps };
+    const spec = { os: this.vars.os, user: this.vars.user, ps: this.session.spec.ps, unix: this.session.spec.unix };
     const fs = createFs(spec);
     addSampleFiles(fs, spec);
     const home = homeOf(spec);
