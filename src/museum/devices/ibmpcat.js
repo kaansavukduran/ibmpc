@@ -1,0 +1,30 @@
+// 1984: IBM PC/AT. 80286, 1.2 MB floppy, a hard disk as standard and battery-backed CMOS settings: DOS 3.0 in text mode.
+import { pcDevice, dosInit } from "../kits/pcdevice.js";
+import { BOOT_OLD } from "../kits/bios.js";
+
+export default pcDevice({
+  form: "desktop",
+  pc: { era: "386", color: 0xd9d4c5, monitor: "crt", sw: 27, sh: 20, cpu: "80286", ram: "512K", gpu: "EGA", drives: ["fd525", "hdd"], label: "AT", noWin: true },
+  screen: { lw: 640, lh: 400, scale: 2, size: [27, 20], aspect: 4 / 3 },
+  os: {
+    theme: "win95", textOnly: true,
+    post: { style: "text", header: ["Müze AT BIOS (C) 1984"], cpu: "80286 işlemci, 6 MHz", memKB: 512,
+      lines: ["Sabit disk C: 20 MB", "Disket A: 1.2M 5.25 in.", "Saat (CMOS): pilli", "", "PC DOS 3.0 başlatılıyor..."], boot: BOOT_OLD },
+    text: {
+      shell: "cmd", cwd: "/", lessonTitle: "DOS 3.0 ve sabit disk",
+      intro: "AT sabit diskle gelen ilk yaygın PC'ydi. Komut satırı aynı DOS, ama artık <b>C:</b> sürücüsü var: disket takmadan açılıyor.",
+      msgs: ["", "Current date is Wed 8-15-1984", "Current time is 9:00:00.00", "", "PC DOS 3.00 (müze canlandırması)", ""],
+      msgDelay: 200,
+    },
+    fsInit: dosInit({}), host: "AT",
+  },
+  tour: {
+    cpu: { name: "İşlemci: Intel 80286, 6 MHz", t: "8088'den birkaç kat hızlı ve 16 MB belleğe kadar adresleyebilen 'korumalı kip' vardı. Ama DOS gerçek kipte çalıştığından çoğu program bu yeteneği kullanamadı.", like: "Büyük mutfakta eski tarifle çalışan aşçı." },
+    ram: { name: "Bellek: 256-512 KB", t: "Genişleme kartlarıyla daha fazlası.", like: "Masa." },
+    gpu: { name: "EGA ekran kartı (1984)", t: "AT ile birlikte duyurulan EGA, 16 renk ve 640×350 çözünürlük getirdi.", like: "16 kalemli ressam." },
+    hdd: { name: "Sabit disk: 20 MB", t: "AT modellerinin çoğu sabit diskle satıldı; DOS 3.0 bu büyüklükteki diskleri destekledi.", like: "Kitaplık.", out: "Sabit disk yok: önyükleme disketten denenir, yoksa ROM BASIC açılır." },
+    battery: { name: "CMOS pili ve saat", t: "AT ilk kez saat ve ayarları pille beslenen küçük bir bellekte (CMOS) tuttu. Ayarlar bir disketteki SETUP programıyla değiştirilirdi; bugünkü BIOS ayar ekranının atası budur.", like: "Ayarları unutmayan defter." },
+  },
+  tourOrder: ["cpu", "ram", "gpu", "hdd", "psu", "battery", "bios", "kbd"],
+  simNote: "Görsel simülasyon: AT açılışı ve DOS komut satırı. Komutlar Terminal Kadıköy'ün CMD motoruyla gerçekten çalışır (bugünkü CMD davranışıyla). IBM logosu kullanılmadı.",
+});
