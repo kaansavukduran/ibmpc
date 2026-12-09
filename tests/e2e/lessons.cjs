@@ -146,8 +146,8 @@ async function answerReads(page) {
         const nextKind = await page.evaluate(() => { const r = window.__tk.runner; return r.finished ? null : r.step.kind; });
         const mode = await page.evaluate(() => window.__tk.session.mode);
         if (nextKind !== 'key' && mode === 'pager') await page.keyboard.press('q');
-        if (nextKind !== 'key' && mode === 'editor' && (await page.evaluate(() => window.__tk.session.editorKind)) === 'vim') { await page.keyboard.press('Escape'); await page.keyboard.type(':q!'); await page.keyboard.press('Enter'); await sleep(50); }
-        else if (nextKind !== 'key' && mode === 'editor') { await page.keyboard.press('Control+x'); await sleep(50); if ((await page.evaluate(() => window.__tk.session.mode)) === 'editor') await page.keyboard.press('n'); }
+        if (nextKind !== 'key' && nextKind !== 'explain' && mode === 'editor' && (await page.evaluate(() => window.__tk.session.editorKind)) === 'vim') { await page.keyboard.press('Escape'); await page.keyboard.type(':q!'); await page.keyboard.press('Enter'); await sleep(50); }
+        else if (nextKind !== 'key' && nextKind !== 'explain' && mode === 'editor') { await page.keyboard.press('Control+x'); await sleep(50); if ((await page.evaluate(() => window.__tk.session.mode)) === 'editor') await page.keyboard.press('n'); }
         if (mode === 'exited') await page.keyboard.press('Enter');
         if (mode === 'running') { await page.keyboard.press('Control+c'); }
         if (mode === 'search') { await page.keyboard.press('Escape'); }
