@@ -1736,6 +1736,8 @@ export class TermSession implements Host {
     const sh = createShell(this.spec, this, outer.fs);
     sh.cwd = this.sh.cwd;
     sh.write = (s) => this.out(s);
+    // lesson and sandbox observers watch the shell outside tmux
+    sh.onExec = [(r) => outer.onExec.forEach((f) => f(r))];
     if (sh instanceof Shell) {
       sh.vars.set('TMUX', `/tmp/tmux-${this.uid()}/default,4242,${sess.id}`);
       sh.vars.set('TERM', 'tmux-256color');
