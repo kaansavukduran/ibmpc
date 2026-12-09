@@ -316,3 +316,17 @@ def('zellij', { only: 'gnu', dir: '/usr/local/bin', fn: (ctx) => {
   }
   return ctx.sh.host.zellij(ctx.args, ctx.out, ctx.err);
 } });
+
+// chvt (kbd): switch to another virtual console; it needs root to open /dev/console
+def('chvt', { only: 'gnu', dir: '/usr/bin', fn: (ctx) => {
+  const a = ctx.args.filter((x) => !x.startsWith('-'));
+  if (a.length !== 1 || !/^\d+$/.test(a[0]) || +a[0] < 1 || +a[0] > 63) {
+    ctx.err('Usage: chvt [option...] N\n');
+    return 1;
+  }
+  if (!ctx.sh.root || !ctx.sh.host.chvt) {
+    ctx.err("Couldn't get a file descriptor referring to the console.\n");
+    return 1;
+  }
+  return ctx.sh.host.chvt(+a[0], ctx.out, ctx.err);
+} });

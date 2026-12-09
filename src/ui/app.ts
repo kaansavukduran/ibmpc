@@ -74,6 +74,9 @@ export class App {
   get os(): OsId {
     return this.s.os;
   }
+  /** the look of a text console while one is on the screen */
+  private look: Profile | null = null;
+
   get profile(): Profile {
     const p = profileById(this.s.profile);
     return p.os === this.os ? p : profileById(defaultProfile(this.os));
@@ -118,6 +121,12 @@ export class App {
       onBell: () => this.bell(),
       onHint: (id) => HINTS[id] && this.toast(t(HINTS[id])),
       onMenu: (x, y, sel) => this.menu(x, y, sel),
+      onConsole: (look) => {
+        this.look = look;
+        this.renderChrome();
+        // the window is built again: the keyboard stays in the terminal
+        this.session.focus();
+      },
     });
     new ResizeObserver(() => this.session.fitNow()).observe(termHost);
     window.addEventListener('keydown', (e) => {
@@ -207,7 +216,8 @@ export class App {
   }
 
   private renderChrome() {
-    const p = this.profile;
+    // a Linux text console fills the screen: its look replaces the window's
+    const p = this.look ?? this.profile;
     const { win, title, termHost, desk } = this.els;
     desk.className = `desk wp-${p.wallpaper}`;
     win.className = `win chrome-${p.chrome}${p.dark ? ' dark' : ' light'}`;
@@ -316,6 +326,16 @@ export class App {
       k('↑', '\x1b[A'),
       k('↓', '\x1b[B'),
     );
+    // on a Linux computer, Ctrl+Alt+F3 does not reach the browser: these buttons send it
+    if (this.session.hasConsoles)
+      for (const n of [3, 2]) {
+        const b = k(`Ctrl+Alt+F${n}`, '');
+        b.onclick = () => {
+          this.session.consoleKey(n);
+          this.session.focus();
+        };
+        this.els.keys.append(b);
+      }
   }
 
   // ---------------------------------------------------------------- modes

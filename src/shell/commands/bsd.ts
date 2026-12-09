@@ -171,6 +171,8 @@ def('tty', (ctx) => {
     ctx.out('not a tty\n');
     return 1;
   }
+  const vt = ctx.sh.host.ttyName?.();
+  if (vt) return ctx.out(vt + '\n'), 0;
   const env = ctx.sh.opt.env;
   ctx.out(env === 'freebsd' ? '/dev/ttyv0\n' : ctx.sh.opt.flavor === 'bsd' ? '/dev/ttys000\n' : '/dev/pts/0\n');
   return 0;
