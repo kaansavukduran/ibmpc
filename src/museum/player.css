@@ -12,6 +12,6 @@ a.m-btn { color: var(--text); text-decoration: none; border: 1px solid #3f9a5c; 
 body:not(.on) .typebar { display: none; }
 .typebar input { text-transform: none; }
 @media (max-width: 620px) {
-  #screen2d { top: 38%; padding: 6px; border-width: 5px; }
-  #screen2d canvas { width: calc(100vw - 34px); }
+  #screen2d { top: 84px; transform: translateX(-50%); padding: 6px; border-width: 5px; }
+  #screen2d canvas { width: min(calc(100vw - 34px), calc((100dvh - 350px) * var(--ar, 1.33))); }
 }
