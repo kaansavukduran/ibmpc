@@ -223,6 +223,9 @@ export const PROFILES: Profile[] = [
   PROFILES.push({ ...px, id: 'ptyxis-fedora', name: 'Ptyxis + Fedora 45', unix: 'fedora', rank: 24, fontFamily: ADWAITA, wallpaper: 'fedora' });
 }
 
+/** the look of an Ubuntu text console (set below) */
+export let UBUNTU_VT: Profile;
+
 // FreeBSD's text console vt(4): the whole screen, VGA colours, no mouse selection by default
 {
   const VGA = {
@@ -235,6 +238,8 @@ export const PROFILES: Profile[] = [
     fontFamily: '"Terminus", "DejaVu Sans Mono", "DejaVu Mono", monospace', fontSize: 16, lineHeight: 1, cursorStyle: 'block', cursorBlink: true, rightClick: 'menu', middlePaste: false,
     copyKeys: '—', pasteKeys: '—', wallpaper: 'vt',
   };
+  // Ubuntu's text consoles (tty3 to tty6): not in the picker, the session switches to it (Ctrl+Alt+F3, chvt)
+  UBUNTU_VT = { ...vt, id: 'vt-ubuntu', name: 'Ubuntu text console', unix: undefined, rank: 99 };
   PROFILES.push(vt, { ...vt, id: 'vt-tcsh', name: 'FreeBSD vt console (tcsh)', unix: 'tcsh', rank: 26 });
   // OpenBSD's wscons console: the same VGA colours, the Spleen font since 6.6
   PROFILES.push({ ...vt, id: 'wscons-openbsd', name: 'OpenBSD wscons console (ksh)', unix: 'openbsd', rank: 27, fontFamily: '"Spleen", "Terminus", "DejaVu Sans Mono", monospace' });

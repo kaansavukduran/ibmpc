@@ -6,6 +6,7 @@ An interactive web app that teaches the terminal step by step, in a real-looking
 - **Sürüm 1 / Release 1:** Linux (bash, Ubuntu 24.04) ve macOS (zsh).
 - **Sürüm 1.1 / Release 1.1:** Windows: PowerShell 7.6 (Windows Terminal) ve Windows PowerShell 5.1 (Windows Terminal veya mavi konsol).
 - **Sürüm 1.2 / Release 1.2:** Windows Komut İstemi / Command Prompt (cmd), Windows Terminal veya klasik siyah konsol (conhost) içinde: 9 modül, 20 ders.
+- **Sürüm 1.13 / Release 1.13:** Ubuntu metin konsolu (Ctrl+Alt+F3 veya `sudo chvt 3`, `login:`, `/dev/tty3`) ve paket yöneticisi karşılaştırması (apt, dnf, pacman, apk, pkg, brew, winget); Linux yoluna 1 yeni modül (2 ders).
 - **Sürüm 1.12 / Release 1.12:** tmux bölmeleri (Ctrl+b `%`, `"`, `o`, `z`, `x`), GNU screen ve Zellij; Linux yoluna 1 yeni modül (3 ders).
 - **Sürüm 1.11 / Release 1.11:** `curl`, `wget` ve `ping` ile örnek web sunucusu (`site.example`); kabukları karşılaştırma modülü (bash, zsh, fish, PowerShell, cmd).
 - **Sürüm 1.10 / Release 1.10:** süreçler ve iş denetimi (`jobs`, `fg`, `bg`, Ctrl+Z, `top`), `sed`/`awk`, `tar`/`gzip`/`zip`, vi/vim düzenleyicisi, git; Linux ve macOS yollarına 5 yeni modül.
@@ -62,7 +63,7 @@ npm run build      # dist/
 
 ## Yol haritası / Roadmap
 
-Yaygınlık sırası / in order of popularity: ~~v1.1 PowerShell + Windows Terminal~~ · ~~v1.2 cmd + Windows Console~~ · ~~v1.3 sh (dash), fish~~ · ~~v1.4 Nushell~~ · ~~v1.5 WSL, Git Bash~~ · ~~v1.6 Arch, Fedora~~ · ~~v1.7 FreeBSD, tcsh~~ · ~~v1.8 OpenBSD ksh, Alpine~~ · ~~v1.9 SSH, tmux, VS Code~~ · ~~v1.10 süreçler, sed/awk, arşivler, vim, git~~ · ~~v1.11 ağ (curl, wget, ping), kabuk karşılaştırma~~ · ~~v1.12 tmux bölmeleri, screen, Zellij~~ (yapıldı / done).
+Yaygınlık sırası / in order of popularity: ~~v1.1 PowerShell + Windows Terminal~~ · ~~v1.2 cmd + Windows Console~~ · ~~v1.3 sh (dash), fish~~ · ~~v1.4 Nushell~~ · ~~v1.5 WSL, Git Bash~~ · ~~v1.6 Arch, Fedora~~ · ~~v1.7 FreeBSD, tcsh~~ · ~~v1.8 OpenBSD ksh, Alpine~~ · ~~v1.9 SSH, tmux, VS Code~~ · ~~v1.10 süreçler, sed/awk, arşivler, vim, git~~ · ~~v1.11 ağ (curl, wget, ping), kabuk karşılaştırma~~ · ~~v1.12 tmux bölmeleri, screen, Zellij~~ · ~~v1.13 metin konsolu, paket yöneticileri~~ (yapıldı / done).
 Ayrıntı / details: [PLAN.md](PLAN.md).
 
 ## Lisanslar / Licenses

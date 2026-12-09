@@ -16,6 +16,7 @@ import { TOOLS } from './tools';
 import { VIMGIT } from './vimgit';
 import { COMPARE } from './compare';
 import { MUX } from './mux';
+import { CONSOLE } from './console';
 import type { Track } from '../ui/store';
 
 // ---------------------------------------------------------------- helpers
@@ -723,6 +724,7 @@ export const CURRICULUM: Module[] = [
   ...VIMGIT,
   ...COMPARE,
   ...MUX,
+  ...CONSOLE,
   // ------------------------------------------------------------ 13 (macOS only)
   {
     id: 'm13',

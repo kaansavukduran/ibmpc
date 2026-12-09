@@ -5,6 +5,7 @@ import { TOOLS } from '../src/lessons/tools';
 import { VIMGIT } from '../src/lessons/vimgit';
 import { COMPARE } from '../src/lessons/compare';
 import { MUX } from '../src/lessons/mux';
+import { CONSOLE } from '../src/lessons/console';
 import { IncompleteInput } from '../src/shell/parser';
 import { fill } from '../src/lessons/engine';
 import { createFs, addSampleFiles, homeOf, createShell, hostName } from '../src/shell/setup';
@@ -18,7 +19,7 @@ const EXPECTED_ERR = /^(kill %1)$/;
 
 for (const os of ['linux', 'macos'] as const)
   describe(`${os} remote lessons`, () => {
-    for (const m of [...REMOTE, ...TOOLS, ...VIMGIT, ...COMPARE, ...MUX].filter((x) => !x.only || x.only === os))
+    for (const m of [...REMOTE, ...TOOLS, ...VIMGIT, ...COMPARE, ...MUX, ...CONSOLE].filter((x) => !x.only || x.only === os))
       for (const l of m.lessons.filter((x) => !x.only || x.only === os))
         it(`${l.id} ${tx(l.title)}`, async () => {
           setLang('en');

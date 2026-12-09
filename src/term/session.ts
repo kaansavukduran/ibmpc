@@ -7,7 +7,7 @@ import { PwshShell, PsExit } from '../pwsh/shell';
 import { CmdShell, WIN_VERSION } from '../cmd/shell';
 import { VFS, join } from '../shell/vfs';
 import { stripAnsi, columns, strftime } from '../shell/util';
-import { Profile } from './profiles';
+import { Profile, UBUNTU_VT } from './profiles';
 import { Pager } from './pager';
 import { Editor } from './editor';
 import { Vim } from './vim';
@@ -27,6 +27,8 @@ export interface SessionEvents {
   onBell?(): void;
   onHint?(id: string): void;
   onMenu?(x: number, y: number, hasSelection: boolean): void;
+  /** a Linux text console is on the screen (its look), or the desktop again (null) */
+  onConsole?(p: Profile | null): void;
 }
 
 const KEY_RE = /^(\x1b\[[0-9;]*[A-Za-z~]|\x1bO[A-Za-z]|\x1b[\x20-\x7f]|[\s\S])/;
@@ -44,7 +46,7 @@ export class TermSession implements Host {
   private tmuxAll: TmuxSession[] = [];
   private tmuxOuter: AnyShell | null = null;
   private tmuxPrefix = false;
-  private tmuxAfter: (() => void) | null = null;
+  private tmuxAfter: (() => void | boolean) | null = null;
   private tmuxIds = 0;
   private tmuxConfirm: (() => void) | null = null;
   /** Zellij: the input mode (Ctrl+p pane, Ctrl+t tab, Ctrl+o session) */
@@ -161,6 +163,13 @@ export class TermSession implements Host {
     this.tmuxOuter = null;
     this.tmuxPrefix = false;
     this.tmuxAfter = null;
+    if (this.vcCur !== 2) {
+      this.vcCur = 2;
+      this.applyLook(this.profile);
+      this.ev.onConsole?.(null);
+    }
+    this.vcs.clear();
+    this.vcDesk = null;
     this.sh = createShell(this.spec, this, fs);
     this.profileEnv();
     if (cwd) this.sh.cwd = cwd;
@@ -272,14 +281,20 @@ export class TermSession implements Host {
   setProfile(p: Profile) {
     this.profile = p;
     this.profileEnv();
-    this.term.options.theme = p.theme;
-    this.term.options.fontFamily = p.fontFamily;
-    this.term.options.fontSize = p.fontSize;
-    this.term.options.lineHeight = p.lineHeight ?? 1.15;
-    this.term.options.cursorStyle = p.cursorStyle;
-    this.term.options.cursorBlink = p.cursorBlink;
-    this.fitNow();
+    // a text console keeps its own look until the desktop comes back
+    this.applyLook(this.vcCur !== 2 ? UBUNTU_VT : p);
     this.updateTitle();
+  }
+
+  private applyLook(p: Profile) {
+    const o = this.view.options;
+    o.theme = p.theme;
+    o.fontFamily = p.fontFamily;
+    o.fontSize = p.fontSize;
+    o.lineHeight = p.lineHeight ?? 1.15;
+    o.cursorStyle = p.cursorStyle;
+    o.cursorBlink = p.cursorBlink;
+    this.fitNow();
   }
 
   fitNow() {
@@ -356,6 +371,8 @@ export class TermSession implements Host {
       const short = cwd === '~' || cwd === '/' ? cwd : cwd.split('/').pop()!;
       return `${sh.opt.user}@${sh.opt.host} ${short} %${' '}`;
     }
+    // TERM=linux: Ubuntu's ~/.bashrc turns the colour prompt off
+    if (this.vcCur !== 2) return `${sh.root ? 'root' : sh.opt.user}@${sh.opt.host}:${sh.tildify(sh.cwd)}${sh.root ? '#' : '$'} `;
     return `\x1b[01;32m${sh.opt.user}@${sh.opt.host}\x1b[00m:\x1b[01;34m${sh.tildify(sh.cwd)}\x1b[00m$ `;
   }
 
@@ -490,6 +507,11 @@ export class TermSession implements Host {
     if (e.type !== 'keydown') return true;
     const mac = this.profile.os === 'macos';
     const k = e.key.toLowerCase();
+    // Ctrl+Alt+F1..F6 switch the virtual console (Alt+Fn is enough on a text console)
+    if (/^f[1-6]$/.test(k) && e.altKey && (e.ctrlKey || this.vcCur !== 2) && this.consoleKey(+k.slice(1))) {
+      e.preventDefault();
+      return false;
+    }
     if (this.profile.chrome === 'mintty') {
       // MinTTY: Ctrl+Insert copies, Shift+Insert pastes; a selection is copied at once
       if (e.ctrlKey && k === 'insert') {
@@ -1012,6 +1034,8 @@ export class TermSession implements Host {
       return;
     }
     if (this.tmuxCur) return this.tmuxCloseWindow();
+    // logout on a text console: getty clears the screen and asks for a login again
+    if (this.vcCur !== 2) return this.vcGetty(this.vcCur);
     return this.exited(code);
   }
 
@@ -1673,13 +1697,143 @@ export class TermSession implements Host {
     if (this.tmuxAfter) {
       const f = this.tmuxAfter;
       this.tmuxAfter = null;
-      f();
+      if (f() === true) return;
     }
     if (this.sh.name === 'zsh' && this.lastChar !== '\n') {
       // zsh marks output without a final newline with an inverse %
       this.term.write('\x1b[7m%\x1b[27m' + ' '.repeat(Math.max(0, this.term.cols - 1)) + '\r\x1b[K');
       this.term.write('\r\n');
     }
+    this.prompt();
+  }
+
+  // ------------------------------------------------------------------ virtual consoles
+  // Ubuntu: GDM is on tty1, the desktop (this terminal window) on tty2, getty waits on tty3 to tty6.
+  private vcCur = 2;
+  private vcs = new Map<number, VcState>();
+  /** the shell of the desktop terminal: lessons watch it, the consoles share its files */
+  private vcDesk: AnyShell | null = null;
+
+  /** a real Ubuntu computer with a screen: not WSL, Git Bash, another distribution, ssh, tmux or VS Code */
+  private vcOk(): boolean {
+    const p = this.profile;
+    if (p.os !== 'linux' || p.hostOs || this.spec.unix || p.chrome === 'vscode' || this.tmuxCur) return false;
+    return !(this.sh instanceof Shell && this.sh.nest.some((n) => n.remote));
+  }
+
+  /** Ctrl+Alt+Fn (a key or a button of the key bar): false when this terminal has no consoles */
+  consoleKey(n: number): boolean {
+    if (!this.vcOk() || (this.mode !== 'prompt' && this.mode !== 'read')) return false;
+    this.vcGo(n <= 2 ? 2 : n);
+    return true;
+  }
+
+  /** the key bar shows the console keys only where they work */
+  get hasConsoles(): boolean {
+    const p = this.profile;
+    return p.os === 'linux' && !p.hostOs && !this.spec.unix && p.chrome !== 'vscode';
+  }
+
+  /** Host: the device of a text console */
+  ttyName(): string | null {
+    return this.vcCur !== 2 ? `/dev/tty${this.vcCur}` : null;
+  }
+
+  /** Host: chvt N (as root). The switch happens when the command has finished. */
+  chvt(n: number, _out: (s: string) => void, err: (s: string) => void): number {
+    if (!this.vcOk()) {
+      err("Couldn't get a file descriptor referring to the console.\n");
+      return 1;
+    }
+    if (n > 6) return 0; // no getty there: this simulator keeps the screen
+    this.tmuxAfter = () => {
+      this.prompt();
+      this.vcGo(n <= 2 ? 2 : n);
+      return true;
+    };
+    return 0;
+  }
+
+  /** switch to console n when the output written so far is on the screen */
+  private vcGo(n: number) {
+    if (n === this.vcCur) return;
+    this.view.write('', () => this.vcSwitch(n));
+  }
+
+  private vcSwitch(n: number) {
+    if (n === this.vcCur) return;
+    const b = this.view.buffer.active;
+    if (!this.vcDesk) this.vcDesk = this.vcCur === 2 ? this.sh : null;
+    this.vcs.set(this.vcCur, {
+      snap: paintPane(this.view as unknown as Parameters<typeof paintPane>[0], { x: 0, y: 0, w: this.view.cols, h: this.view.rows }),
+      cx: b.cursorX,
+      cy: b.cursorY,
+      mode: this.mode,
+      read: this.readState,
+      line: this.line,
+      cur: this.cur,
+      pending: this.pending,
+      sh: this.sh,
+    });
+    this.vcCur = n;
+    const look = n === 2 ? this.profile : UBUNTU_VT;
+    this.ev.onConsole?.(n === 2 ? null : look);
+    this.applyLook(look);
+    this.view.write('\x1bc');
+    this.emit(`vt ${n}`);
+    const st = this.vcs.get(n);
+    if (!st) return this.vcGetty(n);
+    this.view.write(st.snap + `\x1b[0m\x1b[${st.cy + 1};${st.cx + 1}H`);
+    this.sh = st.sh;
+    this.mode = st.mode;
+    this.readState = st.read;
+    this.line = st.line;
+    this.cur = st.cur;
+    this.pending = st.pending;
+    this.updateTitle();
+  }
+
+  /** getty on console n: /etc/issue, then login(1) asks for the user name and the password */
+  private vcGetty(n: number) {
+    const desk = this.vcDesk!;
+    const spec = { ...this.spec };
+    const sh = createShell(spec, this, desk.fs);
+    sh.write = (s) => this.out(s);
+    sh.onExec = [(r) => desk.onExec.forEach((f) => f(r))];
+    if (sh instanceof Shell) {
+      sh.vars.set('TERM', 'linux');
+      sh.exported.add('TERM');
+    }
+    this.sh = sh;
+    this.line = [];
+    this.cur = 0;
+    this.pending = '';
+    this.mode = 'prompt';
+    this.view.write('\x1bc');
+    this.vcs.delete(n);
+    const host = sh instanceof Shell ? sh.opt.host : 'kadikoy';
+    this.out(`\nUbuntu 24.04.3 LTS ${host} tty${n}\n\n`);
+    void this.vcLogin(n, sh, host);
+  }
+
+  private async vcLogin(n: number, sh: AnyShell, host: string) {
+    for (;;) {
+      const user = await this.readLine(`${host} login: `);
+      if (this.sh !== sh) return; // the console was reset
+      if (!user) {
+        if (user === null) this.out('\n');
+        continue;
+      }
+      const pw = await this.readLine('Password: ', true);
+      if (this.sh !== sh) return;
+      this.out('\n');
+      // root has no password on Ubuntu: only the first user can log in here
+      if (pw && user.trim() === this.spec.user) break;
+      await new Promise((r) => setTimeout(r, 600));
+      this.out('Login incorrect\n');
+    }
+    this.out(`Welcome to Ubuntu 24.04.3 LTS (GNU/Linux 6.8.0-88-generic x86_64)\n\n * Documentation:  https://help.ubuntu.com\n * Management:     https://landscape.canonical.com\n * Support:        https://ubuntu.com/pro\n\n`);
+    this.emit(`login tty${n}`);
     this.prompt();
   }
 
@@ -2456,3 +2610,15 @@ function splitKeys(data: string): string[] {
 }
 
 export type { OsId };
+
+interface VcState {
+  snap: string;
+  cx: number;
+  cy: number;
+  mode: Mode;
+  read: TermSession['readState'];
+  line: string[];
+  cur: number;
+  pending: string;
+  sh: AnyShell;
+}

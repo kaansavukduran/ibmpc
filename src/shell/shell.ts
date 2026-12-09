@@ -13,6 +13,10 @@ export interface Host {
   /** tmux: the terminal keeps the sessions and draws the status bar */
   tmux?(args: string[], out: (s: string) => void, err: (s: string) => void): number;
   /** GNU screen: sessions and windows, kept by the terminal like tmux */
+  /** chvt: switch the virtual console (Linux) */
+  chvt?(n: number, out: (s: string) => void, err: (s: string) => void): number;
+  /** the terminal device of the shell when it is not a pseudo-terminal (/dev/tty3) */
+  ttyName?(): string | null;
   screen?(args: string[], out: (s: string) => void, err: (s: string) => void): number;
   /** Zellij: sessions, tabs and framed panes */
   zellij?(args: string[], out: (s: string) => void, err: (s: string) => void): number;
