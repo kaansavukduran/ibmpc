@@ -1,0 +1,1571 @@
+{
+  "info": {
+    "pwsh": "7.6.10",
+    "winps": "5.1.26100.33822",
+    "os": "Microsoft Windows NT 10.0.26100.0",
+    "user": "runneradmin",
+    "computer": "runnervmadfh8"
+  },
+  "results": [
+    {
+      "shell": "7",
+      "cmd": "Get-Location",
+      "dir": "C:\\tk\\1",
+      "out": "\r\nPath\r\n----\r\nC:\\tk\\1\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Location",
+      "dir": "C:\\tk\\2",
+      "out": "\r\nPath   \r\n----   \r\nC:\\tk\\2\r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Location\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ChildItem Documents",
+      "dir": "C:\\tk\\3",
+      "out": "\r\n    Directory: C:\\tk\\3\\Documents\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\nd----           12/9/2026  7:33 AM                projects\r\n-a---           12/9/2026  7:33 AM             63 notes.txt\r\n-a---           12/9/2026  7:33 AM             74 todo.txt\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ChildItem Documents",
+      "dir": "C:\\tk\\4",
+      "out": "\r\n\r\n    Directory: C:\\tk\\4\\Documents\r\n\r\n\r\nMode                 LastWriteTime         Length Name                                                                 \r\n----                 -------------         ------ ----                                                                 \r\nd-----         12/9/2026   7:33 AM                projects                                                             \r\n-a----         12/9/2026   7:33 AM             63 notes.txt                                                            \r\n-a----         12/9/2026   7:33 AM             74 todo.txt                                                             \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem Documents\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ChildItem",
+      "dir": "C:\\tk\\5",
+      "out": "\r\n    Directory: C:\\tk\\5\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\nd----           12/9/2026  7:33 AM                Desktop\r\nd----           12/9/2026  7:33 AM                Documents\r\nd----           12/9/2026  7:33 AM                Downloads\r\nd----           12/9/2026  7:33 AM                Music\r\nd----           12/9/2026  7:33 AM                Pictures\r\nd----           12/9/2026  7:33 AM                Videos\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ChildItem",
+      "dir": "C:\\tk\\6",
+      "out": "\r\n\r\n    Directory: C:\\tk\\6\r\n\r\n\r\nMode                 LastWriteTime         Length Name                                                                 \r\n----                 -------------         ------ ----                                                                 \r\nd-----         12/9/2026   7:33 AM                Desktop                                                              \r\nd-----         12/9/2026   7:33 AM                Documents                                                            \r\nd-----         12/9/2026   7:33 AM                Downloads                                                            \r\nd-----         12/9/2026   7:33 AM                Music                                                                \r\nd-----         12/9/2026   7:33 AM                Pictures                                                             \r\nd-----         12/9/2026   7:33 AM                Videos                                                               \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ChildItem -Force",
+      "dir": "C:\\tk\\7",
+      "out": "\r\n    Directory: C:\\tk\\7\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\nd----           12/9/2026  7:33 AM                Desktop\r\nd----           12/9/2026  7:33 AM                Documents\r\nd----           12/9/2026  7:33 AM                Downloads\r\nd----           12/9/2026  7:33 AM                Music\r\nd----           12/9/2026  7:33 AM                Pictures\r\nd----           12/9/2026  7:33 AM                Videos\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ChildItem -Force",
+      "dir": "C:\\tk\\8",
+      "out": "\r\n\r\n    Directory: C:\\tk\\8\r\n\r\n\r\nMode                 LastWriteTime         Length Name                                                                 \r\n----                 -------------         ------ ----                                                                 \r\nd-----         12/9/2026   7:33 AM                Desktop                                                              \r\nd-----         12/9/2026   7:33 AM                Documents                                                            \r\nd-----         12/9/2026   7:33 AM                Downloads                                                            \r\nd-----         12/9/2026   7:33 AM                Music                                                                \r\nd-----         12/9/2026   7:33 AM                Pictures                                                             \r\nd-----         12/9/2026   7:33 AM                Videos                                                               \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem -Force\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ChildItem Documents -Name",
+      "dir": "C:\\tk\\9",
+      "out": "projects\r\nnotes.txt\r\ntodo.txt\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ChildItem Documents -Name",
+      "dir": "C:\\tk\\10",
+      "out": "projects\r\nnotes.txt\r\ntodo.txt\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem Documents ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ChildItem -Recurse -Filter *.md",
+      "dir": "C:\\tk\\11",
+      "out": "\r\n    Directory: C:\\tk\\11\\Documents\\projects\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\n-a---           12/9/2026  7:33 AM             43 README.md\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ChildItem -Recurse -Filter *.md",
+      "dir": "C:\\tk\\12",
+      "out": "\r\n\r\n    Directory: C:\\tk\\12\\Documents\\projects\r\n\r\n\r\nMode                 LastWriteTime         Length Name                                                                 \r\n----                 -------------         ------ ----                                                                 \r\n-a----         12/9/2026   7:33 AM             43 README.md                                                            \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem -Recurse  ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "cd nope",
+      "dir": "C:\\tk\\13",
+      "out": "",
+      "err": "Set-Location: Cannot find path 'C:\\tk\\13\\nope' because it does not exist.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "cd nope",
+      "dir": "C:\\tk\\14",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; cd nope\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\ncd : Cannot find path 'C:\\tk\\14\\nope' because it does not exist.\r\nAt line:1 char:47\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; cd nope\r\n+                                               ~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (C:\\tk\\14\\nope:String) [Set-Location], ItemNotFoundException\r\n    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.SetLocationCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Content nope.txt",
+      "dir": "C:\\tk\\15",
+      "out": "",
+      "err": "Get-Content: Cannot find path 'C:\\tk\\15\\nope.txt' because it does not exist.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Content nope.txt",
+      "dir": "C:\\tk\\16",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Content nope.txt\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nGet-Content : Cannot find path 'C:\\tk\\16\\nope.txt' because it does not exist.\r\nAt line:1 char:47\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Content nope.txt\r\n+                                               ~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (C:\\tk\\16\\nope.txt:String) [Get-Content], ItemNotFoundException\r\n    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Content Documents",
+      "dir": "C:\\tk\\17",
+      "out": "",
+      "err": "Get-Content: Unable to get content because it is a directory: 'C:\\tk\\17\\Documents'. Please use 'Get-ChildItem' instead.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Content Documents",
+      "dir": "C:\\tk\\18",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Content Documents\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nGet-Content : Access to the path 'C:\\tk\\18\\Documents' is denied.\r\nAt line:1 char:47\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Content Documents\r\n+                                               ~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : PermissionDenied: (C:\\tk\\18\\Documents:String) [Get-Content], UnauthorizedAccessException\r\n    + FullyQualifiedErrorId : GetContentReaderUnauthorizedAccessError,Microsoft.PowerShell.Commands.GetContentCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Content Documents\\notes.txt",
+      "dir": "C:\\tk\\19",
+      "out": "Terminal Kadıköy\r\nBuy bread\r\nCall Ayşe\r\nLearn the terminal\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Content Documents\\notes.txt",
+      "dir": "C:\\tk\\20",
+      "out": "Terminal KadÄ±kÃ¶y\r\nBuy bread\r\nCall AyÅŸe\r\nLearn the terminal\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Content Documents\\n ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Content Documents\\notes.txt -Tail 2",
+      "dir": "C:\\tk\\21",
+      "out": "Call Ayşe\r\nLearn the terminal\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Content Documents\\notes.txt -Tail 2",
+      "dir": "C:\\tk\\22",
+      "out": "Call AyÅŸe\r\nLearn the terminal\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Content Documents\\n ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "(Get-Content Documents\\notes.txt).Count",
+      "dir": "C:\\tk\\23",
+      "out": "4\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "(Get-Content Documents\\notes.txt).Count",
+      "dir": "C:\\tk\\24",
+      "out": "4\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; (Get-Content Documents\\ ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "foo",
+      "dir": "C:\\tk\\25",
+      "out": "",
+      "err": "foo: The term 'foo' is not recognized as a name of a cmdlet, function, script file, or executable program.\r\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "foo",
+      "dir": "C:\\tk\\26",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; foo\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nfoo : The term 'foo' is not recognized as the name of a cmdlet, function, script file, or operable program. Check the \r\nspelling of the name, or if a path was included, verify that the path is correct and try again.\r\nAt line:1 char:47\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; foo\r\n+                                               ~~~\r\n    + CategoryInfo          : ObjectNotFound: (foo:String) [], CommandNotFoundException\r\n    + FullyQualifiedErrorId : CommandNotFoundException\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Dat",
+      "dir": "C:\\tk\\27",
+      "out": "",
+      "err": "Get-Dat: The term 'Get-Dat' is not recognized as a name of a cmdlet, function, script file, or executable program.\r\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Dat",
+      "dir": "C:\\tk\\28",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Dat\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nGet-Dat : The term 'Get-Dat' is not recognized as the name of a cmdlet, function, script file, or operable program. \r\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.\r\nAt line:1 char:47\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Dat\r\n+                                               ~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (Get-Dat:String) [], CommandNotFoundException\r\n    + FullyQualifiedErrorId : CommandNotFoundException\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "ls -l",
+      "dir": "C:\\tk\\29",
+      "out": "",
+      "err": "Get-ChildItem: Missing an argument for parameter 'LiteralPath'. Specify a parameter of type 'System.String[]' and try again.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "ls -l",
+      "dir": "C:\\tk\\30",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; ls -l\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nGet-ChildItem : Missing an argument for parameter 'LiteralPath'. Specify a parameter of type 'System.String[]' and try \r\nagain.\r\nAt line:1 char:50\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; ls -l\r\n+                                                  ~~\r\n    + CategoryInfo          : InvalidArgument: (:) [Get-ChildItem], ParameterBindingException\r\n    + FullyQualifiedErrorId : MissingArgument,Microsoft.PowerShell.Commands.GetChildItemCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ChildItem -Foo",
+      "dir": "C:\\tk\\31",
+      "out": "",
+      "err": "Get-ChildItem: A parameter cannot be found that matches parameter name 'Foo'.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ChildItem -Foo",
+      "dir": "C:\\tk\\32",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem -Foo\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nGet-ChildItem : A parameter cannot be found that matches parameter name 'Foo'.\r\nAt line:1 char:61\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem -Foo\r\n+                                                             ~~~~\r\n    + CategoryInfo          : InvalidArgument: (:) [Get-ChildItem], ParameterBindingException\r\n    + FullyQualifiedErrorId : NamedParameterNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "New-Item -Name a.txt -ItemType File",
+      "dir": "C:\\tk\\33",
+      "out": "\r\n    Directory: C:\\tk\\33\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\n-a---           12/9/2026  8:49 AM              0 a.txt\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "New-Item -Name a.txt -ItemType File",
+      "dir": "C:\\tk\\34",
+      "out": "\r\n\r\n    Directory: C:\\tk\\34\r\n\r\n\r\nMode                 LastWriteTime         Length Name                                                                 \r\n----                 -------------         ------ ----                                                                 \r\n-a----         12/9/2026   8:49 AM              0 a.txt                                                                \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; New-Item -Name a.txt -I ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "New-Item -Name d -ItemType Directory",
+      "dir": "C:\\tk\\35",
+      "out": "\r\n    Directory: C:\\tk\\35\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\nd----           12/9/2026  8:49 AM                d\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "New-Item -Name d -ItemType Directory",
+      "dir": "C:\\tk\\36",
+      "out": "\r\n\r\n    Directory: C:\\tk\\36\r\n\r\n\r\nMode                 LastWriteTime         Length Name                                                                 \r\n----                 -------------         ------ ----                                                                 \r\nd-----         12/9/2026   8:49 AM                d                                                                    \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; New-Item -Name d -ItemT ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "mkdir Documents",
+      "dir": "C:\\tk\\37",
+      "out": "",
+      "err": "New-Item: An item with the specified name C:\\tk\\37\\Documents already exists.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "mkdir Documents",
+      "dir": "C:\\tk\\38",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; mkdir Documents\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nmkdir : An item with the specified name C:\\tk\\38\\Documents already exists.\r\nAt line:1 char:47\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; mkdir Documents\r\n+                                               ~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : ResourceExists: (C:\\tk\\38\\Documents:String) [New-Item], IOException\r\n    + FullyQualifiedErrorId : DirectoryExist,Microsoft.PowerShell.Commands.NewItemCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Remove-Item nope",
+      "dir": "C:\\tk\\39",
+      "out": "",
+      "err": "Remove-Item: Cannot find path 'C:\\tk\\39\\nope' because it does not exist.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Remove-Item nope",
+      "dir": "C:\\tk\\40",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Remove-Item nope\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nRemove-Item : Cannot find path 'C:\\tk\\40\\nope' because it does not exist.\r\nAt line:1 char:47\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Remove-Item nope\r\n+                                               ~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (C:\\tk\\40\\nope:String) [Remove-Item], ItemNotFoundException\r\n    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.RemoveItemCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Copy-Item nope x",
+      "dir": "C:\\tk\\41",
+      "out": "",
+      "err": "Copy-Item: Cannot find path 'C:\\tk\\41\\nope' because it does not exist.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Copy-Item nope x",
+      "dir": "C:\\tk\\42",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Copy-Item nope x\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nCopy-Item : Cannot find path 'C:\\tk\\42\\nope' because it does not exist.\r\nAt line:1 char:47\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Copy-Item nope x\r\n+                                               ~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (C:\\tk\\42\\nope:String) [Copy-Item], ItemNotFoundException\r\n    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.CopyItemCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Rename-Item nope x",
+      "dir": "C:\\tk\\43",
+      "out": "",
+      "err": "Rename-Item: Cannot find path 'C:\\tk\\43\\nope' because it does not exist.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Rename-Item nope x",
+      "dir": "C:\\tk\\44",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Rename-Item nope x\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nRename-Item : Cannot rename because item at 'nope' does not exist.\r\nAt line:1 char:47\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Rename-Item nope x\r\n+                                               ~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [Rename-Item], PSInvalidOperationException\r\n    + FullyQualifiedErrorId : InvalidOperation,Microsoft.PowerShell.Commands.RenameItemCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "1..5 | Where-Object { $_ -gt 2 } | ForEach-Object { $_ * 10 }",
+      "dir": "C:\\tk\\45",
+      "out": "30\r\n40\r\n50\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "1..5 | Where-Object { $_ -gt 2 } | ForEach-Object { $_ * 10 }",
+      "dir": "C:\\tk\\46",
+      "out": "30\r\n40\r\n50\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; 1..5 | Where-Object { $ ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "\"b\",\"a\",\"c\" | Sort-Object",
+      "dir": "C:\\tk\\47",
+      "out": "a\r\nb\r\nc\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "\"b\",\"a\",\"c\" | Sort-Object",
+      "dir": "C:\\tk\\48",
+      "out": "a\r\nb\r\nc\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; \"b\",\"a\",\"c\" | Sort-Obje ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "$name = \"Kaan\"; \"Hello $name\"",
+      "dir": "C:\\tk\\49",
+      "out": "Hello Kaan\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "$name = \"Kaan\"; \"Hello $name\"",
+      "dir": "C:\\tk\\50",
+      "out": "Hello Kaan\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; $name = \"Kaan\"; \"Hello  ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "'Hello $name'",
+      "dir": "C:\\tk\\51",
+      "out": "Hello $name\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "'Hello $name'",
+      "dir": "C:\\tk\\52",
+      "out": "Hello $name\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; 'Hello $name'\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "2 + 3 * 4",
+      "dir": "C:\\tk\\53",
+      "out": "14\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "2 + 3 * 4",
+      "dir": "C:\\tk\\54",
+      "out": "14\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; 2 + 3 * 4\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "\"abc\".ToUpper()",
+      "dir": "C:\\tk\\55",
+      "out": "ABC\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "\"abc\".ToUpper()",
+      "dir": "C:\\tk\\56",
+      "out": "ABC\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; \"abc\".ToUpper()\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "$PSVersionTable.PSVersion.Major",
+      "dir": "C:\\tk\\57",
+      "out": "7\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "$PSVersionTable.PSVersion.Major",
+      "dir": "C:\\tk\\58",
+      "out": "5\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; $PSVersionTable.PSVersi ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ChildItem Documents | Measure-Object",
+      "dir": "C:\\tk\\59",
+      "out": "\r\nCount             : 3\r\nAverage           : \r\nSum               : \r\nMaximum           : \r\nMinimum           : \r\nStandardDeviation : \r\nProperty          : \r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ChildItem Documents | Measure-Object",
+      "dir": "C:\\tk\\60",
+      "out": "\r\n\r\nCount    : 3\r\nAverage  : \r\nSum      : \r\nMaximum  : \r\nMinimum  : \r\nProperty : \r\n\r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem Documents ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ChildItem Documents -File | Measure-Object Length -Sum",
+      "dir": "C:\\tk\\61",
+      "out": "\r\nCount             : 2\r\nAverage           : \r\nSum               : 137\r\nMaximum           : \r\nMinimum           : \r\nStandardDeviation : \r\nProperty          : Length\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ChildItem Documents -File | Measure-Object Length -Sum",
+      "dir": "C:\\tk\\62",
+      "out": "\r\n\r\nCount    : 2\r\nAverage  : \r\nSum      : 137\r\nMaximum  : \r\nMinimum  : \r\nProperty : Length\r\n\r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem Documents ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ChildItem Documents | Format-Table Name, Length",
+      "dir": "C:\\tk\\63",
+      "out": "\r\nName      Length\r\n----      ------\r\nprojects  \r\nnotes.txt 63\r\ntodo.txt  74\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ChildItem Documents | Format-Table Name, Length",
+      "dir": "C:\\tk\\64",
+      "out": "\r\nName      Length\r\n----      ------\r\nprojects        \r\nnotes.txt 63    \r\ntodo.txt  74    \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem Documents ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ChildItem Documents | Select-Object Name, Length",
+      "dir": "C:\\tk\\65",
+      "out": "\r\nName      Length\r\n----      ------\r\nprojects  \r\nnotes.txt 63\r\ntodo.txt  74\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ChildItem Documents | Select-Object Name, Length",
+      "dir": "C:\\tk\\66",
+      "out": "\r\nName      Length\r\n----      ------\r\nprojects        \r\nnotes.txt 63    \r\ntodo.txt  74    \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem Documents ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Item Documents\\notes.txt | Format-List Name, Length, Extension",
+      "dir": "C:\\tk\\67",
+      "out": "\r\nName      : notes.txt\r\nLength    : 63\r\nExtension : .txt\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Item Documents\\notes.txt | Format-List Name, Length, Extension",
+      "dir": "C:\\tk\\68",
+      "out": "\r\n\r\nName      : notes.txt\r\nLength    : 63\r\nExtension : .txt\r\n\r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Item Documents\\note ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Select-String -Path Documents\\*.txt -Pattern bread",
+      "dir": "C:\\tk\\69",
+      "out": "\r\nDocuments\\notes.txt:2:Buy bread\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Select-String -Path Documents\\*.txt -Pattern bread",
+      "dir": "C:\\tk\\70",
+      "out": "\r\nDocuments\\notes.txt:2:Buy bread\r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Select-String -Path Doc ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Content Documents\\notes.txt | Select-String bread",
+      "dir": "C:\\tk\\71",
+      "out": "\r\nBuy bread\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Content Documents\\notes.txt | Select-String bread",
+      "dir": "C:\\tk\\72",
+      "out": "\r\nBuy bread\r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Content Documents\\n ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Alias ls",
+      "dir": "C:\\tk\\73",
+      "out": "\r\nCommandType     Name                                               Version    Source\r\n-----------     ----                                               -------    ------\r\nAlias           ls -> Get-ChildItem                                           \r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Alias ls",
+      "dir": "C:\\tk\\74",
+      "out": "\r\nCommandType     Name                                               Version    Source                                   \r\n-----------     ----                                               -------    ------                                   \r\nAlias           ls -> Get-ChildItem                                                                                    \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Alias ls\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Alias cd",
+      "dir": "C:\\tk\\75",
+      "out": "\r\nCommandType     Name                                               Version    Source\r\n-----------     ----                                               -------    ------\r\nAlias           cd -> Set-Location                                            \r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Alias cd",
+      "dir": "C:\\tk\\76",
+      "out": "\r\nCommandType     Name                                               Version    Source                                   \r\n-----------     ----                                               -------    ------                                   \r\nAlias           cd -> Set-Location                                                                                     \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Alias cd\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Alias -Definition Get-ChildItem",
+      "dir": "C:\\tk\\77",
+      "out": "\r\nCommandType     Name                                               Version    Source\r\n-----------     ----                                               -------    ------\r\nAlias           dir -> Get-ChildItem                                          \r\nAlias           gci -> Get-ChildItem                                          \r\nAlias           ls -> Get-ChildItem                                           \r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Alias -Definition Get-ChildItem",
+      "dir": "C:\\tk\\78",
+      "out": "\r\nCommandType     Name                                               Version    Source                                   \r\n-----------     ----                                               -------    ------                                   \r\nAlias           dir -> Get-ChildItem                                                                                   \r\nAlias           gci -> Get-ChildItem                                                                                   \r\nAlias           ls -> Get-ChildItem                                                                                    \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Alias -Definition G ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Command Get-ChildItem",
+      "dir": "C:\\tk\\79",
+      "out": "\r\nCommandType     Name                                               Version    Source\r\n-----------     ----                                               -------    ------\r\nCmdlet          Get-ChildItem                                      7.0.0.0    Microsoft.PowerShell.Management\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Command Get-ChildItem",
+      "dir": "C:\\tk\\80",
+      "out": "\r\nCommandType     Name                                               Version    Source                                   \r\n-----------     ----                                               -------    ------                                   \r\nCmdlet          Get-ChildItem                                      7.0.0.0    Microsoft.PowerShell.Management          \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Command Get-ChildIt ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Command -Verb Get -Noun Item",
+      "dir": "C:\\tk\\81",
+      "out": "\r\nCommandType     Name                                               Version    Source\r\n-----------     ----                                               -------    ------\r\nCmdlet          Get-Item                                           7.0.0.0    Microsoft.PowerShell.Management\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Command -Verb Get -Noun Item",
+      "dir": "C:\\tk\\82",
+      "out": "\r\nCommandType     Name                                               Version    Source                                   \r\n-----------     ----                                               -------    ------                                   \r\nCmdlet          Get-Item                                           7.0.0.0    Microsoft.PowerShell.Management          \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Command -Verb Get - ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "\"hello\" | Get-Member -MemberType Property",
+      "dir": "C:\\tk\\83",
+      "out": "\r\n   TypeName: System.String\r\n\r\nName   MemberType Definition\r\n----   ---------- ----------\r\nLength Property   int Length {get;}\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "\"hello\" | Get-Member -MemberType Property",
+      "dir": "C:\\tk\\84",
+      "out": "\r\n\r\n   TypeName: System.String\r\n\r\nName   MemberType Definition       \r\n----   ---------- ----------       \r\nLength Property   int Length {get;}\r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; \"hello\" | Get-Member -M ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "$env:Path -split ';' | Select-Object -First 1",
+      "dir": "C:\\tk\\85",
+      "out": "C:\\Program Files\\PowerShell\\7\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "$env:Path -split ';' | Select-Object -First 1",
+      "dir": "C:\\tk\\86",
+      "out": "C:\\Program Files\\PowerShell\\7\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; $env:Path -split ';' |  ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Write-Host hi -ForegroundColor Purple",
+      "dir": "C:\\tk\\87",
+      "out": "",
+      "err": "Write-Host: Cannot bind parameter 'ForegroundColor'. Cannot convert value \"Purple\" to type \"System.ConsoleColor\". Error: \"Unable to match the identifier name Purple to a valid enumerator name. Specify one of the following enumerator names and try again:\r\nBlack, DarkBlue, DarkGreen, DarkCyan, DarkRed, DarkMagenta, DarkYellow, Gray, DarkGray, Blue, Green, Cyan, Red, Magenta, Yellow, White\"\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Write-Host hi -ForegroundColor Purple",
+      "dir": "C:\\tk\\88",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Write-Host hi -Foregrou ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nWrite-Host : Cannot bind parameter 'ForegroundColor'. Cannot convert value \"Purple\" to type \"System.ConsoleColor\". \r\nError: \"Unable to match the identifier name Purple to a valid enumerator name. Specify one of the following enumerator \r\nnames and try again:\r\nBlack, DarkBlue, DarkGreen, DarkCyan, DarkRed, DarkMagenta, DarkYellow, Gray, DarkGray, Blue, Green, Cyan, Red, \r\nMagenta, Yellow, White\"\r\nAt line:1 char:78\r\n+ ... tRendering='PlainText' 2>$null; Write-Host hi -ForegroundColor Purple\r\n+                                                                    ~~~~~~\r\n    + CategoryInfo          : InvalidArgument: (:) [Write-Host], ParameterBindingException\r\n    + FullyQualifiedErrorId : CannotConvertArgumentNoMessage,Microsoft.PowerShell.Commands.WriteHostCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Help Get-Location",
+      "dir": "C:\\tk\\89",
+      "out": "\r\nNAME\r\n    Get-Location\r\n    \r\nSYNTAX\r\n    Get-Location [-PSProvider <string[]>] [-PSDrive <string[]>] [<CommonParameters>]\r\n    \r\n    Get-Location [-Stack] [-StackName <string[]>] [<CommonParameters>]\r\n    \r\n\r\nALIASES\r\n    gl\r\n    pwd\r\n    \r\n\r\nREMARKS\r\n    Get-Help cannot find the Help files for this cmdlet on this computer. It is displaying only partial help.\r\n        -- To download and install Help files for the module that includes this cmdlet, use Update-Help.\r\n        -- To view the Help topic for this cmdlet online, type: \"Get-Help Get-Location -Online\" or\r\n           go to https://go.microsoft.com/fwlink/?LinkID=2096495.\r\n\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Help Get-Location",
+      "dir": "C:\\tk\\90",
+      "out": "\r\nNAME\r\n    Get-Location\r\n    \r\nSYNTAX\r\n    Get-Location [-PSProvider <string[]>] [-PSDrive <string[]>] [-UseTransaction]  [<CommonParameters>]\r\n    \r\n    Get-Location [-Stack] [-StackName <string[]>] [-UseTransaction]  [<CommonParameters>]\r\n    \r\n\r\nALIASES\r\n    gl\r\n    pwd\r\n    \r\n\r\nREMARKS\r\n    Get-Help cannot find the Help files for this cmdlet on this computer. It is displaying only partial help.\r\n        -- To download and install Help files for the module that includes this cmdlet, use Update-Help.\r\n        -- To view the Help topic for this cmdlet online, type: \"Get-Help Get-Location -Online\" or \r\n           go to https://go.microsoft.com/fwlink/?LinkID=113321.\r\n\r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Help Get-Location\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Set-Content hi.ps1 'Write-Output hi'; .\\hi.ps1",
+      "dir": "C:\\tk\\91",
+      "out": "hi\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Set-Content hi.ps1 'Write-Output hi'; .\\hi.ps1",
+      "dir": "C:\\tk\\92",
+      "out": "hi\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Set-Content hi.ps1 'Wri ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Set-Content hi.ps1 'Write-Output hi'; hi.ps1",
+      "dir": "C:\\tk\\93",
+      "out": "",
+      "err": "hi.ps1: The term 'hi.ps1' is not recognized as a name of a cmdlet, function, script file, or executable program.\r\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Set-Content hi.ps1 'Write-Output hi'; hi.ps1",
+      "dir": "C:\\tk\\94",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Set-Content hi.ps1 'Wri ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nhi.ps1 : The term 'hi.ps1' is not recognized as the name of a cmdlet, function, script file, or operable program. \r\nCheck the spelling of the name, or if a path was included, verify that the path is correct and try again.\r\nAt line:1 char:85\r\n+ ... ing='PlainText' 2>$null; Set-Content hi.ps1 'Write-Output hi'; hi.ps1\r\n+                                                                    ~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (hi.ps1:String) [], CommandNotFoundException\r\n    + FullyQualifiedErrorId : CommandNotFoundException\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ExecutionPolicy",
+      "dir": "C:\\tk\\95",
+      "out": "RemoteSigned\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ExecutionPolicy",
+      "dir": "C:\\tk\\96",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ExecutionPolicy\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nGet-ExecutionPolicy : The 'Get-ExecutionPolicy' command was found in the module 'Microsoft.PowerShell.Security', but \r\nthe module could not be loaded. For more information, run 'Import-Module Microsoft.PowerShell.Security'.\r\nAt line:1 char:47\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ExecutionPolicy\r\n+                                               ~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (Get-ExecutionPolicy:String) [], CommandNotFoundException\r\n    + FullyQualifiedErrorId : CouldNotAutoloadMatchingModule\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ExecutionPolicy -List",
+      "dir": "C:\\tk\\97",
+      "out": "\r\n        Scope ExecutionPolicy\r\n        ----- ---------------\r\nMachinePolicy       Undefined\r\n   UserPolicy       Undefined\r\n      Process       Undefined\r\n  CurrentUser       Undefined\r\n LocalMachine    RemoteSigned\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ExecutionPolicy -List",
+      "dir": "C:\\tk\\98",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ExecutionPolicy -Li ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nGet-ExecutionPolicy : The 'Get-ExecutionPolicy' command was found in the module 'Microsoft.PowerShell.Security', but \r\nthe module could not be loaded. For more information, run 'Import-Module Microsoft.PowerShell.Security'.\r\nAt line:1 char:47\r\n+ ... SStyle.OutputRendering='PlainText' 2>$null; Get-ExecutionPolicy -List\r\n+                                                 ~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (Get-ExecutionPolicy:String) [], CommandNotFoundException\r\n    + FullyQualifiedErrorId : CouldNotAutoloadMatchingModule\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Set-ExecutionPolicy RemoteSigned -Force",
+      "dir": "C:\\tk\\99",
+      "out": "",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Set-ExecutionPolicy RemoteSigned -Force",
+      "dir": "C:\\tk\\100",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Set-ExecutionPolicy Rem ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nSet-ExecutionPolicy : The 'Set-ExecutionPolicy' command was found in the module 'Microsoft.PowerShell.Security', but \r\nthe module could not be loaded. For more information, run 'Import-Module Microsoft.PowerShell.Security'.\r\nAt line:1 char:47\r\n+ ... tyle.OutputRendering='PlainText' 2>$null; Set-ExecutionPolicy RemoteS ...\r\n+                                               ~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (Set-ExecutionPolicy:String) [], CommandNotFoundException\r\n    + FullyQualifiedErrorId : CouldNotAutoloadMatchingModule\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Date -Year 2026 -Month 12 -Day 9 -Hour 7 -Minute 33 -Second 0",
+      "dir": "C:\\tk\\101",
+      "out": "\r\nWednesday, December 9, 2026 7:33:00 AM\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Date -Year 2026 -Month 12 -Day 9 -Hour 7 -Minute 33 -Second 0",
+      "dir": "C:\\tk\\102",
+      "out": "\r\nWednesday, December 9, 2026 7:33:00 AM\r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Date -Year 2026 -Mo ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "@{a=1; b='x'}",
+      "dir": "C:\\tk\\103",
+      "out": "\r\nName                           Value\r\n----                           -----\r\nb                              x\r\na                              1\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "@{a=1; b='x'}",
+      "dir": "C:\\tk\\104",
+      "out": "\r\nName                           Value                                                                                   \r\n----                           -----                                                                                   \r\na                              1                                                                                       \r\nb                              x                                                                                       \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; @{a=1; b='x'}\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "[pscustomobject]@{Name='x'; Size=3}",
+      "dir": "C:\\tk\\105",
+      "out": "\r\nName Size\r\n---- ----\r\nx       3\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "[pscustomobject]@{Name='x'; Size=3}",
+      "dir": "C:\\tk\\106",
+      "out": "\r\nName Size\r\n---- ----\r\nx       3\r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; [pscustomobject]@{Name= ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "1,2,3",
+      "dir": "C:\\tk\\107",
+      "out": "1\r\n2\r\n3\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "1,2,3",
+      "dir": "C:\\tk\\108",
+      "out": "1\r\n2\r\n3\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; 1,2,3\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "$x = 1..3; $x.Count",
+      "dir": "C:\\tk\\109",
+      "out": "3\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "$x = 1..3; $x.Count",
+      "dir": "C:\\tk\\110",
+      "out": "3\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; $x = 1..3; $x.Count\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "if (Test-Path Documents) { 'yes' } else { 'no' }",
+      "dir": "C:\\tk\\111",
+      "out": "yes\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "if (Test-Path Documents) { 'yes' } else { 'no' }",
+      "dir": "C:\\tk\\112",
+      "out": "yes\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; if (Test-Path Documents ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "function Greet($n) { \"Hi $n\" }; Greet Ali",
+      "dir": "C:\\tk\\113",
+      "out": "Hi Ali\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "function Greet($n) { \"Hi $n\" }; Greet Ali",
+      "dir": "C:\\tk\\114",
+      "out": "Hi Ali\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; function Greet($n) { \"H ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Process -Name nope",
+      "dir": "C:\\tk\\115",
+      "out": "",
+      "err": "Get-Process: Cannot find a process with the name \"nope\". Verify the process name and call the cmdlet again.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Process -Name nope",
+      "dir": "C:\\tk\\116",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Process -Name nope\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nGet-Process : Cannot find a process with the name \"nope\". Verify the process name and call the cmdlet again.\r\nAt line:1 char:47\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Process -Name nope\r\n+                                               ~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (nope:String) [Get-Process], ProcessCommandException\r\n    + FullyQualifiedErrorId : NoProcessFoundForGivenName,Microsoft.PowerShell.Commands.GetProcessCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Stop-Process -Name nope",
+      "dir": "C:\\tk\\117",
+      "out": "",
+      "err": "Stop-Process: Cannot find a process with the name \"nope\". Verify the process name and call the cmdlet again.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Stop-Process -Name nope",
+      "dir": "C:\\tk\\118",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Stop-Process -Name nope\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nStop-Process : Cannot find a process with the name \"nope\". Verify the process name and call the cmdlet again.\r\nAt line:1 char:47\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Stop-Process -Name nope\r\n+                                               ~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (nope:String) [Stop-Process], ProcessCommandException\r\n    + FullyQualifiedErrorId : NoProcessFoundForGivenName,Microsoft.PowerShell.Commands.StopProcessCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ChildItem C:\\nope",
+      "dir": "C:\\tk\\119",
+      "out": "",
+      "err": "Get-ChildItem: Cannot find path 'C:\\nope' because it does not exist.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ChildItem C:\\nope",
+      "dir": "C:\\tk\\120",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem C:\\nope\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nGet-ChildItem : Cannot find path 'C:\\nope' because it does not exist.\r\nAt line:1 char:47\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem C:\\nope\r\n+                                               ~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (C:\\nope:String) [Get-ChildItem], ItemNotFoundException\r\n    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetChildItemCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Set-Location Q:",
+      "dir": "C:\\tk\\121",
+      "out": "",
+      "err": "Set-Location: Cannot find drive. A drive with the name 'Q' does not exist.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Set-Location Q:",
+      "dir": "C:\\tk\\122",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Set-Location Q:\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nSet-Location : Cannot find drive. A drive with the name 'Q' does not exist.\r\nAt line:1 char:47\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Set-Location Q:\r\n+                                               ~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : ObjectNotFound: (Q:String) [Set-Location], DriveNotFoundException\r\n    + FullyQualifiedErrorId : DriveNotFound,Microsoft.PowerShell.Commands.SetLocationCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-Content",
+      "dir": "C:\\tk\\123",
+      "out": "",
+      "err": "Get-Content: Cannot process command because of one or more missing mandatory parameters: Path.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-Content",
+      "dir": "C:\\tk\\124",
+      "out": "",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Content\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\nGet-Content : Cannot process command because of one or more missing mandatory parameters: Path.\r\nAt line:1 char:47\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-Content\r\n+                                               ~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidArgument: (:) [Get-Content], ParameterBindingException\r\n    + FullyQualifiedErrorId : MissingMandatoryParameter,Microsoft.PowerShell.Commands.GetContentCommand\r\n \r\n",
+      "code": 1
+    },
+    {
+      "shell": "7",
+      "cmd": "\"a\" -eq \"A\"",
+      "dir": "C:\\tk\\125",
+      "out": "True\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "\"a\" -eq \"A\"",
+      "dir": "C:\\tk\\126",
+      "out": "True\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; \"a\" -eq \"A\"\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "10 / 4",
+      "dir": "C:\\tk\\127",
+      "out": "2.5\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "10 / 4",
+      "dir": "C:\\tk\\128",
+      "out": "2.5\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; 10 / 4\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "7 % 3",
+      "dir": "C:\\tk\\129",
+      "out": "1\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "7 % 3",
+      "dir": "C:\\tk\\130",
+      "out": "1\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; 7 % 3\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "\"x\" * 3",
+      "dir": "C:\\tk\\131",
+      "out": "xxx\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "\"x\" * 3",
+      "dir": "C:\\tk\\132",
+      "out": "xxx\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; \"x\" * 3\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "$null -eq $null",
+      "dir": "C:\\tk\\133",
+      "out": "True\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "$null -eq $null",
+      "dir": "C:\\tk\\134",
+      "out": "True\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; $null -eq $null\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ChildItem Documents | Where-Object Length -gt 70",
+      "dir": "C:\\tk\\135",
+      "out": "\r\n    Directory: C:\\tk\\135\\Documents\r\n\r\nMode                 LastWriteTime         Length Name\r\n----                 -------------         ------ ----\r\n-a---           12/9/2026  7:33 AM             74 todo.txt\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ChildItem Documents | Where-Object Length -gt 70",
+      "dir": "C:\\tk\\136",
+      "out": "\r\n\r\n    Directory: C:\\tk\\136\\Documents\r\n\r\n\r\nMode                 LastWriteTime         Length Name                                                                 \r\n----                 -------------         ------ ----                                                                 \r\n-a----         12/9/2026   7:33 AM             74 todo.txt                                                             \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem Documents ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ChildItem Documents | Sort-Object Length -Descending | Select-Object -First 1 -ExpandProperty Name",
+      "dir": "C:\\tk\\137",
+      "out": "todo.txt\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ChildItem Documents | Sort-Object Length -Descending | Select-Object -First 1 -ExpandProperty Name",
+      "dir": "C:\\tk\\138",
+      "out": "todo.txt\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem Documents ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "7",
+      "cmd": "Get-ChildItem Documents -File | Group-Object Extension",
+      "dir": "C:\\tk\\139",
+      "out": "\r\nCount Name                      Group\r\n----- ----                      -----\r\n    2 .txt                      {C:\\tk\\139\\Documents\\notes.txt, C:\\tk\\139\\Documents\\todo.txt}\r\n\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "5",
+      "cmd": "Get-ChildItem Documents -File | Group-Object Extension",
+      "dir": "C:\\tk\\140",
+      "out": "\r\nCount Name                      Group                                                                                  \r\n----- ----                      -----                                                                                  \r\n    2 .txt                      {notes.txt, todo.txt}                                                                  \r\n\r\n\r\n",
+      "err": "The property 'OutputRendering' cannot be found on this object. Verify that the property exists and can be set.\r\nAt line:1 char:1\r\n+ $PSStyle.OutputRendering='PlainText' 2>$null; Get-ChildItem Documents ...\r\n+ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~\r\n    + CategoryInfo          : InvalidOperation: (:) [], RuntimeException\r\n    + FullyQualifiedErrorId : PropertyNotFound\r\n \r\n",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "dir",
+      "dir": "C:\\tk\\141",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\141\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  08:50 AM    <DIR>          ..\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  31,923,982,336 bytes free\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "dir Documents",
+      "dir": "C:\\tk\\142",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\142\\Documents\r\n\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          ..\r\n12/09/2026  07:33 AM                63 notes.txt\r\n12/09/2026  07:33 AM    <DIR>          projects\r\n12/09/2026  07:33 AM                74 todo.txt\r\n               2 File(s)            137 bytes\r\n               3 Dir(s)  31,923,978,240 bytes free\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "dir /b Documents",
+      "dir": "C:\\tk\\143",
+      "out": "notes.txt\r\nprojects\r\ntodo.txt\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "dir /w",
+      "dir": "C:\\tk\\144",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\144\r\n\r\n[.]         [..]        [Desktop]   [Documents] [Downloads] [Music]\r\n[Pictures]  [Videos]    \r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  31,923,970,048 bytes free\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "dir nope",
+      "dir": "C:\\tk\\145",
+      "out": " Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n\r\n Directory of C:\\tk\\145\r\n\r\n",
+      "err": "File Not Found\r\n",
+      "code": 1
+    },
+    {
+      "shell": "cmd",
+      "cmd": "cd",
+      "dir": "C:\\tk\\146",
+      "out": "C:\\tk\\146\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "cd Documents",
+      "dir": "C:\\tk\\147",
+      "out": "",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "cd nope",
+      "dir": "C:\\tk\\148",
+      "out": "",
+      "err": "The system cannot find the path specified.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "cmd",
+      "cmd": "type Documents\\notes.txt",
+      "dir": "C:\\tk\\149",
+      "out": "Terminal Kadıköy\r\nBuy bread\r\nCall Ayşe\r\nLearn the terminal\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "type nope.txt",
+      "dir": "C:\\tk\\150",
+      "out": "",
+      "err": "The system cannot find the file specified.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "cmd",
+      "cmd": "foo",
+      "dir": "C:\\tk\\151",
+      "out": "",
+      "err": "'foo' is not recognized as an internal or external command,\r\noperable program or batch file.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "cmd",
+      "cmd": "echo Hello",
+      "dir": "C:\\tk\\152",
+      "out": "Hello\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "echo %USERNAME%",
+      "dir": "C:\\tk\\153",
+      "out": "runneradmin\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "echo %NOPE%",
+      "dir": "C:\\tk\\154",
+      "out": "%NOPE%\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "set NAME=Kaan & echo %NAME%",
+      "dir": "C:\\tk\\155",
+      "out": "%NAME%\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "mkdir yeni",
+      "dir": "C:\\tk\\156",
+      "out": "",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "mkdir Documents",
+      "dir": "C:\\tk\\157",
+      "out": "",
+      "err": "A subdirectory or file Documents already exists.\r\n",
+      "code": 1
+    },
+    {
+      "shell": "cmd",
+      "cmd": "md a\\b\\c",
+      "dir": "C:\\tk\\158",
+      "out": "",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "copy Documents\\notes.txt n.txt",
+      "dir": "C:\\tk\\159",
+      "out": "        1 file(s) copied.\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "copy nope.txt x.txt",
+      "dir": "C:\\tk\\160",
+      "out": "The system cannot find the file specified.\r\n",
+      "err": "",
+      "code": 1
+    },
+    {
+      "shell": "cmd",
+      "cmd": "move Documents\\todo.txt t.txt",
+      "dir": "C:\\tk\\161",
+      "out": "        1 file(s) moved.\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "ren Documents\\notes.txt notlar.txt",
+      "dir": "C:\\tk\\162",
+      "out": "",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "del nope.txt",
+      "dir": "C:\\tk\\163",
+      "out": "",
+      "err": "Could Not Find C:\\tk\\163\\nope.txt\r\n",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "rmdir Documents",
+      "dir": "C:\\tk\\164",
+      "out": "",
+      "err": "The directory is not empty.\r\n",
+      "code": 145
+    },
+    {
+      "shell": "cmd",
+      "cmd": "rmdir /s /q Documents",
+      "dir": "C:\\tk\\165",
+      "out": "",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "ver",
+      "dir": "C:\\tk\\166",
+      "out": "\r\nMicrosoft Windows [Version 10.0.26100.33828]\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "whoami",
+      "dir": "C:\\tk\\167",
+      "out": "runnervmadfh8\\runneradmin\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "hostname",
+      "dir": "C:\\tk\\168",
+      "out": "runnervmadfh8\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "echo off",
+      "dir": "C:\\tk\\169",
+      "out": "",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "type Documents\\notes.txt | find \"bread\"",
+      "dir": "C:\\tk\\170",
+      "out": "",
+      "err": "Access denied - \\\r\n",
+      "code": 1
+    },
+    {
+      "shell": "cmd",
+      "cmd": "type Documents\\notes.txt | findstr /i BREAD",
+      "dir": "C:\\tk\\171",
+      "out": "Buy bread\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "find \"bread\" Documents\\notes.txt",
+      "dir": "C:\\tk\\172",
+      "out": "\r\n---------- DOCUMENTS\\NOTES.TXT\r\n",
+      "err": "Access denied - \\\r\n",
+      "code": 1
+    },
+    {
+      "shell": "cmd",
+      "cmd": "findstr bread Documents\\*.txt",
+      "dir": "C:\\tk\\173",
+      "out": "Documents\\notes.txt:Buy bread\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "dir | sort",
+      "dir": "C:\\tk\\174",
+      "out": "\r\n\r\n               0 File(s)              0 bytes\r\n               8 Dir(s)  31,923,834,880 bytes free\r\n Directory of C:\\tk\\174\r\n Volume in drive C is Windows\r\n Volume Serial Number is 4CDA-EECE\r\n12/09/2026  07:33 AM    <DIR>          .\r\n12/09/2026  07:33 AM    <DIR>          Desktop\r\n12/09/2026  07:33 AM    <DIR>          Documents\r\n12/09/2026  07:33 AM    <DIR>          Downloads\r\n12/09/2026  07:33 AM    <DIR>          Music\r\n12/09/2026  07:33 AM    <DIR>          Pictures\r\n12/09/2026  07:33 AM    <DIR>          Videos\r\n12/09/2026  08:50 AM    <DIR>          ..\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "echo hi > a.txt & type a.txt",
+      "dir": "C:\\tk\\175",
+      "out": "hi  \r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "echo hi >> a.txt & echo yo >> a.txt & type a.txt",
+      "dir": "C:\\tk\\176",
+      "out": "hi  \r\nyo  \r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "tree",
+      "dir": "C:\\tk\\177",
+      "out": "Folder PATH listing for volume Windows\r\nVolume serial number is 4CDA-EECE\r\nC:.\r\n+---Desktop\r\n+---Documents\r\n�   +---projects\r\n+---Downloads\r\n+---Music\r\n+---Pictures\r\n+---Videos\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "tree /f",
+      "dir": "C:\\tk\\178",
+      "out": "Folder PATH listing for volume Windows\r\nVolume serial number is 4CDA-EECE\r\nC:.\r\n+---Desktop\r\n+---Documents\r\n�   �   notes.txt\r\n�   �   todo.txt\r\n�   �   \r\n�   +---projects\r\n�           README.md\r\n�           \r\n+---Downloads\r\n�       photo.jpg\r\n�       \r\n+---Music\r\n�       playlist.txt\r\n�       \r\n+---Pictures\r\n+---Videos\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "where notepad",
+      "dir": "C:\\tk\\179",
+      "out": "C:\\Windows\\System32\\notepad.exe\r\nC:\\Windows\\notepad.exe\r\nC:\\Program Files\\Git\\usr\\bin\\notepad\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "help dir",
+      "dir": "C:\\tk\\180",
+      "out": "Displays a list of files and subdirectories in a directory.\r\n\r\nDIR [drive:][path][filename] [/A[[:]attributes]] [/B] [/C] [/D] [/L] [/N]\r\n  [/O[[:]sortorder]] [/P] [/Q] [/R] [/S] [/T[[:]timefield]] [/W] [/X] [/4]\r\n\r\n  [drive:][path][filename]\r\n              Specifies drive, directory, and/or files to list.\r\n\r\n  /A          Displays files with specified attributes.\r\n  attributes   D  Directories                R  Read-only files\r\n               H  Hidden files               A  Files ready for archiving\r\n               S  System files               I  Not content indexed files\r\n               L  Reparse Points             O  Offline files\r\n               -  Prefix meaning not\r\n  /B          Uses bare format (no heading information or summary).\r\n  /C          Display the thousand separator in file sizes.  This is the\r\n              default.  Use /-C to disable display of separator.\r\n  /D          Same as wide but files are list sorted by column.\r\n  /L          Uses lowercase.\r\n  /N          New long list format where filenames are on the far right.\r\n  /O          List by files in sorted order.\r\n  sortorder    N  By name (alphabetic)       S  By size (smallest first)\r\n               E  By extension (alphabetic)  D  By date/time (oldest first)\r\n               G  Group directories first    -  Prefix to reverse order\r\n  /P          Pauses after each screenful of information.\r\n  /Q          Display the owner of the file.\r\n  /R          Display alternate data streams of the file.\r\n  /S          Displays files in specified directory and all subdirectories.\r\n  /T          Controls which time field displayed or used for sorting\r\n  timefield   C  Creation\r\n              A  Last Access\r\n              W  Last Written\r\n  /W          Uses wide list format.\r\n  /X          This displays the short names generated for non-8dot3 file\r\n              names.  The format is that of /N with the short name inserted\r\n              before the long name. If no short name is present, blanks are\r\n              displayed in its place.\r\n  /4          Displays four-digit years\r\n\r\nSwitches may be preset in the DIRCMD environment variable.  Override\r\npreset switches by prefixing any switch with - (hyphen)--for example, /-W.\r\n",
+      "err": "",
+      "code": 1
+    },
+    {
+      "shell": "cmd",
+      "cmd": "dir /?",
+      "dir": "C:\\tk\\181",
+      "out": "Displays a list of files and subdirectories in a directory.\r\n\r\nDIR [drive:][path][filename] [/A[[:]attributes]] [/B] [/C] [/D] [/L] [/N]\r\n  [/O[[:]sortorder]] [/P] [/Q] [/R] [/S] [/T[[:]timefield]] [/W] [/X] [/4]\r\n\r\n  [drive:][path][filename]\r\n              Specifies drive, directory, and/or files to list.\r\n\r\n  /A          Displays files with specified attributes.\r\n  attributes   D  Directories                R  Read-only files\r\n               H  Hidden files               A  Files ready for archiving\r\n               S  System files               I  Not content indexed files\r\n               L  Reparse Points             O  Offline files\r\n               -  Prefix meaning not\r\n  /B          Uses bare format (no heading information or summary).\r\n  /C          Display the thousand separator in file sizes.  This is the\r\n              default.  Use /-C to disable display of separator.\r\n  /D          Same as wide but files are list sorted by column.\r\n  /L          Uses lowercase.\r\n  /N          New long list format where filenames are on the far right.\r\n  /O          List by files in sorted order.\r\n  sortorder    N  By name (alphabetic)       S  By size (smallest first)\r\n               E  By extension (alphabetic)  D  By date/time (oldest first)\r\n               G  Group directories first    -  Prefix to reverse order\r\n  /P          Pauses after each screenful of information.\r\n  /Q          Display the owner of the file.\r\n  /R          Display alternate data streams of the file.\r\n  /S          Displays files in specified directory and all subdirectories.\r\n  /T          Controls which time field displayed or used for sorting\r\n  timefield   C  Creation\r\n              A  Last Access\r\n              W  Last Written\r\n  /W          Uses wide list format.\r\n  /X          This displays the short names generated for non-8dot3 file\r\n              names.  The format is that of /N with the short name inserted\r\n              before the long name. If no short name is present, blanks are\r\n              displayed in its place.\r\n  /4          Displays four-digit years\r\n\r\nSwitches may be preset in the DIRCMD environment variable.  Override\r\npreset switches by prefixing any switch with - (hyphen)--for example, /-W.\r\n",
+      "err": "",
+      "code": 1
+    },
+    {
+      "shell": "cmd",
+      "cmd": "cls",
+      "dir": "C:\\tk\\182",
+      "out": "\f",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "exit /b 3",
+      "dir": "C:\\tk\\183",
+      "out": "",
+      "err": "",
+      "code": 3
+    },
+    {
+      "shell": "cmd",
+      "cmd": "if exist Documents echo yes",
+      "dir": "C:\\tk\\184",
+      "out": "yes\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "if not exist nope echo missing",
+      "dir": "C:\\tk\\185",
+      "out": "missing\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "for %i in (a b c) do @echo %i",
+      "dir": "C:\\tk\\186",
+      "out": "a\r\nb\r\nc\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "echo %CD%",
+      "dir": "C:\\tk\\187",
+      "out": "C:\\tk\\187\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "set /a 2+3*4",
+      "dir": "C:\\tk\\188",
+      "out": "14",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "date /t",
+      "dir": "C:\\tk\\189",
+      "out": "Wed 12/09/2026 \r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "time /t",
+      "dir": "C:\\tk\\190",
+      "out": "08:50 AM\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "path",
+      "dir": "C:\\tk\\191",
+      "out": "PATH=C:\\Program Files\\PowerShell\\7;C:\\Program Files\\MongoDB\\Server\\7.0\\bin;C:\\vcpkg;C:\\tools\\zstd;C:\\hostedtoolcache\\windows\\stack\\3.11.1\\x64;C:\\cabal\\bin;C:\\\\ghcup\\bin;C:\\mingw64\\bin;C:\\Program Files\\dotnet;C:\\Program Files\\MySQL\\MySQL Server 8.4\\bin;C:\\Program Files\\R\\R-4.6.2\\bin\\x64;C:\\SeleniumWebDrivers\\GeckoDriver;C:\\SeleniumWebDrivers\\EdgeDriver\\;C:\\SeleniumWebDrivers\\ChromeDriver;C:\\Program Files (x86)\\sbt\\bin;C:\\Program Files (x86)\\GitHub CLI;C:\\Program Files\\Git\\bin;C:\\Program Files (x86)\\pipx_bin;C:\\npm\\prefix;C:\\hostedtoolcache\\windows\\go\\1.26.11\\x64\\bin;C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64\\Scripts;C:\\hostedtoolcache\\windows\\Python\\3.12.10\\x64;C:\\hostedtoolcache\\windows\\Ruby\\3.3.14\\x64\\bin;C:\\Program Files\\OpenSSL\\bin;C:\\tools\\kotlinc\\bin;C:\\hostedtoolcache\\windows\\Java_Temurin-Hotspot_jdk\\17.0.21-100000002\\x64\\bin;C:\\Program Files\\ImageMagick-7.1.2-Q16-HDRI;C:\\Program Files\\Microsoft SDKs\\Azure\\CLI2\\wbin;C:\\ProgramData\\kind;C:\\ProgramData\\Chocolatey\\bin;C:\\Windows\\system32;C:\\Windows;C:\\Windows\\System32\\Wbem;C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\;C:\\Windows\\System32\\OpenSSH\\;C:\\Program Files\\WSL\\;C:\\Program Files\\PowerShell\\7\\;C:\\Program Files\\Microsoft\\Web Platform Installer\\;C:\\Program Files\\Microsoft SQL Server\\170\\Tools\\Binn\\;C:\\Program Files\\Microsoft SQL Server\\Client SDK\\ODBC\\170\\Tools\\Binn\\;C:\\Program Files\\dotnet\\;C:\\Program Files (x86)\\Windows Kits\\10\\Windows Performance Toolkit\\;C:\\Program Files (x86)\\WiX Toolset v3.14\\bin;C:\\Program Files\\Microsoft SQL Server\\130\\DTS\\Binn\\;C:\\Program Files\\Microsoft SQL Server\\140\\DTS\\Binn\\;C:\\Program Files\\Microsoft SQL Server\\150\\DTS\\Binn\\;C:\\Program Files\\Microsoft SQL Server\\160\\DTS\\Binn\\;C:\\Program Files\\Microsoft SQL Server\\170\\DTS\\Binn\\;C:\\ProgramData\\chocolatey\\lib\\pulumi\\tools\\Pulumi\\bin;C:\\Program Files\\CMake\\bin;C:\\Strawberry\\c\\bin;C:\\Strawberry\\perl\\site\\bin;C:\\Strawberry\\perl\\bin;C:\\ProgramData\\chocolatey\\lib\\maven\\apache-maven-3.9.16\\bin;C:\\Program Files\\Microsoft Service Fabric\\bin\\Fabric\\Fabric.Code;C:\\Program Files\\Microsoft SDKs\\Service Fabric\\Tools\\ServiceFabricLocalClusterManager;C:\\Program Files\\LLVM\\bin;C:\\Program Files (x86)\\LLVM\\bin;C:\\Program Files\\nodejs\\;C:\\Program Files\\Git\\cmd;C:\\Program Files\\Git\\ucrt64\\bin;C:\\Program Files\\Git\\usr\\bin;C:\\Program Files\\GitHub CLI\\;c:\\tools\\php;C:\\Program Files (x86)\\sbt\\bin;C:\\Program Files\\Amazon\\AWSCLIV2\\;C:\\Program Files\\Amazon\\SessionManagerPlugin\\bin\\;C:\\Program Files\\Amazon\\AWSSAMCLI\\bin\\;C:\\Program Files\\Microsoft SQL Server\\130\\Tools\\Binn\\;C:\\Program Files\\mongosh\\;C:\\Users\\runneradmin\\.dotnet\\tools;C:\\Users\\runneradmin\\.cargo\\bin;C:\\Users\\runneradmin\\AppData\\Local\\Microsoft\\WindowsApps\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "ipconfig",
+      "dir": "C:\\tk\\192",
+      "out": "\r\nWindows IP Configuration\r\n\r\n\r\nEthernet adapter Ethernet 3:\r\n\r\n   Connection-specific DNS Suffix  . : eto505wr3emezeuxx02mmhyhpg.xx.internal.cloudapp.net\r\n   Link-local IPv6 Address . . . . . : fe80::dafa:c554:2a94:d812%14\r\n   IPv4 Address. . . . . . . . . . . : 10.1.0.111\r\n   Subnet Mask . . . . . . . . . . . : 255.255.240.0\r\n   Default Gateway . . . . . . . . . : 10.1.0.1\r\n\r\nEthernet adapter vEthernet (nat):\r\n\r\n   Connection-specific DNS Suffix  . : \r\n   Link-local IPv6 Address . . . . . : fe80::6d5e:b666:b668:581b%11\r\n   IPv4 Address. . . . . . . . . . . : 172.20.208.1\r\n   Subnet Mask . . . . . . . . . . . : 255.255.240.0\r\n   Default Gateway . . . . . . . . . : \r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "attrib Documents\\notes.txt",
+      "dir": "C:\\tk\\193",
+      "out": "A                    C:\\tk\\193\\Documents\\notes.txt\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "xcopy Documents bak /e /i",
+      "dir": "C:\\tk\\194",
+      "out": "Documents\\notes.txt\r\nDocuments\\todo.txt\r\nDocuments\\projects\\README.md\r\n3 File(s) copied\r\n",
+      "err": "",
+      "code": 0
+    },
+    {
+      "shell": "cmd",
+      "cmd": "robocopy Documents bak2",
+      "dir": "C:\\tk\\195",
+      "out": "\r\n-------------------------------------------------------------------------------\r\n   ROBOCOPY     ::     Robust File Copy for Windows                              \r\n-------------------------------------------------------------------------------\r\n\r\n  Started : Wednesday, December 9, 2026 8:50:34 AM\r\n   Source : C:\\tk\\195\\Documents\\\r\n     Dest : C:\\tk\\195\\bak2\\\r\n\r\n    Files : *.*\r\n\t    \r\n  Options : *.* /DCOPY:DA /COPY:DAT /R:1000000 /W:30 \r\n\r\n------------------------------------------------------------------------------\r\n\r\n\t  New Dir          2\tC:\\tk\\195\\Documents\\\r\n\t    New File  \t\t      63\tnotes.txt\r100%  \r\n\t    New File  \t\t      74\ttodo.txt\r100%  \r\n\r\n------------------------------------------------------------------------------\r\n\r\n               Total    Copied   Skipped  Mismatch    FAILED    Extras\r\n    Dirs :         1         1         0         0         0         0\r\n   Files :         2         2         0         0         0         0\r\n   Bytes :       137       137         0         0         0         0\r\n   Times :   0:00:00   0:00:00                       0:00:00   0:00:00\r\n\r\n\r\n   Speed :              68,500 Bytes/sec.\r\n   Speed :               3.920 MegaBytes/min.\r\n   Ended : Wednesday, December 9, 2026 8:50:34 AM\r\n\r\n",
+      "err": "",
+      "code": 1
+    }
+  ]
+}
