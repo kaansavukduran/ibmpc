@@ -11,7 +11,7 @@ const EN = {
   "Aç ve kullan →": "Open and use →", "Hazırlanıyor": "Coming soon",
   "foot1": "<b>Real emulation</b>: real software runs inside. <b>Visual simulation</b>: the picture and behavior match the original, but no real code runs.",
   "foot2": "Source code under the MIT license. Trademarks belong to their owners; this site is not affiliated with them.",
-  "dilnot": "Lessons are in English; app names and texts inside the device screens stay Turkish (with English in brackets in the lessons). The workshop tools are in Turkish for now.",
+  "dilnot": "Lessons, tours and the workshop are in English. App names and texts inside the device screens stay Turkish; the lessons give the English in brackets.",
   // player
   "‹ Müze": "‹ Museum", "Müzeye dön": "Back to the museum", "Yükleniyor…": "Loading…",
   "Aç": "Turn on", "Kapat": "Turn off", "Ekrana yaklaş": "Zoom to screen", "Geri çekil": "Step back",
@@ -32,6 +32,10 @@ const EN = {
   // lab chrome
   "Atölye": "Workshop",
   "labintro": "Breaking things is allowed here. Build a PC, tinker with the BIOS, do the same job in different eras.",
+  "lab1": "Pick an era, pick the parts. The socket, memory type, slot, connection and power rules are the real rules of that era.",
+  "lab2": "Change the boot order, remove disks, turn Secure Boot on and off, kill the CMOS battery. Then restart and see the result.",
+  "lab3": "Five basic jobs in six different eras. Open the device from the link in the header and try the task there.",
+  "lab4": "Windows 95: MS-DOS prompt", "lab5": "Write a program in BASIC:", "lab6": "In machine language:", "lab7": "Altair 8800 (8080, front panel switches)", "lab8": "Real DOS:",
   "PC toplama": "PC builder", "BIOS / UEFI laboratuvarı": "BIOS / UEFI lab", "Zaman yolculuğu": "Time travel", "Serbest terminal ve kendi programın": "Free terminal and your own program",
 };
 

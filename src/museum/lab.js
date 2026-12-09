@@ -2,12 +2,16 @@
 import "./museum.css";
 import { deviceUrl, DEVICES } from "./catalog.js";
 import { lang, applyStatic, langButton } from "./i18n.js";
+import { LAB_EN } from "./lab-en.js";
 
 applyStatic();
 document.querySelector("#lang")?.append(langButton());
 if (lang === "en") document.querySelector(".dilnot").hidden = false;
 
 const $ = (s) => document.querySelector(s);
+const EN = lang === "en";
+const L = (s) => (EN && typeof s === "string" ? LAB_EN[s] ?? s : s);
+const T = (tr, en) => (EN ? en : tr);
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("atolye-" + k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem("atolye-" + k, JSON.stringify(v)) };
 const url = (id) => { const d = DEVICES.find((x) => x.id === id); return d ? deviceUrl(d) : "#"; };
 
@@ -51,21 +55,25 @@ const ERAS = {
     psu: [{ n: "850 W ATX 3.1", w: 850, form: "ATX" }, { n: "450 W ATX", w: 450, form: "ATX" }],
   },
 };
-const SLOTS = [["cpu", "İşlemci"], ["ram", "Bellek"], ["gpu", "Ekran kartı"], ["disk", "Depolama"], ["psu", "Güç kaynağı"]];
+const SLOTS = [["cpu", "İşlemci"], ["ram", "Bellek"], ["gpu", "Ekran kartı"], ["disk", "Depolama"], ["psu", "Güç kaynağı"]].map(([k, n]) => [k, L(n)]);
+if (EN) for (const E of Object.values(ERAS)) {
+  E.name = L(E.name); E.board.name = L(E.board.name);
+  for (const k of ["cpu", "ram", "gpu", "disk", "psu"]) for (const p of E[k]) { p.n = L(p.n); p.why = L(p.why); p.warn = L(p.warn); }
+}
 
 function check(era, pick) {
   const E = ERAS[era], B = E.board, err = [], warn = [];
-  for (const [k, n] of SLOTS) if (pick[k] == null) err.push(`${n} seçilmedi.`);
+  for (const [k, n] of SLOTS) if (pick[k] == null) err.push(T(`${n} seçilmedi.`, `${n}: not chosen.`));
   const P = Object.fromEntries(SLOTS.map(([k]) => [k, E[k][pick[k]]]));
-  if (P.cpu && P.cpu.socket !== B.socket) err.push(`İşlemci soketi uymuyor: anakart ${B.socket}, işlemci ${P.cpu.socket}. ${P.cpu.why || ""}`);
-  if (P.ram && P.ram.type !== B.ram) err.push(`Bellek türü uymuyor: anakart ${B.ram}, modül ${P.ram.type}. ${P.ram.why || ""}`);
-  if (P.gpu && P.gpu.slot !== "none" && !B.slots.includes(P.gpu.slot)) err.push(`Ekran kartı yuvası yok: kart ${P.gpu.slot} ister. ${P.gpu.why || ""}`);
-  if (P.disk && !B.storage.includes(P.disk.bus)) err.push(`Depolama bağlanamıyor (${P.disk.bus.toUpperCase()}). ${P.disk.why || ""}`);
+  if (P.cpu && P.cpu.socket !== B.socket) err.push(T(`İşlemci soketi uymuyor: anakart ${B.socket}, işlemci ${P.cpu.socket}.`, `The processor socket does not match: board ${B.socket}, processor ${P.cpu.socket}.`) + ` ${P.cpu.why || ""}`);
+  if (P.ram && P.ram.type !== B.ram) err.push(T(`Bellek türü uymuyor: anakart ${B.ram}, modül ${P.ram.type}.`, `The memory type does not match: board ${B.ram}, module ${P.ram.type}.`) + ` ${P.ram.why || ""}`);
+  if (P.gpu && P.gpu.slot !== "none" && !B.slots.includes(P.gpu.slot)) err.push(T(`Ekran kartı yuvası yok: kart ${P.gpu.slot} ister.`, `No slot for the graphics card: it needs ${P.gpu.slot}.`) + ` ${P.gpu.why || ""}`);
+  if (P.disk && !B.storage.includes(P.disk.bus)) err.push(T(`Depolama bağlanamıyor (${P.disk.bus.toUpperCase()}).`, `The storage cannot be connected (${P.disk.bus.toUpperCase()}).`) + ` ${P.disk.why || ""}`);
   else if (P.disk?.why) warn.push(P.disk.why);
-  if (P.psu && P.psu.form !== B.form) err.push(`Güç kaynağı fişi/kasa tipi uymuyor. ${P.psu.why || ""}`);
+  if (P.psu && P.psu.form !== B.form) err.push(T("Güç kaynağı fişi/kasa tipi uymuyor.", "The power supply plug/case type does not match.") + ` ${P.psu.why || ""}`);
   if (P.cpu?.warn) warn.push(P.cpu.warn);
   const load = ["cpu", "ram", "gpu", "disk"].reduce((a, k) => a + (P[k]?.w || 0), 0) + 20;
-  if (P.psu && P.psu.w < load * 1.25) err.push(`Güç yetmiyor: parçalar yaklaşık ${Math.round(load)} W çekiyor, %25 pay ile en az ${Math.round(load * 1.25)} W gerekir; seçilen ${P.psu.w} W.`);
+  if (P.psu && P.psu.w < load * 1.25) err.push(T(`Güç yetmiyor: parçalar yaklaşık ${Math.round(load)} W çekiyor, %25 pay ile en az ${Math.round(load * 1.25)} W gerekir; seçilen ${P.psu.w} W.`, `Not enough power: the parts draw about ${Math.round(load)} W; with a 25% margin you need at least ${Math.round(load * 1.25)} W; the chosen one is ${P.psu.w} W.`));
   return { err, warn, load, P };
 }
 
@@ -76,12 +84,12 @@ function renderBuilder() {
   const r = check(era, pick);
   $("#builder").innerHTML = `
     <div class="l-row">${Object.keys(ERAS).map((y) => `<button class="l-chip" data-era="${y}" aria-pressed="${y === era}">${ERAS[y].name}</button>`).join("")}</div>
-    <p class="l-dim">Anakart: <b>${E.board.name}</b> · soket ${E.board.socket} · bellek ${E.board.ram} · yuvalar ${E.board.slots.join(", ")} · depolama ${E.board.storage.join(", ").toUpperCase()}</p>
+    <p class="l-dim">${T("Anakart", "Motherboard")}: <b>${E.board.name}</b> · ${T("soket", "socket")} ${E.board.socket} · ${T("bellek", "memory")} ${E.board.ram} · ${T("yuvalar", "slots")} ${E.board.slots.join(", ")} · ${T("depolama", "storage")} ${E.board.storage.join(", ").toUpperCase()}</p>
     ${SLOTS.map(([k, n]) => `<fieldset class="l-set"><legend>${n}</legend>${E[k].map((p, i) => `<label class="l-opt"><input type="radio" name="${k}" value="${i}" ${pick[k] === i ? "checked" : ""}/> ${p.n}${p.w ? ` <span class="l-dim">· ${p.w} W</span>` : ""}</label>`).join("")}</fieldset>`).join("")}
     <div class="l-result ${r.err.length ? "bad" : "ok"}">
-      ${r.err.length ? `<b>Bu makine açılmaz:</b><ul>${r.err.map((e) => `<li>${e}</li>`).join("")}</ul>` : `<b>Uyumlu ✓</b> Tahmini çekiş ${Math.round(r.load)} W.${r.warn.length ? `<ul>${r.warn.map((e) => `<li>⚠ ${e}</li>`).join("")}</ul>` : ""}
+      ${r.err.length ? `<b>${T("Bu makine açılmaz:", "This machine will not start:")}</b><ul>${r.err.map((e) => `<li>${e}</li>`).join("")}</ul>` : `<b>${T("Uyumlu ✓", "Compatible ✓")}</b> ${T("Tahmini çekiş", "Estimated draw")} ${Math.round(r.load)} W.${r.warn.length ? `<ul>${r.warn.map((e) => `<li>⚠ ${e}</li>`).join("")}</ul>` : ""}
         <pre class="l-post">${postText(era, r.P)}</pre>
-        <a class="m-go" href="${url(E.device)}">Bu dönemin bilgisayarını aç →</a>`}
+        <a class="m-go" href="${url(E.device)}">${T("Bu dönemin bilgisayarını aç →", "Open a computer of this era →")}</a>`}
     </div>`;
   if (!r.err.length) { const done = store.get("built", {}); done[era] = true; store.set("built", done); }
 }
@@ -97,21 +105,21 @@ $("#builder").addEventListener("change", (e) => { const era = store.get("era", "
 
 // ---------------- S3 · BIOS lab ----------------
 const DEF = { order: ["usb", "ssd", "net"], ssd: true, usb: false, secure: true, signed: true, cmos: true, clock: true, xmp: false, ramOk: true };
-const DEV = { usb: "USB bellek", ssd: "NVMe SSD (Windows)", net: "Ağdan önyükleme (PXE)" };
+const DEV = { usb: L("USB bellek"), ssd: L("NVMe SSD (Windows)"), net: L("Ağdan önyükleme (PXE)") };
 function biosResult(s) {
   const out = [];
-  if (!s.cmos) out.push(["⚠", "CMOS pili bitik: saat 2000 yılına döndü, ayarlar her kapanışta varsayılana döner. Tarayıcılar 'sertifika geçersiz' uyarısı verir."]);
-  if (s.xmp && !s.ramOk) return [...out, ["✗", "XMP/EXPO profili bu bellekle kararsız: açılışta bellek eğitimi başarısız, anakart 3 kez deneyip varsayılan hıza döner."]];
+  if (!s.cmos) out.push(["⚠", L("CMOS pili bitik: saat 2000 yılına döndü, ayarlar her kapanışta varsayılana döner. Tarayıcılar 'sertifika geçersiz' uyarısı verir.")]);
+  if (s.xmp && !s.ramOk) return [...out, ["✗", L("XMP/EXPO profili bu bellekle kararsız: açılışta bellek eğitimi başarısız, anakart 3 kez deneyip varsayılan hıza döner.")]];
   for (const d of s.order) {
-    if (d === "usb") { if (!s.usb) { out.push(["·", "USB bellek takılı değil, sıradakine geçiliyor."]); continue; } out.push(["✓", "USB bellekten açıldı (kurulum ya da kurtarma ortamı)."]); return out; }
-    if (d === "net") { out.push(["·", "PXE: ağda önyükleme sunucusu yok, zaman aşımı."]); continue; }
+    if (d === "usb") { if (!s.usb) { out.push(["·", L("USB bellek takılı değil, sıradakine geçiliyor.")]); continue; } out.push(["✓", L("USB bellekten açıldı (kurulum ya da kurtarma ortamı).")]); return out; }
+    if (d === "net") { out.push(["·", L("PXE: ağda önyükleme sunucusu yok, zaman aşımı.")]); continue; }
     if (d === "ssd") {
-      if (!s.ssd) { out.push(["·", "SSD bulunamadı."]); continue; }
-      if (s.secure && !s.signed) { out.push(["✗", "Güvenli Önyükleme: imzasız önyükleyici engellendi. 'Secure Boot Violation' ekranı."]); return out; }
-      out.push(["✓", `SSD'den Windows açıldı${s.secure ? " (Güvenli Önyükleme açık)" : " (Güvenli Önyükleme kapalı: imzasız yazılım da açılabilir)"}.`]); return out;
+      if (!s.ssd) { out.push(["·", L("SSD bulunamadı.")]); continue; }
+      if (s.secure && !s.signed) { out.push(["✗", L("Güvenli Önyükleme: imzasız önyükleyici engellendi. 'Secure Boot Violation' ekranı.")]); return out; }
+      out.push(["✓", T(`SSD'den Windows açıldı${s.secure ? " (Güvenli Önyükleme açık)" : " (Güvenli Önyükleme kapalı: imzasız yazılım da açılabilir)"}.`, `Windows started from the SSD${s.secure ? " (Secure Boot on)" : " (Secure Boot off: unsigned software can start too)"}.`)]); return out;
     }
   }
-  out.push(["✗", "No bootable device: önyüklenebilir aygıt bulunamadı. Açılış sırasını ya da diskleri kontrol et."]);
+  out.push(["✗", L("No bootable device: önyüklenebilir aygıt bulunamadı. Açılış sırasını ya da diskleri kontrol et.")]);
   return out;
 }
 function renderBios() {
@@ -119,19 +127,19 @@ function renderBios() {
   const t = (k, n, d) => `<label class="l-opt"><input type="checkbox" data-b="${k}" ${s[k] ? "checked" : ""}/> ${n} <span class="l-dim">${d}</span></label>`;
   $("#bios").innerHTML = `
     <div class="l-bios">
-      <div><b>Açılış sırası</b> (okla taşı)<ol>${s.order.map((d, i) => `<li>${DEV[d]} <button class="l-mini" data-up="${i}" ${i ? "" : "disabled"}>▲</button><button class="l-mini" data-dn="${i}" ${i < s.order.length - 1 ? "" : "disabled"}>▼</button></li>`).join("")}</ol></div>
-      <div><b>Donanım ve ayarlar</b>
-        ${t("ssd", "SSD takılı", "")}${t("usb", "USB bellek takılı", "")}${t("secure", "Güvenli Önyükleme", "(Secure Boot)")}${t("signed", "Önyükleyici imzalı", "(Windows, çoğu Linux)")}${t("cmos", "CMOS pili sağlam", "")}${t("xmp", "XMP/EXPO bellek profili", "")}${t("ramOk", "Bellek profili kaldırabiliyor", "")}
+      <div><b>${T("Açılış sırası", "Boot order")}</b> ${T("(okla taşı)", "(move with the arrows)")}<ol>${s.order.map((d, i) => `<li>${DEV[d]} <button class="l-mini" data-up="${i}" ${i ? "" : "disabled"}>▲</button><button class="l-mini" data-dn="${i}" ${i < s.order.length - 1 ? "" : "disabled"}>▼</button></li>`).join("")}</ol></div>
+      <div><b>${T("Donanım ve ayarlar", "Hardware and settings")}</b>
+        ${t("ssd", T("SSD takılı", "SSD installed"), "")}${t("usb", T("USB bellek takılı", "USB stick inserted"), "")}${t("secure", T("Güvenli Önyükleme", "Secure Boot"), T("(Secure Boot)", ""))}${t("signed", T("Önyükleyici imzalı", "Boot loader signed"), T("(Windows, çoğu Linux)", "(Windows, most Linux)"))}${t("cmos", T("CMOS pili sağlam", "CMOS battery good"), "")}${t("xmp", T("XMP/EXPO bellek profili", "XMP/EXPO memory profile"), "")}${t("ramOk", T("Bellek profili kaldırabiliyor", "Memory can handle the profile"), "")}
       </div>
     </div>
-    <div class="l-row"><button class="m-go" id="bios-go">Kaydet ve yeniden başlat</button> <button class="l-chip" id="bios-def">Varsayılana dön</button></div>
+    <div class="l-row"><button class="m-go" id="bios-go">${T("Kaydet ve yeniden başlat", "Save and restart")}</button> <button class="l-chip" id="bios-def">${T("Varsayılana dön", "Load defaults")}</button></div>
     <div id="bios-out" class="l-result"></div>`;
 }
 $("#bios").addEventListener("click", (e) => {
   const s = store.get("bios", structuredClone(DEF));
   const up = e.target.dataset.up, dn = e.target.dataset.dn;
   if (up != null || dn != null) { const i = +(up ?? dn), j = up != null ? i - 1 : i + 1; [s.order[i], s.order[j]] = [s.order[j], s.order[i]]; store.set("bios", s); renderBios(); return; }
-  if (e.target.id === "bios-def") { store.set("bios", structuredClone(DEF)); renderBios(); $("#bios-out").innerHTML = "Varsayılan ayarlar yüklendi (F9 / Load Optimized Defaults)."; return; }
+  if (e.target.id === "bios-def") { store.set("bios", structuredClone(DEF)); renderBios(); $("#bios-out").innerHTML = T("Varsayılan ayarlar yüklendi (F9 / Load Optimized Defaults).", "Default settings loaded (F9 / Load Optimized Defaults)."); return; }
   if (e.target.id === "bios-go") {
     const res = biosResult(s);
     $("#bios-out").className = "l-result " + (res.some((r) => r[0] === "✓") ? "ok" : "bad");
@@ -144,19 +152,20 @@ $("#bios").addEventListener("change", (e) => { const k = e.target.dataset.b; if 
 
 // ---------------- S5 · Time travel ----------------
 const ERAS5 = [["apple2", "1977 Apple II"], ["ibmpc", "1981 IBM PC (DOS)"], ["mac128", "1984 Macintosh"], ["win95", "1995 Windows 95"], ["linux", "1991+ Linux (bash)"], ["iphone", "2007 iPhone"]];
-const TASKS = [
+const TASKS0 = [
   ["Dosya/belge kaydet", ["SAVE \"NOT\" (disket ya da kasete)", "COPY CON NOT.TXT, yaz, Ctrl+Z", "Dosya menüsü → Kaydet, isim yaz", "Not Defteri → Dosya → Kaydet", "nano not.txt, Ctrl+O", "Notlar uygulaması: kendiliğinden kaydeder"]],
   ["İçindekileri listele", ["CATALOG", "DIR", "Disket simgesine çift tıkla: pencere açılır", "Bilgisayarım → C: sürücüsü", "ls -l", "Dosya kavramı gizli: uygulamalar kendi içeriğini gösterir"]],
   ["Dosya kopyala", ["Disketten diskete program ile (FID gibi)", "COPY A:NOT.TXT B:", "Simgeyi diğer diskete sürükle", "Sağ tık → Kopyala, sonra Yapıştır", "cp not.txt yedek.txt", "Paylaş → başka uygulamaya gönder"]],
   ["Program çalıştır", ["RUN (BASIC programı)", "Program adını yaz, Enter", "Uygulama simgesine çift tıkla", "Başlat → Programlar", "./program ya da adını yaz", "Simgeye dokun"]],
   ["Kapat", ["Düğmeyi kapat (kaydetmeden kapatırsan bellek gider)", "Düğmeyi kapat (önce disketleri çıkar)", "Özel → Kapat (Shut Down)", "Başlat → Bilgisayarı kapat", "sudo poweroff", "Yan tuşa basılı tut, kaydır"]],
 ];
+const TASKS = TASKS0.map(([t, cells]) => [L(t), cells.map(L)]);
 function renderTime() {
   const done = store.get("time", {});
-  $("#time").innerHTML = `<div class="l-scroll"><table class="l-tab"><thead><tr><th>Görev</th>${ERAS5.map(([id, n]) => `<th><a href="${url(id)}">${n}</a></th>`).join("")}</tr></thead><tbody>
+  $("#time").innerHTML = `<div class="l-scroll"><table class="l-tab"><thead><tr><th>${T("Görev", "Task")}</th>${ERAS5.map(([id, n]) => `<th><a href="${url(id)}">${n}</a></th>`).join("")}</tr></thead><tbody>
     ${TASKS.map(([t, cells], ti) => `<tr><th>${t}</th>${cells.map((c, ei) => `<td><label><input type="checkbox" data-t="${ti}-${ei}" ${done[`${ti}-${ei}`] ? "checked" : ""}/> ${c}</label></td>`).join("")}</tr>`).join("")}
     </tbody></table></div>
-    <p class="l-dim">Her hücre bir görev: cihazın sayfasını aç, görevi orada yap, sonra kutuyu işaretle. Tamamlanan: <b>${Object.values(done).filter(Boolean).length} / ${TASKS.length * ERAS5.length}</b></p>`;
+    <p class="l-dim">${T("Her hücre bir görev: cihazın sayfasını aç, görevi orada yap, sonra kutuyu işaretle. Tamamlanan:", "Each cell is a task: open the device's page, do the task there, then tick the box. Done:")} <b>${Object.values(done).filter(Boolean).length} / ${TASKS.length * ERAS5.length}</b></p>`;
 }
 $("#time").addEventListener("change", (e) => { const k = e.target.dataset.t; if (!k) return; const d = store.get("time", {}); d[k] = e.target.checked; store.set("time", d); renderTime(); });
 
