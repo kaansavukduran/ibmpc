@@ -186,6 +186,9 @@ function run(dev) {
     camera.updateProjectionMatrix();
   }
   new ResizeObserver(resize).observe(canvas);
+  // the top bar can wrap to two rows on a phone: panels below it start under its real bottom edge
+  const bar = document.querySelector(".bar");
+  if (bar) new ResizeObserver(() => document.documentElement.style.setProperty("--bar-b", `${Math.round(bar.getBoundingClientRect().bottom) + 8}px`)).observe(bar);
   resize();
   if (canvas.clientWidth < canvas.clientHeight) goView("genel");
 
@@ -550,7 +553,7 @@ function run(dev) {
     store.set("ilerleme", prog);
     const pct = Math.round((prog.done.length / LESSONS.length) * 100);
     $("#progress-bar").style.width = pct + "%";
-    $("#progress-text").textContent = `${prog.done.length} / ${LESSONS.length} ders`;
+    $("#progress-text").textContent = `${prog.done.length} / ${LESSONS.length} ${lang === "en" ? "lessons" : "ders"}`;
     if (prog.done.length === LESSONS.length) {
       const all = JSON.parse(localStorage.getItem("muze-bitti") || "{}");
       all[id] = true;
@@ -658,7 +661,7 @@ function run(dev) {
     if (!on) return;
     $("#lessons-title").textContent = lang === "en" ? `${meta.name} lessons` : `${meta.name} dersleri`;
     $("#lesson-list").innerHTML = `<ol>${LESSONS.map((L, i) => `<li><button data-l="${i}" aria-current="${i === prog.l}"><span class="mark">${prog.done.includes(i) ? "✓" : i + 1}</span>${L.title}</button></li>`).join("")}</ol>
-      ${realList()}<h3>${t("Bu cihaz")}</h3><ul class="dev-specs">${meta.specs.map((x) => `<li>${x}</li>`).join("")}</ul>
+      ${realList()}<h3>${t("Bu cihaz")}</h3><ul class="dev-specs">${((lang === "en" && CAT_EN[meta.id]?.specs) || meta.specs).map((x) => `<li>${x}</li>`).join("")}</ul>
       ${meta.sources ? `<h3>${t("Kaynaklar")}</h3><ul class="dev-specs">${meta.sources.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join("")}</ul>` : ""}
       <p class="dim">${simNote()}</p>`;
     $("#lesson-list").querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", () => {

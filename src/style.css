@@ -241,10 +241,10 @@ body.sharp #v86 canvas { display: block; width: min(86vw, calc((100dvh - 250px) 
   .brand { padding: 6px 9px; flex: none; }
   .brand strong { font-size: 13px; }
   .brand span { font-size: 11px; }
-  .tools { flex-wrap: nowrap; gap: 4px; }
-  .tools > button, .tools summary { padding: 8px 6px; font-size: 12px; }
-  .more .menu { position: fixed; left: 10px; right: 10px; width: auto; top: 104px; }
-  #lessons, .card { top: 104px; }
+  .tools { flex-wrap: wrap; gap: 4px; justify-content: flex-start; }
+  .tools > button, .tools summary { padding: 8px 5px; font-size: 12px; }
+  .more .menu { position: fixed; left: 10px; right: 10px; width: auto; top: var(--bar-b, 104px); }
+  #lessons, .card { top: var(--bar-b, 104px); }
   body.sharp #v86 { padding: 8px; border-width: 6px; top: 36%; }
   body.sharp #v86 canvas { width: calc(100vw - 40px); }
   .g-text { font-size: 15px; }

@@ -288,4 +288,4 @@ P1: IBM PC kodunu "makine çekirdeği + IBM PC modülü" diye ayırmak. Hiçbir 
 - 2.9 · 2026-12-09 · K3: kaynak kartları (2025-2026 maddeleri).
 - 3.0 · 2026-12-09 · K3: 50 cihazın hepsi kaynak kartlı (46 Wikipedia maddesi, arama sonuçlarından doğrulanmış adresler).
 - 3.1 · 2026-12-09 · 'Gerçek 5150'yi kullanabilirim' rozeti: IBM PC kursunun bölüm soruları tam puan.
-- 3.2 · 2026-12-09 · K1 telefon: 49 cihaz telefon boyutunda tarandı; duman testine telefon düzeni denetimi eklendi.
+- 3.2 · 2026-12-09 · K1 telefon: 49 cihaz telefon boyutunda tarandı; duman testine telefon düzeni denetimi eklendi. NES ve Game Boy'da İngilizce araç çubuğu taşıyordu: çubuk artık telefonda iki satıra sarılıyor, ders paneli çubuğun gerçek alt kenarından başlıyor. İngilizcede 'Bu cihaz' listesi ve ders sayacı çevrildi.

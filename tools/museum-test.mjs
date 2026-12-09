@@ -63,6 +63,7 @@ for (const d of DEVICES.filter((x) => !x.page && (!only.length || only.includes(
           if (document.documentElement.scrollWidth > W + 1) out.push(`sideways overflow ${document.documentElement.scrollWidth}px`);
           for (const el of document.querySelectorAll("button, a")) {
             if (!vis(el)) continue;
+            if (el.closest(".special")) continue; // swipe row: scrolls sideways on purpose
             const q = el.getBoundingClientRect();
             if (q.width && (q.right > W + 1 || q.left < -1)) out.push(`off screen: "${el.textContent.trim().slice(0, 20)}"`);
           }
