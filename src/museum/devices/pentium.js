@@ -72,7 +72,7 @@ export default pcDevice({
     post: { style: "text", header: ["Müze BIOS (C) 1993", "Pentium İşlemcili Anakart"], cpu: "Pentium(TM) İşlemci 60 MHz", memKB: 8192, setupKey: "Delete", setupKeyName: "Del",
       lines: ["Sabit disk C: 340 MB", "Disket A: 1.44M 3.5 in.", "", "MS-DOS 6.0 başlatılıyor..."], boot: BOOT_OLD },
     text: { shell: "cmd", cwd: "/", launch: "win", msgs: ["", "Starting MS-DOS...", ""], lessonTitle: "MS-DOS 6 ve WIN", launchWhy: "Windows 3.1 açılır. 1993'te çoğu Pentium bilgisayar böyle kullanılırdı." },
-    fsInit: dosInit({ win: "3.1" }), termCwd: "/", docsDir: "/BELGELER", home: "/",
+    fsInit: dosInit({ win: "3.1", diskMB: 340 }), termCwd: "/", docsDir: "/BELGELER", home: "/",
     splash: winSplash("3.1"), splashMs: 2200,
     shell: "cmd", termName: "MS-DOS İstemi", host: "PENTIUM",
     apps: ["files", "notes", "paint", "calc", "mines", "term", "settings", "about"],

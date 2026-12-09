@@ -70,7 +70,7 @@ export default pcDevice({
     post: { style: "text", header: ["Müze BIOS (C) 1985", "AT uyumlu"], cpu: "80286 işlemci, 6 MHz", memKB: 640, setupKey: "F1", setupKeyName: "F1",
       lines: ["Sabit disk C: 20 MB", "Disket A: 1.2M 5.25 in.", "", "MS-DOS 3.1 başlatılıyor..."], boot: BOOT_OLD, vendorSetup: "AT KURULUM PROGRAMI" },
     text: { shell: "cmd", cwd: "/", launch: "win", msgs: ["", "Current date is Mon 11-18-1985", "Current time is 9:00:00.00", ""], lessonTitle: "MS-DOS ve WIN", launchWhy: "Windows 1.0 açılır: o yıllarda 'MS-DOS'a grafik bir kabuk' olarak tanıtıldı." },
-    fsInit: dosInit({ win: "1.01" }), termCwd: "/", docsDir: "/BELGELER", home: "/",
+    fsInit: dosInit({ win: "1.01", diskMB: 20 }), termCwd: "/", docsDir: "/BELGELER", home: "/",
     splash: winSplash("1.01"), splashMs: 2000,
     shell: null,
     apps: ["files", "notes", "paint", "calc", "about"],

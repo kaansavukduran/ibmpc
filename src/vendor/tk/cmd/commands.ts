@@ -133,7 +133,7 @@ function dirLine(name: string, n: VNode) {
   return n.type === 'dir' ? `${when}    <DIR>          ${name}` : `${when} ${num(sizeOf(n)).padStart(17)} ${name}`;
 }
 const fileSum = (files: number, bytes: number) => `${String(files).padStart(16)} File(s) ${num(bytes).padStart(14)} bytes`;
-const dirSum = (dirs: number) => `${String(dirs).padStart(16)} Dir(s) ${num(FREE).padStart(15)} bytes free`;
+const dirSum = (dirs: number, free = FREE) => `${String(dirs).padStart(16)} Dir(s) ${num(free).padStart(15)} bytes free`;
 
 function runDir(c: Ctx): number {
   const sh = c.sh;
@@ -239,7 +239,7 @@ function runDir(c: Ctx): number {
     }
     c.io.out(`\n     Total Files Listed:\n${fileSum(totalFiles, totalBytes)}\n`);
   }
-  c.io.out(dirSum(totalDirs) + '\n');
+  c.io.out(dirSum(totalDirs, (c.sh.opt as { diskFree?: number }).diskFree) + '\n'); // museum: a period disk sets its own free space
   return 0;
 }
 cmd(['dir'], { internal: true, run: runDir });

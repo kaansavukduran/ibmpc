@@ -157,8 +157,10 @@ export function pcDevice(spec) {
 }
 
 /** File system of a DOS/Windows 3.x/9x machine: C:\DOS, C:\WINDOWS and the config files. */
-export function dosInit({ win = null, autoexec = "" } = {}) {
-  return (fs) => {
+export function dosInit({ win = null, autoexec = "", diskMB = 40 } = {}) {
+  return (fs, sh) => {
+    // dir reports free space that fits the era's disk (about two thirds free)
+    if (sh) sh.opt.diskFree = Math.round(diskMB * 1048576 * 0.68 / 2048) * 2048;
     fs.mkdir("/DOS", true);
     for (const f of ["FORMAT.COM", "EDIT.COM", "MEM.EXE", "XCOPY.EXE", "CHKDSK.EXE", "FDISK.EXE"]) fs.writeFile(`/DOS/${f}`, "(program)");
     fs.writeFile("/CONFIG.SYS", "DEVICE=C:\\DOS\\HIMEM.SYS\nFILES=30\nBUFFERS=20\n");
@@ -168,5 +170,11 @@ export function dosInit({ win = null, autoexec = "" } = {}) {
       for (const f of ["WIN.COM", "WIN.INI", "SYSTEM.INI", "NOTEPAD.EXE", "CALC.EXE", "PBRUSH.EXE"]) fs.writeFile(`/WINDOWS/${f}`, f.endsWith(".INI") ? `[windows]\n; Windows ${win}\n` : "(program)");
     }
     fs.mkdir("/BELGELER", true);
+    // the shell starts from a modern Windows tree: drop the folders a DOS-era disk never had
+    const modern = ["PerfLogs", "Program Files (x86)", "Users", "Windows", ...(win === "95" ? [] : ["Program Files"])];
+    for (const d of modern) { try { fs.remove(`/${d}`, true); } catch { /* not there */ } }
+    // DOS has no file permissions: the whole disk belongs to the user, so mkdir C:\X works
+    const own = (n) => { n.owner = fs.user; n.group = fs.group; n.children?.forEach(own); };
+    own(fs.root);
   };
 }

@@ -56,6 +56,7 @@ export function desktopOS(ctx, cfg) {
       term = new ShellSession(cfg.shell, { user, cols: termCols(), rows: termRows(), host: cfg.host, onCmd: onCmd, init: cfg.fsInit, cwd: cfg.termCwd,
         buf: new TermBuf(termCols(), termRows(), { fg: TERM_COLORS[cfg.shell][0], bg: TERM_COLORS[cfg.shell][1] }), motd: cfg.termMotd });
       fs = term.sh.fs;
+      persistShell(term, "disk-term");
     } else {
       fs = new VFS();
       fs.asRoot = true;
@@ -70,7 +71,40 @@ export function desktopOS(ctx, cfg) {
     fs.asRoot = wasRoot;
     return fs;
   }
-  function onCmd({ line }) { if (line) state.cmds.push(line); ctx.redraw(); }
+  function onCmd({ line }) { if (line) state.cmds.push(line); savers.forEach((f) => f(true)); ctx.redraw(); }
+
+  // ---------- S4: files made in a shell survive a reload ----------
+  // What differs from the starting disk (made by fsInit on every boot) is stored; deleting one of the starting files
+  // is therefore not remembered. Each shell session (text prompt, desktop terminal) has its own disk.
+  const savers = new Set();
+  function listFs(fs) {
+    const dirs = new Set(), files = new Map();
+    const walk = (n, path) => { for (const [name, c] of n.children) { const p = `${path}/${name}`;
+      if (c.type === "dir") { dirs.add(p); walk(c, p); } else if (c.type === "file") files.set(p, c.content ?? ""); } };
+    walk(fs.root, "");
+    return { dirs, files };
+  }
+  function persistShell(sess, key) {
+    const fs = sess.fs, base = listFs(fs);
+    const saved = ctx.store.get(key, null);
+    if (saved) {
+      const put = (fn) => { try { fn(); } catch { const r = fs.asRoot; fs.asRoot = true; try { fn(); } catch { /* skip */ } finally { fs.asRoot = r; } } };
+      for (const d of saved.dirs || []) put(() => fs.mkdir(d, true));
+      for (const [p, c] of Object.entries(saved.files || {})) put(() => { fs.mkdir(p.slice(0, p.lastIndexOf("/")) || "/", true); fs.writeFile(p, c); });
+    }
+    let timer = 0;
+    const saveNow = () => {
+      clearTimeout(timer);
+      const now = listFs(fs);
+      const json = { dirs: [...now.dirs].filter((d) => !base.dirs.has(d)), files: {} };
+      for (const [p, c] of now.files) if (base.files.get(p) !== c) json.files[p] = c;
+      if (JSON.stringify(json).length < 300000) ctx.store.set(key, json);
+    };
+    const save = (soon) => { clearTimeout(timer); if (soon) timer = setTimeout(saveNow, 600); else saveNow(); };
+    savers.add(save);
+    return save;
+  }
+  addEventListener("pagehide", () => savers.forEach((f) => f()));
   const termFs = () => cfg.termFs || Math.max(11, Math.round(LH / 40));
   const termCols = () => Math.min(80, Math.floor((LW * 0.82) / (termFs() * 0.6)));
   const termRows = () => Math.min(24, Math.floor((LH * 0.6) / (termFs() * 1.25)));
@@ -727,11 +761,12 @@ export function desktopOS(ctx, cfg) {
     let i = 0;
     const pump = () => {
       if (phase !== "text") return;
-      if (i < msgs.length) { buf.write(msgs[i++] + "\r\n"); ctx.redraw(); setTimeout(pump, tc.msgDelay ?? 120); return; }
+      if (i < msgs.length) { buf.write(screenEnText(msgs[i++]) + "\r\n"); ctx.redraw(); setTimeout(pump, tc.msgDelay ?? 120); return; }
       textTerm = new ShellSession(tc.shell, { user: tc.user || user, buf, host: cfg.host, onCmd, init: tc.fsInit || cfg.fsInit, cwd: tc.cwd, intercept: (l) => {
         if (tc.launch && l.toLowerCase() === tc.launch) { state.launched = true; startSplash(); return "away"; }
         return tc.intercept?.(l, buf);
       } });
+      persistShell(textTerm, "disk-text");
       state.started = true;
     };
     textBuf = buf;
@@ -953,6 +988,7 @@ export function desktopOS(ctx, cfg) {
     state,
     boot() {
       Object.assign(state, { posted: false, setupSeen: state.setupSeen, bootFail: null, fatal: null, desktop: false, shutdown: false, textMode: false });
+      savers.forEach((f) => f()); savers.clear();
       wins = []; menu = null; fs = null; term = null; textTerm = null;
       startPost();
     },

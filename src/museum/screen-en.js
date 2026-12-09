@@ -1,6 +1,8 @@
 // English for what devices draw on their own screens (menus, BIOS, boot messages, games) and their status lines.
 // Every canvas string passes through screenEn() when the museum is in English; unknown strings stay as they are.
 export const SCREEN_EN = {
+  "Linux 0.01 (müze canlandırması). Komutları dene: ls, pwd, uname -a, help": "Linux 0.01 (museum re-creation). Try the commands: ls, pwd, uname -a, help",
+  "PC DOS 3.00 (müze canlandırması)": "PC DOS 3.00 (museum re-creation)",
   "(müze canlandırması)": "(museum re-creation)",
   "64 bit masaüstü (müze canlandırması)": "64-bit desktop (museum re-creation)",
   "80386 Kurulum Yardımcısı": "80386 Setup Utility",

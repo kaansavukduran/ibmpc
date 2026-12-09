@@ -66,7 +66,7 @@ export default pcDevice({
       msgs: ["", "Current date is Wed 8-15-1984", "Current time is 9:00:00.00", "", "PC DOS 3.00 (müze canlandırması)", ""],
       msgDelay: 200,
     },
-    fsInit: dosInit({}), host: "AT",
+    fsInit: dosInit({ diskMB: 20 }), host: "AT",
   },
   tour: {
     cpu: { name: "İşlemci: Intel 80286, 6 MHz", t: "8088'den birkaç kat hızlı ve 16 MB belleğe kadar adresleyebilen 'korumalı kip' vardı. Ama DOS gerçek kipte çalıştığından çoğu program bu yeteneği kullanamadı.", like: "Büyük mutfakta eski tarifle çalışan aşçı." },

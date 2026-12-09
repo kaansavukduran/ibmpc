@@ -92,7 +92,7 @@ export default pcDevice({
       lines: ["Birincil ana disk ..... 850MB", "İkincil ana disk ...... CD-ROM", "Disket sürücü A: ...... 1.44M, 3.5 in.", "", "Windows 95 başlatılıyor..."], boot: BOOT_CD, vendorSetup: "CMOS KURULUM YARDIMCI PROGRAMI" },
     splash, splashMs: 3500,
     splashSound: () => [523, 659, 784, 1047].forEach((f, i) => setTimeout(() => tone(f, 0.5, { type: "sine", vol: 0.05 }), 900 + i * 180)),
-    shell: "cmd", termName: "MS-DOS İstemi", host: "PENTIUM", fsInit: dosInit({ win: "95" }), termCwd: "/WINDOWS", docsDir: "/BELGELER", home: "/",
+    shell: "cmd", termName: "MS-DOS İstemi", host: "PENTIUM", fsInit: dosInit({ win: "95", diskMB: 850 }), termCwd: "/WINDOWS", docsDir: "/BELGELER", home: "/",
     apps: ["files", "notes", "paint", "calc", "mines", "term", "settings", "about"],
     icons: ["about", "files", "notes", "term"],
     names: { about: "Bilgisayarım", files: "Windows Gezgini", notes: "Not Defteri", paint: "Paint", settings: "Görüntü Özellikleri" },
