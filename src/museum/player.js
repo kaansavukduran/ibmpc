@@ -659,6 +659,7 @@ function run(dev) {
     $("#lessons-title").textContent = lang === "en" ? `${meta.name} lessons` : `${meta.name} dersleri`;
     $("#lesson-list").innerHTML = `<ol>${LESSONS.map((L, i) => `<li><button data-l="${i}" aria-current="${i === prog.l}"><span class="mark">${prog.done.includes(i) ? "✓" : i + 1}</span>${L.title}</button></li>`).join("")}</ol>
       ${realList()}<h3>${t("Bu cihaz")}</h3><ul class="dev-specs">${meta.specs.map((x) => `<li>${x}</li>`).join("")}</ul>
+      ${meta.sources ? `<h3>${t("Kaynaklar")}</h3><ul class="dev-specs">${meta.sources.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join("")}</ul>` : ""}
       <p class="dim">${simNote()}</p>`;
     $("#lesson-list").querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", () => {
       exam = null; prog.l = Number(b.dataset.l); prog.s = 0; saveProg(); startStep(); openPanel(false); $("#guide").hidden = false;

@@ -1,6 +1,7 @@
 // Every device in the museum, oldest first.
 // level: "emu" = real emulation, "cpu" = the processor is really emulated (Altair 8080), otherwise visual simulation
 // (looks and behaves like the original, no original software runs). rom: true = real emulation of ROM files on top.
+// sources: [[title, url], ...] source cards (plan K3), shown on the home card and in the device panel.
 // verified: false marks items the owner supplied that are not yet checked against an official source.
 export const KINDS = {
   pc: { name: "Bilgisayar", color: "#6fd58f" },
@@ -155,13 +156,16 @@ export const DEVICES = [
     story: "Yapay zekâ işini cihazda yapan dizüstüler." },
   { id: "switch2", year: 2025, name: "Nintendo Switch 2", kind: "konsol",
     specs: ["5 Haziran 2025'te çıktı, 449,99 dolardan", "7,9 inç 1080p ekran (120 Hz'e kadar), TV'de 4K", "256 GB dahili bellek, mıknatıslı kontrolcüler"],
-    story: "Switch'in devamı: daha büyük ekran, daha güçlü yonga, fare gibi kullanılabilen kontrolcüler." },
+    story: "Switch'in devamı: daha büyük ekran, daha güçlü yonga, fare gibi kullanılabilen kontrolcüler.",
+    sources: [["Engadget: The Nintendo Switch 2 arrives on June 5", "https://www.engadget.com/gaming/nintendo/the-nintendo-switch-2-arrives-on-june-5-132838214.html"], ["Tom's Guide: Nintendo Switch 2 specs", "https://www.tomsguide.com/gaming/nintendo/nintendo-switch-2-specs"]] },
   { id: "pantherlake", year: 2026, name: "Intel Panther Lake", kind: "islemci",
     specs: ["Core Ultra Series 3, CES 2026'da tanıtıldı", "Intel 18A üretim süreci", "16 çekirdeğe kadar (4P + 8E + 4LP-E), NPU 50 TOPS'a kadar"],
-    story: "Intel'in 18A sürecinde üretilen ilk dizüstü işlemcisi: yapay zekâ işleri için güçlü bir NPU." },
+    story: "Intel'in 18A sürecinde üretilen ilk dizüstü işlemcisi: yapay zekâ işleri için güçlü bir NPU.",
+    sources: [["Intel Newsroom: Panther Lake architecture", "https://newsroom.intel.com/client-computing/intel-unveils-panther-lake-architecture-first-ai-pc-platform-built-on-18a"], ["The Register: Intel unleashes Panther Lake CPUs (2026-01-05)", "https://www.theregister.com/2026/01/05/intel_unleashes_panther_lake_cpus/"]] },
   { id: "iphone18", year: 2026, name: "iPhone 18 Pro / iPhone Duo", kind: "telefon",
     specs: ["9 Eylül 2026'da tanıtıldı", "A20 Pro yonga (2 nm), değişken diyafram", "iPhone Duo: katlanabilir, 7,6 inç iç ekran, kalem desteği"],
-    story: "Apple'ın ilk katlanabilir iPhone'u Duo, iPhone 18 Pro ile birlikte duyuruldu." },
+    story: "Apple'ın ilk katlanabilir iPhone'u Duo, iPhone 18 Pro ile birlikte duyuruldu.",
+    sources: [["ABC7: Apple event 2026, foldable iPhone lineup", "https://abc7.com/post/apple-event-2026-new-ceo-john-ternus-unveil-latest-foldable-iphone-lineup/19810374/"], ["GCN: Apple's first foldable iPhone Duo debuts", "https://gcn.com/apple-first-foldable-iphone-duo-debuts/21741/"]] },
 ];
 
 export function deviceUrl(d) {

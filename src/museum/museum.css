@@ -81,3 +81,4 @@ body.museum { margin: 0; background: var(--bg); color: var(--text); font: 15px/1
 .m-badge p { margin: 4px 0 6px; color: #cfcabb; font-size: 13px; }
 .m-badge a { color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: none; }
 .m-badge a:hover { text-decoration: underline; }
+.m-src { font-size: 12px; color: var(--dim); margin: 0 0 8px !important; } .m-src a { color: #9cc8ff; }

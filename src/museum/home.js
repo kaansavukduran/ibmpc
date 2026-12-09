@@ -36,6 +36,7 @@ function render() {
           <h3>${(lang === "en" && d.nameEn) || d.name}</h3>
           <p>${story(d)}</p>
           <ul>${specs(d).map((s) => `<li>${s}</li>`).join("")}</ul>
+          ${d.sources ? `<p class="m-src">${t("Kaynaklar")}: ${d.sources.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ")}</p>` : ""}
           ${ready(d) ? `<a class="m-go" href="${deviceUrl(d)}">${t("Aç ve kullan →")}</a>` : `<span class="m-soon">${t("Hazırlanıyor")}</span>`}
         </div>
       </article>`).join("")}
