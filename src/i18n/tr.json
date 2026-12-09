@@ -85,5 +85,15 @@
   "class.note": "Kasa, soğutucu ve güç kaynağı sınıf değerleri tipik değerlerdir (varsayım). Kendi parçanın ölçüsünü üreticinin sayfasından oku.",
   "power.peak": "Tepe güç tahmini",
   "power.model": "model tahmini",
-  "power.psu": "Güç kaynağı kabloları"
+  "power.psu": "Güç kaynağı kabloları",
+  "guide.start": "Rehberli toplamayı başlat",
+  "guide.hint": "İpucu: 3B sahnede bir parçaya tıkla; adını ve görevini öğren.",
+  "guide.step": "Adım",
+  "guide.mistake": "Sık hata",
+  "guide.confirm": "Statik elektriği boşalttım",
+  "guide.restart": "Baştan başla",
+  "guide.stop": "Rehberi kapat",
+  "guide.done": "Anakart hazır",
+  "guide.doneText": "Anakart üstündeki adımlar tamam. Sıradaki sürümde: kasaya yerleştirme, ilk açılış (POST) ve BIOS.",
+  "guide.reset": "Parça değişti. Rehber baştan başladı."
 }

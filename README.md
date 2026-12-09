@@ -11,7 +11,8 @@ Plan: [docs/PLAN.md](docs/PLAN.md) · Veri kaynakları / data sources: [docs/res
 - 256 masaüstü işlemci (AM4, AM5, LGA1700, LGA1851) ve 135 masaüstü ekran kartı (NVIDIA, AMD, Intel; 2016–2026), her biri Wikipedia sürüm bağlantısı ile.
 - Uyumluluk motoru: 17 kural, canlı panel.
 - 34 yonga seti (AM4, AM5, LGA1700, LGA1851): hız aşırtma, PCIe, işlemci desteği ve BIOS güncellemesi gereği.
-- Kasa, soğutucu ve güç kaynağı sınıfları; tepe güç tahmini. Sürüm / version: 0.5.0.
+- Kasa, soğutucu ve güç kaynağı sınıfları; tepe güç tahmini.
+- Rehberli toplama (anakart üstü 10 adım): 3B sahnede doğru yere tıkla, parça yerine oturur, koç hatayı açıklar. Sürüm / version: 0.6.0.
 
 ## Geliştirme / Development
 

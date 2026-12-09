@@ -54,6 +54,9 @@ export function boardLayout(form: FormFactor, mem: MemType = "DDR5"): BoardLayou
   add("vrm-rear", 26, Math.max(14, sockV - 40), 18, 85, 30);
   if (!itx) add("vrm-top", sockU - 30, 8, 70, 16, 26);
 
+  // CPU_FAN 4-pin header at the top edge, near the socket.
+  add("cpufan", sockU + 14, 1, 8, 5, 7);
+
   // 8-pin EPS power at the top-left corner.
   add("eps", 28, 2, 18, 9, 12);
 

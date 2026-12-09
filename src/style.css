@@ -53,3 +53,13 @@ input { cursor: text; width: 100%; box-sizing: border-box; }
 [hidden] { display: none !important; }
 aside select { width: 100%; min-width: 0; text-overflow: ellipsis; }
 aside label { min-width: 0; }
+.guide { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: var(--bg, #111418); }
+.guide h2 { margin: 0 0 8px; }
+.guide ol { margin: 0 0 8px; padding-left: 20px; font-size: 13px; line-height: 1.45; }
+.guide details { font-size: 13px; color: var(--dim); margin: 6px 0; }
+.guide .row { margin-top: 8px; }
+button.primary { background: var(--accent); color: #0b0d10; border-color: var(--accent); font-weight: 600; }
+.gmsg { margin: 6px 0; padding: 8px 10px; border-radius: 6px; font-size: 13px; border-left: 3px solid var(--line); background: rgba(255,255,255,0.04); }
+.g-ok { border-left-color: #3ddc84; }
+.g-wrong { border-left-color: #ff6b6b; }
+.g-info { border-left-color: #6aa9ff; }

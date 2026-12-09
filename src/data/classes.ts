@@ -17,9 +17,9 @@ export const POWER = {
     status: "SOURCED",
     basis: "Wikipedia 'ATX' rev 1389040985: '16-pin 12VHPWR connector that can deliver up to 600 W for H+ and up to 675 W in H++'",
   },
-  pcie8W: { value: 150, status: "ASSUMED", basis: "PCIe 8-pin (6+2) auxiliary connector; source page not yet read" },
-  pcie6W: { value: 75, status: "ASSUMED", basis: "PCIe 6-pin auxiliary connector; source page not yet read" },
-  slotW: { value: 75, status: "ASSUMED", basis: "PCIe x16 graphics slot; source page not yet read" },
+  pcie8W: { value: 150, status: "SOURCED", basis: "Wikipedia 'PCI Express' rev 1390177536: 'Optional connectors add 75 W (6-pin) or 150 W (8-pin) of +12 V power'" },
+  pcie6W: { value: 75, status: "SOURCED", basis: "Wikipedia 'PCI Express' rev 1390177536: 'Optional connectors add 75 W (6-pin) or 150 W (8-pin) of +12 V power'" },
+  slotW: { value: 75, status: "SOURCED", basis: "Wikipedia 'PCI Express' rev 1390177536: 'x16 graphics cards can draw up to 75 W'" },
   /** Board, memory, drives and fans together. */
   restW: { value: 60, status: "ASSUMED", basis: "rough figure for board, RAM, 1–2 drives and 3–4 fans" },
   /** Recommended headroom over the peak estimate (PLAN §5 rule 11). */

@@ -5,6 +5,7 @@ import { cpuMemMax, gpuBandwidthGBs, type Chipset, type Cpu, type FormFactor, ty
 import { CHIPSETS, CPUS, GPUS, sockets, cpusForSocket, chipsetsForSocket, cpuGen, gpuVendors } from "./data/catalog";
 import { boardLayout } from "./scene/parts/board-layout";
 import { check, dualChannelSlots, peakPowerW, type BoardSpec, type Build } from "./engine/compat";
+import { Guide, partName, type ClickResult, type Install } from "./assembly/guide";
 import { CASES, COOLERS, PSU_WATTS, psuPreset, type CaseKind, type CoolerKind, type PsuStd } from "./data/classes";
 
 const SPEEDS: Record<MemType, number[]> = { DDR2: [800], DDR3: [1600], DDR4: [2666, 3200, 3600], DDR5: [4800, 5600, 6000, 6400] };
@@ -52,6 +53,7 @@ function render() {
     <main>
       <div id="scene" role="img" aria-label="${t("scene.label")}"><div class="msg">${t("scene.loading")}</div></div>
       <aside>
+        <section id="guide" class="guide" aria-live="polite"></section>
         <label>${t("pick.socket")}<select id="socket">${options(sockets().sort(), state.socket)}</select></label>
         <label>${t("pick.cpu")}<select id="cpu"></select></label>
         <label>${t("pick.chipset")}<select id="chipset"></select></label>
@@ -224,6 +226,88 @@ function panels() {
     .join("");
 }
 
+// ---------------------------------------------------------------- guided assembly
+type Msg = { kind: "ok" | "wrong" | "info"; text: string } | null;
+let guide: Guide | null = null;
+let gmsg: Msg = null;
+let installedParts: Install[] = [];
+
+const guideCtx = () => ({ dimmSlots: boardLayout(state.form, state.mem).dimmCount as 2 | 4, cooler: state.coolerKind, hasGpu: !!gpu() });
+const guideKey = () => (guide ? `|g|${state.coolerKind}|${!!gpu()}` : "");
+
+function startGuide() {
+  guide = new Guide(guideCtx());
+  installedParts = [];
+  gmsg = null;
+  shown = "";
+  update();
+}
+
+function stopGuide() {
+  guide = null;
+  installedParts = [];
+  gmsg = null;
+  shown = "";
+  update();
+}
+
+function onResult(r: ClickResult) {
+  if (r.kind === "ignored") return;
+  gmsg = { kind: r.kind, text: pick(r.msg) };
+  if (r.kind === "ok") {
+    installedParts.push(...r.install);
+    for (const i of r.install) addInstalled(i);
+  }
+  refreshHighlight();
+  renderGuide();
+}
+
+function renderGuide() {
+  const el = app.querySelector<HTMLElement>("#guide");
+  if (!el) return;
+  const msg = gmsg ? `<p class="gmsg g-${gmsg.kind}">${esc(gmsg.text)}</p>` : "";
+  if (!guide) {
+    el.innerHTML = `<button id="g-start" type="button" class="primary">${t("guide.start")}</button><p class="note">${t("guide.hint")}</p>${msg}`;
+    el.querySelector("#g-start")!.addEventListener("click", startGuide);
+    return;
+  }
+  const s = guide.step;
+  const n = guide.list.length;
+  el.innerHTML = s
+    ? `<h2>${t("guide.step")} ${guide.index + 1} / ${n}: ${esc(pick(s.title))}</h2>
+       <ol>${s.how.map((h) => `<li>${esc(pick(h))}</li>`).join("")}</ol>
+       ${msg}
+       <details><summary>${t("guide.mistake")}</summary><p>${esc(pick(s.mistake))}</p></details>
+       <div class="row">${s.confirm ? `<button id="g-confirm" type="button" class="primary">${t("guide.confirm")}</button>` : ""}<button id="g-restart" type="button">${t("guide.restart")}</button><button id="g-stop" type="button">${t("guide.stop")}</button></div>`
+    : `<h2>${t("guide.done")}</h2>${msg}<p>${t("guide.doneText")}</p><div class="row"><button id="g-restart" type="button">${t("guide.restart")}</button><button id="g-stop" type="button">${t("guide.stop")}</button></div>`;
+  el.querySelector("#g-confirm")?.addEventListener("click", () => onResult(guide!.confirm()));
+  el.querySelector("#g-restart")!.addEventListener("click", startGuide);
+  el.querySelector("#g-stop")!.addEventListener("click", stopGuide);
+}
+
+type InstMod = typeof import("./scene/parts/installed");
+let inst: InstMod | null = null;
+let boardObj: import("three").Object3D | null = null;
+let hl: import("three").Object3D | null = null;
+
+function addInstalled(i: Install) {
+  if (!inst || !boardObj) return;
+  boardObj.add(inst.buildPart(i, boardObj.userData.layout, { cooler: state.coolerKind, gpuLenMm: state.gpuLen ?? 285 }));
+}
+
+function refreshHighlight() {
+  if (!inst || !boardObj) return;
+  if (hl) boardObj.remove(hl);
+  hl = guide && guide.step && !guide.step.confirm ? inst.buildHighlight(boardObj.userData.layout, guide.pending) : null;
+  if (hl) boardObj.add(hl);
+}
+
+function onPick(part: string) {
+  if (guide && guide.step && !guide.step.confirm) return onResult(guide.click(part));
+  gmsg = { kind: "info", text: pick(partName(part)) };
+  renderGuide();
+}
+
 type StageMod = typeof import("./scene/stage");
 let stage: ReturnType<StageMod["createStage"]> | null = null;
 let buildBoard: typeof import("./scene/parts/motherboard").buildMotherboard | null = null;
@@ -231,7 +315,8 @@ let buildBoard: typeof import("./scene/parts/motherboard").buildMotherboard | nu
 async function mountScene() {
   panels();
   const host = app.querySelector<HTMLElement>("#scene")!;
-  const [{ createStage, webglAvailable }, mb] = await Promise.all([import("./scene/stage"), import("./scene/parts/motherboard")]);
+  const [{ createStage, webglAvailable }, mb, im] = await Promise.all([import("./scene/stage"), import("./scene/parts/motherboard"), import("./scene/parts/installed")]);
+  inst = im;
   if (!webglAvailable()) {
     host.querySelector(".msg")!.textContent = t("scene.nowebgl");
     return;
@@ -239,6 +324,10 @@ async function mountScene() {
   host.querySelector(".msg")?.remove();
   buildBoard = mb.buildMotherboard;
   stage = createStage(host);
+  stage.onPick(onPick);
+  // Test hook (only with ?test in the address): lets browser tests click a board feature by name.
+  if (new URLSearchParams(location.search).has("test")) (window as unknown as { __pick: typeof onPick }).__pick = onPick;
+  stage.onFrame((tt) => im.pulseHighlight(tt));
   shown = ""; // a new stage is empty: draw the board again
   update();
 }
@@ -246,11 +335,21 @@ async function mountScene() {
 let shown = "";
 function update() {
   panels();
-  const key = `${state.form}|${state.mem}`;
+  const key = `${state.form}|${state.mem}${guideKey()}`;
   if (stage && buildBoard && key !== shown) {
-    stage.setSubject(buildBoard(state.form, state.mem));
+    if (guide && shown) {
+      guide = new Guide(guideCtx());
+      installedParts = [];
+      gmsg = { kind: "info", text: t("guide.reset") };
+    }
+    boardObj = buildBoard(state.form, state.mem);
+    hl = null;
+    stage.setSubject(boardObj);
+    for (const i of installedParts) addInstalled(i);
+    refreshHighlight();
     shown = key;
   }
+  renderGuide();
 }
 
 render();

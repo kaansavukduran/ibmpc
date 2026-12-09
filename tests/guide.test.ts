@@ -1,0 +1,54 @@
+import { describe, expect, it } from "vitest";
+import { Guide, steps } from "../src/assembly/guide";
+import { boardLayout } from "../src/scene/parts/board-layout";
+
+const ctx = { dimmSlots: 4 as const, cooler: "tower" as const, hasGpu: true };
+
+describe("guided assembly", () => {
+  it("a correct path finishes every step and installs every part", () => {
+    const g = new Guide(ctx);
+    const installed: string[] = [];
+    while (!g.finished) {
+      const s = g.step!;
+      const r = s.confirm ? g.confirm() : g.click(g.pending[0]!);
+      expect(r.kind, s.id).toBe("ok");
+      if (r.kind === "ok") installed.push(...r.install.map((i) => i.part));
+    }
+    expect(installed).toEqual(["cpu", "ram", "ram", "ssd", "paste", "cooler", "fanplug", "gpu", "epsplug", "atxplug", "fpplug"]);
+  });
+  it("memory needs both dual-channel slots; A1 gets the dual-channel answer", () => {
+    const g = new Guide(ctx);
+    g.confirm();
+    g.click("socket");
+    expect(g.step!.id).toBe("ram");
+    const wrong = g.click("dimm0");
+    expect(wrong.kind).toBe("wrong");
+    if (wrong.kind === "wrong") expect(wrong.msg.en).toContain("A2 and B2");
+    const first = g.click("dimm1");
+    expect(first.kind === "ok" && !first.stepDone).toBe(true);
+    expect(g.click("dimm1").kind).toBe("ignored");
+    const second = g.click("dimm3");
+    expect(second.kind === "ok" && second.stepDone).toBe(true);
+  });
+  it("a 2-slot board uses both slots; no graphics card skips the card step", () => {
+    const s = steps({ dimmSlots: 2, cooler: "aio240", hasGpu: false });
+    expect(s.find((x) => x.id === "ram")!.targets).toEqual(["dimm0", "dimm1"]);
+    expect(s.some((x) => x.id === "gpu")).toBe(false);
+  });
+  it("the graphics card in the second x16 slot gets the lane answer", () => {
+    const g = new Guide(ctx);
+    while (g.step!.id !== "gpu") (g.step!.confirm ? g.confirm() : g.click(g.pending[0]!));
+    const r = g.click("pcie16-2");
+    expect(r.kind === "wrong" && r.msg.en.includes("x4 or x8")).toBe(true);
+  });
+  it("every target exists on every board layout", () => {
+    for (const form of ["E-ATX", "ATX", "mATX", "ITX"] as const) {
+      const L = boardLayout(form);
+      const ids = new Set(L.rects.map((r) => r.id));
+      for (const s of steps({ dimmSlots: L.dimmCount as 2 | 4, cooler: "tower", hasGpu: true })) for (const t of s.targets) expect(ids.has(t), `${form} ${s.id} ${t}`).toBe(true);
+    }
+  });
+  it("every instruction sentence is short (STE: at most 20 words)", () => {
+    for (const s of steps(ctx)) for (const h of s.how) for (const sent of h.en.split(/(?<=\.)\s/)) expect(sent.split(/\s+/).length, sent).toBeLessThanOrEqual(20);
+  });
+});

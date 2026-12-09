@@ -85,5 +85,15 @@
   "class.note": "Case, cooler and power supply class values are typical figures (assumed). Read your own part's figures on the maker's page.",
   "power.peak": "Peak power estimate",
   "power.model": "model estimate",
-  "power.psu": "Power supply cables"
+  "power.psu": "Power supply cables",
+  "guide.start": "Start guided assembly",
+  "guide.hint": "Tip: click a part in the 3D scene to learn its name and job.",
+  "guide.step": "Step",
+  "guide.mistake": "Common mistake",
+  "guide.confirm": "I discharged the static",
+  "guide.restart": "Start again",
+  "guide.stop": "Close the guide",
+  "guide.done": "The board is ready",
+  "guide.doneText": "The steps on the board are done. In the next version: fitting in the case, first start (POST) and BIOS.",
+  "guide.reset": "A part changed. The guide started again."
 }

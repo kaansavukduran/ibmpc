@@ -3,10 +3,10 @@ import { THREE, M, box, cyl, group, finStack, mat, silk, tag } from "../kit";
 import { boardLayout, DIMM_NOTCH, type BoardLayout, type Rect } from "./board-layout";
 import type { FormFactor, MemType } from "../../data/schema";
 
-const PCB_T = 0.16; // 1.6 mm board thickness
+export const PCB_T = 0.16; // 1.6 mm board thickness
 
 /** Centre of a layout rect in scene cm, board centred on the origin, top face at y = PCB_T. */
-function centre(L: BoardLayout, r: Rect) {
+export function centre(L: BoardLayout, r: Rect) {
   return { x: (r.u + r.du / 2 - L.D / 2) / 10, z: (r.v + r.dv / 2 - L.W / 2) / 10, w: r.du / 10, d: r.dv / 10, h: r.h / 10 };
 }
 
@@ -54,7 +54,7 @@ function feature(L: BoardLayout, r: Rect): THREE.Object3D {
     const g = group(box(0.6, 0.35, c.d * 0.9, M.slot, -c.w / 2 + 0.3, 0.18, 0, 0.02), cyl(0.18, 0.25, M.steel, 12, c.w / 2 - 0.2, 0.12, 0));
     return tag(place(g, c, y), "m2", { length: 80 });
   }
-  if (id === "atx24" || id === "eps" || id === "sata" || id === "fpanel") {
+  if (id === "atx24" || id === "eps" || id === "sata" || id === "fpanel" || id === "cpufan") {
     return tag(place(box(c.w, c.h, c.d, id === "fpanel" ? M.black : M.connector, 0, c.h / 2, 0, 0.03), c, y), id);
   }
   if (id === "cmos") {

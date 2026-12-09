@@ -10,6 +10,10 @@ export interface Stage {
   renderer: THREE.WebGLRenderer;
   /** Replace the object on the workbench. */
   setSubject(o: THREE.Object3D): void;
+  /** Called with the part name (userData.part) of the clicked object; a drag does not count as a click. */
+  onPick(cb: (part: string) => void): void;
+  /** Called every frame with the time in seconds. */
+  onFrame(cb: (t: number) => void): void;
   dispose(): void;
 }
 
@@ -74,9 +78,32 @@ export function createStage(host: HTMLElement): Stage {
   ro.observe(host);
   resize();
 
+  const pickers: ((part: string) => void)[] = [];
+  const frames: ((t: number) => void)[] = [];
+  const ray = new THREE.Raycaster();
+  let down: { x: number; y: number } | null = null;
+  const el = renderer.domElement;
+  el.addEventListener("pointerdown", (e) => (down = { x: e.clientX, y: e.clientY }));
+  el.addEventListener("pointerup", (e) => {
+    if (!down || Math.hypot(e.clientX - down.x, e.clientY - down.y) > 6) return;
+    down = null;
+    const rect = el.getBoundingClientRect();
+    ray.setFromCamera(new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1), camera);
+    for (const hit of ray.intersectObjects(holder.children, true)) {
+      let o: THREE.Object3D | null = hit.object;
+      while (o && !o.userData.part) o = o.parent;
+      if (o) {
+        for (const cb of pickers) cb(o.userData.part as string);
+        return;
+      }
+    }
+  });
+
   let raf = 0;
   const loop = () => {
     raf = requestAnimationFrame(loop);
+    const t = performance.now() / 1000;
+    for (const cb of frames) cb(t);
     controls.update();
     renderer.render(scene, camera);
   };
@@ -91,6 +118,12 @@ export function createStage(host: HTMLElement): Stage {
       if (subject) holder.remove(subject);
       subject = o;
       holder.add(o);
+    },
+    onPick(cb) {
+      pickers.push(cb);
+    },
+    onFrame(cb) {
+      frames.push(cb);
     },
     dispose() {
       cancelAnimationFrame(raf);
