@@ -7,14 +7,19 @@ import { basicLessons } from "../kits/lessons8.js";
 const S = 2;
 const PAL = ["#000000", "#d9f7e4"];
 
+// Part lab: RAM size and BASIC ROM version (values from the PET's own start-up screens)
+const PET_FREE = { "8k": 7167, "4k": 3071, "32k": 31743 };
+const PET_BANNER = { b1: "*** COMMODORE BASIC ***", b2: "### COMMODORE BASIC ###", b4: "*** COMMODORE BASIC 4.0 ***" };
+
 function createOS(ctx) {
+  const free = () => PET_FREE[ctx.swap("ram")] ?? 7167;
   return msComputer(ctx, {
     cols: 40, rows: 25, palette: PAL, fg: 1, bg: 0, border: 0,
     cw: 8 * S, ch: 8 * S, pad: [16 * S, 14 * S], font: `${8 * S}px "Press Start 2P", monospace`,
-    errors: "long2", ready: "READY.", prompt: "", cursor: "block", free: 7167, blink: 330,
+    errors: "long2", ready: "READY.", prompt: "", cursor: "block", free, blink: 330,
     banner: (b) => {
-      b.ts.print("*** COMMODORE BASIC ***"); b.ts.newline(); b.ts.newline();
-      b.ts.print(" 7167 BYTES FREE"); b.ts.newline(); b.ts.newline();
+      b.ts.print(PET_BANNER[ctx.swap("rom")] || PET_BANNER.b1); b.ts.newline(); b.ts.newline();
+      b.ts.print(` ${free()} BYTES FREE`); b.ts.newline(); b.ts.newline();
       b.ts.print("READY."); b.ts.newline();
     },
     cmd: (b, name) => {
@@ -114,8 +119,18 @@ export default {
   special: [["STOP", "Escape"], ['"', '"'], [":", ":"], [";", ";"], ["$", "$"], ["*", "*"]],
   tour: [
     { part: "cpu", name: "İşlemci: MOS 6502", t: "1 MHz. Commodore bu yongayı üreten MOS şirketini satın almıştı.", like: "Aşçı.", out: "İşlemci yok: ekranda anlamsız karakterler kalır.", effect: "dead" },
-    { part: "rom", name: "ROM yongaları", t: "BASIC, KERNAL ve ekran düzenleyici burada. PET, BASIC'i ROM'da hazır sunan ilk bilgisayarlardandı.", like: "Tarif kitabı.", out: "ROM yok: açılmaz.", effect: "dead" },
-    { part: "ram", name: "Bellek (8 KB)", t: "Programın burada tutulur. İlk PET'ler 4 ve 8 KB ile satıldı.", like: "Çalışma masası.", out: "Bellek yok: açılmaz.", effect: "dead" },
+    { part: "rom", name: "ROM yongaları", t: "BASIC, KERNAL ve ekran düzenleyici burada. PET, BASIC'i ROM'da hazır sunan ilk bilgisayarlardandı.", like: "Tarif kitabı.", out: "ROM yok: açılmaz.", effect: "dead",
+      swap: [
+        { id: "b1", name: "BASIC 1.0 (1977)", t: "İlk PET'lerin BASIC'i. Açılışta *** COMMODORE BASIC *** yazar." },
+        { id: "b2", name: "BASIC 2.0 (1979)", t: "Hataları düzeltilmiş sürüm. Açılış yazısındaki yıldızlar # işaretine döner: ### COMMODORE BASIC ###." },
+        { id: "b4", name: "BASIC 4.0 (1980)", t: "Disket komutları (DIRECTORY, DLOAD) eklenmiş sürüm. Açılışta *** COMMODORE BASIC 4.0 *** yazar." },
+      ] },
+    { part: "ram", name: "Bellek (8 KB)", t: "Programın burada tutulur. İlk PET'ler 4 ve 8 KB ile satıldı.", like: "Çalışma masası.", out: "Bellek yok: açılmaz.", effect: "dead",
+      swap: [
+        { id: "8k", name: "8 KB", t: "Açılışta 7167 BYTES FREE. BASIC'in kendisi de belleğin bir kısmını kullanır." },
+        { id: "4k", name: "4 KB", t: "En ucuz PET. Açılışta 3071 BYTES FREE: uzun program yazınca ?OUT OF MEMORY ERROR alırsın." },
+        { id: "32k", name: "32 KB", t: "Sonraki modeller. Açılışta 31743 BYTES FREE." },
+      ] },
     { part: "vram", name: "Ekran belleği", t: "Ekrandaki 1000 karakterin her biri burada bir bayt.", like: "Duvara asılı tahta.", out: "Ekran belleği yok: görüntü karmakarışık olur.", effect: "noScreen" },
     { part: "pia", name: "PIA ve VIA", t: "Klavyeyi, kaset çaları ve IEEE-488 bağlantısını yönetir.", like: "Santral.", out: "PIA yok: klavye okunmaz.", effect: "noKeys" },
   ],

@@ -80,7 +80,10 @@ function run(dev) {
   scene.add(built.root);
   const parts = built.parts || {};
   const tourStops = dev.tour || [];
-  if (lang === "en") for (const st of tourStops) for (const k of ["name", "t", "like", "out"]) if (typeof st[k] === "string") st[k] = TOUR_EN[st[k]] ?? st[k];
+  if (lang === "en") for (const st of tourStops) {
+    for (const k of ["name", "t", "like", "out"]) if (typeof st[k] === "string") st[k] = TOUR_EN[st[k]] ?? st[k];
+    for (const o of st.swap || []) for (const k of ["name", "t"]) if (typeof o[k] === "string") o[k] = TOUR_EN[o[k]] ?? o[k];
+  }
 
   // ---------- state ----------
   const P = {
@@ -88,6 +91,11 @@ function run(dev) {
     seen: new Set(), removedEver: false, booted: false, flags: new Set(),
   };
   const removed = new Map(); // part -> { out, p, home, spot }
+  // S1 part lab: compatible alternatives for a part (tour stop "swap": [{ id, name, t }], the first is the stock part)
+  const swapStops = tourStops.filter((s) => s.swap?.length > 1);
+  const swaps = new Map();
+  const swapTried = new Set();
+  const swapOf = (part) => swaps.get(part) || tourStops.find((s) => s.part === part)?.swap?.[0]?.id || null;
   const partOut = (n) => !!removed.get(n)?.out;
 
   function toast(t, ms = 3200) {
@@ -105,6 +113,7 @@ function run(dev) {
   const ctx = {
     g, W, H, store, toast, setStatus,
     missing: (n) => partOut(n),
+    swap: (n) => swapOf(n),
     flag: (f) => P.flags.add(f),
     get on() { return P.on; },
     redraw: () => (dirty = true),
@@ -224,6 +233,10 @@ function run(dev) {
       ${st.out ? `<div class="t-swap">${out
         ? `<p>🧩 ${t("Masada duruyor.")} ${st.out} ${t("İstersen kapağı kapatıp cihazı açmayı dene.")}</p><button class="big" data-in>${t("Yerine tak")}</button>`
         : `<button class="big" data-out ${P.on ? "disabled" : ""}>${t("🔧 Sök")}</button>${P.on ? `<span class="dim">${t("Önce cihazı kapat.")}</span>` : ""}`}</div>` : ""}
+      ${st.swap?.length > 1 ? (() => { const curId = swapOf(st.part), co = st.swap.find((o) => o.id === curId) || st.swap[0]; return `<div class="t-alt">
+        <p>🔁 ${t("Başka uyumlu parçayla değiştir")}${P.on ? ` <span class="dim">(${t("Önce cihazı kapat.")})</span>` : ""}</p>
+        <div class="t-alt-row">${st.swap.map((o, i) => `<button data-alt="${o.id}" aria-pressed="${o.id === co.id}" ${P.on ? "disabled" : ""}>${o.name}${i === 0 ? ` <span class="dim">· ${t("fabrika")}</span>` : ""}</button>`).join("")}</div>
+        ${co.t ? `<p class="dim">${co.t}</p>` : ""}</div>`; })() : ""}
       ${[...removed.values()].some((r) => r.out) ? `<button class="link" id="tour-putback">${t("Sökülen tüm parçaları geri tak")}</button>` : ""}
       <div class="tools-row">
         <button data-go="-1" ${tourI === 0 ? "disabled" : ""}>${t("← Önceki")}</button>
@@ -235,6 +248,21 @@ function run(dev) {
     $("#tour [data-out]")?.addEventListener("click", () => { setPartOut(st.part, true); renderTour(); });
     $("#tour [data-in]")?.addEventListener("click", () => { setPartOut(st.part, false); renderTour(); });
     $("#tour-putback")?.addEventListener("click", putBackAll);
+    $("#tour").querySelectorAll("[data-alt]").forEach((b) => b.addEventListener("click", () => { setSwap(st.part, b.dataset.alt); renderTour(); }));
+  }
+  function setSwap(part, idv) {
+    if (P.on) { toast(t("Önce cihazı kapat.")); return; }
+    const st = tourStops.find((s) => s.part === part);
+    if (!st?.swap?.some((o) => o.id === idv)) return;
+    swaps.set(part, idv);
+    if (idv !== st.swap[0].id) swapTried.add(`${part}:${idv}`);
+    store.set("swaps", Object.fromEntries(swaps));
+    built.onSwap?.(part, idv);
+    dirty = true;
+  }
+  for (const [k, v] of Object.entries(store.get("swaps", {}))) {
+    const st = tourStops.find((s) => s.part === k);
+    if (st?.swap?.some((o) => o.id === v)) { swaps.set(k, v); built.onSwap?.(k, v); }
   }
   function tourGo(i) {
     tourI = Math.max(0, Math.min(tourStops.length - 1, i));
@@ -462,6 +490,23 @@ function run(dev) {
       { t: "Bitince kapağı kapat: <b>Kapağı kapat</b>.", check: (S) => !S.caseOpen },
     ] });
   }
+  if (swapStops.length) {
+    const names = swapStops.map((s) => `<b>${s.name}</b>`).join(", ");
+    LESSONS.push({ title: "Parça laboratuvarı: değiştir ve dene", steps: [
+      { t: t("Önce cihazı kapat."), target: "power", check: (S) => !S.on },
+      { t: lang === "en" ? `<b>Open it up</b> and in the tour swap a part marked 🔁 for another compatible one. Swappable: ${names}.`
+          : `<b>İçini aç</b> ve turda 🔁 işaretli bir parçayı başka uyumlu parçayla değiştir. Değiştirilebilenler: ${names}.`,
+        check: (S) => S.swapTried >= 1 && S.swapCount >= 1,
+        doIt: () => { const st = swapStops[0]; setSwap(st.part, st.swap[1].id); },
+        why: "Gerçek bilgisayarlar da böyle büyürdü: daha çok bellek, başka bir ekran, yeni bir ROM. Parça uyumluysa makine aynı kalır, yalnız yeteneği değişir." },
+      { t: "Kapağı kapat ve cihazı <b>aç</b>. Farkı gör: açılış yazısı, renkler ya da bellek miktarı değişir.", target: "power",
+        check: (S) => S.on && S.booted && S.swapCount >= 1, doIt: () => { setCase(false); setPower(true); } },
+      ...(swapStops.reduce((n, s) => n + s.swap.length - 1, 0) >= 2 ? [{ t: "Başka bir parça seçeneğini de dene: toplam 2 farklı değişiklik.", check: (S) => S.swapTried >= 2,
+        doIt: () => { setPower(false); const all = swapStops.flatMap((s) => s.swap.slice(1).map((o) => [s.part, o.id])); const [p, v] = all.find(([p, v]) => !swapTried.has(`${p}:${v}`)) || all[0]; setSwap(p, v); } }] : []),
+      { t: "Bitince her şeyi fabrika parçalarına döndür (turda 'fabrika' yazan seçenekler) ve kapağı kapat.", check: (S) => S.swapCount === 0 && !S.caseOpen,
+        doIt: () => { setPower(false); for (const st of swapStops) setSwap(st.part, st.swap[0].id); setCase(false); } },
+    ], recap: "Uyumlu parça değişince makinenin kimliği aynı kalır, yeteneği değişir: daha çok bellek daha uzun program, başka ekran başka renk demektir." });
+  }
   if (lang === "en") {
     const tr = (x) => (typeof x === "string" ? LESSONS_EN[x] ?? x : x);
     for (const L of LESSONS) {
@@ -477,7 +522,8 @@ function run(dev) {
   const prog = store.get("ilerleme", { l: 0, s: 0, done: [] });
   function S() {
     return { ...os.state, on: P.on, booted: P.booted, caseOpen: P.caseOpen, tourOn: P.tourOn, sharp: P.sharp, seen: P.seen,
-      removedEver: P.removedEver, removedCount: [...removed.values()].filter((r) => r.out).length, flags: P.flags };
+      removedEver: P.removedEver, removedCount: [...removed.values()].filter((r) => r.out).length, flags: P.flags,
+      swapTried: swapTried.size, swapCount: swapStops.filter((s) => swapOf(s.part) !== s.swap[0].id).length };
   }
   let acked = false;
   function cur() { return LESSONS[prog.l]?.steps[prog.s]; }
@@ -664,7 +710,7 @@ function run(dev) {
   startStep();
   setStatus(t("Kapalı"));
   if (lang === "en") toast(t("dilnot"), 5000);
-  window.__dev = { P, os, LESSONS, tourStops, setPower, setCase, setPartOut, startTour, setSharp, tourGo, S, prog, built, camera, controls };
+  window.__dev = { P, os, LESSONS, tourStops, setSwap, setPower, setCase, setPartOut, startTour, setSharp, tourGo, S, prog, built, camera, controls };
 }
 
 start();

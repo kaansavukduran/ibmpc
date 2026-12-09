@@ -3,6 +3,7 @@ import { THREE, M, mat, box, cyl, group, label, dip, tag } from "../kit3d.js";
 import { crtMonitor, wedgeCase, datasette, floppy525, ledOn, mainboard, chipRow } from "../kits/retro3d.js";
 import { msComputer } from "../kits/msbasic.js";
 import { tone } from "../kits/sound.js";
+import { grayPalette } from "../kits/gray.js";
 
 const PAL = ["#000000", "#ffffff", "#68372b", "#70a4b2", "#6f3d86", "#588d43", "#352879", "#b8c76f",
   "#6f4f25", "#433900", "#9a6759", "#444444", "#6c6c6c", "#9ad284", "#6c5eb5", "#959595"];
@@ -43,6 +44,15 @@ function createOS(ctx) {
       if (name === "LOAD" || name === "SAVE" || name === "VERIFY") {
         const file = String(a[0] ?? "");
         const dev = a.length > 1 ? n(1) : 1;
+        if (ctx.swap("drive") === "tape") {
+          // a Datasette instead of the disk drive: device 8 is not there, tape is slow
+          if (dev === 8) { b.ts.newline(); b.ts.print("?DEVICE NOT PRESENT  ERROR"); b.ts.newline(); return; }
+          b.ts.newline(); b.ts.print(name === "SAVE" ? "PRESS RECORD & PLAY ON TAPE" : "PRESS PLAY ON TAPE"); b.ts.newline();
+          b.ts.print("OK"); b.ts.newline();
+          b.ts.print(name === "SAVE" ? `SAVING ${file.toUpperCase()}` : "SEARCHING"); b.ts.newline();
+          drive = { kind: name, file: file.toUpperCase(), t0: performance.now(), basic, tape: true };
+          return "wait";
+        }
         if (dev !== 8) {
           b.ts.newline(); b.ts.print("PRESS PLAY ON TAPE"); b.ts.newline();
           b.ts.print("(KASET YOK: DISKET ICIN ,8 EKLE)"); b.ts.newline();
@@ -60,7 +70,9 @@ function createOS(ctx) {
   bc.state.border = 14; bc.state.bg = 6; bc.state.loaded = 0; bc.state.saved = 0; bc.state.dir = 0;
   const origFrame = bc.frame.bind(bc);
   bc.frame = (now) => {
-    if (drive && now - drive.t0 > (drive.kind === "SAVE" ? 1800 : 2600)) {
+    const fast = ctx.swap("drive") === "fast";
+    const dur = drive?.tape ? (drive.kind === "SAVE" ? 5000 : 8000) : drive?.kind === "SAVE" ? 1800 : fast ? 520 : 2600;
+    if (drive && now - drive.t0 > dur) {
       const d = drive;
       drive = null;
       const files = disk();
@@ -85,6 +97,7 @@ function createOS(ctx) {
         const name = d.file === "*" || !d.file ? Object.keys(files)[0] : Object.keys(files).find((k) => k.startsWith(d.file.replace("*", "")));
         if (!name) { bc.ts.print("?FILE NOT FOUND  ERROR"); bc.ts.newline(); }
         else {
+          if (d.tape) { bc.ts.print(`FOUND ${name}`); bc.ts.newline(); }
           bc.ts.print("LOADING"); bc.ts.newline();
           bc.basic.prog.clear();
           for (const [n, t] of files[name]) bc.basic.prog.set(n, t);
@@ -98,7 +111,7 @@ function createOS(ctx) {
     ctx.driveLed?.(!!drive);
   };
   const origBoot = bc.boot.bind(bc);
-  bc.boot = () => { origBoot(); bc.state.border = 14; bc.state.bg = 6; tone(0, 0.01); };
+  bc.boot = () => { bc.cfg.palette = ctx.swap("modulator") === "bw" ? grayPalette(PAL) : PAL; origBoot(); bc.state.border = 14; bc.state.bg = 6; tone(0, 0.01); };
   return bc;
 }
 
@@ -204,8 +217,17 @@ const dev = {
     { part: "ram", name: "Bellek: 8 × 4164 (64 KB)", t: "Programın, değişkenlerin ve ekran görüntüsü burada. Adını bu 64 KB'tan alır.", like: "Çalışma masası.", out: "Bellek yok: açılmaz.", effect: "dead" },
     { part: "cia", name: "CIA 6526 (×2)", t: "Klavyeyi, joystick girişlerini, saati ve disket hattını yönetir.", like: "Santral memuru.", out: "CIA yok: klavye okunmaz.", effect: "noKeys" },
     { part: "pla", name: "PLA", t: "İşlemcinin hangi adreste ROM'u, hangi adreste RAM'i göreceğine karar verir. En çok bozulan parçalardandır.", like: "Trafik polisi.", out: "PLA yok: işlemci belleği bulamaz, siyah ekran.", effect: "dead" },
-    { part: "modulator", name: "RF modülatör", t: "Görüntüyü televizyon sinyaline çevirir. Monitör için ayrıca renk ve parlaklık çıkışı da var.", like: "Tercüman.", out: "Modülatör yok: monitöre görüntü gitmez.", effect: "noScreen" },
-    { part: "drive", name: "1541 disket sürücüsü", t: "Kendi işlemcisi olan akıllı bir sürücü: 170 KB'lık 5,25 inç disketleri okur. Yavaşlığıyla ünlüdür.", like: "Kendi aşçısı olan kiler.", out: "Sürücü yok: LOAD \"*\",8 yazınca ?DEVICE NOT PRESENT hatası alırsın." },
+    { part: "modulator", name: "RF modülatör", t: "Görüntüyü televizyon sinyaline çevirir. Monitör için ayrıca renk ve parlaklık çıkışı da var.", like: "Tercüman.", out: "Modülatör yok: monitöre görüntü gitmez.", effect: "noScreen",
+      swap: [
+        { id: "color", name: "Renkli TV ya da monitör", t: "16 renk: mavi ekran, açık mavi yazı." },
+        { id: "bw", name: "Siyah-beyaz TV", t: "Pek çok çocuk C64'ü evdeki eski siyah-beyaz televizyona bağlardı. 16 renk gri tonlarına döner." },
+      ] },
+    { part: "drive", name: "1541 disket sürücüsü", t: "Kendi işlemcisi olan akıllı bir sürücü: 170 KB'lık 5,25 inç disketleri okur. Yavaşlığıyla ünlüdür.", like: "Kendi aşçısı olan kiler.", out: "Sürücü yok: LOAD \"*\",8 yazınca ?DEVICE NOT PRESENT hatası alırsın.",
+      swap: [
+        { id: "1541", name: "1541 (yalın)", t: "LOAD \"*\",8 yaklaşık 2,5 saniye sürer (gerçekte daha da uzun: 1541 saniyede yaklaşık 400 bayt aktarır)." },
+        { id: "fast", name: "1541 + hızlı yükleme kartuşu", t: "Kartuş, bilgisayarla sürücü arasındaki aktarımı yazılımla hızlandırır: yükleme yaklaşık 5 kat kısalır." },
+        { id: "tape", name: "Datasette (kaset)", t: "Disket yerine kaset: LOAD yazınca PRESS PLAY ON TAPE, sonra uzun bir bekleme. ,8 ile disket istersen ?DEVICE NOT PRESENT." },
+      ] },
   ],
   firstSteps: [
     { t: "Açma düğmesi kasanın <b>sağ yanında</b>. Ona ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },

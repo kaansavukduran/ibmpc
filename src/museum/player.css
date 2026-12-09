@@ -54,3 +54,7 @@ body:not(.on) .typebar { display: none; }
 .cw-row { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
 .cw-row select { flex: 1; min-width: 0; background: rgba(0,0,0,.35); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 5px; }
 .cw-msg { font-size: 11px; }
+.t-alt { margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--line); }
+.t-alt p { margin: 0 0 6px; }
+.t-alt-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
+.t-alt-row button[aria-pressed="true"] { border-color: #5fd38a; background: rgba(80, 200, 120, .18); }

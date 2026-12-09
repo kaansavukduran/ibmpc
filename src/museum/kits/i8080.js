@@ -7,6 +7,7 @@ export class I8080 {
     this.mem = mem || new Uint8Array(65536);
     this.reset();
     this.onAccess = null; // (addr, data) for every memory access
+    this.limit = 65536; // installed RAM: above it reads give FF (floating bus) and writes are lost
   }
   reset() {
     this.a = this.b = this.c = this.d = this.e = this.h = this.l = 0;
@@ -15,8 +16,8 @@ export class I8080 {
     this.halted = false; this.inte = false;
     this.cycles = 0;
   }
-  rd(a) { a &= 0xffff; const v = this.mem[a]; this.onAccess?.(a, v); return v; }
-  wr(a, v) { a &= 0xffff; this.mem[a] = v & 0xff; this.onAccess?.(a, v & 0xff); }
+  rd(a) { a &= 0xffff; const v = a < this.limit ? this.mem[a] : 0xff; this.onAccess?.(a, v); return v; }
+  wr(a, v) { a &= 0xffff; if (a < this.limit) this.mem[a] = v & 0xff; this.onAccess?.(a, v & 0xff); }
   fetch() { const v = this.rd(this.pc); this.pc = (this.pc + 1) & 0xffff; return v; }
   fetch16() { const lo = this.fetch(); return lo | (this.fetch() << 8); }
   get bc() { return (this.b << 8) | this.c; } set bc(v) { this.b = (v >> 8) & 255; this.c = v & 255; }

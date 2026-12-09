@@ -4,9 +4,11 @@ import { Basic } from "../kits/basic.js";
 import { TextScreen, drawText } from "../kits/textscreen.js";
 import { tone, noise } from "../kits/sound.js";
 import "@fontsource/press-start-2p/400.css";
+import { grayPalette } from "../kits/gray.js";
 
-const PAL = ["#000000", "#0000d7", "#d70000", "#d700d7", "#00d700", "#00d7d7", "#d7d700", "#d7d7d7",
+const COLOR = ["#000000", "#0000d7", "#d70000", "#d700d7", "#00d700", "#00d7d7", "#d7d700", "#d7d7d7",
   "#000000", "#0000ff", "#ff0000", "#ff00ff", "#00ff00", "#00ffff", "#ffff00", "#ffffff"];
+const PAL = [...COLOR]; // swapped to greys on a black-and-white TV (part lab)
 const S = 2; // canvas pixels per Spectrum pixel
 const BX = 32 * S, BY = 24 * S, CW = 8 * S;
 
@@ -20,7 +22,7 @@ function specNum(n) {
 const REPORT = {
   SN: "C Nonsense in BASIC", UL: "N Statement lost", NF: "1 NEXT without FOR", RG: "7 RETURN without GOSUB",
   OD: "E Out of DATA", FC: "A Invalid argument", OV: "6 Number too big", DZ: "6 Number too big", TM: "C Nonsense in BASIC",
-  BS: "3 Subscript wrong", VN: "2 Variable not found",
+  BS: "3 Subscript wrong", VN: "2 Variable not found", OM: "4 Out of memory",
 };
 
 // A tiny program on the "tape", our own demo.
@@ -51,6 +53,8 @@ class SpectrumOS {
     };
     this.basic = new Basic(this.io, {
       trueVal: 1, zone: 16, loose: true, undefinedVarError: true, inputMark: "", sinclair: true,
+      // about 41 KB for BASIC on a 48K machine, under 9 KB on a 16K one (the screen alone takes 6.75 KB)
+      get free() { return self.ctx.missing("ramUpper") ? 8900 : 41500; },
       numFmt: specNum,
       listLine: (n, t) => `${String(n).padStart(4)} ${t}`,
       onError: (b, code, line, pc) => { self.state.errors++; self.report(`${REPORT[code] || REPORT.SN}, ${line ?? 0}:${pc?.si || 1}`); },
@@ -77,6 +81,7 @@ class SpectrumOS {
   }
   get missing() { return this.ctx.missing; }
   boot() {
+    PAL.splice(0, 16, ...(this.ctx.swap("modulator") === "bw" ? grayPalette(COLOR) : COLOR));
     this.paper = 7; this.ink = 0; this.border = 7;
     this.state.border = 7;
     this.up.fg = 0; this.up.bg = 7;
@@ -390,7 +395,11 @@ export default {
     { part: "rom", name: "ROM (16 KB)", t: "İçinde BASIC ve açılış programı kalıcı olarak yazılı. Elektrik gitse de silinmez.", like: "Ezberlenmiş tarif kitabı.", out: "ROM yok: işlemci ne yapacağını bilmez, ekran boş kalır.", effect: "dead" },
     { part: "ram", name: "Alt bellek (16 KB)", t: "Ekran görüntüsü ve BASIC programın burada tutulur. Elektrik gidince silinir.", like: "Mutfak tezgâhı.", out: "Alt bellek yok: ekran belleği olmadığı için açılmaz.", effect: "dead" },
     { part: "ramUpper", name: "Üst bellek (32 KB)", t: "48K modelin fazladan belleği. Büyük oyunlar için gerekliydi.", like: "Ek tezgâh.", out: "Üst bellek yok: 16K Spectrum gibi çalışır, büyük programlar sığmaz." },
-    { part: "modulator", name: "UHF modülatör", t: "Görüntüyü televizyonun anlayacağı yayın sinyaline çevirir. TV'yi 36. kanala ayarlardın.", like: "Tercüman.", out: "Modülatör yok: bilgisayar çalışır ama TV'de görüntü yok.", effect: "noScreen" },
+    { part: "modulator", name: "UHF modülatör", t: "Görüntüyü televizyonun anlayacağı yayın sinyaline çevirir. TV'yi 36. kanala ayarlardın.", like: "Tercüman.", out: "Modülatör yok: bilgisayar çalışır ama TV'de görüntü yok.", effect: "noScreen",
+      swap: [
+        { id: "color", name: "Renkli TV", t: "8 renk, her birinin parlak hâli: toplam 15 farklı renk." },
+        { id: "bw", name: "Siyah-beyaz TV", t: "Evlerin çoğunda ikinci televizyon siyah-beyazdı. Renkler gri tonlarına döner: mavi koyu gri, sarı açık gri." },
+      ] },
     { part: "regulator", name: "Voltaj regülatörü", t: "Adaptörden gelen 9 voltu yongaların istediği 5 volta indirir. Çok ısınırdı, bu yüzden soğutucusu var.", like: "Su basıncını düşüren vana.", out: "Regülatör yok: yongalara elektrik gitmez.", effect: "dead" },
     { part: "membrane", name: "Klavye zarı", t: "Tuşların altındaki ince plastik devre. Basınca iki iletken katman değer. Zamanla çatlamasıyla ünlüdür.", like: "Kapı zili butonları.", out: "Zar yok: tuşlara basınca hiçbir şey olmaz." },
     { part: "edge", name: "Genişleme kenarı", t: "Arkadaki bu altın kenara joystick arabirimi, yazıcı ya da Microdrive takılırdı.", like: "Uzatma prizi." },

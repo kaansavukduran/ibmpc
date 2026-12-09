@@ -79,14 +79,17 @@ export class BasicComputer {
       },
       cmd: (name, args, b) => self.cfg.cmd?.(self, name, args, b),
     };
-    this.basic = new Basic(this.io, {
+    const dialect = {
       ...cfg.dialect,
       onError: (b, code, line, pc) => { self.state.errors++; self.state.lastError = code; cfg.dialect.onError(self, code, line, pc); },
       onBreak: (b, line, stop) => { self.state.breaks++; cfg.dialect.onBreak(self, line, stop); },
       onFinish: (b, line, pc) => cfg.dialect.onFinish?.(self, line, pc),
       onProgramChange: (b, n) => { self.state.lines = b.prog.size; cfg.dialect.onProgramChange?.(self, n); },
       onRun: () => { self.state.ran++; },
-    });
+    };
+    // RAM can change between boots (part lab), so read it live
+    Object.defineProperty(dialect, "free", { get: () => cfg.dialect.free, enumerable: true });
+    this.basic = new Basic(this.io, dialect);
     this.blinkT = 0;
   }
   boot() {

@@ -60,7 +60,9 @@ class AltairOS {
   }
   boot() {
     const m = this.cpu.mem;
-    for (let i = 0; i < 65536; i++) m[i] = (Math.random() * 256) | 0;
+    const lim = { "1k": 1024, "256": 256, "4k": 4096, "64k": 65536 }[this.ctx.swap?.("ram")] ?? 1024;
+    this.cpu.limit = lim;
+    for (let i = 0; i < 65536; i++) m[i] = i < lim ? (Math.random() * 256) | 0 : 0xff; // empty slots read FF
     this.cpu.reset();
     this.cpu.pc = (Math.random() * 65536) | 0;
     this.running = false;
@@ -88,8 +90,8 @@ class AltairOS {
       case "step": c.halted = false; c.step(); s.steps++; break;
       case "exam": c.pc = this.sw; s.examined.add(this.sw); break;
       case "examnext": c.pc = (c.pc + 1) & 0xffff; s.examNext++; s.examined.add(c.pc); break;
-      case "dep": c.mem[c.pc] = this.sw & 255; s.deposits++; break;
-      case "depnext": c.pc = (c.pc + 1) & 0xffff; c.mem[c.pc] = this.sw & 255; s.deposits++; break;
+      case "dep": c.wr(c.pc, this.sw & 255); s.deposits++; break;
+      case "depnext": c.pc = (c.pc + 1) & 0xffff; c.wr(c.pc, this.sw & 255); s.deposits++; break;
       case "reset": c.pc = 0; c.halted = false; s.reset++; this.running = false; this.ctx.setStatus(TT("Açık · durdu", "On · stopped")); break;
       case "clr": break;
     }
@@ -102,7 +104,7 @@ class AltairOS {
     tone(240, 0.015, { vol: 0.02 });
   }
   setSwitches(v) { this.sw = v & 0xffff; this.state.sw = this.sw; }
-  load(prog, at = 0) { prog.forEach((b, i) => (this.cpu.mem[at + i] = b)); }
+  load(prog, at = 0) { prog.forEach((b, i) => this.cpu.wr(at + i, b)); }
   tick(dt) {
     const c = this.cpu;
     c.inValue = this.sw >> 8; // sense switches A15-A8
@@ -360,7 +362,9 @@ const dev = {
         return r;
       }
       os.running = false;
-      for (const [a, b] of r.bytes) os.cpu.mem[a] = b;
+      let lost = 0;
+      for (const [a, b] of r.bytes) { if (a < os.cpu.limit) os.cpu.mem[a] = b; else lost++; }
+      if (lost && out) { out.textContent = T(`${lost} bayt takılı belleğin dışında kaldı (${os.cpu.limit} bayt RAM): oraya yazılamaz.`, `${lost} bytes fall outside the installed memory (${os.cpu.limit} bytes of RAM): they cannot be written.`); os.state.asmErrors++; return r; }
       os.cpu.pc = r.org; os.cpu.halted = false;
       os.state.asmLoaded++;
       os.show();
@@ -381,7 +385,13 @@ const dev = {
   spotBase: [-44, 34],
   tour: [
     { part: "cpu", name: "İşlemci kartı: Intel 8080", t: "2 MHz. Saniyede yaklaşık yarım milyon komut. Kart, arkadaki ortak yola (S-100) takılır.", like: "Aşçı.", out: "İşlemci kartı yok: ışıklar yanar ama hiçbir şey çalışmaz.", effect: "dead" },
-    { part: "ram", name: "Bellek kartı (1 KB)", t: "Altair yalnızca 256 bayt bellekle satılırdı. Bu kart 1 KB ekler.", like: "Çalışma masası.", out: "Bellek kartı yok: programını yazacak yer yok.", effect: "dead" },
+    { part: "ram", name: "Bellek kartı (1 KB)", t: "Altair yalnızca 256 bayt bellekle satılırdı. Bu kart 1 KB ekler.", like: "Çalışma masası.", out: "Bellek kartı yok: programını yazacak yer yok.", effect: "dead",
+      swap: [
+        { id: "1k", name: "1 KB kart", t: "Adres 0000-03FF arası bellek. Üstündeki adresler boş: EXAMINE orada FF (11111111) gösterir." },
+        { id: "256", name: "256 bayt (1975 temel kit)", t: "Altair'in kutudan çıktığı hâl. Adres 0100 ve sonrası boş: DEPOSIT ile yazdığın bayt kaybolur, ışıklar FF gösterir." },
+        { id: "4k", name: "4 KB kart", t: "MITS'in 4K kartı. Altair BASIC'in 4K sürümü tam bu kadar belleğe sığacak şekilde yazılmıştı." },
+        { id: "64k", name: "64 KB (dolu S-100 yolu)", t: "8080'in görebildiği en büyük bellek: 65536 adresin hepsi dolu. 16 tane 4K kart demekti: binlerce dolar." },
+      ] },
     { part: "fp", name: "Ön panel kartı", t: "Anahtarları ve ışıkları işlemcinin yoluna bağlar. Klavye ve ekran yerine bu var.", like: "Pilot kokpiti.", out: "Panel kartı yok: anahtarlar hiçbir şey yapmaz.", effect: "dead" },
     { part: "bus", name: "S-100 yolu (18 yuva)", t: "Tüm kartların aynı 100 hatta bağlandığı ortak yol. Sonradan yüzlerce firma bu yola kart üretti: ilk 'standart'.", like: "Ortak koridor." },
     { part: "psu", name: "Güç kaynağı", t: "Büyük trafo ve kondansatörler. Elektriği kartların kullandığı 8 ve 16 volta çevirir.", like: "Evin elektrik panosu.", out: "Güç kaynağı yok: hiçbir şey çalışmaz.", effect: "dead" },

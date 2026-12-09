@@ -92,6 +92,7 @@ export class Basic {
     this.pc = null;
   }
   lines() { return [...this.prog.keys()].sort((a, b) => a - b); }
+  used() { let u = 0; for (const v of this.prog.values()) u += v.length + 5; return u; }
 
   /** Handle a line typed at the prompt. Returns true if the prompt should be shown again now. */
   enter(text) {
@@ -99,7 +100,14 @@ export class Basic {
     if (m) {
       const n = parseInt(m[1], 10);
       if (m[2].trim() === "") this.prog.delete(n);
-      else this.prog.set(n, m[2]);
+      else {
+        // memory limit (only when the dialect knows its RAM): ~5 bytes per line + text
+        if (this.d.free != null && this.used() - (this.prog.has(n) ? this.prog.get(n).length + 5 : 0) + m[2].length + 5 > this.d.free) {
+          this.d.onError(this, "OM", null, null);
+          return false;
+        }
+        this.prog.set(n, m[2]);
+      }
       this.d.onProgramChange?.(this, n);
       return false;
     }
@@ -591,7 +599,7 @@ export class Basic {
       case "STR$": return this.d.numFmt(n(0)).trim().replace(/^(?=\d)/, this.d.strSpace ? " " : "");
       case "VAL": return parseFloat(s(0)) || 0;
       case "PEEK": return 0;
-      case "FRE": return this.d.free ?? 38911;
+      case "FRE": return (this.d.free ?? 38911) - this.used();
       case "POS": return this.io.col();
       default: throw new BasicError("SN");
     }

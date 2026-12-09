@@ -7,9 +7,9 @@ import "@fontsource/vt323/400.css";
 
 const LONG = {
   SN: "SYNTAX", UL: "UNDEF'D STATEMENT", NF: "NEXT WITHOUT FOR", RG: "RETURN WITHOUT GOSUB", OD: "OUT OF DATA",
-  FC: "ILLEGAL QUANTITY", OV: "OVERFLOW", DZ: "DIVISION BY ZERO", TM: "TYPE MISMATCH", BS: "BAD SUBSCRIPT", VN: "SYNTAX",
+  FC: "ILLEGAL QUANTITY", OV: "OVERFLOW", DZ: "DIVISION BY ZERO", TM: "TYPE MISMATCH", BS: "BAD SUBSCRIPT", VN: "SYNTAX", OM: "OUT OF MEMORY",
 };
-const SHORT = { SN: "SN", UL: "UL", NF: "NF", RG: "RG", OD: "OD", FC: "FC", OV: "OV", DZ: "/0", TM: "TM", BS: "BS", VN: "SN" };
+const SHORT = { SN: "SN", UL: "UL", NF: "NF", RG: "RG", OD: "OD", FC: "FC", OV: "OV", DZ: "/0", TM: "TM", BS: "BS", VN: "SN", OM: "OM" };
 
 /**
  * opts: {
@@ -20,6 +20,7 @@ const SHORT = { SN: "SN", UL: "UL", NF: "NF", RG: "RG", OD: "OD", FC: "FC", OV: 
  */
 export function msComputer(ctx, o) {
   const errText = (code, line) => {
+    if (o.errFn) return o.errFn(code, line);
     const msg = o.errors === "short" ? `?${SHORT[code] || "SN"} ERROR` : `?${LONG[code] || "SYNTAX"}${o.errors === "long2" ? "  " : " "}ERROR`;
     return line != null ? `${msg} IN ${line}` : msg;
   };
@@ -53,7 +54,8 @@ export function msComputer(ctx, o) {
       if (on) { g.fillStyle = c.palette[ts.fg]; g.fillRect(x, y, c.cw, c.ch); }
     },
     dialect: {
-      trueVal: -1, zone: o.zone || 10, numFmt: o.numFmt || msNum, free: o.free, strSpace: o.strSpace,
+      trueVal: -1, zone: o.zone || 10, numFmt: o.numFmt || msNum, strSpace: o.strSpace,
+      get free() { return typeof o.free === "function" ? o.free() : o.free; },
       prompt,
       onError: (bc, code, line) => {
         if (o.beepOnError) tone(1000, 0.1);

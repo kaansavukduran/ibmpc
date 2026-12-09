@@ -16,19 +16,30 @@ function appleNum(n) {
   return s.toUpperCase();
 }
 
+// Part lab: RAM rows and the BASIC in ROM (Applesoft on the II Plus, Integer BASIC on the first Apple II)
+const APPLE_RAM = { "48k": 49152, "16k": 16384, "32k": 32768 };
+const INTEGER_ERR = { SN: "SYNTAX", UL: "BAD BRANCH", RG: "BAD RETURN", NF: "BAD NEXT", OM: "MEM FULL", FC: "RANGE", BS: "RANGE", OV: ">32767" };
+
 function createOS(ctx) {
-  const bc = msComputer(ctx, {
+  const integer = () => ctx.swap("rom") === "int";
+  // BASIC programs start at $0801; DOS 3.3 keeps about 10.5 KB at the top when the disk card is in
+  const free = () => (APPLE_RAM[ctx.swap("ram")] ?? 49152) - 2049 - (ctx.missing("diskcard") ? 0 : 10752);
+  const o = {
     cols: 40, rows: 24, palette: PAL, fg: 1, bg: 0, border: 0,
     cw: 7 * S, ch: 8 * S, pad: [14 * S, 12 * S], font: `${8 * S}px "Press Start 2P", monospace`,
     errors: "long", ready: null, prompt: "]", cursor: "checker", numFmt: appleNum, zone: 16, beepOnError: true, blink: 270,
-    bootDelay: 1600,
+    bootDelay: 1600, free,
     banner: (b) => {
+      o.prompt = integer() ? ">" : "]";
+      b.cfg.emptyPrompt = o.prompt;
+      o.errFn = integer() ? (code) => `*** ${INTEGER_ERR[code] || "SYNTAX"} ERR` : null;
       b.ts.print(" ".repeat(16) + "APPLE ][");
       tone(1000, 0.1);
     },
-    afterBoot: (b) => { b.ts.cls(); b.ts.newline(); b.ts.print("]"); b.state.started = true; },
+    afterBoot: (b) => { b.ts.cls(); b.ts.newline(); b.ts.print(o.prompt); b.state.started = true; },
     cmd: (b, name) => { if (name === "CALL" || name === "TEXT" || name === "GR") return; },
-  });
+  };
+  const bc = msComputer(ctx, o);
   bc.cfg.glyph = (g, ch, x, y) => {
     // the 7-pixel-wide Apple font: squeeze the 8-pixel glyph a little
     g.save(); g.translate(x, y); g.scale(7 / 8, 1); g.fillText(ch, 0, 0); g.restore();
@@ -125,8 +136,17 @@ export default {
   special: [["CTRL+C", "Escape"], ['"', '"'], [":", ":"], [";", ";"], ["$", "$"], ["*", "*"]],
   tour: [
     { part: "cpu", name: "İşlemci: MOS 6502", t: "1 MHz. Ucuzluğuyla devrim yaptı: rakipleri 10 kat pahalıydı.", like: "Aşçı.", out: "İşlemci yok: ekran karışık karakterlerle dolar ve öyle kalır.", effect: "dead" },
-    { part: "rom", name: "ROM yongaları", t: "Applesoft BASIC ve Monitor programı burada. Açılışta önce Monitor çalışır.", like: "Tarif kitabı.", out: "ROM yok: işlemci ne yapacağını bilmez.", effect: "dead" },
-    { part: "ram", name: "Bellek: 24 × 4116", t: "Üç sıra, 48 KB. Apple II 4 KB ile satılır, sıra sıra yonga eklenerek büyütülürdü.", like: "Çalışma masası.", out: "Bellek yok: açılmaz.", effect: "dead" },
+    { part: "rom", name: "ROM yongaları", t: "Applesoft BASIC ve Monitor programı burada. Açılışta önce Monitor çalışır.", like: "Tarif kitabı.", out: "ROM yok: işlemci ne yapacağını bilmez.", effect: "dead",
+      swap: [
+        { id: "as", name: "Applesoft (Apple II Plus)", t: "Microsoft'un yazdığı, ondalık sayı bilen BASIC. İstemi ] işaretidir." },
+        { id: "int", name: "Integer BASIC (ilk Apple II)", t: "Wozniak'ın elle yazdığı hızlı BASIC: yalnız tam sayı bilir. İstemi > işaretidir, hatalar *** SYNTAX ERR gibi görünür." },
+      ] },
+    { part: "ram", name: "Bellek: 24 × 4116", t: "Üç sıra, 48 KB. Apple II 4 KB ile satılır, sıra sıra yonga eklenerek büyütülürdü.", like: "Çalışma masası.", out: "Bellek yok: açılmaz.", effect: "dead",
+      swap: [
+        { id: "48k", name: "48 KB (3 sıra)", t: "En çok satılan yapılandırma. PRINT FRE(0) BASIC'e kalan yeri gösterir; disket kartı (DOS) bir kısmını kullanır." },
+        { id: "16k", name: "16 KB (1 sıra)", t: "Tek sıra yonga. DOS da varsa BASIC'e çok az yer kalır: uzun program ?OUT OF MEMORY ERROR verir." },
+        { id: "32k", name: "32 KB (2 sıra)", t: "İki sıra yonga. Çoğu oyun için yeterli değildi; 48 KB bekliyorlardı." },
+      ] },
     { part: "slots", name: "8 genişleme yuvası", t: "Wozniak'ın en önemli kararı: kartlarla disket, yazıcı, 80 sütun ekran eklenebildi.", like: "Boş prizler." },
     { part: "diskcard", name: "Disk II denetleyici kartı", t: "Yuva 6'da. Wozniak çok az yongayla çalışan dâhice bir disket denetleyicisi tasarladı.", like: "Kilerin kapısı.", out: "Kart yok: disketten açılamaz, doğrudan BASIC'e düşer." },
     { part: "speaker", name: "Hoparlör", t: "Tek bit ile sürülen basit bir hoparlör: açılıştaki bip buradan gelir.", like: "Kapı zili.", out: "Hoparlör yok: bip sesi gelmez." },

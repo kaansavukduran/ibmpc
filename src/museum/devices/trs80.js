@@ -7,17 +7,29 @@ import { basicLessons } from "../kits/lessons8.js";
 const S = 2;
 const PAL = ["#000000", "#e4ecff"];
 
+// Part lab: RAM size and Level I / Level II BASIC
+const TRS_RAM = { "16k": 16384, "4k": 4096, "48k": 49152 };
+const LEVEL1 = { SN: "WHAT?", OM: "SORRY" };
+
 function createOS(ctx) {
   let stage = 0; // 0: MEMORY SIZE? 1: BASIC
-  const bc = msComputer(ctx, {
+  const level1 = () => ctx.swap("rom") === "l1";
+  // free bytes after the BASIC work area (Level II with 16 KB reports 15572)
+  const free = () => (TRS_RAM[ctx.swap("ram")] ?? 16384) - (level1() ? 512 : 812);
+  const o = {
     cols: 64, rows: 16, palette: PAL, fg: 1, bg: 0, border: 0,
     cw: 6 * S, ch: 12 * S, pad: [16 * S, 16 * S], font: `${12 * S}px "VT323", monospace`, dy: 0,
-    errors: "short", ready: "READY", prompt: ">", cursor: "underline", blink: 400,
-    banner: (b) => { stage = 0; b.ts.print("MEMORY SIZE? "); },
+    errors: "short", ready: "READY", prompt: ">", cursor: "underline", blink: 400, free,
+    banner: (b) => {
+      o.errFn = level1() ? (code) => LEVEL1[code] || "HOW?" : null;
+      if (level1()) { stage = 1; b.ts.print("READY"); b.ts.newline(); b.ts.print(">"); b.state.started = true; return; }
+      stage = 0; b.ts.print("MEMORY SIZE? ");
+    },
     cmd: (b, name) => {
       if (name === "LOAD" || name === "SAVE") { b.ts.newline(); b.ts.print("(KASET CALARDA BANT YOK)"); b.ts.newline(); }
     },
-  });
+  };
+  const bc = msComputer(ctx, o);
   const origEnter = bc.enter.bind(bc);
   bc.enter = () => {
     if (stage === 0) {
@@ -113,8 +125,17 @@ export default {
   special: [["BREAK", "Escape"], ['"', '"'], [":", ":"], [";", ";"], ["$", "$"], ["*", "*"]],
   tour: [
     { part: "cpu", name: "İşlemci: Zilog Z80", t: "1,77 MHz. Intel 8080 ile uyumlu, daha gelişmiş bir yonga.", like: "Aşçı.", out: "İşlemci yok: ekran karışık karakterlerle kalır.", effect: "dead" },
-    { part: "rom", name: "Level II BASIC ROM (12 KB)", t: "Microsoft'un yazdığı BASIC. İlk modelde 4 KB'lık Level I vardı.", like: "Tarif kitabı.", out: "ROM yok: açılmaz.", effect: "dead" },
-    { part: "ram", name: "Bellek", t: "4 KB ile başlar, 16 KB'a kadar çıkar. MEMORY SIZE? sorusu bu belleğin ne kadarını BASIC'in kullanacağını sorar.", like: "Çalışma masası.", out: "Bellek yok: açılmaz.", effect: "dead" },
+    { part: "rom", name: "Level II BASIC ROM (12 KB)", t: "Microsoft'un yazdığı BASIC. İlk modelde 4 KB'lık Level I vardı.", like: "Tarif kitabı.", out: "ROM yok: açılmaz.", effect: "dead",
+      swap: [
+        { id: "l2", name: "Level II (12 KB)", t: "Microsoft BASIC: MEMORY SIZE? sorar, hatalar ?SN ERROR gibi kısaltmadır." },
+        { id: "l1", name: "Level I (4 KB)", t: "1977'deki ilk ROM. Doğrudan READY ile açılır; hata mesajları üç kelimedir: WHAT? (anlamadım), HOW? (yapamam), SORRY (bellek bitti)." },
+      ] },
+    { part: "ram", name: "Bellek", t: "4 KB ile başlar, 16 KB'a kadar çıkar. MEMORY SIZE? sorusu bu belleğin ne kadarını BASIC'in kullanacağını sorar.", like: "Çalışma masası.", out: "Bellek yok: açılmaz.", effect: "dead",
+      swap: [
+        { id: "16k", name: "16 KB", t: "PRINT MEM ya da PRINT FRE(0) yaklaşık 15500 bayt boş yer gösterir." },
+        { id: "4k", name: "4 KB", t: "Başlangıç modeli. Kısa programlar sığar; uzun program yazınca bellek biter." },
+        { id: "48k", name: "48 KB (genişleme kutusu)", t: "Expansion Interface ile 32 KB daha eklenirdi; disket sürücüsü de bu kutuya bağlanırdı." },
+      ] },
     { part: "vram", name: "Ekran belleği (2102)", t: "Ekrandaki 64 × 16 karakter burada tutulur. Küçük harf için ayrı bir bit yoktu, o yüzden her şey büyük harf.", like: "Duvar tahtası.", out: "Ekran belleği yok: görüntü bozuk.", effect: "noScreen" },
     { part: "chargen", name: "Karakter üreteci", t: "Her harfin küçük nokta deseni bu ROM'da. Ekran devresi harfleri buradan çizer.", like: "Harf kalıpları.", out: "Karakter üreteci yok: ekranda harf yerine boşluk görünür.", effect: "noScreen" },
     { part: "kbd", name: "Klavye matrisi", t: "Tuşlar satır ve sütun tellerinin kesiştiği yerlerde. İşlemci hangi kesişimin bağlandığına bakarak tuşu bulur.", like: "Satranç tahtasında kare bulmak.", out: "Klavye yok: tuşlara basınca bir şey olmaz.", effect: "noKeys" },
