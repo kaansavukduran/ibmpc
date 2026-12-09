@@ -13,6 +13,24 @@ export default consoleDevice({
     bootMs: 500,
     emu: { kind: "nes", system: "NES", accept: ".nes", demo: "roms/muze-demo.nes", demoName: "Müze demo (NES)" },
   },
+  cpuPanel: true,
+  lessons: [
+    { title: "CPU penceresi: 6502'nin içi", steps: [
+      { t: "Üst çubuktaki <b>CPU penceresi</b> düğmesine bas.", check: (S) => S.panelOpen, doIt: () => document.getElementById("btn-panel")?.click() },
+      { t: "Alttaki <b>Demo ROM</b> ile gerçek NES programını başlat. Pencerede yazmaçlar canlı akar.", check: (S, os) => !!os.emuHost?.(), doIt: (os) => os.runRom("demo"),
+        why: "Bu bir canlandırma değil: jsnes emülatörü NES'in 6502 işlemcisini komut komut çalıştırır; pencere değerleri doğrudan ondan okur." },
+      { t: "Pencerede <b>Durdur</b>'a bas. Oyun donar; ▶ işaretli satır işlemcinin sıradaki komutu.", check: (S, os) => !!os.emuHost?.()?.paused,
+        doIt: (os) => { os.emuHost?.()?.pause(true); os.state.cpuPaused = true; },
+        why: "Programın çoğu zamanı ekranın çizilmesini bekleyen küçük bir döngüde geçer: aynı birkaç satırın döndüğünü görürsün." },
+      { t: "<b>Tek komut</b>'a 3 kez bas. Her basışta PC ilerler; değişen yazmaç sarı yanar, altta komutun ne yaptığı yazar.", check: (S, os) => (os.state.cpuSteps || 0) >= 3,
+        doIt: (os) => { const h = os.emuHost?.(); for (let i = 0; i < 3; i++) h?.step(); os.state.cpuSteps = (os.state.cpuSteps || 0) + 3; },
+        why: "LDA, STA, BNE gibi kısaltmalar komutların adları (mnemonic). Her biri 1-3 bayttır; ilk bayt komutun kodu, gerisi sayı ya da adres." },
+      { t: "<b>Bir kare</b>'ye bas: işlemci bir görüntü karesi boyunca (yaklaşık 29.780 çevrim) çalışıp yine durur.", check: (S, os) => (os.state.cpuFrames || 0) >= 1,
+        doIt: (os) => { os.emuHost?.()?.stepFrame(); os.state.cpuFrames = (os.state.cpuFrames || 0) + 1; },
+        why: "NES saniyede 60 kare çizer. Her karenin başında PPU (görüntü yongası) işlemciyi NMI kesmesiyle dürter; oyunlar ekranı bu kısa anda günceller." },
+      { t: "<b>Çalıştır</b> ile devam ettir.", check: (S, os) => !!os.emuHost?.() && !os.emuHost().paused, doIt: (os) => os.emuHost?.()?.pause(false) },
+    ], recap: "Gerçek bir 6502'nin içini gördün: yazmaçlar (A, X, Y), program sayacı (PC), yığın (SP) ve bayraklar. Aynı işlemci ailesi Apple II, Commodore 64 ve Atari 2600'de de vardı." },
+  ],
   body: {
     w: 26, h: 9, d: 20, color: 0xb4b4b0, top: 0xc4c4c0, r: 0.4, stripe: 0x3a3a3a, reset: true, pwColor: 0x444444,
     parts: [

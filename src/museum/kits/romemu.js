@@ -19,6 +19,13 @@ const ADAPTERS = {
       up(b) { nes.buttonUp(1, map[b]); },
       reset() { nes.reset(); },
       blit(px) { if (!fb) return; for (let i = 0; i < fb.length; i++) { const c = fb[i]; px[i] = 0xff000000 | (c & 0xffffff); } },
+      // CPU window: the real 6502 state, a side-effect-free memory peek, and one-instruction steps
+      debug: {
+        cpu: "6502",
+        regs() { const c = nes.cpu; return { A: c.REG_ACC, X: c.REG_X, Y: c.REG_Y, PC: c.REG_PC, SP: c.REG_SP, N: c.F_SIGN, V: c.F_OVERFLOW, D: c.F_DECIMAL, I: c.F_INTERRUPT, Z: c.F_ZERO === 0 ? 1 : 0, C: c.F_CARRY, cycles: c.cycles }; },
+        peek(a) { const m = nes.cpu.mem; return a < 0x2000 ? m[a & 0x7ff] : a >= 0x8000 ? m[a] : null; },
+        step() { nes.cpu.emulate(false); if (nes.ppu.frameEnded) { nes.ppu.frameEnded = false; nes.ppu.startFrame(); } },
+      },
     };
   },
   async gb() {
@@ -113,10 +120,17 @@ export async function startRom(kind, bytes) {
     },
     release(b) { phys.delete(b); a.up(b); },
     reset() { a.reset(); },
+    debug: a.debug,
+    paused: false,
+    /** CPU window: pause, run, or step one instruction / one frame while paused. */
+    pause(on) { host.paused = on; last = 0; acc = 0; },
+    step() { if (a.debug) { host.paused = true; a.debug.step(); } },
+    stepFrame() { host.paused = true; a.frame(); frames++; },
     draw(g, W, H, now) {
       const dt = Math.min(100, now - (last || now)); last = now; acc += dt;
       let n = 0;
-      while (acc >= 1000 / a.fps && n < 4) { a.frame(); acc -= 1000 / a.fps; n++; frames++; }
+      while (!host.paused && acc >= 1000 / a.fps && n < 4) { a.frame(); acc -= 1000 / a.fps; n++; frames++; }
+      if (host.paused) acc = 0;
       if (n === 4) acc = 0;
       a.blit(px); cg.putImageData(img, 0, 0);
       g.fillStyle = "#000"; g.fillRect(0, 0, W, H);

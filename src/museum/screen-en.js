@@ -52,6 +52,11 @@ export const SCREEN_EN = {
   "Görüntü Özellikleri": "Display Properties",
   "Hesap": "Calc",
   "Kamera": "Camera",
+  "Önce konsolu aç.": "Switch the console on first.",
+  "ROM okunamadı.": "Could not read the ROM.",
+  "Hafıza kartı takılı değil: rekor kaydedilemedi.": "No memory card: the high score was not saved.",
+  "Müze demo (NES)": "Museum demo (NES)",
+  "Müze demo (Game Boy)": "Museum demo (Game Boy)",
   "4 adet AAA pil": "4 AAA batteries",
   "Şarj edilebilir NiCd pil paketi": "Rechargeable NiCd battery pack",
   "App Store yoktu (2008'de geldi)": "No App Store yet (it came in 2008)",
@@ -333,6 +338,8 @@ export const SCREEN_PATTERNS = [
   // about-window lines: a label, then a value (decimal commas become points)
   [/^(Ağırlık|Depolama|Hafıza kartı|Pil|Uygulama|Bellek|Boş bellek|Yüklü RAM|İşlemci|Yonga|Ekran|Görüntü|Ses|Mimari|Masaüstü|Çekirdek|Üretim|Sistem türü): (.+)$/, (_, k, v) => `${ABOUT_KEYS[k]}: ${screenEn(v).replace(/(\d),(\d)/g, "$1.$2")}`],
   [/^Sürüm (.+)$/, "Version $1"],
+  [/^Gerçek emülasyon: (.+)\. Çıkmak için Menü \(Esc\)\.$/, (_, n) => `Real emulation: ${screenEn(n)}. Press Menu (Esc) to leave.`],
+  [/^Bu dosya çalıştırılamadı: geçerli bir (.+) dosyası mı\?$/, "This file could not be run: is it a valid $1 file?"],
   // a game hint with the best score after it
   [/^(.+?)  ·  Rekor: (\d+)$/, (_, a, n) => `${screenEn(a)}  ·  Best: ${n}`],
 ];

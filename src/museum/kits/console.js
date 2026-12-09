@@ -8,6 +8,7 @@ import { tone } from "./sound.js";
 import { lang } from "../i18n.js";
 import { screenEn } from "../screen-en.js";
 import { startRom, pickRomFile, fetchRom } from "./romemu.js";
+import { emuCpuPanel } from "./emupanel.js";
 
 const KEYMAP = { ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", " ": "a", z: "a", x: "b", A: "a", B: "b", Enter: "start", Escape: "menu", Tab: "select", Home: "menu", Menü: "menu", Seç: "select" };
 
@@ -125,6 +126,7 @@ export function consoleOS(ctx, cfg) {
 
   const api = {
     state,
+    emuHost: () => (phase === "emu" ? host : null),
     boot() { phase = "boot"; t0 = performance.now(); state.started = false; game = null; sel = 0; },
     off() { host?.stop(); host = null; state.emu = null; phase = "off"; game = null; },
     frame(now) {
@@ -306,6 +308,7 @@ export function consoleDevice(spec) {
     },
     simNote: spec.simNote,
     simNoteEn: spec.simNoteEn,
+    panel: spec.cpuPanel ? emuCpuPanel : undefined,
     views: spec.views || { genel: { pos: [40, 42, 70], target: [0, 14, 0] }, ekran: { pos: [0, 24, 40], target: [0, 22, -10] } },
     minDistance: spec.minDistance ?? 12,
     spotBase: spec.spotBase || [30, 14],
