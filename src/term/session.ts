@@ -1,0 +1,1097 @@
+import { Terminal } from '@xterm/xterm';
+import { FitAddon } from '@xterm/addon-fit';
+import { Shell, Host, ExitSignal, registry } from '../shell/shell';
+import { IncompleteInput } from '../shell/parser';
+import { createShell, SystemSpec, OsId, AnyShell } from '../shell/setup';
+import { PwshShell, PsExit } from '../pwsh/shell';
+import { VFS, join } from '../shell/vfs';
+import { stripAnsi, columns, strftime } from '../shell/util';
+import { Profile } from './profiles';
+import { Pager } from './pager';
+import { Editor } from './editor';
+
+type Mode = 'prompt' | 'running' | 'read' | 'pager' | 'editor' | 'exited' | 'search';
+
+export interface SessionEvents {
+  onTitle?(t: string): void;
+  onKey?(k: string): void;
+  onExit?(): void;
+  onBell?(): void;
+  onHint?(id: string): void;
+  onMenu?(x: number, y: number, hasSelection: boolean): void;
+}
+
+const KEY_RE = /^(\x1b\[[0-9;]*[A-Za-z~]|\x1bO[A-Za-z]|\x1b[\x20-\x7f]|[\s\S])/;
+
+/** One terminal window: xterm.js view + line editor + simulated shell. */
+export class TermSession implements Host {
+  term: Terminal;
+  fit = new FitAddon();
+  sh!: AnyShell;
+  /** PSReadLine Tab cycling state */
+  private psMenu: { items: string[]; idx: number; start: number; end: number; line: string } | null = null;
+  mode: Mode = 'prompt';
+  private line: string[] = [];
+  private cur = 0;
+  private drawnRows = 0;
+  private drawnCursorRow = 0;
+  private pending = '';
+  private histIdx = -1;
+  private saved = '';
+  private tabCount = 0;
+  private zshMenu: { items: string[]; idx: number; start: number; end: number } | null = null;
+  private killRing = '';
+  private search: { q: string; idx: number; failed: boolean } | null = null;
+  private readState: { prompt: string; hidden: boolean; buf: string; resolve: (v: string | null) => void } | null = null;
+  private pagerView: Pager | null = null;
+  private editorView: Editor | null = null;
+  private lastChar = '\n';
+  private primary = '';
+  private clip = '';
+  private typing = false;
+  private typeahead = '';
+  spec: SystemSpec;
+
+  constructor(
+    container: HTMLElement,
+    public profile: Profile,
+    spec: SystemSpec,
+    private ev: SessionEvents = {},
+    fs?: VFS,
+  ) {
+    this.spec = { ...spec, ps: profile.ps ?? spec.ps };
+    this.term = new Terminal({
+      fontFamily: profile.fontFamily,
+      fontSize: profile.fontSize,
+      lineHeight: profile.lineHeight ?? 1.15,
+      theme: profile.theme,
+      cursorStyle: profile.cursorStyle,
+      cursorBlink: profile.cursorBlink,
+      allowProposedApi: true,
+      scrollback: 5000,
+      macOptionIsMeta: true,
+      rightClickSelectsWord: false,
+      drawBoldTextInBrightColors: true,
+      convertEol: false,
+    });
+    this.term.loadAddon(this.fit);
+    this.term.open(container);
+    this.fitNow();
+    this.term.onData((d) => this.input(d));
+    this.term.onBell(() => this.ev.onBell?.());
+    this.term.onSelectionChange(() => {
+      const s = this.term.getSelection();
+      if (s) this.primary = s;
+    });
+    this.term.attachCustomKeyEventHandler((e) => this.keyFilter(e));
+    container.addEventListener('contextmenu', (e) => {
+      e.preventDefault();
+      this.emit('right-click');
+      if (this.profile.rightClick === 'copyPaste') {
+        // Windows Terminal / console: right click copies the selection, or pastes when nothing is selected
+        if (this.term.hasSelection()) {
+          this.copy();
+          this.term.clearSelection();
+        } else this.paste();
+        return;
+      }
+      this.ev.onMenu?.(e.clientX, e.clientY, this.term.hasSelection());
+    });
+    container.addEventListener('mousedown', (e) => {
+      if (e.button === 1) e.preventDefault();
+    });
+    container.addEventListener('auxclick', (e) => {
+      if (e.button === 1 && this.profile.middlePaste) {
+        e.preventDefault();
+        this.emit('middle-click');
+        if (this.primary) this.input(this.primary);
+      }
+    });
+    this.start(fs);
+  }
+
+  // ------------------------------------------------------------------ lifecycle
+  start(fs?: VFS, cwd?: string) {
+    this.sh = createShell(this.spec, this, fs);
+    if (cwd) this.sh.cwd = cwd;
+    this.sh.write = (s) => this.out(s);
+    this.mode = 'prompt';
+    this.term.write('\x1bc'); // full reset through the write queue, after pending output
+    if (this.spec.os === 'windows') {
+      this.out(this.spec.ps === '5' ? 'Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\nInstall the latest PowerShell for new features and improvements! https://aka.ms/PSWindows\n\n' : 'PowerShell 7.6.4\n');
+    }
+    if (this.spec.os === 'macos') {
+      const d = new Date(Date.now() - 3600 * 1000 * 2);
+      this.out(`Last login: ${strftime('%a %b %e %T', d)} on ttys000\n`);
+    }
+    this.prompt();
+    this.updateTitle();
+  }
+
+  restart(fs?: VFS, cwd?: string) {
+    this.pagerView = null;
+    this.editorView = null;
+    this.readState = null;
+    this.line = [];
+    this.cur = 0;
+    this.pending = '';
+    this.start(fs, cwd);
+  }
+
+  get ps(): PwshShell | null {
+    return this.sh instanceof PwshShell ? this.sh : null;
+  }
+
+  setProfile(p: Profile) {
+    this.profile = p;
+    this.term.options.theme = p.theme;
+    this.term.options.fontFamily = p.fontFamily;
+    this.term.options.fontSize = p.fontSize;
+    this.term.options.cursorStyle = p.cursorStyle;
+    this.term.options.cursorBlink = p.cursorBlink;
+    this.fitNow();
+    this.updateTitle();
+  }
+
+  fitNow() {
+    try {
+      this.fit.fit();
+    } catch {
+      /* container hidden */
+    }
+    this.updateTitle();
+  }
+
+  focus() {
+    this.term.focus();
+  }
+
+  dispose() {
+    this.term.dispose();
+  }
+
+  private emit(k: string) {
+    this.ev.onKey?.(k);
+  }
+
+  // ------------------------------------------------------------------ output
+  private out(s: string) {
+    if (!s) return;
+    this.lastChar = s[s.length - 1];
+    this.term.write(s.replace(/\r?\n/g, '\r\n'));
+  }
+
+  promptText(): string {
+    const { sh } = this;
+    if (sh instanceof PwshShell) return this.pending ? '>> ' : `PS ${sh.winCwd}> `;
+    if (this.pending) return '> ';
+    if (sh.opt.name === 'zsh') {
+      const cwd = sh.tildify(sh.cwd);
+      const short = cwd === '~' || cwd === '/' ? cwd : cwd.split('/').pop()!;
+      return `${sh.opt.user}@${sh.opt.host} ${short} %${' '}`;
+    }
+    return `\x1b[01;32m${sh.opt.user}@${sh.opt.host}\x1b[00m:\x1b[01;34m${sh.tildify(sh.cwd)}\x1b[00m$ `;
+  }
+
+  private prompt() {
+    this.line = [];
+    this.cur = 0;
+    this.histIdx = -1;
+    this.drawnRows = 0;
+    this.drawnCursorRow = 0;
+    this.mode = 'prompt';
+    this.out(this.promptText());
+    this.updateTitle();
+    if (this.typeahead) {
+      const ta = this.typeahead;
+      this.typeahead = '';
+      const nl = ta.indexOf('\r');
+      this.line = [...(nl >= 0 ? ta.slice(0, nl) : ta)];
+      this.cur = this.line.length;
+      this.redraw();
+      if (nl >= 0) {
+        // Enter was pressed too: run the line, keep the rest for the next prompt
+        this.typeahead = ta.slice(nl + 1);
+        queueMicrotask(() => this.mode === 'prompt' && this.enter());
+      }
+    }
+  }
+
+  updateTitle() {
+    if (!this.sh) return;
+    const { sh } = this;
+    const c = this.term.cols;
+    const r = this.term.rows;
+    const dir = sh.tildify(sh.cwd);
+    let t: string;
+    switch (this.profile.chrome) {
+      case 'wt':
+        t = this.spec.ps === '5' ? 'Windows PowerShell' : 'PowerShell';
+        break;
+      case 'conhost':
+        t = this.spec.ps === '5' ? 'Windows PowerShell' : 'Command Prompt';
+        break;
+      case 'gnome':
+      case 'ptyxis':
+        t = `${sh.opt.user}@${sh.opt.host}: ${dir}`;
+        break;
+      case 'mac':
+        t = `${sh.opt.user} — ${this.mode === 'pager' ? 'less' : this.mode === 'editor' ? (this.spec.os === 'macos' ? 'pico' : 'nano') : '-zsh'} — ${c}×${r}`;
+        break;
+      case 'iterm':
+        t = `${dir} (-zsh)`;
+        break;
+      case 'konsole':
+        t = `${dir === '~' ? '~' : dir.split('/').pop()} : bash — Konsole`;
+        break;
+      default:
+        t = `${sh.opt.user}@${sh.opt.host}: ${dir}`;
+    }
+    this.ev.onTitle?.(t);
+  }
+
+  /** Redraw the edited line (handles wrapping over several rows). */
+  private redraw() {
+    const cols = this.term.cols;
+    const p = stripAnsi(this.promptText()).length;
+    let s = '';
+    if (this.drawnCursorRow > 0) s += `\x1b[${this.drawnCursorRow}A`;
+    s += '\r';
+    const text = this.line.join('');
+    const ps = this.ps;
+    s += this.promptText() + (ps ? ps.highlight(text) : text) + '\x1b[J';
+    const total = p + this.line.length;
+    const hint = this.prediction();
+    if (hint) s += '\x1b[97;2;3m' + hint.slice(0, Math.max(0, cols - (total % cols) - 1)) + '\x1b[0m';
+    if (total > 0 && total % cols === 0) s += ' \b';
+    const endRow = Math.floor(total / cols);
+    const curPos = p + this.cur;
+    const curRow = Math.floor(curPos / cols);
+    if (endRow > curRow) s += `\x1b[${endRow - curRow}A`;
+    s += `\x1b[${(curPos % cols) + 1}G`;
+    this.drawnRows = endRow;
+    this.drawnCursorRow = curRow;
+    this.term.write(s);
+  }
+
+  /** PSReadLine (PowerShell 7) shows a grey guess from history after the cursor */
+  private prediction(): string {
+    if (!this.ps || this.ps.ps !== '7' || this.mode !== 'prompt' || this.pending || this.typing) return '';
+    if (this.cur !== this.line.length || !this.line.length) return '';
+    const text = this.line.join('');
+    const h = this.sh.history;
+    for (let i = h.length - 1; i >= 0; i--) if (h[i].length > text.length && h[i].toLowerCase().startsWith(text.toLowerCase())) return h[i].slice(text.length);
+    return '';
+  }
+
+  // ------------------------------------------------------------------ keyboard filter (copy/paste)
+  private keyFilter(e: KeyboardEvent): boolean {
+    if (e.type !== 'keydown') return true;
+    const mac = this.profile.os === 'macos';
+    const k = e.key.toLowerCase();
+    if (this.profile.os === 'windows') {
+      // Windows Terminal and the console: Ctrl+C copies a selection (else it is an interrupt), Ctrl+V pastes
+      if (e.ctrlKey && !e.altKey && k === 'c' && (e.shiftKey || this.term.hasSelection())) {
+        e.preventDefault();
+        this.copy();
+        this.term.clearSelection();
+        return false;
+      }
+      if (e.ctrlKey && !e.altKey && k === 'v') {
+        e.preventDefault();
+        this.paste();
+        return false;
+      }
+      if (e.shiftKey && k === 'tab' && !e.ctrlKey) {
+        e.preventDefault();
+        this.input('\x1b[Z');
+        return false;
+      }
+      return true;
+    }
+    if (mac && e.metaKey) {
+      if (k === 'c') {
+        this.copy();
+        e.preventDefault();
+        return false;
+      }
+      if (k === 'v') {
+        e.preventDefault();
+        this.paste();
+        return false;
+      }
+      if (k === 'k') {
+        this.term.clear();
+        e.preventDefault();
+        return false;
+      }
+      if (k === 'a') {
+        this.term.selectAll();
+        e.preventDefault();
+        return false;
+      }
+      return true;
+    }
+    if (!mac && e.ctrlKey && e.shiftKey && (k === 'c' || k === 'v')) {
+      e.preventDefault();
+      if (k === 'c') this.copy();
+      else this.paste();
+      return false;
+    }
+    if (!mac && e.shiftKey && k === 'insert') {
+      e.preventDefault();
+      this.emit('paste');
+      if (this.primary) this.input(this.primary);
+      return false;
+    }
+    if (e.ctrlKey && !e.shiftKey && !e.altKey && k === 'v') {
+      // Linux and macOS terminals do not paste with Ctrl+V
+      e.preventDefault();
+      this.ev.onHint?.(mac ? 'paste-mac' : 'paste-linux');
+      return false;
+    }
+    if (e.ctrlKey && !e.shiftKey && k === 'c' && this.term.hasSelection()) {
+      // the terminal still sends Ctrl+C (interrupt); the selection is not copied
+      this.ev.onHint?.(mac ? 'copy-mac' : 'copy-linux');
+    }
+    return true;
+  }
+
+  copy() {
+    const s = this.term.getSelection();
+    if (!s) return;
+    this.clip = s;
+    navigator.clipboard?.writeText(s).catch(() => {});
+    this.emit('copy');
+  }
+
+  async paste() {
+    let s = this.clip;
+    try {
+      const t = await navigator.clipboard.readText();
+      if (t) s = t;
+    } catch {
+      /* permission denied: use internal clipboard */
+    }
+    this.emit('paste');
+    if (s) this.input(s);
+  }
+
+  selectAll() {
+    this.term.selectAll();
+  }
+
+  // ------------------------------------------------------------------ Host interface
+  readLine(prompt: string, hidden = false): Promise<string | null> {
+    return new Promise((resolve) => {
+      const prev = this.mode;
+      this.out(prompt);
+      this.readState = {
+        prompt,
+        hidden,
+        buf: '',
+        resolve: (v) => {
+          this.readState = null;
+          this.mode = prev === 'read' ? 'running' : prev;
+          resolve(v);
+        },
+      };
+      this.mode = 'read';
+    });
+  }
+
+  async pager(text: string, title?: string) {
+    const prev = this.mode;
+    this.mode = 'pager';
+    this.updateTitle();
+    this.pagerView = new Pager(this.term, text, title, (k) => this.emit(k));
+    await this.pagerView.done;
+    this.pagerView = null;
+    this.mode = prev;
+    this.lastChar = '\n';
+    this.updateTitle();
+  }
+
+  async editor(path: string, content: string): Promise<string | null> {
+    const prev = this.mode;
+    this.mode = 'editor';
+    this.updateTitle();
+    this.emit('editor-open');
+    this.editorView = new Editor(this.term, path, content, this.spec.os === 'macos', (k) => this.emit(k));
+    const r = await this.editorView.done;
+    this.editorView = null;
+    this.mode = prev;
+    this.lastChar = '\n';
+    this.updateTitle();
+    return r;
+  }
+
+  clear() {
+    this.term.write('\x1b[H\x1b[2J\x1b[3J');
+    this.term.clear();
+  }
+
+  cols() {
+    return this.term.cols;
+  }
+
+  rows() {
+    return this.term.rows;
+  }
+
+  setClipboard(s: string) {
+    this.clip = s;
+    navigator.clipboard?.writeText(s).catch(() => {});
+  }
+
+  async getClipboard() {
+    try {
+      return await navigator.clipboard.readText();
+    } catch {
+      return this.clip;
+    }
+  }
+
+  openUrl(url: string) {
+    window.open(url, '_blank', 'noopener');
+  }
+
+  speak(s: string) {
+    try {
+      speechSynthesis.speak(new SpeechSynthesisUtterance(s));
+    } catch {
+      /* not supported */
+    }
+  }
+
+  // ------------------------------------------------------------------ input dispatch
+  input(data: string) {
+    if (this.mode === 'pager') {
+      if (this.pagerView) for (const k of splitKeys(data)) this.pagerView.key(k);
+      return;
+    }
+    if (this.mode === 'editor') {
+      if (!this.editorView) return;
+      if (data.length > 1 && !data.startsWith('\x1b')) this.editorView.key(data);
+      else for (const k of splitKeys(data)) this.editorView.key(k);
+      return;
+    }
+    if (this.mode === 'exited') {
+      if (data === '\r') {
+        this.ev.onKey?.('restart');
+      }
+      return;
+    }
+    // pasted text with several lines: run line by line
+    for (const k of splitKeys(data)) this.key(k);
+  }
+
+  private key(k: string) {
+    switch (this.mode) {
+      case 'running':
+        if (k === '\x03') {
+          this.emit('ctrl-c');
+          this.out('^C');
+          this.typeahead = '';
+          this.sh.interrupt();
+        } else if (k === '\r' && !this.typing) {
+          this.typeahead += k;
+          this.out('\n');
+        } else if (k.length === 1 && k >= ' ' && k !== '\x7f' && !this.typing) {
+          // the tty echoes keys typed while a command runs; the shell reads them later
+          this.typeahead += k;
+          this.out(k);
+        }
+        return;
+      case 'read':
+        return this.readKey(k);
+      case 'search':
+        return this.searchKey(k);
+      case 'prompt':
+        return this.promptKey(k);
+    }
+  }
+
+  private readKey(k: string) {
+    const r = this.readState;
+    if (!r) return;
+    if (k === '\r') {
+      if (!r.hidden) this.out('\n');
+      r.resolve(r.buf);
+    } else if (k === '\x03') {
+      this.out('^C');
+      this.emit('ctrl-c');
+      this.sh.interrupt();
+      r.resolve(null);
+    } else if (k === '\x04') {
+      if (!r.buf) {
+        this.emit('ctrl-d');
+        r.resolve(null);
+      }
+    } else if (k === '\x7f' || k === '\b') {
+      if (r.buf.length) {
+        r.buf = r.buf.slice(0, -1);
+        if (!r.hidden) this.term.write('\b \b');
+      }
+    } else if (k === '\x15') {
+      if (!r.hidden) this.term.write('\b \b'.repeat(r.buf.length));
+      r.buf = '';
+    } else if (!k.startsWith('\x1b') && k >= ' ') {
+      r.buf += k;
+      if (!r.hidden) this.term.write(k);
+    }
+  }
+
+  // ------------------------------------------------------------------ line editing
+  private insert(s: string) {
+    this.line.splice(this.cur, 0, ...s);
+    this.cur += [...s].length;
+  }
+
+  private promptKey(k: string) {
+    if (this.ps && this.psKey(k)) return;
+    if (k !== '\t') {
+      this.tabCount = 0;
+      if (this.zshMenu && k !== '\t') this.zshMenu = null;
+    }
+    switch (k) {
+      case '\r':
+        return void this.enter();
+      case '\x7f':
+      case '\b':
+        if (this.cur > 0) {
+          this.line.splice(this.cur - 1, 1);
+          this.cur--;
+          this.redraw();
+        } else this.bell();
+        return;
+      case '\x1b[3~':
+        if (this.cur < this.line.length) {
+          this.line.splice(this.cur, 1);
+          this.redraw();
+        }
+        return;
+      case '\x1b[D':
+      case '\x02':
+        if (this.cur > 0) {
+          this.cur--;
+          this.redraw();
+        }
+        return;
+      case '\x1b[C':
+      case '\x06':
+        if (this.cur < this.line.length) {
+          this.cur++;
+          this.redraw();
+        }
+        return;
+      case '\x1b[H':
+      case '\x1bOH':
+      case '\x01':
+        this.emit('ctrl-a');
+        this.cur = 0;
+        this.redraw();
+        return;
+      case '\x1b[F':
+      case '\x1bOF':
+      case '\x05':
+        this.emit('ctrl-e');
+        this.cur = this.line.length;
+        this.redraw();
+        return;
+      case '\x1b[A':
+      case '\x10':
+        this.emit('up');
+        return this.history(-1);
+      case '\x1b[B':
+      case '\x0e':
+        this.emit('down');
+        return this.history(1);
+      case '\x15':
+        this.emit('ctrl-u');
+        this.killRing = this.line.slice(0, this.cur).join('');
+        this.line.splice(0, this.cur);
+        this.cur = 0;
+        this.redraw();
+        return;
+      case '\x0b':
+        this.emit('ctrl-k');
+        this.killRing = this.line.slice(this.cur).join('');
+        this.line.splice(this.cur);
+        this.redraw();
+        return;
+      case '\x17':
+      case '\x1b\x7f': {
+        this.emit('ctrl-w');
+        let i = this.cur;
+        while (i > 0 && this.line[i - 1] === ' ') i--;
+        while (i > 0 && this.line[i - 1] !== ' ' && (k === '\x17' || /\w/.test(this.line[i - 1]))) i--;
+        this.killRing = this.line.slice(i, this.cur).join('');
+        this.line.splice(i, this.cur - i);
+        this.cur = i;
+        this.redraw();
+        return;
+      }
+      case '\x19':
+        this.insert(this.killRing);
+        this.redraw();
+        return;
+      case '\x1bb':
+      case '\x1b[1;5D':
+      case '\x1b[1;3D': {
+        let i = this.cur;
+        while (i > 0 && !/\w/.test(this.line[i - 1])) i--;
+        while (i > 0 && /\w/.test(this.line[i - 1])) i--;
+        this.cur = i;
+        this.redraw();
+        return;
+      }
+      case '\x1bf':
+      case '\x1b[1;5C':
+      case '\x1b[1;3C': {
+        let i = this.cur;
+        while (i < this.line.length && !/\w/.test(this.line[i])) i++;
+        while (i < this.line.length && /\w/.test(this.line[i])) i++;
+        this.cur = i;
+        this.redraw();
+        return;
+      }
+      case '\x03':
+        this.emit('ctrl-c');
+        this.out('^C\n');
+        this.pending = '';
+        this.prompt();
+        return;
+      case '\x04':
+        if (!this.line.length) {
+          this.emit('ctrl-d');
+          if (this.pending) return this.bell();
+          this.out(this.sh.name === 'bash' ? 'exit\n' : '\n');
+          return this.exited();
+        }
+        if (this.cur < this.line.length) {
+          this.line.splice(this.cur, 1);
+          this.redraw();
+        }
+        return;
+      case '\x0c':
+        this.emit('ctrl-l');
+        this.term.write('\x1b[H\x1b[2J');
+        this.drawnCursorRow = 0;
+        this.redraw();
+        return;
+      case '\x12':
+        this.emit('ctrl-r');
+        this.search = { q: '', idx: this.sh.history.length, failed: false };
+        this.mode = 'search';
+        this.drawSearch();
+        return;
+      case '\t':
+        this.emit('tab');
+        return this.complete();
+      default:
+        if (k.startsWith('\x1b') || (k < ' ' && k !== '\t')) return;
+        this.insert(k);
+        this.redraw();
+    }
+  }
+
+  /** PSReadLine keys (Windows edit mode). Returns true when the key was handled. */
+  private psKey(k: string): boolean {
+    if (k !== '\t' && k !== '\x1b[Z') this.psMenu = null;
+    switch (k) {
+      case '\t':
+      case '\x1b[Z':
+        this.emit(k === '\t' ? 'tab' : 'shift-tab');
+        this.psComplete(k === '\t' ? 1 : -1);
+        return true;
+      case '\x1b':
+        this.emit('escape');
+        this.line = [];
+        this.cur = 0;
+        this.redraw();
+        return true;
+      case '\x03':
+        // PSReadLine leaves the line on screen and starts a new prompt
+        this.emit('ctrl-c');
+        this.cur = this.line.length;
+        this.redraw();
+        this.term.write('\x1b[0m\r\n');
+        this.pending = '';
+        this.prompt();
+        return true;
+      case '\x04':
+        if (this.cur < this.line.length) {
+          this.line.splice(this.cur, 1);
+          this.redraw();
+        }
+        return true;
+      case '\x1b[C':
+      case '\x06': {
+        const hint = this.prediction();
+        if (hint && this.cur === this.line.length) {
+          this.emit('accept-prediction');
+          this.insert(hint);
+          this.redraw();
+          return true;
+        }
+        return false;
+      }
+      case '\x1b[1;5C':
+      case '\x1b[1;5D':
+        return false;
+      case '\x15':
+      case '\x0b':
+      case '\x17':
+      case '\x19':
+      case '\x01':
+      case '\x05':
+      case '\x02':
+      case '\x10':
+      case '\x0e':
+        // these are emacs keys; Windows mode ignores them
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  private psComplete(dir: number) {
+    const ps = this.ps!;
+    const text = this.line.join('');
+    let m = this.psMenu;
+    if (!m || m.line !== text) {
+      const r = ps.complete(text, this.cur);
+      if (!r.items.length) {
+        this.psMenu = null;
+        return;
+      }
+      m = this.psMenu = { items: r.items, idx: dir > 0 ? -1 : 0, start: r.start, end: r.end, line: text };
+    }
+    m.idx = (m.idx + dir + m.items.length) % m.items.length;
+    const ins = m.items[m.idx];
+    this.line.splice(m.start, m.end - m.start, ...ins);
+    m.end = m.start + [...ins].length;
+    this.cur = m.end;
+    m.line = this.line.join('');
+    this.redraw();
+  }
+
+  private bell() {
+    this.term.write('\x07');
+  }
+
+  private history(dir: number) {
+    const h = this.sh.history;
+    if (!h.length) return this.bell();
+    if (this.histIdx === -1) {
+      if (dir > 0) return this.bell();
+      this.saved = this.line.join('');
+      this.histIdx = h.length;
+    }
+    const n = this.histIdx + dir;
+    if (n < 0) return this.bell();
+    if (n >= h.length) {
+      this.histIdx = -1;
+      this.line = [...this.saved];
+    } else {
+      this.histIdx = n;
+      this.line = [...h[n]];
+    }
+    this.cur = this.line.length;
+    this.redraw();
+  }
+
+  // ------------------------------------------------------------------ reverse search (Ctrl+R)
+  private drawSearch() {
+    const s = this.search!;
+    const match = s.idx < this.sh.history.length ? this.sh.history[s.idx] : '';
+    const label = this.sh.name === 'zsh' || this.ps ? '' : `(${s.failed ? 'failed ' : ''}reverse-i-search)\`${s.q}': `;
+    let out = '';
+    if (this.drawnCursorRow > 0) out += `\x1b[${this.drawnCursorRow}A`;
+    out += '\r\x1b[J';
+    if (this.sh.name === 'zsh' || this.ps) {
+      out += this.promptText() + match + `\r\n${s.failed ? 'failing ' : ''}bck-i-search: ${s.q}_\x1b[1A\r\x1b[${stripAnsi(this.promptText()).length + match.length + 1}G`;
+      this.drawnCursorRow = 0;
+    } else {
+      out += label + match;
+      this.drawnCursorRow = Math.floor((label.length + match.length) / this.term.cols);
+    }
+    this.term.write(out);
+  }
+
+  private searchKey(k: string) {
+    const s = this.search!;
+    const find = (from: number) => {
+      for (let i = from; i >= 0; i--) if (this.sh.history[i]?.includes(s.q)) return i;
+      return -1;
+    };
+    if (k === '\x12') {
+      const i = find(s.idx - 1);
+      if (i >= 0) s.idx = i;
+      else s.failed = true;
+      return this.drawSearch();
+    }
+    if (k === '\x7f') {
+      s.q = s.q.slice(0, -1);
+      const i = find(this.sh.history.length - 1);
+      s.idx = i >= 0 ? i : this.sh.history.length;
+      s.failed = false;
+      return this.drawSearch();
+    }
+    if (!k.startsWith('\x1b') && k >= ' ') {
+      s.q += k;
+      const i = find(Math.min(s.idx, this.sh.history.length - 1));
+      if (i >= 0) {
+        s.idx = i;
+        s.failed = false;
+      } else s.failed = true;
+      return this.drawSearch();
+    }
+    // leave search mode
+    const match = s.idx < this.sh.history.length ? this.sh.history[s.idx] : '';
+    this.search = null;
+    this.mode = 'prompt';
+    if (k === '\x07' || k === '\x03') {
+      if (this.sh.name === 'zsh' || this.ps) this.term.write('\x1b[1B\r\x1b[K\x1b[1A');
+      this.line = [];
+      this.cur = 0;
+      this.redraw();
+      return;
+    }
+    if (this.sh.name === 'zsh' || this.ps) this.term.write('\x1b[1B\r\x1b[K\x1b[1A');
+    this.line = [...match];
+    this.cur = this.line.length;
+    this.redraw();
+    if (k === '\r') this.enter();
+    else if (k !== '\x1b') this.promptKey(k);
+  }
+
+  // ------------------------------------------------------------------ tab completion
+  private complete() {
+    if (!(this.sh instanceof Shell)) return;
+    const sh = this.sh;
+    const before = this.line.slice(0, this.cur).join('');
+    // word start: last unescaped space or shell operator
+    let ws = before.length;
+    while (ws > 0 && !(/[\s|;&<>()]/.test(before[ws - 1]) && before[ws - 2] !== '\\')) ws--;
+    const word = before.slice(ws);
+    const head = before.slice(0, ws).trim();
+    const cmdPos = !head || /[|;&(]$/.test(head) || /^(sudo|which|man|type)$/.test(head.split(/\s+/).pop() ?? '') && head.split(/[|;&]/).pop()!.trim().split(/\s+/).length === 1;
+
+    // zsh menu cycling on repeated Tab
+    if (this.zshMenu && sh.name === 'zsh') {
+      const m = this.zshMenu;
+      m.idx = (m.idx + 1) % m.items.length;
+      this.line.splice(m.start, m.end - m.start, ...m.items[m.idx]);
+      m.end = m.start + [...m.items[m.idx]].length;
+      this.cur = m.end;
+      this.redraw();
+      return;
+    }
+
+    type Cand = { insert: string; show: string; dir: boolean };
+    let cands: Cand[] = [];
+    const unesc = word.replace(/\\(.)/g, '$1');
+    if (cmdPos && !word.includes('/')) {
+      const names = new Set<string>();
+      for (const [n, d] of registry) if (d.builtin && (!d.only || d.only === sh.opt.flavor)) names.add(n);
+      for (const n of sh.aliases.keys()) names.add(n);
+      for (const n of sh.funcs.keys()) names.add(n);
+      for (const dir of (sh.getVar('PATH') ?? '').split(':')) {
+        const node = sh.fs.lookup(dir);
+        if (node?.type === 'dir') for (const c of node.children!.values()) if (c.mode & 0o111 && c.type === 'file') names.add(c.name);
+      }
+      for (const kw of ['if', 'then', 'else', 'elif', 'fi', 'for', 'while', 'do', 'done', 'until']) names.add(kw);
+      cands = [...names].filter((n) => n.startsWith(unesc) && n !== '[' && n !== '[[').sort().map((n) => ({ insert: n, show: n, dir: false }));
+    } else {
+      let dirPart = unesc.includes('/') ? unesc.slice(0, unesc.lastIndexOf('/') + 1) : '';
+      const base = unesc.slice(dirPart.length);
+      const lookup = dirPart.startsWith('~') ? sh.opt.home + dirPart.slice(1) : dirPart;
+      const node = sh.fs.lookup(sh.abs(lookup || '.'));
+      if (node?.type === 'dir') {
+        for (const c of node.children!.values()) {
+          if (!c.name.startsWith(base)) continue;
+          if (c.name.startsWith('.') && !base.startsWith('.')) continue;
+          const target = c.type === 'link' ? sh.fs.lookup(join(sh.abs(lookup || '.'), c.name)) : c;
+          const isDir = target?.type === 'dir';
+          cands.push({ insert: dirPart + c.name, show: c.name + (isDir ? '/' : ''), dir: isDir });
+        }
+      }
+      cands.sort((a, b) => (a.show < b.show ? -1 : 1));
+      void dirPart;
+    }
+    const esc = (s: string) => s.replace(/([ '"\\$&;|()<>*?!])/g, '\\$1');
+    if (!cands.length) return this.bell();
+    if (cands.length === 1) {
+      const c = cands[0];
+      const ins = esc(c.insert) + (c.dir ? '/' : ' ');
+      this.line.splice(ws, this.cur - ws, ...ins);
+      this.cur = ws + [...ins].length;
+      this.redraw();
+      return;
+    }
+    // longest common prefix
+    let lcp = cands[0].insert;
+    for (const c of cands) while (!c.insert.startsWith(lcp)) lcp = lcp.slice(0, -1);
+    if (lcp.length > unesc.length) {
+      const ins = esc(lcp);
+      this.line.splice(ws, this.cur - ws, ...ins);
+      this.cur = ws + [...ins].length;
+      this.redraw();
+      if (sh.name === 'bash') return;
+    }
+    this.tabCount++;
+    if (sh.name === 'bash' && this.tabCount < 2) return this.bell();
+    // show the list
+    const shows = cands.map((c) => c.show);
+    const list = columns(shows, shows.map((s) => s.length), this.term.cols, 2);
+    if (sh.name === 'bash') {
+      if (cands.length > 100) {
+        this.term.write(`\r\nDisplay all ${cands.length} possibilities? (y or n)`);
+      }
+      this.term.write('\r\n' + list.replace(/\n/g, '\r\n'));
+      this.drawnCursorRow = 0;
+      this.out(this.promptText());
+      this.term.write(this.line.join(''));
+      const cols = this.term.cols;
+      const p = stripAnsi(this.promptText()).length;
+      this.drawnCursorRow = Math.floor((p + this.line.length) / cols);
+      this.redraw();
+    } else {
+      // zsh: list below, keep the prompt line in place; next Tab cycles
+      const rows = list.split('\n').length - 1;
+      this.term.write('\x1b7\r\n' + list.trimEnd().replace(/\n/g, '\r\n') + '\x1b8');
+      const buf = this.term.buffer.active;
+      const room = this.term.rows - 1 - buf.cursorY;
+      if (room < rows) this.term.write(`\x1b[${rows - room}A`);
+      this.zshMenu = { items: cands.map((c) => esc(c.insert) + (c.dir ? '/' : '')), idx: -1, start: ws, end: this.cur };
+    }
+  }
+
+  // ------------------------------------------------------------------ run a command line
+  async typeAndRun(cmd: string, delay = 45, demo = true): Promise<void> {
+    if (this.mode !== 'prompt' || this.typing) return;
+    this.typing = true;
+    this.line = [];
+    this.cur = 0;
+    this.redraw();
+    for (const ch of cmd) {
+      this.insert(ch);
+      this.redraw();
+      await new Promise((r) => setTimeout(r, delay));
+    }
+    this.typing = false;
+    await this.enter(demo);
+  }
+
+  /** run a command without showing it (used to prepare lesson state) */
+  async runSilently(cmd: string) {
+    const w = this.sh.write;
+    this.sh.write = () => {};
+    try {
+      await this.sh.run(cmd, { history: false });
+    } finally {
+      this.sh.write = w;
+    }
+  }
+
+  private historyExpand(src: string): string | null {
+    if (!src.includes('!') || this.sh.name !== 'bash' && this.sh.name !== 'zsh') return src;
+    const h = this.sh.history;
+    let failed: string | null = null;
+    const r = src.replace(/(^|[^\\'])!(!|-?\d+|[A-Za-z][\w.-]*)/g, (m, pre, ref) => {
+      let v: string | undefined;
+      if (ref === '!') v = h[h.length - 1];
+      else if (/^-?\d+$/.test(ref)) v = Number(ref) < 0 ? h[h.length + Number(ref)] : h[Number(ref) - 1];
+      else v = [...h].reverse().find((x) => x.startsWith(ref));
+      if (v === undefined) {
+        failed = '!' + ref;
+        return m;
+      }
+      return pre + v;
+    });
+    if (failed) {
+      this.out(this.sh.name === 'zsh' ? `zsh: event not found: ${String(failed).slice(1)}\n` : `bash: ${failed}: event not found\n`);
+      return null;
+    }
+    if (r !== src) this.out(r + '\n');
+    return r;
+  }
+
+  private async enter(demo = false) {
+    const text = this.line.join('');
+    // move the cursor to the end of the input before the newline
+    this.cur = this.line.length;
+    this.redraw();
+    this.term.write('\r\n');
+    this.lastChar = '\n';
+    let full = this.pending ? this.pending + '\n' + text : text;
+    try {
+      this.sh.check(full);
+    } catch (e) {
+      if (e instanceof IncompleteInput) {
+        this.pending = full;
+        this.prompt();
+        return;
+      }
+    }
+    this.pending = '';
+    if (!full.trim()) {
+      this.prompt();
+      return;
+    }
+    const expanded = this.historyExpand(full);
+    if (expanded === null) {
+      this.prompt();
+      return;
+    }
+    full = expanded;
+    this.mode = 'running';
+    (this.sh as any).demo = demo;
+    try {
+      const code = await this.sh.run(full);
+      if (code === 130 && this.lastChar !== '\n') this.out('\n');
+    } catch (e) {
+      if (e instanceof PsExit) return this.exited(e.code);
+      if (e instanceof ExitSignal) {
+        if (this.sh.name === 'bash') this.out('exit\n');
+        return this.exited();
+      }
+      throw e;
+    } finally {
+      (this.sh as any).demo = false;
+    }
+    if (this.sh.name === 'zsh' && this.lastChar !== '\n') {
+      // zsh marks output without a final newline with an inverse %
+      this.term.write('\x1b[7m%\x1b[27m' + ' '.repeat(Math.max(0, this.term.cols - 1)) + '\r\x1b[K');
+      this.term.write('\r\n');
+    }
+    this.prompt();
+  }
+
+  private exited(code = 0) {
+    this.mode = 'exited';
+    if (this.profile.chrome === 'wt') {
+      const hex = (code >>> 0).toString(16).padStart(8, '0');
+      this.out(`\n[process exited with code ${code >>> 0} (0x${hex})]\nYou can now close this terminal with Ctrl+D, or press Enter to restart.\n`);
+    }
+    if (this.spec.os === 'macos') {
+      this.out('\nSaving session...\n...copying shared history...\n...saving history...truncating history files...\n...completed.\n\n[Process completed]\n');
+    }
+    this.ev.onExit?.();
+  }
+}
+
+function splitKeys(data: string): string[] {
+  const keys: string[] = [];
+  let s = data.replace(/\r\n/g, '\r').replace(/\n/g, '\r');
+  while (s.length) {
+    const m = KEY_RE.exec(s)!;
+    keys.push(m[0]);
+    s = s.slice(m[0].length);
+  }
+  return keys;
+}
+
+export type { OsId };

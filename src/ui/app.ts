@@ -1,0 +1,701 @@
+import { t, tx, setLang, lang, Key } from '../i18n';
+import { TermSession } from '../term/session';
+import { PROFILES, profileById, defaultProfile, SHELLS, Profile } from '../term/profiles';
+import { createFs, addSampleFiles, homeOf, hostName, OsId } from '../shell/setup';
+import { VFS } from '../shell/vfs';
+import { modulesFor, NEXT_MODULES } from '../lessons/curriculum';
+import type { Lesson, Module } from '../lessons/types';
+import { LessonRunner, md, fill } from '../lessons/engine';
+import { Settings, save, clearAll, loadFs, saveFs, dropFs } from './store';
+import { onboarding } from './onboarding';
+import { h } from './dom';
+
+/** first module for each level (0 = beginner) */
+const levelStart = (os: OsId, level: number) => (os === 'windows' ? ['w0', 'w4', 'w6'] : ['m0', 'm4', 'm7'])[level];
+
+const HINTS: Record<string, Key> = {
+  'paste-linux': 'hintPasteLinux',
+  'paste-mac': 'hintPasteMac',
+  'copy-linux': 'hintCopyLinux',
+  'copy-mac': 'hintCopyMac',
+};
+
+/** keys that a lesson can ask for, shown as keyboard caps */
+function kbd(label: string) {
+  return h('span', { class: 'kbd-row' }, ...label.split('+').map((k, i) => [i ? h('span', { class: 'plus' }, '+') : null, h('kbd', {}, k)]).flat());
+}
+
+export class App {
+  s: Settings;
+  session!: TermSession;
+  runner: LessonRunner | null = null;
+  private root: HTMLElement;
+  private els!: {
+    top: HTMLElement;
+    panel: HTMLElement;
+    desk: HTMLElement;
+    win: HTMLElement;
+    title: HTMLElement;
+    termHost: HTMLElement;
+    drawer: HTMLElement;
+    keys: HTMLElement;
+  };
+  private saveTimer: number | undefined;
+  private toastTimer: number | undefined;
+
+  constructor(root: HTMLElement, s: Settings) {
+    this.root = root;
+    this.s = s;
+    setLang(s.lang);
+  }
+
+  static async boot(root: HTMLElement, s: Settings | null) {
+    if (!s) {
+      const r = await onboarding(root, null);
+      s = { lang: r.lang, os: r.os, level: r.level, user: r.user, profile: r.profile ?? defaultProfile(r.os), mode: 'lessons', done: {}, current: {} };
+      const start = modulesFor(r.os).find((m) => m.id === levelStart(r.os, r.level)) ?? modulesFor(r.os)[0];
+      s.current[r.os] = start.lessons[0].id;
+      save(s);
+    }
+    const app = new App(root, s);
+    app.mount();
+    return app;
+  }
+
+  get os(): OsId {
+    return this.s.os;
+  }
+  get profile(): Profile {
+    const p = profileById(this.s.profile);
+    return p.os === this.os ? p : profileById(defaultProfile(this.os));
+  }
+  get modules(): Module[] {
+    return modulesFor(this.os);
+  }
+  get vars() {
+    return { user: this.s.user, host: hostName(this.os), home: homeOf({ os: this.os, user: this.s.user }), os: this.os };
+  }
+
+  private persist() {
+    save(this.s);
+  }
+
+  // ---------------------------------------------------------------- layout
+  mount() {
+    const termHost = h('div', { class: 'term-host' });
+    const title = h('div', { class: 'win-title' });
+    const win = h('div', { class: 'win' });
+    const desk = h('div', { class: 'desk' }, win);
+    const panel = h('aside', { class: 'panel' });
+    const top = h('header', { class: 'top' });
+    const drawer = h('div', { class: 'drawer hidden' });
+    const keys = h('div', { class: 'keybar' });
+    this.els = { top, panel, desk, win, title, termHost, drawer, keys };
+    this.root.replaceChildren(top, h('main', { class: 'main' }, panel, h('section', { class: 'stage' }, desk, keys)), drawer);
+    this.renderChrome();
+    this.session = new TermSession(termHost, this.profile, { os: this.os, user: this.s.user }, {
+      onTitle: (tt) => (title.textContent = tt),
+      onKey: (k) => this.onKey(k),
+      onExit: () => this.onExit(),
+      onBell: () => this.bell(),
+      onHint: (id) => HINTS[id] && this.toast(t(HINTS[id])),
+      onMenu: (x, y, sel) => this.menu(x, y, sel),
+    });
+    new ResizeObserver(() => this.session.fitNow()).observe(termHost);
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') this.closeOverlays();
+    });
+    document.addEventListener('click', (e) => {
+      const m = document.querySelector('.ctx');
+      if (m && !m.contains(e.target as Node)) m.remove();
+    });
+    this.renderTop();
+    this.renderKeys();
+    this.enterMode();
+  }
+
+  private renderTop() {
+    const { top } = this.els;
+    const profSel = h('select', { class: 'sel', title: t('terminal'), 'aria-label': t('terminal') }) as HTMLSelectElement;
+    const sorted = [...PROFILES].sort((a, b) => a.rank - b.rank);
+    for (const p of sorted) {
+      const usable = p.status === 'ready' && p.os === this.os;
+      const label = p.status === 'soon' ? `${p.name} — ${t('soon')} (${p.release})` : p.os !== this.os ? `${p.name} (${p.os === 'linux' ? 'Linux' : p.os === 'windows' ? 'Windows' : 'macOS'})` : p.name;
+      const o = h('option', { value: p.id, disabled: !usable && p.status === 'soon' }, label) as HTMLOptionElement;
+      if (p.id === this.profile.id) o.selected = true;
+      profSel.append(o);
+    }
+    profSel.onchange = () => {
+      const p = profileById(profSel.value);
+      if (p.os !== this.os) {
+        this.switchOs(p.os as OsId, p.id);
+        return;
+      }
+      // PowerShell 7 and Windows PowerShell 5.1 are different programs: start the new one
+      const restart = p.os === 'windows' && p.ps !== this.session.spec.ps;
+      if (restart) this.flushSandbox();
+      this.s.profile = p.id;
+      this.persist();
+      this.renderChrome();
+      this.session.spec = { ...this.session.spec, ps: p.ps };
+      this.session.setProfile(p);
+      this.renderKeys();
+      if (restart) this.enterMode();
+    };
+    const pathSel = h(
+      'select',
+      { class: 'sel', 'aria-label': t('path') },
+      h('option', { value: 'linux' }, t('pathLinux')),
+      h('option', { value: 'macos' }, t('pathMac')),
+      h('option', { value: 'windows' }, t('pathWin')),
+    ) as HTMLSelectElement;
+    pathSel.value = this.os;
+    pathSel.onchange = () => this.switchOs(pathSel.value as OsId);
+
+    const tab = (mode: Settings['mode'], label: string) =>
+      h('button', { class: `tab${this.s.mode === mode ? ' on' : ''}`, type: 'button', onclick: () => this.setMode(mode) }, label);
+
+    top.replaceChildren(
+      h('div', { class: 'brand' }, h('span', { class: 'logo-mark' }, '>_'), h('span', { class: 'brand-name' }, 'Terminal Kadıköy')),
+      h('nav', { class: 'tabs' }, tab('lessons', t('lessons')), tab('sandbox', t('sandbox'))),
+      h('div', { class: 'spacer' }),
+      h('label', { class: 'field' }, h('span', {}, t('path')), pathSel),
+      h('label', { class: 'field' }, h('span', {}, t('terminal')), profSel),
+      h('button', { class: 'btn ghost small', type: 'button', onclick: () => this.toggleLang() }, lang() === 'tr' ? 'EN' : 'TR'),
+      h('button', { class: 'btn ghost small', type: 'button', onclick: () => this.roadmap() }, t('roadmap')),
+      h('button', { class: 'btn ghost small', type: 'button', onclick: () => this.settings() }, t('settings')),
+    );
+  }
+
+  private renderChrome() {
+    const p = this.profile;
+    const { win, title, termHost, desk } = this.els;
+    desk.className = `desk wp-${p.wallpaper}`;
+    win.className = `win chrome-${p.chrome}${p.dark ? ' dark' : ' light'}`;
+    win.style.setProperty('--term-bg', String(p.theme.background));
+    const ico = (name: string) => h('span', { class: `ico ico-${name}`, 'aria-hidden': 'true' });
+    let bar: HTMLElement;
+    switch (p.chrome) {
+      case 'mac':
+      case 'iterm':
+        bar = h('div', { class: 'bar' }, h('div', { class: 'lights' }, h('i', { class: 'r' }), h('i', { class: 'y' }), h('i', { class: 'g' })), title, h('span', { class: 'bar-pad' }));
+        break;
+      case 'gnome':
+      case 'ptyxis':
+        bar = h(
+          'div',
+          { class: 'bar' },
+          h('div', { class: 'hb-left' }, h('button', { class: 'hb-btn', type: 'button', tabindex: -1 }, ico('newtab'))),
+          title,
+          h('div', { class: 'hb-right' }, h('button', { class: 'hb-btn', type: 'button', tabindex: -1 }, ico('search')), h('button', { class: 'hb-btn', type: 'button', tabindex: -1 }, ico('menu')), h('span', { class: 'wctl' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' }))),
+        );
+        break;
+      case 'konsole':
+        bar = h(
+          'div',
+          { class: 'bar-wrap' },
+          h('div', { class: 'bar' }, h('span', { class: 'kicon' }, '>_'), title, h('span', { class: 'wctl kde' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' }))),
+          h('div', { class: 'ktools' }, ...['New Tab', 'Split View', 'Copy', 'Paste', 'Find'].map((x) => h('span', {}, x))),
+        );
+        break;
+      case 'wezterm':
+        bar = h('div', { class: 'bar' }, h('span', { class: 'wz-tab' }, '1: bash'), h('span', { class: 'wz-plus' }, '+'), h('span', { class: 'bar-pad' }), title);
+        break;
+      case 'xterm':
+        bar = h('div', { class: 'bar' }, title, h('span', { class: 'wctl x' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' })));
+        break;
+      case 'wt':
+        // Windows Terminal: tabs in the title bar, + and the dropdown, then the window buttons
+        bar = h(
+          'div',
+          { class: 'bar' },
+          h('div', { class: 'wt-tab' }, h('span', { class: `wt-ico${p.ps === '5' ? ' v5' : ''}`, 'aria-hidden': 'true' }), title, h('span', { class: 'wt-x', 'aria-hidden': 'true' }, '✕')),
+          h('span', { class: 'wt-new', 'aria-hidden': 'true' }, '+'),
+          h('span', { class: 'wt-drop', 'aria-hidden': 'true' }, '⌄'),
+          h('span', { class: 'bar-pad' }),
+          h('span', { class: 'wctl w11' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' })),
+        );
+        break;
+      case 'conhost':
+        bar = h('div', { class: 'bar' }, h('span', { class: 'wt-ico v5', 'aria-hidden': 'true' }), title, h('span', { class: 'bar-pad' }), h('span', { class: 'wctl w11' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' })));
+        break;
+      default:
+        bar = h('div', { class: 'bar' }, p.os === 'macos' ? h('div', { class: 'lights' }, h('i', { class: 'r' }), h('i', { class: 'y' }), h('i', { class: 'g' })) : null, title, h('span', { class: 'bar-pad' }));
+    }
+    win.replaceChildren(bar, h('div', { class: 'term-pad' }, termHost));
+  }
+
+  private renderKeys() {
+    const k = (label: string, seq: string) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'kb',
+          onmousedown: (e: Event) => e.preventDefault(),
+          onclick: () => {
+            this.session.input(seq);
+            this.session.focus();
+          },
+        },
+        label,
+      );
+    this.els.keys.replaceChildren(
+      k('Tab', '\t'),
+      k('Esc', '\x1b'),
+      k('Ctrl+C', '\x03'),
+      this.os === 'windows' ? k('Shift+Tab', '\x1b[Z') : k('Ctrl+D', '\x04'),
+      k('Ctrl+L', '\x0c'),
+      k('Ctrl+R', '\x12'),
+      k('←', '\x1b[D'),
+      k('→', '\x1b[C'),
+      k('↑', '\x1b[A'),
+      k('↓', '\x1b[B'),
+    );
+  }
+
+  // ---------------------------------------------------------------- modes
+  private setMode(m: Settings['mode']) {
+    if (this.s.mode === m) return;
+    this.s.mode = m;
+    this.persist();
+    this.renderTop();
+    this.enterMode();
+  }
+
+  private enterMode() {
+    this.runner?.dispose();
+    this.runner = null;
+    if (this.s.mode === 'sandbox') this.startSandbox();
+    else this.openLesson(this.s.current[this.os] ?? this.modules[0].lessons[0].id);
+  }
+
+  private switchOs(os: OsId, profile?: string) {
+    if (this.s.mode === 'sandbox') this.flushSandbox();
+    this.s.os = os;
+    this.s.profile = profile ?? defaultProfile(os);
+    this.persist();
+    this.runner?.dispose();
+    this.runner = null;
+    this.session.spec = { os, user: this.s.user, ps: this.profile.ps };
+    this.renderChrome();
+    this.session.setProfile(this.profile);
+    this.renderTop();
+    this.renderKeys();
+    this.enterMode();
+  }
+
+  private toggleLang() {
+    this.s.lang = lang() === 'tr' ? 'en' : 'tr';
+    setLang(this.s.lang);
+    this.persist();
+    this.renderTop();
+    this.renderPanel();
+  }
+
+  // ---------------------------------------------------------------- sandbox
+  private sandboxFs(): VFS {
+    const spec = { os: this.os, user: this.s.user };
+    const data = loadFs(this.os, this.s.user);
+    if (data) {
+      try {
+        const fs = VFS.fromJSON(data);
+        fs.user = this.s.user;
+        fs.group = this.s.user;
+        return fs;
+      } catch {
+        /* fall through */
+      }
+    }
+    const fs = createFs(spec);
+    addSampleFiles(fs, spec);
+    return fs;
+  }
+
+  private sandboxHook = () => {
+    clearTimeout(this.saveTimer);
+    this.saveTimer = window.setTimeout(() => this.flushSandbox(), 400);
+  };
+
+  private flushSandbox() {
+    clearTimeout(this.saveTimer);
+    if (this.s.mode === 'sandbox' && this.session.sh) saveFs(this.os, this.s.user, this.session.sh.fs.toJSON());
+  }
+
+  private startSandbox() {
+    this.session.restart(this.sandboxFs());
+    this.session.sh.onExec.push(this.sandboxHook);
+    this.renderPanel();
+    this.session.focus();
+  }
+
+  // ---------------------------------------------------------------- lessons
+  private findLesson(id: string): { mod: Module; lesson: Lesson; mi: number; li: number } | null {
+    const mods = this.modules;
+    for (let mi = 0; mi < mods.length; mi++) {
+      const li = mods[mi].lessons.findIndex((l) => l.id === id);
+      if (li >= 0) return { mod: mods[mi], lesson: mods[mi].lessons[li], mi, li };
+    }
+    return null;
+  }
+
+  private nextLessonId(id: string): string | null {
+    const all = this.modules.flatMap((m) => m.lessons.map((l) => l.id));
+    const i = all.indexOf(id);
+    return i >= 0 && i < all.length - 1 ? all[i + 1] : null;
+  }
+
+  openLesson(id: string) {
+    const found = this.findLesson(id) ?? this.findLesson(this.modules[0].lessons[0].id)!;
+    this.runner?.dispose();
+    this.s.current[this.os] = found.lesson.id;
+    this.persist();
+    this.runner = new LessonRunner(
+      found.lesson,
+      this.session,
+      this.vars,
+      () => this.renderPanel(),
+      () => {
+        this.s.done[`${this.os}:${found.lesson.id}`] = true;
+        this.persist();
+      },
+    );
+    this.runner.begin();
+    this.closeOverlays();
+    this.session.focus();
+  }
+
+  private onKey(k: string) {
+    if (k === 'restart') {
+      const fs = this.session.sh.fs;
+      this.session.restart(fs);
+      if (this.s.mode === 'sandbox') this.session.sh.onExec.push(this.sandboxHook);
+      this.runner?.attach();
+      this.els.win.classList.remove('ended');
+      return;
+    }
+    this.runner?.onKey(k);
+  }
+
+  private onExit() {
+    this.els.win.classList.add('ended');
+    this.toast(t('exited'));
+  }
+
+  private bell() {
+    this.els.win.classList.remove('flash');
+    void this.els.win.offsetWidth;
+    this.els.win.classList.add('flash');
+  }
+
+  private toast(msg: string) {
+    document.querySelector('.toast')?.remove();
+    const el = h('div', { class: 'toast', role: 'status' }, msg);
+    document.body.append(el);
+    clearTimeout(this.toastTimer);
+    this.toastTimer = window.setTimeout(() => el.remove(), 5200);
+  }
+
+  // ---------------------------------------------------------------- side panel
+  renderPanel() {
+    const { panel } = this.els;
+    if (this.s.mode === 'sandbox') {
+      panel.replaceChildren(
+        h('div', { class: 'p-head' }, h('h2', {}, t('sandbox'))),
+        h('div', { class: 'p-body md', html: md(t(this.os === 'windows' ? 'sandboxIntroWin' : 'sandboxIntro')) }),
+        h('p', { class: 'p-note' }, t('simNote')),
+        h('p', { class: 'p-note' }, t('browserKeys')),
+        h(
+          'div',
+          { class: 'p-actions' },
+          h(
+            'button',
+            {
+              class: 'btn ghost',
+              type: 'button',
+              onclick: () => {
+                dropFs(this.os, this.s.user);
+                this.startSandbox();
+              },
+            },
+            t('sandboxReset'),
+          ),
+        ),
+      );
+      return;
+    }
+    const r = this.runner;
+    if (!r) return;
+    const found = this.findLesson(r.lesson.id)!;
+    const total = this.modules.reduce((n, m) => n + m.lessons.length, 0);
+    const doneCount = this.modules.reduce((n, m) => n + m.lessons.filter((l) => this.s.done[`${this.os}:${l.id}`]).length, 0);
+    const head = h(
+      'div',
+      { class: 'p-head' },
+      h(
+        'button',
+        { class: 'crumb', type: 'button', onclick: () => this.openDrawer(), title: t('lessons') },
+        h('span', { class: 'ico ico-list', 'aria-hidden': 'true' }),
+        `${t('module')} ${found.mi + 1} · ${tx(found.mod.title)}`,
+      ),
+      h('h2', {}, tx(r.lesson.title)),
+      h(
+        'div',
+        { class: 'prog' },
+        h('div', { class: 'prog-bar' }, h('i', { style: `width:${r.finished ? 100 : (r.stepIdx / r.lesson.steps.length) * 100}%` })),
+        h('span', {}, r.finished ? t('done') : `${t('step')} ${r.stepIdx + 1}${t('of')}${r.lesson.steps.length}`),
+      ),
+    );
+
+    if (r.finished) {
+      const nid = this.nextLessonId(r.lesson.id);
+      panel.replaceChildren(
+        head,
+        h(
+          'div',
+          { class: 'p-body done-box' },
+          h('div', { class: 'big-ok' }, '✓'),
+          h('p', {}, t('lessonDone')),
+          h('p', { class: 'p-note' }, `${doneCount} / ${total} ${t('completedCount')}`),
+          nid ? null : h('p', {}, t('courseDone')),
+        ),
+        h(
+          'div',
+          { class: 'p-actions' },
+          h('button', { class: 'btn ghost', type: 'button', onclick: () => this.openLesson(r.lesson.id) }, t('resetLesson')),
+          nid ? h('button', { class: 'btn primary', type: 'button', onclick: () => this.openLesson(nid) }, t('nextLesson')) : null,
+        ),
+      );
+      return;
+    }
+
+    const s = r.step;
+    const parts: (Node | null)[] = [h('div', { class: 'md', html: md(r.text(s.text)) })];
+    if (s.kind === 'type') {
+      parts.push(h('p', { class: 'lbl' }, t('typeIt')), h('pre', { class: 'cmd' }, r.cmd(s.cmd)));
+    }
+    if (s.kind === 'demo') {
+      parts.push(h('p', { class: 'lbl' }, t('watch')), h('pre', { class: 'cmd' }, r.cmd(s.cmd)));
+      parts.push(h('button', { class: 'btn primary', type: 'button', disabled: r.demoPlayed && !r.stepDone, onclick: () => r.playDemo() }, t('play')));
+    }
+    if (s.kind === 'key') {
+      parts.push(h('p', { class: 'lbl' }, t('pressKey')), kbd(fill(s.label, this.vars)));
+    }
+    if (s.kind === 'task') {
+      parts.push(h('p', { class: 'lbl task' }, t('task')));
+      for (let i = 0; i < r.hintIdx; i++) parts.push(h('div', { class: 'hint md', html: md(r.text(s.hints[i])) }));
+      if (r.showSolution) {
+        parts.push(
+          h('p', { class: 'lbl' }, t('solutionLabel')),
+          h('pre', { class: 'cmd' }, r.cmd(s.solution)),
+          h('button', { class: 'btn ghost', type: 'button', onclick: () => r.runSolution() }, t('runIt')),
+        );
+      }
+    }
+    if (s.kind === 'quiz') {
+      parts.push(
+        h(
+          'div',
+          { class: 'quiz' },
+          ...s.options.map((o, i) =>
+            h(
+              'button',
+              {
+                type: 'button',
+                class: `opt${r.quizPick === i ? (i === s.answer ? ' right' : ' wrongpick') : ''}${r.stepDone && i === s.answer ? ' right' : ''}`,
+                disabled: r.stepDone,
+                onclick: () => r.pick(i),
+              },
+              h('span', { class: 'opt-l' }, String.fromCharCode(65 + i)),
+              h('span', { class: 'md', html: md(r.text(o)) }),
+            ),
+          ),
+        ),
+      );
+      if (r.stepDone) parts.push(h('div', { class: 'explain md', html: md(r.text(s.explain)) }));
+    }
+    if (r.feedback) {
+      const fb = r.feedback;
+      parts.push(h('div', { class: `fb ${fb.kind}`, role: 'status' }, t(fb.text as Key)));
+    }
+
+    const actions: (Node | null)[] = [];
+    if (r.stepIdx > 0) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.prev() }, t('back')));
+    if (s.kind === 'type' && !r.stepDone) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.playDemo() }, t('showMe')));
+    if (s.kind === 'task' && !r.stepDone) {
+      if (r.hintIdx < s.hints.length) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.hint() }, t('hint')));
+      if (!r.showSolution) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.solution() }, t('solution')));
+    }
+    actions.push(h('span', { class: 'spacer' }));
+    actions.push(h('button', { class: 'btn primary', type: 'button', disabled: !r.stepDone, onclick: () => r.next() }, t('next')));
+
+    panel.replaceChildren(
+      head,
+      h('div', { class: `p-body step-${s.kind}` }, ...parts),
+      h('div', { class: 'p-actions' }, ...actions),
+      h(
+        'div',
+        { class: 'p-foot' },
+        h('button', { class: 'link', type: 'button', onclick: () => this.openLesson(r.lesson.id) }, t('restartLesson')),
+        !r.stepDone && s.kind !== 'explain' ? h('button', { class: 'link', type: 'button', onclick: () => r.skip() }, t('skip')) : null,
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------- overlays
+  private closeOverlays() {
+    this.els.drawer.classList.add('hidden');
+    document.querySelector('.modal-wrap')?.remove();
+    document.querySelector('.ctx')?.remove();
+  }
+
+  private openDrawer() {
+    const { drawer } = this.els;
+    const cur = this.runner?.lesson.id;
+    const mods = this.modules;
+    drawer.replaceChildren(
+      h('div', { class: 'drawer-bg', onclick: () => this.closeOverlays() }),
+      h(
+        'nav',
+        { class: 'drawer-in', 'aria-label': t('lessons') },
+        h('div', { class: 'drawer-head' }, h('h2', {}, t('lessons')), h('button', { class: 'btn ghost small', type: 'button', onclick: () => this.closeOverlays() }, t('close'))),
+        ...mods.map((m, mi) =>
+          h(
+            'section',
+            { class: 'mod' },
+            h('h3', {}, h('span', { class: 'mod-n' }, String(mi + 1)), tx(m.title)),
+            h(
+              'ol',
+              {},
+              ...m.lessons.map((l) =>
+                h(
+                  'li',
+                  {},
+                  h(
+                    'button',
+                    { type: 'button', class: `les${l.id === cur ? ' cur' : ''}${this.s.done[`${this.os}:${l.id}`] ? ' ok' : ''}`, onclick: () => this.openLesson(l.id) },
+                    h('span', { class: 'chk', 'aria-hidden': 'true' }),
+                    tx(l.title),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+        h('section', { class: 'mod soon' }, h('h3', {}, t('soonModules')), h('ul', {}, ...NEXT_MODULES.map((n) => h('li', {}, tx(n))))),
+      ),
+    );
+    drawer.classList.remove('hidden');
+  }
+
+  private modal(title: string, ...body: (Node | null)[]) {
+    document.querySelector('.modal-wrap')?.remove();
+    const wrap = h(
+      'div',
+      { class: 'modal-wrap', onclick: (e: Event) => e.target === wrap && this.closeOverlays() },
+      h('div', { class: 'modal', role: 'dialog', 'aria-label': title }, h('div', { class: 'modal-head' }, h('h2', {}, title), h('button', { class: 'btn ghost small', type: 'button', onclick: () => this.closeOverlays() }, t('close'))), ...body),
+    );
+    document.body.append(wrap);
+  }
+
+  private roadmap() {
+    const chip = (ready: boolean, rel?: string) => h('span', { class: `chip ${ready ? 'ready' : 'soon'}` }, ready ? t('ready') : `${t('soon')} · ${rel}`);
+    this.modal(
+      t('roadmap'),
+      h('p', {}, t('roadmapIntro')),
+      h('h3', {}, t('shells')),
+      h('ul', { class: 'rm' }, ...SHELLS.map((s) => h('li', {}, h('span', {}, s.name, h('small', {}, ` · ${s.os}`)), chip(s.status === 'ready', (s as any).release)))),
+      h('h3', {}, t('terminals')),
+      h('ul', { class: 'rm' }, ...[...PROFILES].sort((a, b) => a.rank - b.rank).map((p) => h('li', {}, h('span', {}, p.name), chip(p.status === 'ready', p.release)))),
+      h('h3', {}, t('soonModules')),
+      h('ul', { class: 'rm plain' }, ...NEXT_MODULES.map((n) => h('li', {}, tx(n)))),
+    );
+  }
+
+  private settings() {
+    this.modal(
+      t('settings'),
+      h('p', {}, `${t('username')}: `, h('code', {}, this.s.user)),
+      h('p', { class: 'p-note' }, t('simNote')),
+      h('p', { class: 'p-note' }, t('browserKeys')),
+      h(
+        'div',
+        { class: 'p-actions' },
+        h(
+          'button',
+          {
+            class: 'btn ghost',
+            type: 'button',
+            onclick: async () => {
+              this.closeOverlays();
+              this.flushSandbox();
+              this.runner?.dispose();
+              this.session.dispose();
+              const r = await onboarding(this.root, this.s);
+              Object.assign(this.s, { lang: r.lang, os: r.os, level: r.level, user: r.user });
+              this.s.profile = r.profile ?? defaultProfile(r.os);
+              if (!this.s.current[r.os]) this.s.current[r.os] = (modulesFor(r.os).find((m) => m.id === levelStart(r.os, r.level)) ?? modulesFor(r.os)[0]).lessons[0].id;
+              this.persist();
+              const app = new App(this.root, this.s);
+              app.mount();
+            },
+          },
+          t('changeSetup'),
+        ),
+        h(
+          'button',
+          {
+            class: 'btn danger',
+            type: 'button',
+            onclick: () => {
+              if (!confirm(t('confirmReset'))) return;
+              clearAll();
+              location.reload();
+            },
+          },
+          t('resetAll'),
+        ),
+      ),
+    );
+  }
+
+  /** right-click menu, styled per terminal */
+  private menu(x: number, y: number, hasSel: boolean) {
+    document.querySelector('.ctx')?.remove();
+    const p = this.profile;
+    const item = (label: string, keys: string, fn: (() => void) | null) =>
+      h(
+        'button',
+        {
+          type: 'button',
+          class: 'ctx-i',
+          disabled: !fn,
+          onclick: () => {
+            m.remove();
+            fn?.();
+            this.session.focus();
+          },
+        },
+        h('span', {}, label),
+        h('span', { class: 'ctx-k' }, keys),
+      );
+    const sep = () => h('div', { class: 'ctx-sep' });
+    const mac = p.os === 'macos';
+    const m = h(
+      'div',
+      { class: `ctx ${mac ? 'ctx-mac' : 'ctx-gtk'}${p.dark ? ' dark' : ''}`, role: 'menu' },
+      item(t('copy'), p.copyKeys, hasSel ? () => this.session.copy() : null),
+      item(t('paste'), p.pasteKeys, () => this.session.paste()),
+      sep(),
+      item(t('selectAll'), mac ? 'Cmd+A' : '', () => this.session.selectAll()),
+      mac ? item(t('clearScreen'), 'Cmd+K', () => this.session.term.clear()) : null,
+      sep(),
+      item(t('newTab'), mac ? 'Cmd+T' : 'Ctrl+Shift+T', null),
+      item(t('preferences'), mac ? 'Cmd+,' : '', null),
+    );
+    document.body.append(m);
+    const r = m.getBoundingClientRect();
+    m.style.left = `${Math.min(x, innerWidth - r.width - 4)}px`;
+    m.style.top = `${Math.min(y, innerHeight - r.height - 4)}px`;
+  }
+}
