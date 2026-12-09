@@ -245,6 +245,7 @@ P1: IBM PC kodunu "makine çekirdeği + IBM PC modülü" diye ayırmak. Hiçbir 
 | O8 Depolama | Bitti | Her cihazın 'Daha fazla' menüsünde 'Kayıtları dosyaya aktar' ve 'Kayıtları dosyadan yükle…': disketler, kasetler, rekorlar, BIOS ayarları, parça seçimleri ve ders ilerlemesi tek JSON dosyasında. Başka cihazın dosyası reddedilir. IBM PC sayfasının kendi disk dışa aktarması ayrıca vardı |
 | K2 Lisans kaydı | Bitti | `docs/LISANSLAR.md`: kod, npm kütüphaneleri, BIOS dosyaları, FreeDOS disketindeki 23 paket (sürüm ve lisans her paketin kendi LSM kaydından), demo ROM'lar, yazı tipleri ve bilinçli olarak dağıtılmayanlar |
 | Dürüstlük etiketi | Bitti | Her cihaz sayfasında adın yanında seviye rozeti: 'Gerçek emülasyon' (IBM PC), 'Gerçek işlemci emülasyonu' (Altair), 'Simülasyon + gerçek emülasyon (ROM)' (NES, Game Boy), 'Öğretici simülasyon' (diğerleri); üstüne gelince ne çalıştığı yazar |
+| Kavram yolları (bölüm 8.2) | Bitti | Ana sayfada 5 yol (Açılış, Komut satırı, Grafik arayüz, Depolama, İşlemci), toplam 30 durak, 22 cihaz. Her durak cihazı doğrudan ilgili derste açar (`device.html?d=…&ders=N`); bitirilen dersler ✓ ile, yol ilerlemesi 'n / toplam' olarak görünür. Veri `src/museum/paths.js`, ilerleme her cihazın kendi ders kaydından okunur |
 | Açık işler | Yapılmadı | BASIC makinelerinde (C64, Apple II, PET, Spectrum, TRS-80) işlemci emüle edilmediği için CPU penceresi bilinçli olarak yok; CD tabanlı konsollar (PS1 ve sonrası) için gerçek emülasyon yok, BIOS dosyası gerektiriyor |
 
 ---
@@ -274,3 +275,4 @@ P1: IBM PC kodunu "makine çekirdeği + IBM PC modülü" diye ayırmak. Hiçbir 
 - 2.1 · 2026-12-09 · Game Boy'da gerçek SM83 CPU penceresi ve yeni ders.
 - 2.2 · 2026-12-09 · Cihaz sayfalarında dürüstlük rozeti (bölüm 5).
 - 2.3 · 2026-12-09 · K2 lisans kaydı (`docs/LISANSLAR.md`).
+- 2.4 · 2026-12-09 · Kavram yolları (bölüm 8.2): ana sayfada 5 yol, derse doğrudan bağlantı ve ilerleme.

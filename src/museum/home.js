@@ -3,6 +3,7 @@ import { DEVICES, KINDS, deviceUrl } from "./catalog.js";
 import { READY } from "./devices/index.js";
 import { EN } from "./catalog-en.js";
 import { t, lang, applyStatic, langButton } from "./i18n.js";
+import { PATHS, doneLessons } from "./paths.js";
 
 applyStatic();
 document.querySelector("#lang").append(langButton());
@@ -49,3 +50,17 @@ $("#filter").addEventListener("click", (e) => {
   render();
 });
 render();
+
+// Concept paths: one idea followed across devices; each stop opens the device straight at that lesson.
+function renderPaths() {
+  const byId = Object.fromEntries(DEVICES.map((d) => [d.id, d]));
+  $("#paths").innerHTML = `<h2 id="paths-h">${t("Kavram yolları")}</h2><p class="m-pnote">${t("Bir fikri cihazdan cihaza izle. Her durak o cihazı doğrudan ilgili derste açar.")}</p>` +
+    PATHS.map((p) => {
+      const ok = p.stops.map(([d, l]) => doneLessons(d).includes(l));
+      const n = ok.filter(Boolean).length;
+      return `<details class="m-path"${n === p.stops.length ? " data-done" : ""}><summary><span>${lang === "en" ? p.titleEn : p.title}</span><span class="m-pcount">${n} / ${p.stops.length}</span></summary>
+        <ol>${p.stops.map(([d, l, tr, en], i) => { const dev = byId[d];
+          return `<li${ok[i] ? " class=ok" : ""}><a href="./device.html?d=${d}&ders=${l}"><b>${ok[i] ? "✓ " : ""}${(lang === "en" && dev?.nameEn) || dev?.name || d}</b> <span>${dev?.year || ""}</span></a><p>${lang === "en" ? en : tr}</p></li>`; }).join("")}</ol></details>`;
+    }).join("");
+}
+renderPaths();

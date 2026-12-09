@@ -529,6 +529,10 @@ function run(dev) {
     return dev.simNote || "Görsel simülasyon: ekran ve davranış aslının aynısı olacak şekilde canlandırıldı; içinde gerçek yazılım çalışmaz.";
   }
   const prog = store.get("ilerleme", { l: 0, s: 0, done: [] });
+  // a concept path on the home page links straight to one lesson: device.html?d=...&ders=N
+  const wantRaw = new URLSearchParams(location.search).get("ders");
+  const want = wantRaw === null || wantRaw === "" ? NaN : Number(wantRaw);
+  if (Number.isInteger(want) && want >= 0 && want < LESSONS.length && want !== prog.l) { prog.l = want; prog.s = 0; }
   function S() {
     return { ...os.state, on: P.on, booted: P.booted, caseOpen: P.caseOpen, tourOn: P.tourOn, sharp: P.sharp, seen: P.seen,
       removedEver: P.removedEver, removedCount: [...removed.values()].filter((r) => r.out).length, flags: P.flags,
