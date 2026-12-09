@@ -1,0 +1,234 @@
+# Bilgisayar Müzesi · Kronolojik Simülatör, Kurs ve Sandbox Planı
+
+Sürüm: 0.1 · Tarih: 2026-12-09 · Durum: PLAN (hiçbir madde henüz uygulanmadı)
+Kaynak depo: `kaansavukduran/ibmpc` (bu plan burada yaşar). Yardımcı depo: `kaansavukduran/terminalkadikoy` (yalnız okundu).
+
+---
+
+## 1. Amaç
+
+Kaan'ın listesindeki her cihazı (1972 Odyssey → 2026) IBM PC 5150'de yapılan düzeyde tanıtmak ve öğretmek:
+
+- 3D model,
+- içini açma ve parça turu,
+- parçaları söküp takma,
+- açma/kapama ve gerçek açılış sırası,
+- BIOS / ROM / firmware,
+- komut satırı (terminal, kabuk),
+- masaüstü (grafik arayüz),
+- sıfırdan kurs,
+- serbest kullanım ve sandbox.
+
+Başarı cümlesi: Sıfır bilgiyle gelen biri, zaman çizelgesinde bir cihaz seçer, onu açar, içini tanır, kullanır ve kursun sonunda gerçeğinin başına oturduğunda ne yapacağını bilir.
+
+## 2. Mevcut durum (gözlenen)
+
+| Varlık | Ne var | Kanıt |
+|---|---|---|
+| IBM PC 5150 (bu depo) | 3D model, v86 + FreeDOS, 32 derslik kurs, kullanım modu, donanım turu (13 parça), parça sökme/takma ve sonuçları, telefon uyumu, GitHub Pages | `src/`, son yayın 515ca53 başarılı |
+| Terminal Kadıköy | bash, zsh, sh (dash), fish, PowerShell 7 / 5.1 ve cmd simülatörleri. Bellek içi dosya sistemi, ~100 komut. Gerçek kabuklarla eşlik testleri. 14+ terminal görünümü, less ve nano. Ders motoru (6 adım türü), TR + EN, MIT, TypeScript | `src/shell`, `src/pwsh`, `src/cmd`, `src/fish`, `src/term`, `src/lessons`, `tests/` |
+
+Kullanıcı listesindeki 2025-2026 maddeleri (Switch 2 satışları, iPhone 18 Pro / Duo, PS6 ertelemesi, Panther Lake) bu planda **KULLANICI VERDİ** etiketiyle durur. İçeriğe girmeden önce resmî kaynakla doğrulanacak (iş paketi K3).
+
+## 3. Temel karar: üç gerçeklik seviyesi
+
+Her cihaz aynı derinlikte "gerçek" çalıştırılamaz. Sebep teknik ve yasal.
+
+- **Teknik:** Bir iPhone ya da PS5 tarayıcıda emüle edilemez.
+- **Yasal:** Apple, Microsoft, Nintendo ve Sony ROM'ları ile işletim sistemleri telif altında. Bunları sitede yayınlayamayız.
+
+Bu yüzden her cihaz bir seviye alır ve bu seviye arayüzde dürüstçe gösterilir.
+
+| Seviye | Anlamı | Yazılım kaynağı |
+|---|---|---|
+| **A · Gerçek emülasyon** | Gerçek CPU emüle edilir, gerçek (özgür) yazılım çalışır | Özgür ya da dağıtım izni olan ROM ve işletim sistemleri |
+| **B · Gerçek emülasyon, senin dosyanla** | Emülatör hazır. ROM veya disk görüntüsünü kullanıcı kendi cihazından yükler, dosya tarayıcıda kalır. Yüklenmezse cihaz C seviyesinde çalışır | Kullanıcının kendi kopyası |
+| **C · Öğretici simülasyon** | Cihazın arayüzü ve davranışı özgün çizimle canlandırılır. Kurs ve sandbox çalışır, gerçek kod çalışmaz | Bizim yazdığımız simülasyon |
+
+Kurallar:
+
+- C seviyesi arayüzler "esinlenilmiş" çizilir: düzen ve davranış doğru, logo ve ikonlar birebir kopya değil.
+- Oyun yok: ticari oyunlar hiçbir seviyede bulunmaz. Konsollarda yalnız özgür lisanslı homebrew veya kendi yazdığımız deneme programları çalışır.
+
+## 4. Cihaz kataloğu (kronolojik)
+
+Seviye önerileri PROPOSED. Lisans sütunu, yayından önce her cihaz için tekrar doğrulanacak (K2).
+
+| # | Yıl | Cihaz | Seviye | Neyle çalışır | Öğrenilecek çekirdek beceri |
+|---|---|---|---|---|---|
+| 1 | 1972 | Magnavox Odyssey | C | Analog devre simülasyonu (CPU yok) | Yazılımsız oyun: devre, sinyal, ekran kaplaması |
+| 2 | 1975 | Altair 8800 | A | Kendi 8080 çekirdeğimiz + ön panel. CP/M (Lineo/Caldera izni, K2) | Anahtarlarla bellek yazmak, ikili sayı, ilk program |
+| 3 | 1977 | Apple II | B (yoksa C) | Kendi 6502 çekirdeği, kullanıcı ROM'u | ROM'daki BASIC, kaset/disket |
+| 3 | 1977 | Commodore PET | B (yoksa C) | 6502, kullanıcı ROM'u | BASIC, PETSCII |
+| 3 | 1977 | TRS-80 | B (yoksa C) | Kendi Z80 çekirdeği, kullanıcı ROM'u | Level II BASIC |
+| 4 | 1977 | Atari 2600 | A (homebrew) | 6507 + TIA, özgür homebrew | Kartuş, "ışın kovalamak" |
+| 5 | 1981 | **IBM PC 5150** | **A · YAPILDI** | v86 + FreeDOS | DOS, disket, BIOS, parçalar |
+| 6 | 1982 | Commodore 64 | A | 6510 + VIC-II/SID. MEGA65 OpenROMs (özgür yedek ROM) | BASIC, LOAD"*",8, sprite |
+| 6 | 1982 | ZX Spectrum | A | Z80. Amstrad'ın emülatör dağıtım izni (K2) | Tek tuş komutlar, kaset yükleme |
+| 7 | 1983 | Motorola DynaTAC | C | Durum makinesi simülasyonu | Hücresel ağ, pil, sadece arama |
+| 8 | 1983/85 | Famicom / NES | A (homebrew) | 6502 türevi + PPU, homebrew | Kartuş, mapper, kontrolcü |
+| 9 | 1984 | Apple Macintosh 128K | B (yoksa C) | 68000 çekirdeği, kullanıcı ROM'u ve sistem diski | Fare, pencere, masaüstü metaforu |
+| 10 | 1985 | Amiga | A | 68000 emülatörü + AROS ROM (özgür) | Çoklu görev, Workbench, CLI |
+| 10 | 1985 | Atari ST | A | 68000 + EmuTOS (GPL, özgür) | GEM masaüstü, MIDI |
+| 10 | 1985 | Windows 1.0 | B (yoksa C) | v86, kullanıcı disk görüntüsü | DOS üstünde ilk Windows |
+| 11 | 1989 | Game Boy | A (homebrew) | SM83 çekirdeği, homebrew | El konsolu, pil, kartuş |
+| 12 | 1989 | GRiDPad | C | Kalem girişi simülasyonu (DOS kısmı v86 + FreeDOS olabilir) | Kalemle form doldurma |
+| 13 | 1990 | 386 PC + Windows 3.0 | A (PC) + B (Windows) | v86 + FreeDOS. Windows kullanıcı görüntüsü | BIOS kurulum ekranı, CONFIG.SYS, bellek yönetimi |
+| 14 | 1991 | Linux | A | v86 + küçük Linux görüntüsü. Ders tarafında Terminal Kadıköy bash motoru | Kabuk, dosya sistemi, izinler |
+| 15 | 1993 | Apple Newton | C | Simülasyon | El yazısı tanıma, PDA |
+| 16 | 1993 | Pentium PC | A | v86 (Pentium seviyesinde) + FreeDOS / ReactOS / KolibriOS | Önbellek, PCI, ilk "modern" PC |
+| 17 | 1994 | IBM Simon | C | Simülasyon | İlk dokunmatik telefon |
+| 18 | 1994 | PlayStation | C (B ileri aşamada) | Simülasyon. İleride özgür OpenBIOS ile emülasyon araştırılır | CD'den yükleme, hafıza kartı |
+| 19 | 1995 | Windows 95 | B (yoksa C) | v86, kullanıcı görüntüsü. Ders tarafında cmd motoru | Başlat menüsü, kurulum, sürücüler |
+| 20 | 1996 | Palm Pilot, Nokia 9000 | C | Simülasyon | Graffiti yazısı, senkronizasyon, e-posta |
+| 21 | 2000 | PlayStation 2 | C | Simülasyon | DVD, Emotion Engine kavramı |
+| 22 | 2001 | Windows XP, Mac OS X | C (XP için B denenir) | Masaüstü simülasyonu. Terminal Kadıköy zsh/cmd motorları | Modern masaüstü, kullanıcı hesapları |
+| 23 | 2001 | Xbox | C | Simülasyon | "Konsol aslında kapalı bir PC" |
+| 24 | 2002 | Tablet PC | C | Simülasyon | Kalem + Windows |
+| 25 | 2003 | Athlon 64 | C (kavram) | 32 ↔ 64 bit görselleştirmesi | Adres alanı, 4 GB sınırı |
+| 26 | 2006 | Intel Core | C (kavram) | Çok çekirdek simülasyonu | Çekirdek, iş parçacığı |
+| 27 | 2007 | iPhone | C | Dokunmatik arayüz simülasyonu | Çoklu dokunuş, uygulama modeli |
+| 28 | 2008 | HTC Dream (Android) | C | Simülasyon | Android, Play Store, izinler |
+| 29 | 2010 | iPad | C | Simülasyon | Tablet kullanımı |
+| 30 | 2013 | PS4, Xbox One | C | Simülasyon | x86 konsollar, güncellemeler |
+| 31 | 2015 | Windows 10 | C | Masaüstü simülasyonu + PowerShell 5.1 ve cmd motorları | Ayarlar, güncelleme, PowerShell |
+| 32 | 2017 | Nintendo Switch | C | Simülasyon | Hibrit konsol, ARM |
+| 33 | 2020 | Apple M1 Mac | C | Simülasyon + zsh motoru | ARM Mac, Rosetta kavramı |
+| 34 | 2020 | PS5, Xbox Series | C | Simülasyon | SSD'nin oyunlara etkisi |
+| 35 | 2021 | Windows 11, M1 iPad Pro | C | Simülasyon + PowerShell 7 motoru, UEFI / Secure Boot / TPM | Modern kurulum, UEFI |
+| 36 | 2022 | Steam Deck | C | Simülasyon + bash/fish motorları (SteamOS masaüstü modu) | El PC'si, Linux masaüstü |
+| 37 | 2024 | Copilot+ PC | C | Simülasyon | NPU kavramı |
+| 38 | 2025 | Switch 2, Windows 10 destek sonu | C | Simülasyon | Destek döngüsü, güvenlik güncellemesi |
+| 39-41 | 2026 | Panther Lake, iPhone 18 Pro / Duo, konsol durumu | C | Simülasyon | Güncel donanım. İçerik doğrulandıktan sonra (K3) |
+
+Önerilen eklemeler (PROPOSED, Kaan onaylarsa):
+
+- 1973 Xerox Alto: grafik arayüzün atası. Sistem yazılımı müze tarafından açıldı, K2 ile doğrulanacak.
+- 1984 IBM PC/AT: ilk CMOS ayar ekranı, BIOS kurulum dersine köprü.
+
+## 5. Her cihazın paketi (kabul ölçütü)
+
+IBM PC'de ne varsa her cihaz için aynı liste. Seviye izin verdiği kadarı dolar.
+
+| Bileşen | Kabul ölçütü (gözlenebilir) |
+|---|---|
+| 3D model | Kendi çizimimiz, prosedürel. Telefonda 30 fps'nin altına düşmez. Kasa/kapak açılır |
+| Parça turu | Cihazın gerçek ana parçaları. Her parça için ad, bir cümle görev ve bir benzetme |
+| Söküp takma | Sökülebilir parçalar masaya iner. Eksik parçayla açınca gerçekteki sonuç görülür |
+| Açılış | Gerçek açılış sırası: güç → ROM/BIOS/firmware → yükleyici → sistem |
+| Firmware / BIOS | Seviyeye göre gerçek ROM ya da öğretici simülasyon. Ayar ekranı olan dönemlerde gezilebilir ayar ekranı |
+| Komut satırı | Dönemin gerçek kabuğu (A/B) ya da Terminal Kadıköy motoru (C) |
+| Masaüstü | Grafik arayüzü olan cihazlarda kullanılabilir masaüstü: pencere aç, dosya taşı, program çalıştır |
+| Kurs | Sıfırdan, adım adım, adım denetimli. Sonunda "gerçeğinde ne yaparsın" kontrol listesi |
+| Serbest kullanım | Kurs olmadan cihazı kullanmak. Dosyalar tarayıcıda kalır |
+| Dürüstlük etiketi | Ekranda seviye rozeti: "Gerçek emülasyon" / "Senin dosyanla" / "Öğretici simülasyon" |
+
+Bir cihaz ancak bu tablo seviyesine göre dolu, testleri geçmiş ve telefonda denenmişse **KABUL EDİLDİ** sayılır.
+
+## 6. Ortak sistemler
+
+| Kimlik | Sistem | İçerik | Terminal Kadıköy'den gelen |
+|---|---|---|---|
+| O1 | Zaman çizelgesi ana ekranı | 1972 → 2026 kaydırılabilir şerit. Cihaz kartı, seviye rozeti, ilerleme | - |
+| O2 | Makine çekirdeği | Her cihaz için aynı arayüz: `model`, `parts`, `boot`, `emulator` veya `sim`, `lessons`. Tembel yükleme: bir cihaz açılınca yalnız onun kodu iner | - |
+| O3 | Kurs motoru | Mevcut tutor ile Terminal Kadıköy ders motoru birleşir (6 adım türü, TR + EN) | `src/lessons/engine.ts`, `types.ts` |
+| O4 | Terminal katmanı | bash, zsh, sh, fish, PowerShell 7 / 5.1 ve cmd motorları. Terminal görünümleri, less ve nano | `src/shell`, `src/pwsh`, `src/cmd`, `src/fish`, `src/term` |
+| O5 | Masaüstü çatısı | Pencere yöneticisi: sürükleme, odak, küçültme, dosya gezgini, ayarlar. Her dönem kendi teması | - |
+| O6 | Firmware / BIOS laboratuvarı | ROM monitörleri, BIOS POST, 286-486 CMOS ayar ekranı, açılış sırası, UEFI ve Secure Boot | - |
+| O7 | CPU penceresi | Kendi 8080 / Z80 / 6502 çekirdeklerimizde yazmaç ve bellek canlı izlenir, adım adım çalıştırılır | - |
+| O8 | Depolama | IndexedDB, disk ve ROM içe/dışa aktarma (IBM PC'deki `storage.js` genellenir) | `src/ui/store.ts` |
+| O9 | i18n | TR + EN | `src/i18n.ts` |
+
+## 7. Sandbox
+
+| Kimlik | Sandbox | Ne yapılır | Kabul ölçütü |
+|---|---|---|---|
+| S1 | Parça laboratuvarı | Her cihazda parçayı sök, tak, başka uyumlu parçayla değiştir (ör. IBM PC'ye 640 KB RAM, CGA yerine MDA). Sonuç gerçek davranışla uyumlu | Her cihazda en az 3 anlamlı değişiklik ve doğru sonuç |
+| S2 | PC toplama | Dönem seçilir (1981, 1993, 2006, 2026). Uyumluluk kurallarıyla anakart, CPU, RAM, ekran kartı, depolama ve güç kaynağı seçilir. Kuralda soket, yuva, güç ve bellek türü var. Toplanan makine açılır | Uyumsuz seçim nedeniyle reddedilir. Uyumlu makine çalışır |
+| S3 | BIOS / UEFI kurcalama | Açılış sırası, saat, disk ayarı, Secure Boot. Yanlış ayarın sonucu görülür (ör. açılış diski yanlış → "No boot device") | Her ayarın sonucu gösterilir, "varsayılana dön" çalışır |
+| S4 | Serbest terminal | Herhangi bir dönemin kabuğu açılır. Dosyalar kalıcıdır | Terminal Kadıköy eşlik testleri birleşik projede de geçer |
+| S5 | Zaman yolculuğu | Aynı görev (dosya kopyala, program çalıştır) farklı dönemlerde yapılır ve karşılaştırılır | 5 görev × en az 5 dönem |
+| S6 | Kendi programın | 8080 / 6502 / Z80 ve x86 DOS için küçük derleyici ya da BASIC ile program yazılır ve çalıştırılır | Örnek programlar çalışır |
+
+## 8. Kurs mimarisi
+
+1. **Cihaz kursları:** Her cihazın kendi müfredatı. Seviye A/B için gerçek görevler, C için simülasyon görevleri.
+2. **Kavram yolları** (cihazları kesen dersler), her biri 5-8 cihazdan geçer:
+   - Açılış: ROM → BIOS → UEFI.
+   - Komut satırı: ön panel anahtarı → BASIC → DOS → bash / PowerShell.
+   - Grafik arayüz: Alto → Mac → Windows 95 → iPhone.
+   - Depolama: kaset → disket → sabit disk → SSD.
+   - İşlemci: 8080 → 8088 → Pentium → çok çekirdek → ARM → NPU.
+3. **Ustalık rozetleri:** "Gerçek 5150'yi kullanabilirim", "Bir PC toplayabilirim", "BIOS'ta açılış sırasını değiştirebilirim" gibi. Her biri kapalı kitap bir sınav görevine bağlıdır.
+
+## 9. Aşamalar ve iş paketleri
+
+Büyüklük birimi: **1 IBM = IBM PC 5150'ye şimdiye kadar harcanan emek**. Bu bir göreli tahmindir, takvim sözü değildir. Takvim, ilk iki aşamanın gerçek süresi ölçüldükten sonra verilecek.
+
+| Aşama | Kimlik | Çıktı | Önkoşul | Büyüklük (dayanak) | Bitiş kontrolü |
+|---|---|---|---|---|---|
+| **F0 Platform** | P1 | Makine çekirdeği (O2): IBM PC yeni yapıya taşınır | - | 0,5 IBM (mevcut kodun bölünmesi) | IBM PC'nin bütün özellikleri ve 32 dersi çalışır, yayın başarılı |
+| | P2 | Zaman çizelgesi ana ekranı (O1) | P1 | 0,2 IBM | Telefonda ve masaüstünde cihaz seçilir, IBM PC açılır |
+| | P3 | Terminal Kadıköy motorlarının birleşmesi (O3, O4, O9) | P1 | 0,3 IBM (kod hazır, TS uyumu ve bağlama) | Eşlik testleri burada geçer. Bir IBM PC dersi bash motoruyla çalışır |
+| **F1 Dikey kesit** | V1 | Altair 8800: kendi 8080 çekirdeği, ön panel, CPU penceresi (O7), kurs | P1-P3 | 0,6 IBM (küçük CPU, 3D basit) | 8080 doğrulama testleri (8080 exerciser) geçer. Ön panelle program girilir. Kurs biter |
+| | V2 | ZX Spectrum: Z80 çekirdeği, BASIC kursu | V1 | 0,6 IBM | ZEXALL testi geçer. BASIC'te program yazılır |
+| | KP1 | **Kontrol noktası:** gerçek süre ölçülür, tahminler düzeltilir, Kaan sırayı onaylar | V1, V2 | - | Plan güncellenir |
+| **F2 8-bit dönem** | E1 | Commodore 64 (OpenROMs), Apple II, PET, TRS-80 (B/C) | KP1 | Her biri 0,5-0,8 IBM | Her cihaz bölüm 5 ölçütlerini geçer |
+| | E2 | Atari 2600, NES, Game Boy (homebrew) | E1 içindeki 6502 | Her biri 0,6-1 IBM (grafik yongaları zor) | Homebrew test ROM'ları doğru görüntü verir |
+| | E3 | Magnavox Odyssey, DynaTAC (C) | P1 | Her biri 0,2 IBM | Simülasyon ve kurs çalışır |
+| **F3 Grafik arayüz dönemi** | G1 | 68000 çekirdeği: Atari ST (EmuTOS), Amiga (AROS), Mac 128K (B/C) | KP1 | 1-1,5 IBM (68000 büyük) | EmuTOS ve AROS masaüstüne açılır |
+| | G2 | Masaüstü çatısı (O5) ve ilk C seviyesi masaüstü (Windows 1.0 / 3.0 öğretici) | P1 | 0,7 IBM | Pencere, dosya ve program görevleri çalışır |
+| | G3 | BIOS laboratuvarı (O6) + 386 PC + S3 sandbox | P1 | 0,6 IBM | CMOS ayar ekranında açılış sırası değişir, sonucu görülür |
+| **F4 90'lar** | N1 | Linux (v86), Pentium, Windows 95 (B/C) | G2, G3 | 1 IBM | Linux kabuğa açılır. Win95 öğretici masaüstü çalışır |
+| | N2 | GRiDPad, Newton, Simon, Palm, Nokia 9000, PlayStation (C) | G2 | Her biri 0,2-0,4 IBM | Simülasyonlar ve kurslar çalışır |
+| **F5 2000'ler** | X1 | XP, Mac OS X, Tablet PC, Athlon 64, Core, Xbox, PS2 | G2, P3 | 1,5 IBM | Masaüstleri ve kavram simülasyonları çalışır |
+| | X2 | iPhone, Android, iPad (dokunmatik çatı) | G2 | 1 IBM | Dokunmatik görevler telefonda çalışır |
+| **F6 Günümüz** | M1 | Windows 10/11 + UEFI, M1 Mac, Steam Deck, Copilot+, konsollar, 2025-2026 | X1, K3 | 1,5 IBM | Bölüm 5 ölçütleri |
+| **Sandbox** | S1-S6 | Bölüm 7 | İlgili cihazlar | S1 her cihazla birlikte; S2 0,6 IBM; S5 0,3 IBM; S6 0,5 IBM | Bölüm 7 ölçütleri |
+| **Kalite** | K1 | Otomatik testler: her cihaz açılır, kurs adımları çözülebilir, telefon ekran görüntüsü | Her aşama | Sürekli | CI yeşil |
+| | K2 | Lisans denetimi: her ROM, işletim sistemi ve emülatör çekirdeği için lisans kaydı (`docs/LISANSLAR.md`) | Her cihazdan önce | Cihaz başına küçük | Kayıt resmî kaynağa bağlı |
+| | K3 | Tarih ve teknik bilgi doğrulama: liste maddeleri resmî kaynakla karşılaştırılır, 2025-2026 maddeleri özellikle | İçerikten önce | Cihaz başına küçük | Her bilgi kaynak kartlı |
+
+Toplam kaba büyüklük: 15-20 IBM. Bu çok büyük bir program. Aşamalı yayın şart: her aşama kendi başına kullanılabilir ve yayında olur.
+
+## 10. Teknik kararlar
+
+| Karar | Seçim | Gerekçe | Yeniden değerlendirme |
+|---|---|---|---|
+| Depo | Aynı depo (`ibmpc`) büyür. İleride ad değiştirilebilir | Yayın, ayarlar ve geçmiş korunur | Kaan yeni ad isterse |
+| Dil | Yeni kod TypeScript. Mevcut JS kademeli geçer | Terminal Kadıköy TS. Büyük projede tip güvenliği | - |
+| Terminal Kadıköy | Kaynak kodu `packages/terminal` altına alınır (git subtree). İki depo birbirinden haberli kalır | MIT, aynı sahip. Kod tekrar yazılmaz | Paket haline getirmek daha temizse |
+| 8-bit CPU'lar | Kendi çekirdeklerimiz (8080, Z80, 6502, SM83) | Lisans temiz (MIT). CPU penceresi için yazmaçlara tam erişim. Bilinen doğrulama ROM'larıyla test edilebilir | Bir çekirdek doğrulama testini geçemezse |
+| 16/32-bit | x86 için v86 (BSD). 68000 için MIT/BSD lisanslı çekirdek aranır, yoksa kendimiz yazarız | GPL çekirdek, sitenin tamamını GPL yapar | K2 sonucu |
+| Yükleme | Her cihaz ayrı paket, tembel yükleme | 40 cihaz tek pakette telefonu öldürür | - |
+| 3D | Three.js prosedürel modeller, ortak masa ve ışık | IBM PC'de kanıtlandı | Performans hedefi tutmazsa model sadeleşir |
+
+## 11. Riskler
+
+| Risk | Etki | Erken işaret | Karşılık |
+|---|---|---|---|
+| Kapsam çok büyük, hiçbir şey bitmez | Yüksek | F1 KP1'de tahminin iki katı süre | Dikey kesitlerle yayın. C seviyesi cihazlar hafif tutulur |
+| Telif: ROM veya işletim sistemi yanlışlıkla yayınlanır | Yüksek (yasal) | K2 kaydı olmayan dosya | Kayıt olmadan dosya depoya girmez. B seviyesi yalnız kullanıcı dosyasıyla çalışır |
+| GPL bulaşması | Orta | Bağımlılıkta GPL lisansı | K2 denetimi, kendi çekirdekler |
+| Telefon performansı (40 cihaz, 3D, emülasyon) | Orta | IBM PC'de 3D + emülatör zaten zorlanıyordu (keskin ekran modu bu yüzden var) | Tembel yükleme, keskin ekran modu, cihaz başına bütçe |
+| Emülasyon doğruluğu (TIA, PPU, 68000) | Orta | Test ROM'larında hata | Doğrulama ROM'ları, gerekirse C seviyesine düşmek |
+| Bilgi hatası (tarih, teknik değer) | Orta | Kaynaksız cümle | K3: kaynak kartı olmayan bilgi kursa girmez |
+| Kullanıcıyı yine yazıyla boğmak | Orta | IBM PC'de yaşandı | Tek kart, kısa adım, "Neden?" katlanır. Her yeni cihaz telefonda denenir |
+
+## 12. Kaan'ın vereceği kararlar (varsayılanlarla)
+
+1. **Site adı:** varsayılan "Bilgisayar Müzesi". Depo adı şimdilik `ibmpc`.
+2. **İlk dikey kesit:** varsayılan Altair 8800 → ZX Spectrum (en sade gerçek emülasyon, lisans en temiz).
+3. **B seviyesi (kullanıcının kendi ROM ve görüntüsü):** varsayılan EVET. Yüklenmezse cihaz C seviyesinde çalışır.
+4. **Dil:** varsayılan TR + EN (Terminal Kadıköy gibi).
+5. **Önerilen eklemeler:** Xerox Alto ve IBM PC/AT. Varsayılan EVET.
+
+## 13. İlk uygulanabilir adım
+
+P1: IBM PC kodunu "makine çekirdeği + IBM PC modülü" diye ayırmak. Hiçbir özellik değişmez. Mevcut testler ve telefon denemesi aynı sonucu vermeli.
+
+---
+
+### Değişiklik geçmişi
+
+- 0.1 · 2026-12-09 · İlk plan. Kaynak: Kaan'ın 41 maddelik kronolojik listesi + IBM PC deposu + Terminal Kadıköy deposu (okundu, değiştirilmedi).
