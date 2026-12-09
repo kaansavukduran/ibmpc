@@ -637,6 +637,18 @@ def('df', (ctx) => {
   return 0;
 });
 
+/** The path with every symbolic link resolved */
+function canonical(ctx: Ctx, abs: string, depth = 0): string {
+  let cur = '';
+  for (const part of abs.split('/').filter(Boolean)) {
+    const p = `${cur}/${part}`;
+    const n = ctx.sh.fs.lookup(p, false);
+    if (n?.type === 'link' && depth < 20) cur = canonical(ctx, n.target!.startsWith('/') ? n.target! : `${cur}/${n.target}`, depth + 1);
+    else cur = part === '..' ? cur.replace(/\/[^/]*$/, '') : part === '.' ? cur : p;
+  }
+  return cur || '/';
+}
+
 def('realpath', (ctx) => {
   let code = 0;
   for (const f of ctx.args) {
@@ -646,7 +658,21 @@ def('realpath', (ctx) => {
       code = 1;
       continue;
     }
-    ctx.out(abs + '\n');
+    ctx.out(canonical(ctx, abs) + '\n');
+  }
+  return code;
+});
+
+def('readlink', (ctx) => {
+  // readlink LINK prints the target; -f resolves every link (GNU, BusyBox, BSD)
+  const f = ctx.args.includes('-f');
+  let code = 0;
+  for (const a of ctx.args.filter((x) => !x.startsWith('-'))) {
+    const abs = ctx.sh.abs(a);
+    const n = ctx.sh.fs.lookup(abs, false);
+    if (f) ctx.out(canonical(ctx, abs) + '\n');
+    else if (n?.type === 'link') ctx.out(n.target + '\n');
+    else code = 1;
   }
   return code;
 });

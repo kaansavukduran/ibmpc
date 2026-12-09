@@ -2,7 +2,7 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { Shell, Host, ExitSignal, registry } from '../shell/shell';
 import { IncompleteInput } from '../shell/parser';
-import { createShell, SystemSpec, OsId, AnyShell, FREEBSD_MOTD } from '../shell/setup';
+import { createShell, SystemSpec, OsId, AnyShell, FREEBSD_MOTD, OPENBSD_MOTD } from '../shell/setup';
 import { PwshShell, PsExit } from '../pwsh/shell';
 import { CmdShell, WIN_VERSION } from '../cmd/shell';
 import { VFS, join } from '../shell/vfs';
@@ -148,6 +148,15 @@ export class TermSession implements Host {
       const d = new Date(Date.now() - 3600 * 1000 * 20);
       this.out(`\nFreeBSD/amd64 (freebsd) (ttyv0)\n\nlogin: ${this.sh.opt.user}\nPassword:\nLast login: ${strftime('%a %b %e %T', d)} on ttyv0\n${FREEBSD_MOTD}Need to quickly return to your home directory? Type "cd".\n\t\t-- Dru <genesis@istar.ca>\n`);
     }
+    if (this.sh instanceof Shell && this.sh.opt.env === 'openbsd') {
+      // wscons console: getty, login(1), motd(5)
+      const d = new Date(Date.now() - 3600 * 1000 * 20);
+      this.out(`\nOpenBSD/amd64 (openbsd.my.domain) (ttyC0)\n\nlogin: ${this.sh.opt.user}\nPassword:\nLast login: ${strftime('%a %b %e %T', d)} on ttyC0\n${OPENBSD_MOTD}`);
+    }
+    if (this.sh instanceof Shell && this.sh.opt.env === 'alpine') {
+      // the host shell started the container; BusyBox ash prints no banner
+      this.out(`\x1b[1;32m${this.spec.user}@kadikoy\x1b[m:\x1b[1;34m~\x1b[m$ docker run -it --rm alpine\n`);
+    }
     if (this.spec.os === 'macos') {
       const d = new Date(Date.now() - 3600 * 1000 * 2);
       this.out(`Last login: ${strftime('%a %b %e %T', d)} on ttys000\n`);
@@ -206,7 +215,7 @@ export class TermSession implements Host {
 
   /** sh (dash): no line editor, the terminal driver's plain line input */
   get dash(): Shell | null {
-    return this.sh instanceof Shell && this.sh.posix && this.sh.opt.env !== 'freebsd' ? this.sh : null;
+    return this.sh instanceof Shell && this.sh.posix && !['freebsd', 'openbsd', 'alpine'].includes(this.sh.opt.env ?? '') ? this.sh : null;
   }
 
   setProfile(p: Profile) {
@@ -262,6 +271,16 @@ export class TermSession implements Host {
       const w = sh.cwd === home ? '~' : sh.cwd.startsWith(home + '/') ? '~' + sh.cwd.slice(home.length) : sh.cwd;
       const mark = sh.root ? '#' : sh.opt.name === 'tcsh' ? '%' : '$';
       return `${sh.root ? 'root' : sh.opt.user}@${sh.opt.host}:${w} ${mark} `;
+    }
+    if (sh.opt.env === 'openbsd') {
+      // ksh(1): the default PS1 is the first part of the hostname, then "$ " ("# " for root)
+      if (this.pending) return '> ';
+      return `openbsd${sh.root ? '#' : '$'} `;
+    }
+    if (sh.opt.env === 'alpine') {
+      // BusyBox ash, no /etc/profile in a non-login shell: PS1='\w \$ '
+      if (this.pending) return '> ';
+      return `${sh.tildify(sh.cwd)} ${sh.root ? '#' : '$'} `;
     }
     if (this.pending) return '> ';
     if (sh.posix) return sh.root ? '# ' : '$ ';
