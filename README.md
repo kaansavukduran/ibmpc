@@ -13,7 +13,8 @@ Plan: [docs/PLAN.md](docs/PLAN.md) · Veri kaynakları / data sources: [docs/res
 - 34 yonga seti (AM4, AM5, LGA1700, LGA1851): hız aşırtma, PCIe, işlemci desteği ve BIOS güncellemesi gereği.
 - Kasa, soğutucu ve güç kaynağı sınıfları; tepe güç tahmini.
 - Rehberli toplama (anakart üstü 10 adım): 3B sahnede doğru yere tıkla, parça yerine oturur, koç hatayı açıklar. Sökme modu da var.
-- BIOS: POST ekranı, hata ayıklama LED'leri, BIOS Flashback, 5 sekmeli genel UEFI kurulumu (XMP/EXPO, TPM, Secure Boot, CSM, ReBAR, önyükleme sırası), F10 onayı ve açılış sonucu. Sürüm / version: 0.8.0.
+- BIOS: POST ekranı, hata ayıklama LED'leri, BIOS Flashback, 5 sekmeli genel UEFI kurulumu (XMP/EXPO, TPM, Secure Boot, CSM, ReBAR, önyükleme sırası), F10 onayı ve açılış sonucu.
+- Benchmark (model tahmini, kalibre edilmedi): işlemci tek/çok çekirdek, bellek, ekran kartı FP32, bellek, VRAM, PCIe; A kurulumu ile karşılaştırma; BIOS ayarları sonuca yansır. Sürüm / version: 0.9.0.
 
 ## Geliştirme / Development
 

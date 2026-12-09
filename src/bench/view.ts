@@ -1,0 +1,91 @@
+// Benchmark screen over the 3D scene. Every number is a model estimate (PLAN §8.1).
+// Chart rules (dataviz): one scale per metric (no dual axis), thin bars, 2px gap, values as text beside the bar,
+// two series = legend + direct labels, colours validated for the dark surface (#338ced, #e76624).
+import { pick } from "../i18n";
+import type { L, Status } from "../data/schema";
+import { IPC, MODEL, ipc, type Bench } from "../engine/perf";
+
+const l = (tr: string, en: string): L => ({ tr, en });
+const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+
+export interface Run {
+  label: string;
+  bench: Bench;
+  power: "default" | "eco" | "max";
+  kitMts: number;
+}
+
+interface Metric {
+  label: L;
+  unit: string;
+  get: (b: Bench) => number | undefined;
+  status: (b: Bench) => Status;
+  help: L;
+}
+
+const METRICS: Metric[] = [
+  { label: l("İşlemci: tek çekirdek", "CPU: single core"), unit: "PCT", get: (b) => b.cpu?.single, status: (b) => b.cpu?.status ?? "ASSUMED",
+    help: l("Mimari IPC katsayısı × en yüksek saat × 100. Oyunların çoğu ve günlük işler buna bakar.", "Architecture IPC factor × top clock × 100. Most games and everyday work depend on it.") },
+  { label: l("İşlemci: çok çekirdek", "CPU: multi core"), unit: "PCT", get: (b) => b.cpu?.multi, status: () => "ASSUMED",
+    help: l("Tüm çekirdeklerin toplamı (SMT, verimlilik çekirdeği, BIOS güç modu dahil). Video kodlama ve derleme buna bakar.", "Sum over all cores (SMT, efficiency cores and the BIOS power mode included). Video encoding and compiling depend on it.") },
+  { label: l("Bellek bant genişliği", "Memory bandwidth"), unit: "GB/s", get: (b) => b.memGBs, status: () => "SOURCED",
+    help: l("Kuramsal: MT/s × 8 bayt × kanal sayısı. Tek modül tek kanal demektir: bant genişliği yarıya iner.", "Theoretical: MT/s × 8 bytes × channels. One module means one channel: bandwidth halves.") },
+  { label: l("Ekran kartı: FP32", "Graphics card: FP32"), unit: "TFLOPS", get: (b) => b.gpu?.tflops, status: () => "SOURCED",
+    help: l("Kuramsal: gölgelendirici × 2 × saat. Farklı mimariler aynı TFLOPS ile farklı FPS verir; tek başına FPS değildir.", "Theoretical: shaders × 2 × clock. Different architectures give different FPS at the same TFLOPS; it is not FPS on its own.") },
+  { label: l("Ekran kartı: bellek", "Graphics card: memory"), unit: "GB/s", get: (b) => b.gpu?.bandwidthGBs, status: () => "SOURCED",
+    help: l("Veri yolu genişliği / 8 × bellek hızı. Yüksek çözünürlükte önem kazanır.", "Bus width / 8 × memory speed. Matters more at high resolution.") },
+  { label: l("Ekran kartı: VRAM", "Graphics card: VRAM"), unit: "GB", get: (b) => b.gpu?.vramGB, status: () => "SOURCED",
+    help: l("Kartın kendi belleği. Dolarsa oyun takılır.", "The card's own memory. When it fills, games stutter.") },
+  { label: l("PCIe bağlantısı", "PCIe link"), unit: "GB/s", get: (b) => b.gpu?.linkGBs, status: () => "SOURCED",
+    help: l("Kart hattı × yuva ile kartın düşük nesli. x8 kart eski yuvada yarı bant genişliği alır.", "Card lanes × the lower generation of slot and card. An x8 card in an older slot gets half the bandwidth.") },
+];
+
+const fmt = (v: number) => (v >= 100 ? Math.round(v).toLocaleString() : String(Math.round(v * 10) / 10));
+
+export function renderBench(cur: Run, saved: Run | null): string {
+  const runs = saved ? [cur, saved] : [cur];
+  const legend = `<div class="legend">${runs.map((r, i) => `<span><i class="sw s${i + 1}"></i>${esc(r.label)}</span>`).join("")}</div>`;
+  const rows = METRICS.map((m) => {
+    const vals = runs.map((r) => m.get(r.bench));
+    if (vals.every((v) => v === undefined)) return "";
+    const max = Math.max(...vals.map((v) => v ?? 0)) || 1;
+    const st = m.status(cur.bench);
+    const bars = vals
+      .map((v, i) => {
+        const w = v === undefined ? 0 : Math.max(0.5, (v / max) * 100);
+        const txt = v === undefined ? pick(l("yok", "none")) : `${fmt(v)} ${m.unit}`;
+        return `<div class="bar" title="${esc(runs[i]!.label)}: ${txt}"><span class="track"><span class="fill s${i + 1}" style="width:${w.toFixed(1)}%"></span></span><span class="val">${txt}</span></div>`;
+      })
+      .join("");
+    const diff = saved && vals[0] !== undefined && vals[1] ? ` <span class="diff">${vals[0]! >= vals[1]! ? "+" : ""}${Math.round((vals[0]! / vals[1]! - 1) * 100)}%</span>` : "";
+    return `<div class="metric"><div class="mh"><b>${esc(pick(m.label))}</b>${diff}<span class="st st-${st}">${st}</span></div>${bars}<p class="mhelp">${esc(pick(m.help))}</p></div>`;
+  }).join("");
+
+  const b = cur.bench;
+  const notes: string[] = [];
+  if (b.memMts < cur.kitMts) notes.push(pick(l(`Bellek ${b.memMts} MT/s'de çalışıyor; kit ${cur.kitMts} MT/s. BIOS'ta XMP/EXPO'yu açın: bant genişliği ${fmt(b.memGBs)} → ${fmt((b.memGBs * cur.kitMts) / b.memMts)} GB/s.`, `Memory runs at ${b.memMts} MT/s; the kit is ${cur.kitMts} MT/s. Enable XMP/EXPO in the BIOS: bandwidth ${fmt(b.memGBs)} → ${fmt((b.memGBs * cur.kitMts) / b.memMts)} GB/s.`)));
+  if (b.channels === 2) notes.push(pick(l(`Çift kanal. Tek modülle ${fmt(b.memSingleGBs)} GB/s olurdu.`, `Dual channel. With one module it would be ${fmt(b.memSingleGBs)} GB/s.`)));
+  if (cur.power !== "default") notes.push(pick(cur.power === "eco" ? MODEL.eco.basis : MODEL.max.basis));
+  if (b.gpu && b.gpu.linkGen < 4 && b.gpu.linkGBs < 16) notes.push(pick(l(`Kart PCIe ${b.gpu.linkGen}.0 hızında bağlı: ${fmt(b.gpu.linkGBs)} GB/s.`, `The card links at PCIe ${b.gpu.linkGen}.0: ${fmt(b.gpu.linkGBs)} GB/s.`)));
+  if (!b.gpu) notes.push(pick(l("Ekran kartı yok: grafik testleri işlemcinin grafik biriminde çalışır; bu model onu ölçmez.", "No graphics card: graphics tests run on the CPU's graphics unit; this model does not score it.")));
+
+  const coef = Object.entries(IPC)
+    .map(([k, c]) => `<tr><td>${esc(k)}</td><td>${ipc(k).toFixed(2)}</td><td class="st-${c.status}">${c.status}</td><td>${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(pick(c.basis))}</a>` : esc(pick(c.basis))}</td></tr>`)
+    .join("");
+  const model = Object.values(MODEL)
+    .map((m) => `<tr><td colspan="2">${m.value}</td><td class="st-${m.status}">${m.status}</td><td>${esc(pick(m.basis))}</td></tr>`)
+    .join("");
+
+  return `<div class="bench-in">
+    <h2>${pick(l("Benchmark", "Benchmark"))} <span class="tag">${pick(l("model tahmini", "model estimate"))}</span></h2>
+    <p class="warn">${pick(l("Kalibre edilmedi: bu sayılar henüz gerçek ölçümlerle karşılaştırılmadı; hata payı bilinmiyor. Satın alma kararı için kullanmayın.", "Not calibrated: these numbers are not yet compared with real measurements; the error is unknown. Do not use them to decide a purchase."))}</p>
+    ${legend}
+    <div class="metrics">${rows}</div>
+    ${notes.length ? `<ul class="bnotes">${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+    <h3>${pick(l("Oyun FPS", "Game FPS"))}</h3>
+    <p>${pick(l("Henüz kaynaklı ölçüm yok. Kural: ölçüm noktası olmayan oyun listelenmez; uydurma FPS gösterilmez.", "No sourced measurement yet. Rule: a game without a measurement point is not listed; no made-up FPS is shown."))}</p>
+    <details><summary>${pick(l("Model katsayıları ve kaynakları", "Model coefficients and sources"))}</summary>
+      <table class="coef"><thead><tr><th>${pick(l("Çekirdek", "Core"))}</th><th>IPC</th><th>${pick(l("Durum", "Status"))}</th><th>${pick(l("Dayanak", "Basis"))}</th></tr></thead><tbody>${coef}${model}</tbody></table>
+    </details>
+  </div>`;
+}

@@ -11,7 +11,7 @@
   "scene.label": "3D workbench: motherboard on an antistatic mat",
   "board.label": "Form factor",
   "board.size": "Size",
-  "status.dev": "Development build 0.8.0: CPU, graphics card and chipset data; guided assembly; POST and BIOS. Next: performance model.",
+  "status.dev": "Development build 0.9.0: data, guided assembly, POST and BIOS, benchmark model (not calibrated). Next: course and fault lab.",
   "note.model": "Benchmark results are model estimates, not real measurements.",
   "note.brand": "This project is not affiliated with Intel, AMD, NVIDIA or any motherboard maker.",
   "pick.socket": "Socket",
@@ -124,5 +124,10 @@
   "bios.defaults": "Defaults",
   "bios.saveExit": "Save & exit",
   "bios.discard": "Exit without saving",
-  "bios.note": "This is a generic UEFI screen. Real menu names differ by maker."
+  "bios.note": "This is a generic UEFI screen. Real menu names differ by maker.",
+  "bench.open": "Run benchmark",
+  "bench.note": "Results are model estimates; not calibrated.",
+  "bench.save": "Keep this build as A",
+  "bench.clear": "Remove A",
+  "bench.live": "Results update at once when a part or BIOS setting changes. Change a part to compare with A."
 }

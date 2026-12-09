@@ -7,7 +7,9 @@ import { boardLayout } from "./scene/parts/board-layout";
 import { check, dualChannelSlots, peakPowerW, type BoardSpec, type Build } from "./engine/compat";
 import { Guide, partName, type ClickResult, type GuideMode, type Install } from "./assembly/guide";
 import { BiosView } from "./bios/view";
-import { DEFAULTS as BIOS_DEFAULTS, type BiosSettings } from "./bios/model";
+import { renderBench, type Run } from "./bench/view";
+import { bench } from "./engine/perf";
+import { DEFAULTS as BIOS_DEFAULTS, effects, type BiosSettings } from "./bios/model";
 import { CASES, COOLERS, PSU_WATTS, psuPreset, type CaseKind, type CoolerKind, type PsuStd } from "./data/classes";
 
 const SPEEDS: Record<MemType, number[]> = { DDR2: [800], DDR3: [1600], DDR4: [2666, 3200, 3600], DDR5: [4800, 5600, 6000, 6400] };
@@ -57,6 +59,7 @@ function render() {
       <aside>
         <section id="guide" class="guide" aria-live="polite"></section>
         <section class="guide"><h2>BIOS</h2><button id="bios-open" type="button" class="primary">${t("bios.open")}</button><p class="note">${t("bios.note")}</p></section>
+        <section class="guide"><h2>Benchmark</h2><button id="bench-open" type="button" class="primary">${t("bench.open")}</button><p class="note">${t("bench.note")}</p></section>
         <label>${t("pick.socket")}<select id="socket">${options(sockets().sort(), state.socket)}</select></label>
         <label>${t("pick.cpu")}<select id="cpu"></select></label>
         <label>${t("pick.chipset")}<select id="chipset"></select></label>
@@ -96,9 +99,12 @@ function render() {
       update();
     });
   app.querySelector("#bios-open")!.addEventListener("click", openBios);
+  app.querySelector("#bench-open")!.addEventListener("click", openBench);
   app.querySelector("#lang")!.addEventListener("click", () => {
     bios?.close();
     bios = null;
+    benchEl?.remove();
+    benchEl = null;
     setLang(getLang() === "tr" ? "en" : "tr");
     stage?.dispose();
     stage = null;
@@ -341,7 +347,44 @@ function openBios() {
   const host = app.querySelector<HTMLElement>("#scene")!;
   bios = new BiosView(host, build, biosSettings, biosFlash, () => {
     if (bios?.closed) bios = null;
+    drawBench(); // BIOS changes (XMP/EXPO, power mode) show in an open benchmark
   });
+}
+
+// ---------------------------------------------------------------- benchmark
+let benchEl: HTMLDivElement | null = null;
+let benchSaved: Run | null = null;
+function benchRun(): Run {
+  const b = build();
+  const label = [b.cpu?.name, b.gpu?.name, `${state.mem}-${effects(b, biosSettings).memMts}`].filter(Boolean).join(" · ");
+  return { label, bench: bench(b, effects(b, biosSettings).memMts, biosSettings.power), power: biosSettings.power, kitMts: state.mts };
+}
+function drawBench() {
+  if (!benchEl) return;
+  const cur = benchRun();
+  benchEl.innerHTML = `<button class="bios-x" data-b="close" type="button" aria-label="${t("bios.close")}">×</button>${renderBench(cur, benchSaved)}
+    <div class="row"><button data-b="save" type="button" class="primary">${t("bench.save")}</button>${benchSaved ? `<button data-b="clear" type="button">${t("bench.clear")}</button>` : ""}</div>
+    <p class="note">${t("bench.live")}</p>`;
+}
+function openBench() {
+  benchEl?.remove();
+  benchEl = document.createElement("div");
+  benchEl.className = "bench";
+  benchEl.setAttribute("role", "dialog");
+  benchEl.setAttribute("aria-label", "Benchmark");
+  benchEl.tabIndex = 0;
+  benchEl.addEventListener("click", (e) => {
+    const a = (e.target as HTMLElement).closest<HTMLElement>("[data-b]")?.dataset.b;
+    if (a === "close") (benchEl!.remove(), (benchEl = null));
+    else if (a === "save") ((benchSaved = { ...benchRun(), label: "A: " + benchRun().label }), drawBench());
+    else if (a === "clear") ((benchSaved = null), drawBench());
+  });
+  benchEl.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") (benchEl!.remove(), (benchEl = null));
+  });
+  app.querySelector<HTMLElement>("#scene")!.append(benchEl);
+  drawBench();
+  benchEl.focus();
 }
 
 type StageMod = typeof import("./scene/stage");
@@ -387,6 +430,7 @@ function update() {
     shown = key;
   }
   renderGuide();
+  drawBench();
 }
 
 render();

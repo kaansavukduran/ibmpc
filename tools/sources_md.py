@@ -24,8 +24,8 @@ for path in sorted(glob.glob(os.path.join(root, "data", "*", "*.json"))):
                 used[key] = s["url"]
                 counts[key] = counts.get(key, 0) + (0 if r.get("_fam") else 1)
 
-# Sources quoted in code (src/data/formfactors.ts, src/data/classes.ts), not in data/*.json.
-for title, rev in [("ATX", 1389040985), ("PCI Express", 1390177536)]:
+# Sources quoted in code (src/data/formfactors.ts, src/data/classes.ts, src/engine/perf.ts), not in data/*.json.
+for title, rev in [("ATX", 1389040985), ("PCI Express", 1390177536), ("Golden Cove", 1388196460)]:
     key = (title, rev)
     used[key] = f"https://en.wikipedia.org/w/index.php?title={quote(title.replace(' ', '_'))}&oldid={rev}"
     counts.setdefault(key, 0)
