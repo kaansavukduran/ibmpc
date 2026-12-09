@@ -6,6 +6,7 @@ An interactive web app that teaches the terminal step by step, in a real-looking
 - **Sürüm 1 / Release 1:** Linux (bash, Ubuntu 24.04) ve macOS (zsh).
 - **Sürüm 1.1 / Release 1.1:** Windows: PowerShell 7.6 (Windows Terminal) ve Windows PowerShell 5.1 (Windows Terminal veya mavi konsol).
 - **Sürüm 1.2 / Release 1.2:** Windows Komut İstemi / Command Prompt (cmd), Windows Terminal veya klasik siyah konsol (conhost) içinde: 9 modül, 20 ders.
+- **Sürüm 1.7 / Release 1.7:** FreeBSD 15.1 metin konsolu (vt): sh ve tcsh, `pkg`, `su`, `freebsd-version`; FreeBSD için 3 modül, tcsh için 4 modül.
 - **Sürüm 1.6 / Release 1.6:** Arch Linux (GNOME Console, pacman) ve Fedora 45 (Ptyxis, dnf5): dağıtım istemleri, paket kurma, PackageKit sorusu; her dağıtım için 2 modül (sonra Linux dersleri).
 - **Sürüm 1.5 / Release 1.5:** Windows üzerinde bash: Windows Terminal içinde WSL (Ubuntu) ve MinTTY içinde Git Bash; küçük bir git motoru; WSL için 1 modül (sonra Linux dersleri), Git Bash için 3 modül.
 - **Sürüm 1.4 / Release 1.4:** Nushell 0.117, GNOME Terminal içinde: tablolar, boru hattı, JSON ve CSV, değişkenler; 5 modül ve 11 ders.
@@ -56,7 +57,7 @@ npm run build      # dist/
 
 ## Yol haritası / Roadmap
 
-Yaygınlık sırası / in order of popularity: ~~v1.1 PowerShell + Windows Terminal~~ · ~~v1.2 cmd + Windows Console~~ · ~~v1.3 sh (dash), fish~~ · ~~v1.4 Nushell~~ · ~~v1.5 WSL, Git Bash~~ · ~~v1.6 Arch, Fedora~~ (yapıldı / done) · v1.7 FreeBSD, tcsh.
+Yaygınlık sırası / in order of popularity: ~~v1.1 PowerShell + Windows Terminal~~ · ~~v1.2 cmd + Windows Console~~ · ~~v1.3 sh (dash), fish~~ · ~~v1.4 Nushell~~ · ~~v1.5 WSL, Git Bash~~ · ~~v1.6 Arch, Fedora~~ · ~~v1.7 FreeBSD, tcsh~~ (yapıldı / done) · v1.8 OpenBSD ksh, Alpine.
 Ayrıntı / details: [PLAN.md](PLAN.md).
 
 ## Lisanslar / Licenses

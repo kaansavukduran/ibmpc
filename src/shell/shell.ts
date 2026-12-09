@@ -3,7 +3,7 @@ import { parse, Node, Redir, IncompleteInput, ShellSyntaxError } from './parser'
 import { arith } from './arith';
 import { MANPAGES } from './manpages';
 
-export type ShellName = 'bash' | 'zsh' | 'sh' | 'fish' | 'nu';
+export type ShellName = 'bash' | 'zsh' | 'sh' | 'fish' | 'nu' | 'tcsh';
 export type Flavor = 'gnu' | 'bsd';
 
 export interface Host {
@@ -76,7 +76,7 @@ export interface ShellOptions {
   env?: Env;
 }
 
-export type Env = 'wsl' | 'gitbash' | 'arch' | 'fedora';
+export type Env = 'wsl' | 'gitbash' | 'arch' | 'fedora' | 'freebsd';
 
 export interface ExecRecord {
   line: string;
@@ -127,7 +127,7 @@ export class Shell {
   /** dash: the name before the line number ("sh", or the script path) */
   errName?: string;
   /** shells started inside this one with `sh` or `bash` (exit returns to the outer one) */
-  nest: { name: ShellName; vars: Map<string, string>; aliases: Map<string, string>; funcs: Map<string, Node> }[] = [];
+  nest: { name: ShellName; vars: Map<string, string>; aliases: Map<string, string>; funcs: Map<string, Node>; root?: boolean; cwd?: string }[] = [];
 
   constructor(fs: VFS, opt: ShellOptions, host: Host) {
     this.fs = fs;
@@ -155,6 +155,14 @@ export class Shell {
       env.WSL_INTEROP = '/run/WSL/1_interop';
       env.WSLENV = 'WT_SESSION:WT_PROFILE_ID:';
       env.WT_SESSION = '6c4b8e2a-1f3d-4a7b-9c2e-5d8f0a1b3c4e';
+    } else if (opt.env === 'freebsd') {
+      env.PATH = `/sbin:/bin:/usr/sbin:/usr/bin:/usr/local/sbin:/usr/local/bin:${opt.home}/bin`;
+      env.SHELL = opt.name === 'tcsh' ? '/bin/tcsh' : '/bin/sh';
+      env.TERM = 'xterm';
+      env.EDITOR = 'vi';
+      env.PAGER = 'less';
+      env.ENV = `${opt.home}/.shrc`;
+      env.BLOCKSIZE = 'K';
     } else if (opt.env === 'arch') {
       // Arch merged /usr/sbin into /usr/bin (2025)
       env.PATH = '/usr/local/sbin:/usr/local/bin:/usr/bin';
@@ -192,6 +200,8 @@ export class Shell {
 
   /** dash error prefix: "sh: 3: " */
   dashPrefix(line = this.curLine) {
+    // FreeBSD sh: no prefix at the prompt, the script name in a script
+    if (this.opt.env === 'freebsd') return this.scripting && this.errName ? `${this.errName}: ` : '';
     return `${this.errName ?? 'sh'}: ${line}: `;
   }
 
@@ -212,10 +222,24 @@ export class Shell {
     if (name === 'sh') this.skipCount = false;
   }
 
+  /** su: a root shell inside this one (exit returns to the user) */
+  enterRoot() {
+    this.nest.push({ name: this.opt.name, vars: new Map(this.vars), aliases: this.aliases, funcs: this.funcs, root: true, cwd: this.cwd });
+    this.root = true;
+    this.fs.asRoot = true;
+    this.vars.set('USER', 'root');
+    this.vars.set('HOME', '/root');
+  }
+
   /** leave a nested shell; false when this is the outermost one */
   leave(): boolean {
     const top = this.nest.pop();
     if (!top) return false;
+    if (top.root) {
+      this.root = false;
+      this.fs.asRoot = false;
+      if (top.cwd) this.cwd = top.cwd;
+    }
     this.opt = { ...this.opt, name: top.name };
     this.vars = top.vars;
     this.aliases = top.aliases;

@@ -58,6 +58,14 @@ const S = {
     tr: 'Serbest pratik modundasın. Bu pencere **Ptyxis**. İçinde **Fedora 45** ve **bash** çalışıyor.\n\nPaket aramak için `dnf search tree` yaz. Kurmak için `sudo dnf install tree` yaz.',
     en: 'You are in free practice mode. This window is **Ptyxis**. It runs **Fedora 45** and **bash**.\n\nTo search for a package, type `dnf search tree`. To install it, type `sudo dnf install tree`.',
   },
+  sandboxIntroFreeBsd: {
+    tr: 'Serbest pratik modundasın. Bu, **FreeBSD 15.1** metin konsoludur. Kabuk **sh**.\n\nYönetici olmak için `su` yaz, çıkmak için `exit` yaz. Paket kurmak için yönetici olarak `pkg install tree` yaz.',
+    en: 'You are in free practice mode. This is the text console of **FreeBSD 15.1**. The shell is **sh**.\n\nTo become administrator, type `su`. To leave, type `exit`. To install a package, type `pkg install tree` as administrator.',
+  },
+  sandboxIntroTcsh: {
+    tr: 'Serbest pratik modundasın. Bu, **FreeBSD 15.1** metin konsoludur. Kabuk **tcsh**.\n\nDeğişken için `set x = 5`, ortam değişkeni için `setenv AD deger` yaz.',
+    en: 'You are in free practice mode. This is the text console of **FreeBSD 15.1**. The shell is **tcsh**.\n\nFor a variable, type `set x = 5`. For an environment variable, type `setenv NAME value`.',
+  },
   sandboxIntroNu: {
     tr: 'Serbest pratik modundasın. Bu pencerede **Nushell** çalışıyor. Komutlar metin değil, tablo ve kayıt verir.\n\nYardım için `help commands` yaz. Gri öneriyi kabul etmek için → tuşuna bas.',
     en: 'You are in free practice mode. This window runs **Nushell**. Commands give tables and records, not text.\n\nFor help, type `help commands`. To accept the grey suggestion, press →.',
@@ -136,6 +144,8 @@ const S = {
   pathNu: { tr: 'Linux (Nushell)', en: 'Linux (Nushell)' },
   pathArch: { tr: 'Arch Linux (pacman)', en: 'Arch Linux (pacman)' },
   pathFedora: { tr: 'Fedora (dnf)', en: 'Fedora (dnf)' },
+  pathFreeBsd: { tr: 'FreeBSD (sh)', en: 'FreeBSD (sh)' },
+  pathTcsh: { tr: 'FreeBSD (tcsh)', en: 'FreeBSD (tcsh)' },
   pathWsl: { tr: 'Windows (WSL, Ubuntu)', en: 'Windows (WSL, Ubuntu)' },
   pathGitBash: { tr: 'Windows (Git Bash)', en: 'Windows (Git Bash)' },
   pathCmd: { tr: 'Windows (cmd)', en: 'Windows (cmd)' },

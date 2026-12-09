@@ -6,11 +6,13 @@ import './commands/text';
 import './commands/system';
 import './commands/windows';
 import './commands/git';
+import './commands/bsd';
 import { fedoraCnf } from './commands/distro';
 import { PACKAGES } from './commands/system';
 import { CmdShell } from '../cmd/shell';
 import { FishShell } from '../fish/shell';
 import { NuShell } from '../nu/shell';
+import { TcshShell } from '../tcsh/shell';
 import { PwshShell } from '../pwsh/shell';
 import type { PsFlavor } from '../pwsh/values';
 
@@ -37,7 +39,12 @@ export interface SystemSpec {
   unix?: Unix;
 }
 
-export type Unix = 'sh' | 'fish' | 'nu' | 'wsl' | 'gitbash' | 'arch' | 'fedora';
+export type Unix = 'sh' | 'fish' | 'nu' | 'wsl' | 'gitbash' | 'arch' | 'fedora' | 'freebsd' | 'tcsh';
+
+/** FreeBSD: the user's shell is sh ('freebsd') or tcsh ('tcsh') */
+export function isBsd(u?: Unix): u is 'freebsd' | 'tcsh' {
+  return u === 'freebsd' || u === 'tcsh';
+}
 
 /** Linux distributions other than Ubuntu */
 export const DISTROS = ['arch', 'fedora'] as const;
@@ -49,6 +56,7 @@ export function isDistro(u?: Unix): u is 'arch' | 'fedora' {
 export function hostName(os: OsId, unix?: Unix) {
   if (unix === 'wsl' || unix === 'gitbash') return 'DESKTOP-KADIKOY';
   if (unix === 'arch') return 'archlinux';
+  if (isBsd(unix)) return 'freebsd';
   if (unix === 'fedora') return 'fedora';
   return os === 'linux' ? 'kadikoy' : os === 'windows' ? 'DESKTOP-KADIKOY' : 'MacBook-Air';
 }
@@ -64,6 +72,7 @@ export function homeShown(spec: SystemSpec) {
 }
 
 export function shellOptions(spec: SystemSpec): ShellOptions {
+  if (isBsd(spec.unix)) return { name: spec.unix === 'tcsh' ? 'tcsh' : 'sh', flavor: 'bsd', user: spec.user, host: 'freebsd', home: homeOf(spec), env: 'freebsd' };
   const env = spec.unix === 'wsl' || spec.unix === 'gitbash' || isDistro(spec.unix) ? spec.unix : undefined;
   return spec.os === 'linux'
     ? { name: spec.unix === 'sh' ? 'sh' : 'bash', flavor: 'gnu', user: spec.user, host: hostName('linux', spec.unix), home: homeOf(spec), ubuntuCnf: spec.unix !== 'gitbash' && !isDistro(spec.unix), env }
@@ -197,6 +206,7 @@ fi
 export function createFs(spec: SystemSpec): VFS {
   if (spec.os === 'windows') return createWinFs(spec);
   if (spec.unix === 'gitbash') return createGitBashFs(spec);
+  if (isBsd(spec.unix)) return createFreeBsdFs(spec);
   const fs = new VFS();
   fs.now = () => Date.now();
   const home = homeOf(spec);
@@ -317,7 +327,11 @@ export function addSampleFiles(fs: VFS, spec: SystemSpec) {
     w('Music/playlist.txt', 'Barış Manço - Dönence\r\nSezen Aksu - Gidiyorum\r\nMFÖ - Ele Güne Karşı\r\n');
     return;
   }
-  const w = (p: string, c: string) => fs.writeFile(`${home}/${p}`, c);
+  const w = (p: string, c: string) => {
+    // FreeBSD homes have no Music folder: make the folders of the sample files
+    fs.mkdir(`${home}/${p.slice(0, p.lastIndexOf('/'))}`, true);
+    fs.writeFile(`${home}/${p}`, c);
+  };
   w('Documents/notes.txt', 'Terminal Kadıköy\nBuy bread\nCall Ayşe\nLearn the terminal\n');
   w('Documents/todo.txt', 'ls\ncd\nmkdir\ncp\nmv\nrm\n');
   fs.mkdir(`${home}/Documents/projects`);
@@ -372,6 +386,13 @@ export function createShell(spec: SystemSpec, host: Host, fs?: VFS): AnyShell {
   }
   if (spec.unix === 'fish') return new FishShell(theFs, shellOptions({ ...spec, unix: undefined }), host);
   if (spec.unix === 'nu') return new NuShell(theFs, shellOptions({ ...spec, unix: undefined }), host);
+  if (spec.unix === 'tcsh') {
+    const t = new TcshShell(theFs, shellOptions(spec), host);
+    // /usr/share/skel/dot.cshrc of FreeBSD
+    for (const [k, v] of Object.entries({ h: 'history 25', j: 'jobs -l', la: 'ls -aF', lf: 'ls -FA', ll: 'ls -lAF' })) t.aliases.set(k, v);
+    return t;
+  }
+  if (spec.unix === 'freebsd') return new Shell(theFs, shellOptions(spec), host);
   const sh = new Shell(theFs, shellOptions(spec), host);
   if (spec.unix === 'gitbash') {
     // /etc/profile.d/aliases.sh of Git for Windows
@@ -461,6 +482,159 @@ function addWsl(fs: VFS, spec: SystemSpec) {
 }
 
 /** Git Bash: the MSYS2 tree of C:\Program Files\Git at "/", Windows drives at /c */
+// ---------------------------------------------------------------- FreeBSD
+export const FREEBSD_RELEASE = '15.1-RELEASE';
+/** programs of FreeBSD's /bin (the rest are in /usr/bin) */
+const BSD_BIN = ['ls', 'cat', 'cp', 'mv', 'rm', 'mkdir', 'rmdir', 'pwd', 'echo', 'date', 'chmod', 'ps', 'sleep', 'kill', 'ln', 'df', 'hostname', 'test', '[', 'expr', 'realpath'];
+/** Linux and macOS programs that FreeBSD does not have */
+const NOT_ON_FREEBSD = ['apt', 'apt-get', 'sudo', 'snap', 'systemctl', 'journalctl', 'dpkg', 'nano', 'lsb_release', 'free', 'useradd', 'open', 'pbcopy', 'pbpaste', 'say', 'sw_vers', 'brew', 'pico', 'htop'];
+
+function createFreeBsdFs(spec: SystemSpec): VFS {
+  const fs = new VFS();
+  fs.fileMode = 0o644;
+  fs.dirMode = 0o755;
+  fs.now = () => Date.now();
+  fs.asRoot = true;
+  const dir = (p: string, mode = 0o755) => {
+    fs.mkdir(p, true);
+    fs.lookup(p)!.mode = mode;
+  };
+  const file = (p: string, content: string, mode = 0o644) => {
+    fs.writeFile(p, content);
+    fs.lookup(p)!.mode = mode;
+  };
+  const bin = (p: string) => file(p, '#!binary\n', 0o555);
+  for (const d of ['bin', 'boot/kernel', 'dev', 'etc/rc.d', 'home', 'lib', 'libexec', 'media', 'mnt', 'proc', 'rescue', 'sbin', 'usr/bin', 'usr/sbin', 'usr/lib', 'usr/libexec', 'usr/local/bin', 'usr/local/etc', 'usr/local/sbin', 'usr/share/skel', 'usr/ports', 'var/db/pkg', 'var/log', 'var/mail']) dir('/' + d);
+  dir('/root', 0o750);
+  dir('/tmp', 0o1777);
+  for (const [name, d] of registry) {
+    if (d.builtin || d.only === 'gnu' || (d.env && d.env !== 'freebsd') || name in PACKAGES || NOT_ON_FREEBSD.includes(name) || ['bash', 'dash', 'zsh'].includes(name)) continue;
+    bin(`${d.env === 'freebsd' ? d.dir ?? '/usr/bin' : BSD_BIN.includes(name) ? '/bin' : '/usr/bin'}/${name}`);
+  }
+  for (const n of EXTRA_BINARIES) bin(`${BSD_BIN.includes(n) ? '/bin' : '/usr/bin'}/${n}`);
+  for (const n of ['sh', 'csh', 'tcsh']) bin(`/bin/${n}`);
+  for (const n of ['ee', 'vi', 'fetch', 'doas']) if (!fs.lookup(`/usr/bin/${n}`)) bin(`/usr/bin/${n}`);
+  fs.remove('/usr/bin/doas');
+  const login = spec.unix === 'tcsh' ? '/bin/tcsh' : '/bin/sh';
+  file('/etc/passwd', `root:*:0:0:Charlie &:/root:/bin/sh\ntoor:*:0:0:Bourne-again Superuser:/root:\ndaemon:*:1:1:Owner of many system processes:/root:/usr/sbin/nologin\n${spec.user}:*:1001:1001:${spec.user}:/home/${spec.user}:${login}\n`);
+  file('/etc/group', `wheel:*:0:root,${spec.user}\ndaemon:*:1:\noperator:*:5:root\n${spec.user}:*:1001:\n`);
+  file('/etc/shells', '# List of acceptable shells for chpass(1).\n# Ftpd will not allow users to connect who are not using\n# one of these shells.\n\n/bin/sh\n/bin/csh\n/bin/tcsh\n');
+  file('/etc/hosts', '::1\t\t\tlocalhost localhost.my.domain\n127.0.0.1\t\tlocalhost localhost.my.domain\n');
+  file('/etc/rc.conf', 'hostname="freebsd"\nifconfig_em0="DHCP"\nsshd_enable="YES"\nmoused_nondefault_enable="NO"\ndumpdev="AUTO"\nzfs_enable="YES"\n');
+  file('/etc/os-release', `NAME=FreeBSD\nVERSION="${FREEBSD_RELEASE}"\nVERSION_ID="15.1"\nID=freebsd\nANSI_COLOR="0;31"\nPRETTY_NAME="FreeBSD ${FREEBSD_RELEASE}"\nCPE_NAME="cpe:/o:freebsd:freebsd:15.1"\nHOME_URL="https://FreeBSD.org/"\nBUG_REPORT_URL="https://bugs.FreeBSD.org/"\n`);
+  file('/etc/motd.template', MOTD);
+  file('/var/log/messages', 'Dec  9 09:12:01 freebsd syslogd: kernel boot file is /boot/kernel/kernel\nDec  9 09:12:01 freebsd kernel: Copyright (c) 1992-2026 The FreeBSD Project.\n', 0o644);
+  dir('/usr/local/etc/pkg/repos');
+  dir('/home/' + spec.user);
+  fs.asRoot = false;
+  const home = homeOf(spec);
+  const h = fs.lookup(home)!;
+  h.owner = spec.user;
+  h.group = spec.user;
+  fs.user = spec.user;
+  fs.group = spec.user;
+  // /usr/share/skel of FreeBSD
+  fs.writeFile(`${home}/.shrc`, FREEBSD_SHRC);
+  fs.writeFile(`${home}/.profile`, '# $FreeBSD$\n#\n# .profile - Bourne Shell startup script for login shells\n\n# set ENV to a file invoked each time sh is started for interactive use.\nENV=$HOME/.shrc; export ENV\n\n# Query terminal size; useful for serial lines.\nif [ -x /usr/bin/resizewin ] ; then /usr/bin/resizewin -z ; fi\n\n# Display a random cookie on each login.\nif [ -x /usr/bin/fortune ] ; then /usr/bin/fortune freebsd-tips ; fi\n');
+  fs.writeFile(`${home}/.cshrc`, FREEBSD_CSHRC);
+  fs.writeFile(`${home}/.login`, '# .login - csh login script, read by login shell, after `.cshrc\' at login.\n\n# Query terminal size; useful for serial lines.\nif ( -x /usr/bin/resizewin ) /usr/bin/resizewin -z\n\n# Display a random cookie on each login.\nif ( -x /usr/bin/fortune ) /usr/bin/fortune freebsd-tips\n');
+  for (const f of ['Documents', 'Downloads']) fs.mkdir(`${home}/${f}`);
+  return fs;
+}
+
+const MOTD = `FreeBSD ${'15.1-RELEASE'} (GENERIC) releng/15.1
+
+Welcome to FreeBSD!
+
+Release Notes, Errata: https://www.FreeBSD.org/releases/
+Security Advisories:   https://www.FreeBSD.org/security/
+FreeBSD Handbook:      https://www.FreeBSD.org/handbook/
+FreeBSD FAQ:           https://www.FreeBSD.org/faq/
+Questions List:        https://www.FreeBSD.org/lists/questions/
+FreeBSD Forums:        https://forums.FreeBSD.org/
+
+Documents installed with the system are in the /usr/local/share/doc/freebsd/
+directory, or can be installed later with:  pkg install en-freebsd-doc
+For other languages, replace "en" with a language code like de or fr.
+
+Show the version of FreeBSD installed:  freebsd-version ; uname -a
+Please include that output and any error messages when posting questions.
+Introduction to manual pages:  man man
+FreeBSD directory layout:      man hier
+
+To change this login announcement, see motd(5).
+`;
+export const FREEBSD_MOTD = MOTD;
+
+const FREEBSD_SHRC = `#
+# .shrc - bourne shell startup file
+#
+# This file will be used if the shell is invoked for interactive use and
+# the environment variable ENV is set to this file.
+#
+# see also sh(1), environ(7).
+#
+
+# file permissions: rwxr-xr-x
+#
+# umask	022
+
+# Uncomment this to enable the builtin vi(1) command line editor in sh(1),
+# e.g. ESC to go into visual mode.
+# set -o vi
+
+# some useful aliases
+# alias h='fc -l'
+# alias j=jobs
+# alias m="$PAGER"
+# alias ll='ls -laFo'
+# alias l='ls -l'
+# alias g='egrep -i'
+
+# set prompt: \`\`username@hostname:directory $ ''
+PS1="\\u@\\h:\\w \\\\$ "
+
+# search path for cd(1)
+# CDPATH=:$HOME
+`;
+
+const FREEBSD_CSHRC = `#
+# .cshrc - csh resource script, read at beginning of execution by each shell
+#
+# see also csh(1), environ(7).
+# more examples available at /usr/share/examples/csh/
+#
+
+alias h		history 25
+alias j		jobs -l
+alias la	ls -aF
+alias lf	ls -FA
+alias ll	ls -lAF
+
+# A righteous umask
+umask 22
+
+set path = (/sbin /bin /usr/sbin /usr/bin /usr/local/sbin /usr/local/bin $HOME/bin)
+
+setenv	EDITOR	vi
+setenv	PAGER	less
+
+if ($?prompt) then
+	# An interactive shell -- set some stuff up
+	set prompt = "%N@%m:%~ %# "
+	set promptchars = "%#"
+
+	set filec
+	set history = 1000
+	set savehist = (1000 merge)
+	set autolist = ambiguous
+	# Use history to aid expansion
+	set autoexpand
+	set autorehash
+	set mail = (/var/mail/$USER)
+endif
+`;
+
 function createGitBashFs(spec: SystemSpec): VFS {
   const fs = new VFS();
   fs.fileMode = 0o644;

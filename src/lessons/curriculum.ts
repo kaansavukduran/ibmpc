@@ -9,6 +9,7 @@ import { NU } from './nu';
 import { WSL, GITBASH } from './winbash';
 import { WINDOWS } from './windows';
 import { ARCH, FEDORA, ARCH_DIFF, FEDORA_DIFF } from './distro';
+import { FREEBSD, TCSH } from './bsd';
 
 // ---------------------------------------------------------------- helpers
 const t = (tr: string, en: string): T => ({ tr, en });
@@ -767,7 +768,9 @@ function retext<X>(x: X, pairs: [string, string][]): X {
   return x;
 }
 
-export function modulesFor(os: OsId | 'cmd' | 'sh' | 'fish' | 'nu' | 'wsl' | 'gitbash' | 'arch' | 'fedora'): Module[] {
+export function modulesFor(os: OsId | 'cmd' | 'sh' | 'fish' | 'nu' | 'wsl' | 'gitbash' | 'arch' | 'fedora' | 'freebsd' | 'tcsh'): Module[] {
+  if (os === 'freebsd') return FREEBSD;
+  if (os === 'tcsh') return TCSH;
   if (os === 'arch' || os === 'fedora') {
     // the apt lesson (m11) is replaced by the distribution's own package manager
     const linux = retext(modulesFor('linux').filter((m) => m.id !== 'm11'), DISTRO_TEXT[os]);

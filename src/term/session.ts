@@ -2,7 +2,7 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { Shell, Host, ExitSignal, registry } from '../shell/shell';
 import { IncompleteInput } from '../shell/parser';
-import { createShell, SystemSpec, OsId, AnyShell } from '../shell/setup';
+import { createShell, SystemSpec, OsId, AnyShell, FREEBSD_MOTD } from '../shell/setup';
 import { PwshShell, PsExit } from '../pwsh/shell';
 import { CmdShell, WIN_VERSION } from '../cmd/shell';
 import { VFS, join } from '../shell/vfs';
@@ -143,6 +143,11 @@ export class TermSession implements Host {
       const u = this.sh.opt.user;
       this.out(`Welcome to Ubuntu 24.04.3 LTS (GNU/Linux 6.18.54.1-microsoft-standard-WSL2 x86_64)\n\n * Documentation:  https://help.ubuntu.com\n * Management:     https://landscape.canonical.com\n * Support:        https://ubuntu.com/pro\n\nThis message is shown once a day. To disable it please create the\n/home/${u}/.hushlogin file.\n`);
     }
+    if (this.sh instanceof Shell && this.sh.opt.env === 'freebsd') {
+      // the vt(4) console: getty, login, motd(5) and a fortune from ~/.profile or ~/.login
+      const d = new Date(Date.now() - 3600 * 1000 * 20);
+      this.out(`\nFreeBSD/amd64 (freebsd) (ttyv0)\n\nlogin: ${this.sh.opt.user}\nPassword:\nLast login: ${strftime('%a %b %e %T', d)} on ttyv0\n${FREEBSD_MOTD}Need to quickly return to your home directory? Type "cd".\n\t\t-- Dru <genesis@istar.ca>\n`);
+    }
     if (this.spec.os === 'macos') {
       const d = new Date(Date.now() - 3600 * 1000 * 2);
       this.out(`Last login: ${strftime('%a %b %e %T', d)} on ttys000\n`);
@@ -185,13 +190,23 @@ export class TermSession implements Host {
     return `\n\x1b[32m${sh.opt.user}@${sh.opt.host} \x1b[35mUCRT64 \x1b[33m${sh.tildify(sh.cwd)}\x1b[36m${b ? ` (${b})` : ''}\x1b[0m\n`;
   }
 
+  /** tcsh's second prompt "%R? ": the word the block waits for (foreach, if, while) */
+  private tcshPending(): string {
+    try {
+      this.sh instanceof Shell && this.sh.check(this.pending);
+    } catch (e) {
+      if (e instanceof IncompleteInput && e.expecting) return e.expecting;
+    }
+    return 'foreach';
+  }
+
   get nu(): NuShell | null {
     return this.sh instanceof NuShell ? this.sh : null;
   }
 
   /** sh (dash): no line editor, the terminal driver's plain line input */
   get dash(): Shell | null {
-    return this.sh instanceof Shell && this.sh.posix ? this.sh : null;
+    return this.sh instanceof Shell && this.sh.posix && this.sh.opt.env !== 'freebsd' ? this.sh : null;
   }
 
   setProfile(p: Profile) {
@@ -240,6 +255,14 @@ export class TermSession implements Host {
     if (sh instanceof CmdShell) return this.pending ? 'More? ' : sh.promptText();
     if (sh instanceof NuShell) return this.pending ? '::: ' : sh.promptText();
     if (sh instanceof FishShell) return this.pending ? '    '.repeat(Math.max(1, blockDepth(this.pending))) : sh.promptText();
+    if (sh.opt.env === 'freebsd') {
+      // sh: PS1="\u@\h:\w \\$ " (~/.shrc); tcsh: set prompt = "%N@%m:%~ %# " (~/.cshrc)
+      if (this.pending) return sh.opt.name === 'tcsh' ? `${this.tcshPending()}? ` : '> ';
+      const home = sh.root ? '/root' : sh.opt.home;
+      const w = sh.cwd === home ? '~' : sh.cwd.startsWith(home + '/') ? '~' + sh.cwd.slice(home.length) : sh.cwd;
+      const mark = sh.root ? '#' : sh.opt.name === 'tcsh' ? '%' : '$';
+      return `${sh.root ? 'root' : sh.opt.user}@${sh.opt.host}:${w} ${mark} `;
+    }
     if (this.pending) return '> ';
     if (sh.posix) return sh.root ? '# ' : '$ ';
     // Git Bash: the first line of the prompt (user, MSYSTEM, path) is printed by prompt()
