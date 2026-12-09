@@ -12,7 +12,7 @@ Plan: [docs/PLAN.md](docs/PLAN.md) · Veri kaynakları / data sources: [docs/res
 - Uyumluluk motoru: 17 kural, canlı panel.
 - 34 yonga seti (AM4, AM5, LGA1700, LGA1851): hız aşırtma, PCIe, işlemci desteği ve BIOS güncellemesi gereği.
 - Kasa, soğutucu ve güç kaynağı sınıfları; tepe güç tahmini.
-- Rehberli toplama (anakart üstü 10 adım): 3B sahnede doğru yere tıkla, parça yerine oturur, koç hatayı açıklar. Sürüm / version: 0.6.0.
+- Rehberli toplama (anakart üstü 10 adım): 3B sahnede doğru yere tıkla, parça yerine oturur, koç hatayı açıklar. Sökme modu da var. Sürüm / version: 0.7.0.
 
 ## Geliştirme / Development
 

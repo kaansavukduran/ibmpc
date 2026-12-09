@@ -94,6 +94,10 @@
   "guide.restart": "Start again",
   "guide.stop": "Close the guide",
   "guide.done": "The board is ready",
-  "guide.doneText": "The steps on the board are done. In the next version: fitting in the case, first start (POST) and BIOS.",
-  "guide.reset": "A part changed. The guide started again."
+  "guide.doneText": "The steps on the board are done. Now you can learn to take it apart. Fitting in the case, first start (POST) and BIOS come in later versions.",
+  "guide.reset": "A part changed. The guide started again.",
+  "guide.confirmOff": "I cut the power",
+  "guide.removeStart": "Learn to take it apart",
+  "guide.removed": "The board is empty",
+  "guide.removedText": "All parts are out. Put the parts in their antistatic bags."
 }

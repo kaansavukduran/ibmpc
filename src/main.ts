@@ -5,7 +5,7 @@ import { cpuMemMax, gpuBandwidthGBs, type Chipset, type Cpu, type FormFactor, ty
 import { CHIPSETS, CPUS, GPUS, sockets, cpusForSocket, chipsetsForSocket, cpuGen, gpuVendors } from "./data/catalog";
 import { boardLayout } from "./scene/parts/board-layout";
 import { check, dualChannelSlots, peakPowerW, type BoardSpec, type Build } from "./engine/compat";
-import { Guide, partName, type ClickResult, type Install } from "./assembly/guide";
+import { Guide, partName, type ClickResult, type GuideMode, type Install } from "./assembly/guide";
 import { CASES, COOLERS, PSU_WATTS, psuPreset, type CaseKind, type CoolerKind, type PsuStd } from "./data/classes";
 
 const SPEEDS: Record<MemType, number[]> = { DDR2: [800], DDR3: [1600], DDR4: [2666, 3200, 3600], DDR5: [4800, 5600, 6000, 6400] };
@@ -234,11 +234,17 @@ let installedParts: Install[] = [];
 
 const guideCtx = () => ({ dimmSlots: boardLayout(state.form, state.mem).dimmCount as 2 | 4, cooler: state.coolerKind, hasGpu: !!gpu() });
 const guideKey = () => (guide ? `|g|${state.coolerKind}|${!!gpu()}` : "");
+// A part change during disassembly restarts the build guide (the parts on the board no longer match).
 
-function startGuide() {
-  guide = new Guide(guideCtx());
-  installedParts = [];
+function startGuide(mode: GuideMode = "build") {
+  guide = new Guide(guideCtx(), mode);
   gmsg = null;
+  if (mode === "remove") {
+    refreshHighlight();
+    renderGuide();
+    return;
+  }
+  installedParts = [];
   shown = "";
   update();
 }
@@ -254,10 +260,18 @@ function stopGuide() {
 function onResult(r: ClickResult) {
   if (r.kind === "ignored") return;
   gmsg = { kind: r.kind, text: pick(r.msg) };
-  if (r.kind === "ok") {
-    installedParts.push(...r.install);
-    for (const i of r.install) addInstalled(i);
-  }
+  if (r.kind === "ok")
+    for (const i of r.install) {
+      if (!i.remove) {
+        installedParts.push(i);
+        addInstalled(i);
+        continue;
+      }
+      const k = installedParts.findIndex((x) => x.part === i.part && x.at === i.at);
+      if (k >= 0) installedParts.splice(k, 1);
+      const o = boardObj?.children.find((c) => c.userData.installed === i.part && c.userData.part === i.at);
+      if (o) boardObj!.remove(o);
+    }
   refreshHighlight();
   renderGuide();
 }
@@ -268,7 +282,7 @@ function renderGuide() {
   const msg = gmsg ? `<p class="gmsg g-${gmsg.kind}">${esc(gmsg.text)}</p>` : "";
   if (!guide) {
     el.innerHTML = `<button id="g-start" type="button" class="primary">${t("guide.start")}</button><p class="note">${t("guide.hint")}</p>${msg}`;
-    el.querySelector("#g-start")!.addEventListener("click", startGuide);
+    el.querySelector("#g-start")!.addEventListener("click", () => startGuide("build"));
     return;
   }
   const s = guide.step;
@@ -278,10 +292,13 @@ function renderGuide() {
        <ol>${s.how.map((h) => `<li>${esc(pick(h))}</li>`).join("")}</ol>
        ${msg}
        <details><summary>${t("guide.mistake")}</summary><p>${esc(pick(s.mistake))}</p></details>
-       <div class="row">${s.confirm ? `<button id="g-confirm" type="button" class="primary">${t("guide.confirm")}</button>` : ""}<button id="g-restart" type="button">${t("guide.restart")}</button><button id="g-stop" type="button">${t("guide.stop")}</button></div>`
-    : `<h2>${t("guide.done")}</h2>${msg}<p>${t("guide.doneText")}</p><div class="row"><button id="g-restart" type="button">${t("guide.restart")}</button><button id="g-stop" type="button">${t("guide.stop")}</button></div>`;
+       <div class="row">${s.confirm ? `<button id="g-confirm" type="button" class="primary">${t(guide.mode === "build" ? "guide.confirm" : "guide.confirmOff")}</button>` : ""}<button id="g-restart" type="button">${t("guide.restart")}</button><button id="g-stop" type="button">${t("guide.stop")}</button></div>`
+    : guide.mode === "build"
+      ? `<h2>${t("guide.done")}</h2>${msg}<p>${t("guide.doneText")}</p><div class="row"><button id="g-remove" type="button" class="primary">${t("guide.removeStart")}</button><button id="g-restart" type="button">${t("guide.restart")}</button><button id="g-stop" type="button">${t("guide.stop")}</button></div>`
+      : `<h2>${t("guide.removed")}</h2>${msg}<p>${t("guide.removedText")}</p><div class="row"><button id="g-restart" type="button" class="primary">${t("guide.restart")}</button><button id="g-stop" type="button">${t("guide.stop")}</button></div>`;
+  el.querySelector("#g-remove")?.addEventListener("click", () => startGuide("remove"));
   el.querySelector("#g-confirm")?.addEventListener("click", () => onResult(guide!.confirm()));
-  el.querySelector("#g-restart")!.addEventListener("click", startGuide);
+  el.querySelector("#g-restart")!.addEventListener("click", () => startGuide("build"));
   el.querySelector("#g-stop")!.addEventListener("click", stopGuide);
 }
 
@@ -338,7 +355,7 @@ function update() {
   const key = `${state.form}|${state.mem}${guideKey()}`;
   if (stage && buildBoard && key !== shown) {
     if (guide && shown) {
-      guide = new Guide(guideCtx());
+      guide = new Guide(guideCtx(), "build");
       installedParts = [];
       gmsg = { kind: "info", text: t("guide.reset") };
     }

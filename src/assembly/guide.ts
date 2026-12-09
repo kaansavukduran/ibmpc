@@ -14,7 +14,11 @@ export interface Install {
   part: "cpu" | "ram" | "ssd" | "paste" | "cooler" | "fanplug" | "gpu" | "epsplug" | "atxplug" | "fpplug";
   /** Board feature the part goes on (layout rect id). */
   at: string;
+  /** "remove" in disassembly mode. */
+  remove?: boolean;
 }
+
+export type GuideMode = "build" | "remove";
 
 export interface StepDef {
   id: string;
@@ -198,6 +202,126 @@ export function steps(ctx: GuideCtx): StepDef[] {
   return out;
 }
 
+const rm = (part: Install["part"]) => (t: string): Install[] => [{ part, at: t, remove: true }];
+
+/** Disassembly (PLAN §6.4): power off first, then the build steps in reverse, with the extra rules. */
+export function removalSteps(ctx: GuideCtx): StepDef[] {
+  const air = ctx.cooler !== "aio240" && ctx.cooler !== "aio360";
+  const out: StepDef[] = [
+    {
+      id: "poweroff",
+      title: l("Elektriği kes", "Cut the power"),
+      how: [
+        l("Bilgisayarı işletim sisteminden kapat.", "Shut the computer down from the operating system."),
+        l("Güç kaynağının arkasındaki şalteri 0 konumuna getir.", "Turn the switch on the back of the power supply to 0."),
+        l("Güç kablosunu prizden çek.", "Pull the power cable out of the wall socket."),
+        l("Güç düğmesine 5 saniye bas. Kondansatörlerde kalan enerji boşalır.", "Hold the power button for 5 seconds. The charge left in the capacitors drains."),
+      ],
+      targets: [],
+      confirm: true,
+      install: () => [],
+      mistake: l("Fişi takılı bırakmak: anakart bekleme gücü (5 V standby) alır. Parça çıkarırken kısa devre olabilir.", "Leaving the plug in: the board still gets standby power (5 V). Removing a part can cause a short circuit."),
+      wrong: () => null,
+    },
+    {
+      id: "fpanel",
+      title: l("Ön panel kablolarını çıkar", "Unplug the front panel"),
+      how: [l("Fişleri tek tek, düz çekerek çıkar. Pimleri bükme. Ön panel başlığına tıkla.", "Pull the plugs one by one, straight up. Do not bend the pins. Click the front panel header.")],
+      targets: ["fpanel"],
+      install: rm("fpplug"),
+      mistake: l("Fişlerin yerini not etmemek: geri takarken pin haritasına yeniden bakman gerekir.", "Not noting where the plugs go: when you put them back you must read the pin map again."),
+      wrong: () => null,
+    },
+    {
+      id: "power",
+      title: l("Güç kablolarını çıkar", "Unplug the power cables"),
+      how: [
+        l("24 pin fişin kilit dilini bastır ve fişi düz çek.", "Press the latch on the 24-pin plug and pull it straight out."),
+        l("EPS fişinde de kilidi bastırarak çek. EPS ve 24 pin başlığına tıkla.", "Do the same with the EPS plug. Click the EPS and 24-pin headers."),
+      ],
+      targets: ["eps", "atx24"],
+      install: (t) => [{ part: t === "eps" ? "epsplug" : "atxplug", at: t, remove: true }],
+      mistake: l("Kilidi bastırmadan çekmek başlığı anakarttan koparabilir.", "Pulling without pressing the latch can tear the header off the board."),
+      wrong: () => null,
+    },
+  ];
+  if (ctx.hasGpu)
+    out.push({
+      id: "gpu",
+      title: l("Ekran kartını çıkar", "Remove the graphics card"),
+      how: [
+        l("Kartın güç fişlerini çıkar.", "Unplug the card's power cables."),
+        l("Kartın kasa vidasını sök.", "Remove the card's screw on the case."),
+        l("PCIe yuvasının mandalını bastır. Kartı düz çek. Yuvaya tıkla.", "Press the PCIe slot latch. Pull the card straight out. Click the slot."),
+      ],
+      targets: ["pcie16-0"],
+      install: rm("gpu"),
+      mistake: l("Mandal açılmadan kartı çekmek yuvayı veya kartın temas uçlarını kırar.", "Pulling the card before the latch opens breaks the slot or the card's contacts."),
+      wrong: () => null,
+    });
+  out.push(
+    {
+      id: "cpufan",
+      title: l("Fan kablosunu çıkar", "Unplug the fan cable"),
+      how: [l("Fan fişini CPU_FAN başlığından düz çek. Başlığa tıkla.", "Pull the fan plug straight off the CPU_FAN header. Click the header.")],
+      targets: ["cpufan"],
+      install: rm("fanplug"),
+      mistake: l("Kablodan çekmek kabloyu fişten koparır. Fişten tut.", "Pulling by the wire tears it out of the plug. Hold the plug."),
+      wrong: () => null,
+    },
+    {
+      id: "cooler",
+      title: l("Soğutucuyu çıkar", "Remove the cooler"),
+      how: [
+        l("Bilgisayarı 5 dakika çalıştır. Macun ısınınca yumuşar.", "Run the computer for 5 minutes. Warm paste is soft."),
+        l(air ? "Vidaları çapraz sırayla, azar azar gevşet." : "Pompa bloğunun vidalarını çapraz sırayla gevşet.", air ? "Loosen the screws a little at a time, in a cross pattern." : "Loosen the pump block screws in a cross pattern."),
+        l("Soğutucuyu hafifçe sağa sola çevir, sonra kaldır. İşlemciye tıkla.", "Twist the cooler gently left and right, then lift it. Click the CPU."),
+      ],
+      targets: ["socket"],
+      install: rm("cooler"),
+      mistake: l("Soğuk macunla soğutucuyu düz çekmek işlemciyi soketten koparabilir (özellikle AM4). Pimler bükülür.", "Pulling the cooler straight off with cold paste can pull the CPU out of the socket (mostly AM4). The pins bend."),
+      wrong: () => null,
+    },
+    {
+      id: "paste",
+      title: l("Eski macunu temizle", "Clean off the old paste"),
+      how: [l("İzopropil alkol ve tüy bırakmayan bez kullan. Macun kalmayana kadar sil. İşlemciye tıkla.", "Use isopropyl alcohol and a lint-free cloth. Wipe until no paste is left. Click the CPU.")],
+      targets: ["socket"],
+      install: rm("paste"),
+      mistake: l("Eski macunun üstüne yeni macun sürmek ısı iletimini bozar.", "Putting new paste on top of old paste spoils the heat transfer."),
+      wrong: () => null,
+    },
+    {
+      id: "m2",
+      title: l("M.2 SSD'yi çıkar", "Remove the M.2 SSD"),
+      how: [l("Vidayı sök. SSD 30 derece kalkar. SSD'yi açıyla çek. M.2 yuvasına tıkla.", "Remove the screw. The SSD rises to 30 degrees. Pull it out at that angle. Click the M.2 slot.")],
+      targets: ["m2"],
+      install: rm("ssd"),
+      mistake: l("Vida küçüktür ve kaybolur. Bir kaba koy.", "The screw is tiny and gets lost. Put it in a cup."),
+      wrong: () => null,
+    },
+    {
+      id: "ram",
+      title: l("Belleği çıkar", "Remove the memory"),
+      how: [l("Yuvanın mandallarını dışa bastır. Modül yukarı kalkar. Düz çek. Bellek yuvalarına tıkla.", "Push the slot latches outward. The module lifts. Pull it straight up. Click the memory slots.")],
+      targets: ramSlots(ctx.dimmSlots),
+      install: rm("ram"),
+      mistake: l("Modülü altın uçlarından tutmak: parmak yağı temas sorununa yol açar. Kenarlarından tut.", "Holding the module by the gold contacts: skin oil causes contact problems. Hold it by the edges."),
+      wrong: () => null,
+    },
+    {
+      id: "cpu",
+      title: l("İşlemciyi çıkar", "Remove the CPU"),
+      how: [l("Soket kolunu kancasından çıkar ve kaldır. İşlemciyi kenarlarından tutup düz kaldır. Sokete tıkla.", "Unhook the socket lever and lift it. Hold the CPU by its edges and lift it straight up. Click the socket.")],
+      targets: ["socket"],
+      install: rm("cpu"),
+      mistake: l("Intel soketinde işlemciyi çıkardıktan sonra koruma kapağını tak. Açık soketin pimleri çok kolay bükülür.", "On an Intel socket, put the protective cover back after removing the CPU. Open socket pins bend very easily."),
+      wrong: () => null,
+    },
+  );
+  return out;
+}
+
 const GENERAL_WRONG = l("Bu adımda burası değil. Yanıp sönen yeşil alana bak.", "Not here for this step. Look at the blinking green area.");
 
 export class Guide {
@@ -205,8 +329,8 @@ export class Guide {
   index = 0;
   private hit = new Set<string>();
 
-  constructor(ctx: GuideCtx) {
-    this.list = steps(ctx);
+  constructor(ctx: GuideCtx, readonly mode: GuideMode = "build") {
+    this.list = mode === "build" ? steps(ctx) : removalSteps(ctx);
   }
 
   get step(): StepDef | null {
@@ -224,7 +348,8 @@ export class Guide {
     const s = this.step;
     if (!s?.confirm) return { kind: "ignored" };
     this.next();
-    return { kind: "ok", msg: l("Tamam. Statik boşaldı.", "Done. The static charge is gone."), install: [], stepDone: true };
+    const msg = this.mode === "build" ? l("Tamam. Statik boşaldı.", "Done. The static charge is gone.") : l("Tamam. Sistemde elektrik yok.", "Done. The system has no power.");
+    return { kind: "ok", msg, install: [], stepDone: true };
   }
 
   click(part: string): ClickResult {

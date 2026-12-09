@@ -94,6 +94,10 @@
   "guide.restart": "Baştan başla",
   "guide.stop": "Rehberi kapat",
   "guide.done": "Anakart hazır",
-  "guide.doneText": "Anakart üstündeki adımlar tamam. Sıradaki sürümde: kasaya yerleştirme, ilk açılış (POST) ve BIOS.",
-  "guide.reset": "Parça değişti. Rehber baştan başladı."
+  "guide.doneText": "Anakart üstündeki adımlar tamam. Şimdi sökmeyi öğrenebilirsin. Kasaya yerleştirme, ilk açılış (POST) ve BIOS sonraki sürümlerde gelir.",
+  "guide.reset": "Parça değişti. Rehber baştan başladı.",
+  "guide.confirmOff": "Elektriği kestim",
+  "guide.removeStart": "Sökmeyi öğren",
+  "guide.removed": "Anakart boş",
+  "guide.removedText": "Tüm parçalar çıktı. Parçaları antistatik poşetlerine koy."
 }

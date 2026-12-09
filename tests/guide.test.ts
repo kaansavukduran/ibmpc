@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Guide, steps } from "../src/assembly/guide";
+import { Guide, removalSteps, steps } from "../src/assembly/guide";
 import { boardLayout } from "../src/scene/parts/board-layout";
 
 const ctx = { dimmSlots: 4 as const, cooler: "tower" as const, hasGpu: true };
@@ -50,5 +50,22 @@ describe("guided assembly", () => {
   });
   it("every instruction sentence is short (STE: at most 20 words)", () => {
     for (const s of steps(ctx)) for (const h of s.how) for (const sent of h.en.split(/(?<=\.)\s/)) expect(sent.split(/\s+/).length, sent).toBeLessThanOrEqual(20);
+  });
+  it("disassembly starts with cutting the power and removes every installed part", () => {
+    const g = new Guide(ctx, "remove");
+    expect(g.step!.id).toBe("poweroff");
+    expect(g.click("socket").kind).toBe("ignored"); // nothing before the power is cut
+    g.confirm();
+    const removed: string[] = [];
+    while (!g.finished) {
+      const r = g.step!.confirm ? g.confirm() : g.click(g.pending[0]!);
+      if (r.kind === "ok") for (const i of r.install) (expect(i.remove).toBe(true), removed.push(i.part));
+    }
+    expect(removed.sort()).toEqual(["atxplug", "cooler", "cpu", "epsplug", "fanplug", "fpplug", "gpu", "paste", "ram", "ram", "ssd"]);
+  });
+  it("disassembly removes the cooler before the CPU", () => {
+    const ids = removalSteps(ctx).map((s) => s.id);
+    expect(ids.indexOf("cooler")).toBeLessThan(ids.indexOf("cpu"));
+    expect(ids.indexOf("gpu")).toBeLessThan(ids.indexOf("m2"));
   });
 });
