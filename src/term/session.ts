@@ -34,6 +34,13 @@ export class TermSession implements Host {
   term: Terminal;
   fit = new FitAddon();
   sh!: AnyShell;
+  // ---- tmux: sessions, windows (each with its own shell) and the prefix key Ctrl+b
+  private tmuxCur: TmuxSession | null = null;
+  private tmuxAll: TmuxSession[] = [];
+  private tmuxOuter: AnyShell | null = null;
+  private tmuxPrefix = false;
+  private tmuxAfter: (() => void) | null = null;
+  private tmuxIds = 0;
   /** PSReadLine Tab cycling state */
   private psMenu: { items: string[]; idx: number; start: number; end: number; line: string } | null = null;
   mode: Mode = 'prompt';
@@ -125,7 +132,14 @@ export class TermSession implements Host {
 
   // ------------------------------------------------------------------ lifecycle
   start(fs?: VFS, cwd?: string) {
+    // a new start ends tmux: its sessions belong to the old shell
+    this.tmuxCur = null;
+    this.tmuxAll = [];
+    this.tmuxOuter = null;
+    this.tmuxPrefix = false;
+    this.tmuxAfter = null;
     this.sh = createShell(this.spec, this, fs);
+    this.profileEnv();
     if (cwd) this.sh.cwd = cwd;
     this.sh.write = (s) => this.out(s);
     this.mode = 'prompt';
@@ -218,8 +232,23 @@ export class TermSession implements Host {
     return this.sh instanceof Shell && this.sh.posix && !['freebsd', 'openbsd', 'alpine'].includes(this.sh.opt.env ?? '') ? this.sh : null;
   }
 
+  /** the VS Code terminal tells programs where they run */
+  private profileEnv() {
+    if (!(this.sh instanceof Shell)) return;
+    for (const [k, v] of [['TERM_PROGRAM', 'vscode'], ['TERM_PROGRAM_VERSION', '1.107.0']]) {
+      if (this.profile.chrome === 'vscode') {
+        this.sh.vars.set(k, v);
+        this.sh.exported.add(k);
+      } else if (this.sh.vars.get(k) === v) {
+        this.sh.vars.delete(k);
+        this.sh.exported.delete(k);
+      }
+    }
+  }
+
   setProfile(p: Profile) {
     this.profile = p;
+    this.profileEnv();
     this.term.options.theme = p.theme;
     this.term.options.fontFamily = p.fontFamily;
     this.term.options.fontSize = p.fontSize;
@@ -236,6 +265,8 @@ export class TermSession implements Host {
     } catch {
       /* container hidden */
     }
+    if (this.tmuxCur) this.term.write(`\x1b[1;${this.term.rows - 1}r`);
+    this.tmuxBar();
     this.updateTitle();
   }
 
@@ -311,6 +342,7 @@ export class TermSession implements Host {
     this.out(this.promptText());
     if (this.nu && !this.pending) this.redraw();
     this.updateTitle();
+    this.tmuxBar();
     if (this.typeahead) {
       const ta = this.typeahead;
       this.typeahead = '';
@@ -644,6 +676,7 @@ export class TermSession implements Host {
   }
 
   private key(k: string) {
+    if (this.tmuxCur && this.mode === 'prompt' && this.tmuxKey(k)) return;
     switch (this.mode) {
       case 'running':
         if (k === '\x03') {
@@ -826,7 +859,7 @@ export class TermSession implements Host {
         if (!this.line.length) {
           this.emit('ctrl-d');
           if (this.pending) return this.bell();
-          this.out(this.sh.name === 'bash' ? 'exit\n' : '\n');
+          this.out(this.sh instanceof Shell && this.sh.nest.at(-1)?.remote ? 'logout\n' : this.sh.name === 'bash' ? 'exit\n' : '\n');
           return this.leaveOrExit();
         }
         if (this.cur < this.line.length) {
@@ -838,6 +871,7 @@ export class TermSession implements Host {
         this.emit('ctrl-l');
         this.term.write('\x1b[H\x1b[2J');
         this.drawnCursorRow = 0;
+        this.tmuxBar();
         // bash draws the whole PS1 again; Git Bash's PS1 has two lines
         if (this.gitbash && !this.pending) this.out(this.gitbashHeader());
         this.redraw();
@@ -939,6 +973,7 @@ export class TermSession implements Host {
       this.prompt();
       return;
     }
+    if (this.tmuxCur) return this.tmuxCloseWindow();
     return this.exited(code);
   }
 
@@ -1571,7 +1606,9 @@ export class TermSession implements Host {
     } catch (e) {
       if (e instanceof PsExit) return this.exited(e.code);
       if (e instanceof ExitSignal) {
-        if (this.sh.name === 'bash') this.out('exit\n');
+        // a login shell over ssh says logout
+        if (this.sh instanceof Shell && this.sh.nest.at(-1)?.remote) this.out('logout\n');
+        else if (this.sh.name === 'bash') this.out('exit\n');
         return this.leaveOrExit();
       }
       throw e;
@@ -1595,12 +1632,222 @@ export class TermSession implements Host {
       const keep = this.fish.keepLine;
       if (keep !== null && !keep.includes('\n')) this.typeahead = keep + this.typeahead;
     }
+    if (this.tmuxAfter) {
+      const f = this.tmuxAfter;
+      this.tmuxAfter = null;
+      f();
+    }
     if (this.sh.name === 'zsh' && this.lastChar !== '\n') {
       // zsh marks output without a final newline with an inverse %
       this.term.write('\x1b[7m%\x1b[27m' + ' '.repeat(Math.max(0, this.term.cols - 1)) + '\r\x1b[K');
       this.term.write('\r\n');
     }
     this.prompt();
+  }
+
+  // ------------------------------------------------------------------ tmux
+  /** Host: the tmux command (new, ls, attach, detach, kill-session, kill-server) */
+  tmux(args: string[], out: (s: string) => void, err: (s: string) => void): number {
+    const [sub = 'new-session', ...rest] = args;
+    const opt = (f: string) => (rest.includes(f) ? rest[rest.indexOf(f) + 1] : undefined);
+    const nested = 'sessions should be nested with care, unset $TMUX to force\n';
+    const find = (t?: string) => (t === undefined ? this.tmuxAll[this.tmuxAll.length - 1] : this.tmuxAll.find((x) => x.id === t));
+    if (this.sh instanceof Shell && this.sh.nest.some((n) => n.remote)) return err('tmux: in this simulator, tmux runs on the local computer (exit the ssh session first)\n'), 1;
+    switch (sub) {
+      case 'new':
+      case 'new-session': {
+        if (this.tmuxCur) return err(nested), 1;
+        const id = opt('-s') ?? String(this.tmuxIds++);
+        if (this.tmuxAll.some((x) => x.id === id)) return err(`duplicate session: ${id}\n`), 1;
+        const sess: TmuxSession = { id, created: new Date(), wins: [], cur: 0, last: -1 };
+        this.tmuxAll.push(sess);
+        this.tmuxAfter = () => this.tmuxAttach(sess);
+        return 0;
+      }
+      case 'a':
+      case 'at':
+      case 'attach':
+      case 'attach-session': {
+        if (this.tmuxCur) return err(nested), 1;
+        if (!this.tmuxAll.length) return err('no sessions\n'), 1;
+        const sess = find(opt('-t'));
+        if (!sess) return err(`can't find session: ${opt('-t')}\n`), 1;
+        this.tmuxAfter = () => this.tmuxAttach(sess);
+        return 0;
+      }
+      case 'ls':
+      case 'list-sessions':
+        if (!this.tmuxAll.length) return err(`no server running on /tmp/tmux-${this.uid()}/default\n`), 1;
+        for (const x of this.tmuxAll) out(`${x.id}: ${Math.max(1, x.wins.length)} windows (created ${strftime('%a %b %e %T %Y', x.created)})${x === this.tmuxCur ? ' (attached)' : ''}\n`);
+        return 0;
+      case 'detach':
+      case 'detach-client':
+        if (!this.tmuxCur) return err('no current client\n'), 1;
+        this.tmuxAfter = () => this.tmuxDetach();
+        return 0;
+      case 'kill-session': {
+        if (!this.tmuxAll.length) return err(`no server running on /tmp/tmux-${this.uid()}/default\n`), 1;
+        const sess = find(opt('-t') ?? this.tmuxCur?.id);
+        if (!sess) return err(`can't find session: ${opt('-t')}\n`), 1;
+        this.tmuxAll = this.tmuxAll.filter((x) => x !== sess);
+        if (sess === this.tmuxCur) this.tmuxAfter = () => this.tmuxLeave('[exited]');
+        return 0;
+      }
+      case 'kill-server':
+        if (!this.tmuxAll.length) return err(`no server running on /tmp/tmux-${this.uid()}/default\n`), 1;
+        this.tmuxAll = [];
+        if (this.tmuxCur) this.tmuxAfter = () => this.tmuxLeave('[server exited]');
+        return 0;
+      case '-V':
+        out('tmux 3.4\n');
+        return 0;
+      default:
+        err(`unknown command: ${sub}\n`);
+        return 1;
+    }
+  }
+
+  private uid() {
+    return this.spec.os === 'macos' ? 501 : 1000;
+  }
+
+  /** the lines above the cursor: what the window shows (colours are not kept) */
+  private tmuxSnap(w: TmuxWin) {
+    const b = this.term.buffer.active;
+    w.lines = [];
+    for (let i = 0; i < b.cursorY; i++) w.lines.push(b.getLine(b.baseY + i)?.translateToString(true) ?? '');
+  }
+
+  private tmuxShow(sess: TmuxSession, i: number) {
+    const cur = sess.wins[sess.cur];
+    if (cur && i !== sess.cur) {
+      this.tmuxSnap(cur);
+      sess.last = sess.cur;
+    }
+    sess.cur = i;
+    const w = sess.wins[i];
+    this.sh = w.sh;
+    this.pending = '';
+    this.term.write('\x1b[H\x1b[2J' + w.lines.map((l) => l + '\r\n').join(''));
+  }
+
+  private tmuxNewWindow(sess: TmuxSession) {
+    const outer = this.tmuxOuter!;
+    const sh = createShell(this.spec, this, outer.fs);
+    sh.cwd = this.sh.cwd;
+    sh.write = (s) => this.out(s);
+    if (sh instanceof Shell) {
+      sh.vars.set('TMUX', `/tmp/tmux-${this.uid()}/default,4242,${sess.id}`);
+      sh.vars.set('TERM', 'tmux-256color');
+      sh.exported.add('TMUX');
+    }
+    const cur = sess.wins[sess.cur];
+    if (cur) this.tmuxSnap(cur);
+    sess.wins.push({ sh, name: String(sh.name), lines: [] });
+    if (cur) sess.last = sess.cur;
+    sess.cur = sess.wins.length - 1;
+    this.sh = sh;
+    this.term.write('\x1b[H\x1b[2J');
+  }
+
+  private tmuxAttach(sess: TmuxSession) {
+    this.tmuxOuter = this.sh;
+    this.tmuxCur = sess;
+    // the alternate screen keeps the shell's screen for later; the last row is the status bar
+    this.term.write(`\x1b[?1049h\x1b[H\x1b[2J\x1b[1;${this.term.rows - 1}r`);
+    if (!sess.wins.length) this.tmuxNewWindow(sess);
+    else this.tmuxShow(sess, sess.cur);
+  }
+
+  /** back to the shell outside tmux */
+  private tmuxLeave(msg: string) {
+    const sess = this.tmuxCur!;
+    if (sess.wins[sess.cur]) this.tmuxSnap(sess.wins[sess.cur]);
+    this.term.write('\x1b[r\x1b[?1049l');
+    this.sh = this.tmuxOuter!;
+    this.tmuxOuter = null;
+    this.tmuxCur = null;
+    this.pending = '';
+    this.out(msg + '\n');
+  }
+
+  private tmuxDetach() {
+    this.tmuxLeave(`[detached (from session ${this.tmuxCur!.id})]`);
+  }
+
+  /** exit in a window: the window closes; the last one ends the session */
+  private tmuxCloseWindow() {
+    const sess = this.tmuxCur!;
+    sess.wins.splice(sess.cur, 1);
+    if (!sess.wins.length) {
+      this.tmuxAll = this.tmuxAll.filter((x) => x !== sess);
+      this.tmuxLeave('[exited]');
+      this.prompt();
+      return;
+    }
+    const next = sess.last >= 0 && sess.last < sess.wins.length && sess.last !== sess.cur ? sess.last : Math.min(sess.cur, sess.wins.length - 1);
+    sess.cur = -1;
+    sess.last = -1;
+    this.tmuxShow(sess, next);
+    this.prompt();
+  }
+
+  /** Ctrl+b, then a key */
+  private tmuxKey(k: string): boolean {
+    const sess = this.tmuxCur!;
+    if (!this.tmuxPrefix) {
+      if (k !== '\x02') return false;
+      this.tmuxPrefix = true;
+      this.emit('ctrl-b');
+      return true;
+    }
+    this.tmuxPrefix = false;
+    this.emit(`tmux ${k}`);
+    const n = sess.wins.length;
+    switch (k) {
+      case 'c':
+        this.tmuxNewWindow(sess);
+        break;
+      case 'n':
+        this.tmuxShow(sess, (sess.cur + 1) % n);
+        break;
+      case 'p':
+        this.tmuxShow(sess, (sess.cur + n - 1) % n);
+        break;
+      case 'l':
+        if (sess.last < 0 || sess.last >= n) return true;
+        this.tmuxShow(sess, sess.last);
+        break;
+      case 'd':
+        this.tmuxDetach();
+        break;
+      case '\x02':
+        // Ctrl+b twice sends Ctrl+b to the program
+        return false;
+      default:
+        if (/^[0-9]$/.test(k) && +k < n) {
+          if (+k !== sess.cur) this.tmuxShow(sess, +k);
+          else return true;
+          break;
+        }
+        // other keys (splits % and ", copy mode [) are not in this simulator
+        this.tmuxBar(k === '%' || k === '"' ? 'split: not in this simulator' : '');
+        return true;
+    }
+    this.prompt();
+    return true;
+  }
+
+  /** the green status bar on the last row */
+  private tmuxBar(msg = '') {
+    const sess = this.tmuxCur;
+    if (!sess) return;
+    const cols = this.term.cols;
+    const left = `[${sess.id}] ` + sess.wins.map((w, i) => `${i}:${w.name}${i === sess.cur ? '*' : i === sess.last ? '-' : ''}`).join(' ');
+    const host = (this.tmuxOuter && 'opt' in this.tmuxOuter ? (this.tmuxOuter as Shell).opt.host : 'localhost').split('.')[0];
+    const right = `"${host}" ${strftime('%H:%M %d-%b-%y', new Date())}`;
+    const text = msg ? msg.padEnd(cols) : left + ' '.repeat(Math.max(1, cols - left.length - right.length)) + right;
+    this.term.write(`\x1b7\x1b[${this.term.rows};1H${msg ? '\x1b[30;43m' : '\x1b[30;42m'}${text.slice(0, cols)}\x1b[0m\x1b8`);
   }
 
   private exited(code = 0) {
@@ -1614,6 +1861,19 @@ export class TermSession implements Host {
     }
     this.ev.onExit?.();
   }
+}
+
+interface TmuxWin {
+  sh: AnyShell;
+  name: string;
+  lines: string[];
+}
+interface TmuxSession {
+  id: string;
+  created: Date;
+  wins: TmuxWin[];
+  cur: number;
+  last: number;
 }
 
 function splitKeys(data: string): string[] {

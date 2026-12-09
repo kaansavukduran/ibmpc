@@ -6,10 +6,12 @@ const BASE = process.env.BASE || 'http://localhost:4173/';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // answer questions of a running command: a password (hidden), or yes for [Y/n] and [y/N]
 async function answerReads(page) {
-  for (let i = 0; i < 4; i++) {
-    const st = await page.evaluate(() => (window.__tk.session.mode === 'read' ? { hidden: !!window.__tk.session.readState?.hidden } : null));
+  for (let i = 0; i < 6; i++) {
+    const st = await page.evaluate(() => (window.__tk.session.mode === 'read' ? { hidden: !!window.__tk.session.readState?.hidden, prompt: window.__tk.session.readState?.prompt ?? '' } : null));
     if (!st) return;
-    await page.keyboard.type(st.hidden ? 'pw' : 'y');
+    // ssh asks yes/no; ssh-keygen asks for a file name (Enter keeps the default)
+    const answer = st.hidden ? 'pw' : /yes\/no/.test(st.prompt) ? 'yes' : /Enter file/.test(st.prompt) ? '' : 'y';
+    if (answer) await page.keyboard.type(answer);
     await page.keyboard.press('Enter');
     await sleep(400);
   }
@@ -101,6 +103,9 @@ async function answerReads(page) {
             'right-click': () => page.locator('.term-host').click({ button: 'right' }),
             up: () => page.keyboard.press('ArrowUp'),
             right: async () => { await page.keyboard.type('ec'); await page.keyboard.press('ArrowRight'); },
+            'tmux c': async () => { await page.keyboard.press('Control+b'); await page.keyboard.press('c'); },
+            'tmux n': async () => { await page.keyboard.press('Control+b'); await page.keyboard.press('n'); },
+            'tmux d': async () => { await page.keyboard.press('Control+b'); await page.keyboard.press('d'); },
             'ctrl-c': () => page.keyboard.press('Control+c'),
             'ctrl-d': () => page.keyboard.press('Control+d'),
             'ctrl-l': () => page.keyboard.press('Control+l'),

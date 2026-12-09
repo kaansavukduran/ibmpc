@@ -263,6 +263,22 @@ export class App {
       case 'conhost':
         bar = h('div', { class: 'bar' }, h('span', { class: `wt-ico ${p.ps === 'cmd' ? 'cmd' : 'v5'}`, 'aria-hidden': 'true' }), title, h('span', { class: 'bar-pad' }), h('span', { class: 'wctl w11' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' })));
         break;
+      case 'vscode':
+        // the bottom panel of VS Code: the panel tabs, then the shell name and the terminal buttons
+        bar = h(
+          'div',
+          { class: 'bar' },
+          h('div', { class: 'vsc-tabs' }, ...['PROBLEMS', 'OUTPUT', 'DEBUG CONSOLE', 'TERMINAL', 'PORTS'].map((x) => h('span', { class: x === 'TERMINAL' ? 'on' : '' }, x))),
+          h('span', { class: 'bar-pad' }),
+          h('span', { class: 'vsc-shell' }, p.os === 'macos' ? 'zsh' : 'bash'),
+          h('span', { class: 'vsc-btn', 'aria-hidden': 'true' }, '+'),
+          h('span', { class: 'vsc-btn', 'aria-hidden': 'true' }, '⌄'),
+          h('span', { class: 'vsc-btn', 'aria-hidden': 'true' }, '◫'),
+          h('span', { class: 'vsc-btn', 'aria-hidden': 'true' }, '🗑'),
+          h('span', { class: 'vsc-btn', 'aria-hidden': 'true' }, '✕'),
+          h('span', { class: 'sr-only' }, title),
+        );
+        break;
       case 'vt':
         // a text console has no window: the title is kept only for screen readers
         bar = h('div', { class: 'bar sr-only' }, title);

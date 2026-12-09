@@ -322,3 +322,15 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 1
 .wp-vt { background: #000; padding: 0; }
 .chrome-vt { border-radius: 0; box-shadow: none; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* VS Code: the editor above, the terminal panel below */
+.wp-vscode { background: #1F1F1F; padding: 0; flex-direction: column; }
+.wp-vscode::before { content: ''; flex: 0 0 30%; background: repeating-linear-gradient(#1F1F1F 0 19px, #1F1F1F 19px 20px); border-bottom: 1px solid #2B2B2B; }
+.wp-vscode .win { flex: 1; min-height: 0; }
+.chrome-vscode { border-radius: 0; background: #181818; box-shadow: none; border-top: 1px solid #2B2B2B; }
+.chrome-vscode .bar { height: 35px; background: #181818; color: #9D9D9D; padding: 0 8px; display: flex; align-items: center; gap: 4px; font: 11px/1 system-ui, sans-serif; }
+.chrome-vscode .vsc-tabs { display: flex; gap: 18px; padding-left: 8px; }
+.chrome-vscode .vsc-tabs span { padding: 10px 0 8px; letter-spacing: .04em; }
+.chrome-vscode .vsc-tabs .on { color: #E7E7E7; border-bottom: 1px solid #0078D4; }
+.chrome-vscode .vsc-shell { color: #CCCCCC; margin-right: 6px; font-size: 12px; }
+.chrome-vscode .vsc-btn { width: 22px; text-align: center; color: #CCCCCC; font-size: 13px; }

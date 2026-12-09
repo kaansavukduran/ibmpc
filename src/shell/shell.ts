@@ -10,6 +10,8 @@ export interface Host {
   readLine(prompt: string, hidden?: boolean): Promise<string | null>;
   pager(text: string, title?: string): Promise<void>;
   editor?(path: string, content: string): Promise<string | null>;
+  /** tmux: the terminal keeps the sessions and draws the status bar */
+  tmux?(args: string[], out: (s: string) => void, err: (s: string) => void): number;
   clear(): void;
   cols(): number;
   rows(): number;
@@ -127,7 +129,7 @@ export class Shell {
   /** dash: the name before the line number ("sh", or the script path) */
   errName?: string;
   /** shells started inside this one with `sh` or `bash` (exit returns to the outer one) */
-  nest: { name: ShellName; vars: Map<string, string>; aliases: Map<string, string>; funcs: Map<string, Node>; root?: boolean; cwd?: string }[] = [];
+  nest: { name: ShellName; vars: Map<string, string>; aliases: Map<string, string>; funcs: Map<string, Node>; root?: boolean; cwd?: string; remote?: { fs: VFS; opt: ShellOptions; history: string[]; exported: Set<string> } }[] = [];
 
   constructor(fs: VFS, opt: ShellOptions, host: Host) {
     this.fs = fs;
@@ -245,10 +247,43 @@ export class Shell {
     this.vars.set('HOME', '/root');
   }
 
+  /** ssh: a login shell on another computer (its own files, user and host) */
+  enterRemote(fs: VFS, opt: ShellOptions, vars: Record<string, string>) {
+    this.nest.push({ name: this.opt.name, vars: new Map(this.vars), aliases: this.aliases, funcs: this.funcs, root: this.root, cwd: this.cwd, remote: { fs: this.fs, opt: this.opt, history: this.history, exported: this.exported } });
+    this.fs = fs;
+    this.opt = opt;
+    this.root = false;
+    this.cwd = opt.home;
+    this.vars = new Map(Object.entries(vars));
+    this.exported = new Set(Object.keys(vars));
+    this.aliases = new Map();
+    this.funcs = new Map();
+    this.history = [];
+  }
+
+  /** the computer the window runs on (ssh sessions are left out) */
+  get localHost(): string {
+    return this.nest.find((n) => n.remote)?.remote!.opt.host ?? this.opt.host;
+  }
+
   /** leave a nested shell; false when this is the outermost one */
-  leave(): boolean {
+  leave(quiet = false): boolean {
     const top = this.nest.pop();
     if (!top) return false;
+    if (top.remote) {
+      const host = this.opt.host;
+      this.fs = top.remote.fs;
+      this.opt = top.remote.opt;
+      this.history = top.remote.history;
+      this.root = !!top.root;
+      this.cwd = top.cwd!;
+      this.vars = top.vars;
+      this.exported = top.remote.exported;
+      this.aliases = top.aliases;
+      this.funcs = top.funcs;
+      if (!quiet) this.write(`Connection to ${host} closed.\n`);
+      return true;
+    }
     if (top.root) {
       this.root = false;
       this.fs.asRoot = false;

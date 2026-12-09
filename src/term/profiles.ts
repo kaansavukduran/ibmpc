@@ -1,7 +1,7 @@
 import type { ITheme } from '@xterm/xterm';
 import type { OsId, Unix } from '../shell/setup';
 
-export type Chrome = 'gnome' | 'ptyxis' | 'mac' | 'iterm' | 'konsole' | 'xterm' | 'plain' | 'wezterm' | 'wt' | 'conhost' | 'mintty' | 'kgx' | 'vt';
+export type Chrome = 'gnome' | 'ptyxis' | 'mac' | 'iterm' | 'konsole' | 'xterm' | 'plain' | 'wezterm' | 'wt' | 'conhost' | 'mintty' | 'kgx' | 'vt' | 'vscode';
 
 export interface Profile {
   id: string;
@@ -238,6 +238,21 @@ export const PROFILES: Profile[] = [
   PROFILES.push(vt, { ...vt, id: 'vt-tcsh', name: 'FreeBSD vt console (tcsh)', unix: 'tcsh', rank: 26 });
   // OpenBSD's wscons console: the same VGA colours, the Spleen font since 6.6
   PROFILES.push({ ...vt, id: 'wscons-openbsd', name: 'OpenBSD wscons console (ksh)', unix: 'openbsd', rank: 27, fontFamily: '"Spleen", "Terminus", "DejaVu Sans Mono", monospace' });
+}
+
+// The integrated terminal of VS Code (Dark Modern theme): a panel below the editor
+{
+  const VSC = {
+    black: '#000000', red: '#CD3131', green: '#0DBC79', yellow: '#E5E510', blue: '#2472C8', magenta: '#BC3FBC', cyan: '#11A8CD', white: '#E5E5E5',
+    brightBlack: '#666666', brightRed: '#F14C4C', brightGreen: '#23D18B', brightYellow: '#F5F543', brightBlue: '#3B8EEA', brightMagenta: '#D670D6', brightCyan: '#29B8DB', brightWhite: '#E5E5E5',
+  };
+  const base: Profile = {
+    id: 'vscode', name: 'VS Code terminal (Linux, bash)', os: 'linux', status: 'ready', rank: 30, chrome: 'vscode', dark: true,
+    theme: { background: '#181818', foreground: '#CCCCCC', cursor: '#CCCCCC', cursorAccent: '#181818', selectionBackground: '#264F78', ...VSC },
+    fontFamily: '"Droid Sans Mono", "DejaVu Sans Mono", monospace', fontSize: 14, lineHeight: 1.2, cursorStyle: 'block', cursorBlink: false, rightClick: 'menu', middlePaste: true,
+    copyKeys: 'Ctrl+Shift+C', pasteKeys: 'Ctrl+Shift+V', wallpaper: 'vscode',
+  };
+  PROFILES.push(base, { ...base, id: 'vscode-mac', name: 'VS Code terminal (macOS, zsh)', os: 'macos', fontFamily: 'Menlo, Monaco, "Courier New", monospace', fontSize: 12, copyKeys: 'Cmd+C', pasteKeys: 'Cmd+V' });
 }
 
 export function profileById(id: string): Profile {
