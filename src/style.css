@@ -346,3 +346,17 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 1
 .ob-q code, .ob-card code { font-family: var(--mono); background: var(--bg3); border-radius: 4px; padding: 0 4px; }
 .ob-result { color: var(--ok); margin: 12px 0 0; }
 .ob-test { margin-top: 12px; width: 100%; }
+
+/* ---------- real Linux lab (v86) ---------- */
+.lab-host { flex: 1; min-height: 0; padding: 26px; display: flex; background: radial-gradient(900px 500px at 75% 20%, #e95420 0%, transparent 60%), linear-gradient(135deg, #2c001e, #4b1535); }
+.lab-host[hidden], .desk[hidden], .keybar[hidden] { display: none !important; }
+.lab-win { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.4); background: var(--term-bg); }
+.lab-bar { height: 40px; display: flex; align-items: center; justify-content: center; background: #303030; color: #fff; font: 600 13px var(--ui); user-select: none; }
+.lab-term { flex: 1; min-height: 0; padding: 6px 4px 4px 8px; }
+.lab-term .xterm { height: 100%; }
+.lab-empty { margin: auto; display: grid; gap: 14px; justify-items: center; color: #fff; font: 15px var(--ui); text-align: center; max-width: 34ch; }
+.lab-empty p { margin: 0; }
+.lab-status { font-weight: 600; margin: 0; padding: 10px 18px; }
+.lab-src { padding: 12px 18px; font-size: 14px; border-top: 1px solid var(--line); }
+.lab-src summary { cursor: pointer; font-weight: 600; }
+.lab-src a { overflow-wrap: anywhere; }

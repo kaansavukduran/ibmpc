@@ -1,6 +1,7 @@
 import { t, tx, setLang, lang, Key } from '../i18n';
 import { TermSession } from '../term/session';
 import { waitFonts } from './fonts';
+import type { Lab, LabState } from '../lab/lab';
 import { PROFILES, profileById, defaultProfile, SHELLS, Profile } from '../term/profiles';
 import { createFs, addSampleFiles, homeOf, hostName, OsId } from '../shell/setup';
 import { VFS } from '../shell/vfs';
@@ -76,6 +77,12 @@ export class App {
   get os(): OsId {
     return this.s.os;
   }
+  /** the real Linux lab (v86): made on the first visit of its tab, kept while the page is open */
+  private lab: Lab | null = null;
+  private labOn = false;
+  private labRo: ResizeObserver | null = null;
+  private labState: { s: LabState | 'idle'; info?: string } = { s: 'idle' };
+  private labHost = h('div', { class: 'lab-host', hidden: true });
   /** the sticky Ctrl button of the key bar */
   private ctrlKey: HTMLElement | null = null;
   /** the look of a text console while one is on the screen */
@@ -116,7 +123,7 @@ export class App {
     const drawer = h('div', { class: 'drawer hidden' });
     const keys = h('div', { class: 'keybar' });
     this.els = { top, panel, desk, win, title, termHost, drawer, keys };
-    this.root.replaceChildren(top, h('main', { class: 'main' }, panel, h('section', { class: 'stage' }, desk, keys)), drawer);
+    this.root.replaceChildren(top, h('main', { class: 'main' }, panel, h('section', { class: 'stage' }, desk, this.labHost, keys)), drawer);
     this.renderChrome();
     this.session = new TermSession(termHost, this.profile, { os: this.os, user: this.s.user }, {
       onTitle: (tt) => (title.textContent = tt),
@@ -218,11 +225,11 @@ export class App {
     };
 
     const tab = (mode: Settings['mode'], label: string) =>
-      h('button', { class: `tab${this.s.mode === mode ? ' on' : ''}`, type: 'button', onclick: () => this.setMode(mode) }, label);
+      h('button', { class: `tab${this.s.mode === mode && !this.labOn ? ' on' : ''}`, type: 'button', onclick: () => (this.labOn ? this.closeLab(mode) : this.setMode(mode)) }, label);
 
     top.replaceChildren(
       h('div', { class: 'brand' }, h('span', { class: 'logo-mark' }, '>_'), h('h1', { class: 'brand-name' }, 'Terminal Kadıköy')),
-      h('nav', { class: 'tabs' }, tab('lessons', t('lessons')), tab('sandbox', t('sandbox'))),
+      h('nav', { class: 'tabs' }, tab('lessons', t('lessons')), tab('sandbox', t('sandbox')), h('button', { class: `tab${this.labOn ? ' on' : ''}`, type: 'button', onclick: () => this.openLab() }, t('labTab'))),
       h('div', { class: 'spacer' }),
       h('label', { class: 'field' }, h('span', {}, t('path')), pathSel),
       h('label', { class: 'field' }, h('span', {}, t('terminal')), profSel),
@@ -364,6 +371,81 @@ export class App {
         };
         this.els.keys.append(b);
       }
+  }
+
+  // ---------------------------------------------------------------- real Linux lab
+  private openLab() {
+    if (this.labOn) return;
+    this.labOn = true;
+    this.els.desk.hidden = true;
+    this.els.keys.hidden = true;
+    this.labHost.hidden = false;
+    if (!this.lab) this.labHost.replaceChildren(h('div', { class: 'lab-empty' }, h('p', {}, t('labIdle')), h('button', { class: 'btn primary', type: 'button', onclick: () => void this.startLab() }, t('labStart'))));
+    this.renderTop();
+    this.renderPanel();
+    this.lab?.fitNow();
+    this.lab?.focus();
+  }
+
+  /** back to the lessons or the sandbox; the lab keeps running */
+  private closeLab(mode: Settings['mode']) {
+    this.labOn = false;
+    this.labHost.hidden = true;
+    this.els.desk.hidden = false;
+    this.els.keys.hidden = false;
+    if (this.s.mode !== mode) return this.setMode(mode);
+    this.renderTop();
+    this.renderPanel();
+    this.session.fitNow();
+    this.session.focus();
+  }
+
+  private async startLab() {
+    this.lab?.dispose();
+    const { Lab } = await import('../lab/lab');
+    const term = h('div', { class: 'lab-term' });
+    const p = profileById(defaultProfile('linux'));
+    this.labHost.replaceChildren(h('div', { class: 'lab-win', style: `--term-bg:${p.theme.background}` }, h('div', { class: 'lab-bar' }, `${this.s.user}@kadikoy-lab: ~`), term));
+    this.lab = new Lab(term, p, this.s.user, (st, info) => {
+      this.labState = { s: st, info };
+      this.labStatus();
+      if (st === 'booting') this.renderLabPanel();
+    });
+    this.labRo?.disconnect();
+    this.labRo = new ResizeObserver(() => this.lab?.fitNow());
+    this.labRo.observe(term);
+    this.lab.focus();
+    void this.lab.start();
+  }
+
+  /** the status line only, so that the panel does not flicker while the files load */
+  private labStatus() {
+    const el = this.els.panel.querySelector('.lab-status');
+    if (el) el.textContent = this.labText();
+  }
+
+  private labText(): string {
+    const { s, info } = this.labState;
+    if (s === 'loading') return t('labLoading').replace('{n}', info ?? '0');
+    if (s === 'booting') return t('labBooting');
+    if (s === 'ready') return t('labReady');
+    if (s === 'error') return t('labError') + (info ? ` (${info})` : '');
+    return t('labIdle');
+  }
+
+  private renderLabPanel() {
+    const started = this.labState.s !== 'idle';
+    this.els.panel.replaceChildren(
+      h('div', { class: 'p-head' }, h('h2', {}, t('labTitle'))),
+      h('div', { class: 'p-body md', html: md(t('labIntro')) }),
+      h('p', { class: 'lab-status', role: 'status' }, this.labText()),
+      h(
+        'div',
+        { class: 'p-actions' },
+        h('button', { class: started ? 'btn ghost' : 'btn primary', type: 'button', onclick: () => void this.startLab() }, t(started ? 'labRestart' : 'labStart')),
+      ),
+      h('details', { class: 'lab-src' }, h('summary', {}, t('labSourcesTitle')), h('div', { class: 'md', html: md(t('labSources')) })),
+    );
   }
 
   // ---------------------------------------------------------------- modes
@@ -513,6 +595,7 @@ export class App {
   // ---------------------------------------------------------------- side panel
   renderPanel() {
     const { panel } = this.els;
+    if (this.labOn) return this.renderLabPanel();
     if (this.s.mode === 'sandbox') {
       panel.replaceChildren(
         h('div', { class: 'p-head' }, h('h2', {}, t('sandbox'))),

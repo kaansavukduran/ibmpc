@@ -33,7 +33,8 @@ export function md(text: string): string {
       const inline = (s: string) =>
         esc(s)
           .replace(/`([^`]+)`/g, '<code>$1</code>')
-          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+          .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+          .replace(/(^|\s)(https:\/\/[^\s<]*[^\s<.,;)])/g, '$1<a href="$2" target="_blank" rel="noopener">$2</a>');
       if (lines.length > 2 && lines.every((l) => /^\|.*\|$/.test(l)) && /^\|[-| ]+\|$/.test(lines[1])) {
         const cells = (l: string) => l.slice(1, -1).split('|').map((c) => c.trim());
         const head = cells(lines[0]).map((c) => `<th>${inline(c)}</th>`).join('');

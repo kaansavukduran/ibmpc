@@ -1,13 +1,15 @@
 // Terminal Kadıköy service worker: the app opens without internet after the first visit.
 // Pages: network first, then the cache. /assets/ (names with a hash): cache first.
 const CACHE = 'tk-v1';
+// the lab image (/lab/): names without a hash, so a new image needs a new cache name
+const LAB = 'tk-lab-1';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './manifest.webmanifest', './favicon.svg'])).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== LAB).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 // the page sends the files it loaded before this worker was in control; old builds are removed
@@ -47,9 +49,9 @@ self.addEventListener('fetch', (e) => {
       (hit) =>
         hit ||
         fetch(req).then((res) => {
-          if (res.ok && url.pathname.includes('/assets/')) {
+          if (res.ok && (url.pathname.includes('/assets/') || url.pathname.includes('/lab/'))) {
             const copy = res.clone();
-            caches.open(CACHE).then((c) => c.put(req, copy));
+            caches.open(url.pathname.includes('/lab/') ? LAB : CACHE).then((c) => c.put(req, copy));
           }
           return res;
         }),
