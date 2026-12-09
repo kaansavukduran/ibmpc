@@ -18,9 +18,9 @@ async function answerReads(page) {
   const browser = await chromium.launch();
   const failures = [];
   const errors = [];
-  const RUNS = (process.env.PATHS || 'linux,macos,windows,winps,cmd,sh,fish,nu,wsl,gitbash,arch,fedora').split(',');
+  const RUNS = (process.env.PATHS || 'linux,macos,windows,winps,cmd,sh,fish,nu,wsl,gitbash,arch,fedora,freebsd,tcsh').split(',');
   for (const run of RUNS) {
-    const os = run === 'winps' || run === 'cmd' ? 'windows' : run === 'sh' || run === 'fish' || run === 'nu' || run === 'wsl' || run === 'gitbash' || run === 'arch' || run === 'fedora' ? 'linux' : run;
+    const os = run === 'winps' || run === 'cmd' ? 'windows' : run === 'sh' || run === 'fish' || run === 'nu' || run === 'wsl' || run === 'gitbash' || run === 'arch' || run === 'fedora' || run === 'freebsd' || run === 'tcsh' ? 'linux' : run;
     const isCmd = run === 'cmd';
     const win = os === 'windows';
     // Windows Terminal (also with WSL) copies with Ctrl+C and pastes with Ctrl+V
@@ -43,6 +43,8 @@ async function answerReads(page) {
     if (run === 'gitbash') await page.getByRole('button', { name: /^Git Bash/ }).click();
     if (run === 'arch') await page.getByRole('button', { name: /^Arch Linux/ }).click();
     if (run === 'fedora') await page.getByRole('button', { name: /^Fedora/ }).click();
+    if (run === 'freebsd') await page.getByRole('button', { name: /^FreeBSD \(sh\)/ }).click();
+    if (run === 'tcsh') await page.getByRole('button', { name: /^tcsh/ }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
     await page.locator('.ob-input').fill('kaan');

@@ -1,7 +1,7 @@
 import type { ITheme } from '@xterm/xterm';
 import type { OsId, Unix } from '../shell/setup';
 
-export type Chrome = 'gnome' | 'ptyxis' | 'mac' | 'iterm' | 'konsole' | 'xterm' | 'plain' | 'wezterm' | 'wt' | 'conhost' | 'mintty' | 'kgx';
+export type Chrome = 'gnome' | 'ptyxis' | 'mac' | 'iterm' | 'konsole' | 'xterm' | 'plain' | 'wezterm' | 'wt' | 'conhost' | 'mintty' | 'kgx' | 'vt';
 
 export interface Profile {
   id: string;
@@ -222,6 +222,21 @@ export const PROFILES: Profile[] = [
   PROFILES.push({ ...px, id: 'ptyxis-fedora', name: 'Ptyxis + Fedora 45', unix: 'fedora', rank: 24, fontFamily: ADWAITA, wallpaper: 'fedora' });
 }
 
+// FreeBSD's text console vt(4): the whole screen, VGA colours, no mouse selection by default
+{
+  const VGA = {
+    black: '#000000', red: '#AA0000', green: '#00AA00', yellow: '#AA5500', blue: '#0000AA', magenta: '#AA00AA', cyan: '#00AAAA', white: '#AAAAAA',
+    brightBlack: '#555555', brightRed: '#FF5555', brightGreen: '#55FF55', brightYellow: '#FFFF55', brightBlue: '#5555FF', brightMagenta: '#FF55FF', brightCyan: '#55FFFF', brightWhite: '#FFFFFF',
+  };
+  const vt: Profile = {
+    id: 'vt-freebsd', name: 'FreeBSD vt console (sh)', os: 'linux', unix: 'freebsd', status: 'ready', rank: 25, chrome: 'vt', dark: true,
+    theme: { background: '#000000', foreground: '#AAAAAA', cursor: '#AAAAAA', cursorAccent: '#000000', selectionBackground: '#AAAAAA', selectionForeground: '#000000', ...VGA },
+    fontFamily: '"Terminus", "DejaVu Sans Mono", "DejaVu Mono", monospace', fontSize: 16, lineHeight: 1, cursorStyle: 'block', cursorBlink: true, rightClick: 'menu', middlePaste: false,
+    copyKeys: '—', pasteKeys: '—', wallpaper: 'vt',
+  };
+  PROFILES.push(vt, { ...vt, id: 'vt-tcsh', name: 'FreeBSD vt console (tcsh)', unix: 'tcsh', rank: 26 });
+}
+
 export function profileById(id: string): Profile {
   return PROFILES.find((p) => p.id === id && p.status === 'ready') ?? PROFILES[0];
 }
@@ -247,5 +262,7 @@ export const SHELLS = [
   { id: 'fish', name: 'fish', os: 'Linux, macOS', status: 'ready' as const, release: 'v1.3' },
   { id: 'arch', name: 'Arch Linux (bash, pacman)', os: 'Linux', status: 'ready' as const, release: 'v1.6' },
   { id: 'fedora', name: 'Fedora (bash, dnf)', os: 'Linux', status: 'ready' as const, release: 'v1.6' },
+  { id: 'freebsd', name: 'FreeBSD (sh)', os: 'FreeBSD', status: 'ready' as const, release: 'v1.7' },
+  { id: 'tcsh', name: 'tcsh', os: 'FreeBSD', status: 'ready' as const, release: 'v1.7' },
   { id: 'nu', name: 'Nushell', os: 'Linux, macOS, Windows', status: 'ready' as const, release: 'v1.4' },
 ];

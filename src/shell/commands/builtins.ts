@@ -14,7 +14,9 @@ B('cd', (ctx) => {
     const dest = target === '-' ? sh.oldpwd || sh.cwd : target;
     const node = sh.fs.lookup(sh.abs(dest));
     if (!node || node.type !== 'dir' || (!sh.fs.asRoot && !sh.root && !(node.owner === sh.opt.user ? node.mode & 0o100 : node.mode & 0o001))) {
-      ctx.err(sh.builtinErr('cd', `can't cd to ${target}`));
+      // FreeBSD sh: cd: x: No such file or directory
+      if (sh.opt.env === 'freebsd') ctx.err(sh.builtinErr('cd', `${target}: ${!node ? 'No such file or directory' : node.type !== 'dir' ? 'Not a directory' : 'Permission denied'}`));
+      else ctx.err(sh.builtinErr('cd', `can't cd to ${target}`));
       return 2;
     }
     sh.oldpwd = sh.cwd;

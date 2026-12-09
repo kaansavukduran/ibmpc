@@ -12,6 +12,15 @@ def('whoami', (ctx) => {
 
 def('id', (ctx) => {
   const u = ctx.sh.root ? 'root' : ctx.sh.opt.user;
+  const env = ctx.sh.opt.env;
+  if (env === 'freebsd') {
+    ctx.out(ctx.sh.root ? 'uid=0(root) gid=0(wheel) groups=0(wheel),5(operator)\n' : `uid=1001(${u}) gid=1001(${u}) groups=1001(${u}),0(wheel)\n`);
+    return 0;
+  }
+  if ((env === 'arch' || env === 'fedora') && !ctx.sh.root) {
+    ctx.out(`uid=1000(${u}) gid=1000(${u}) groups=1000(${u}),10(wheel)\n`);
+    return 0;
+  }
   if (ctx.sh.root) ctx.out(gnu(ctx) ? 'uid=0(root) gid=0(root) groups=0(root)\n' : 'uid=0(root) gid=0(wheel) groups=0(wheel),1(daemon),2(kmem),3(sys),4(tty),5(operator),8(procview),9(procmod),12(everyone),20(staff),29(certusers),61(localaccounts),80(admin)\n');
   else if (gnu(ctx)) ctx.out(`uid=1000(${u}) gid=1000(${u}) groups=1000(${u}),4(adm),24(cdrom),27(sudo),30(dip),46(plugdev),100(users),114(lpadmin)\n`);
   else ctx.out(`uid=501(${u}) gid=20(staff) groups=20(staff),12(everyone),61(localaccounts),79(_appserverusr),80(admin),81(_appserveradm),98(_lpadmin),701(com.apple.sharepoint.group.1),33(_appstore),100(_lpoperator),204(_developer),250(_analyticsusers),395(com.apple.access_ftp),398(com.apple.access_screensharing),399(com.apple.access_ssh),400(com.apple.access_remote_ae)\n`);
@@ -20,12 +29,17 @@ def('id', (ctx) => {
 
 def('groups', (ctx) => {
   const u = ctx.sh.opt.user;
+  const env = ctx.sh.opt.env;
+  if (env === 'freebsd' || env === 'arch' || env === 'fedora') {
+    ctx.out(env === 'freebsd' ? `${u} wheel\n` : `${u} wheel\n`);
+    return 0;
+  }
   ctx.out(gnu(ctx) ? `${u} adm cdrom sudo dip plugdev users lpadmin\n` : 'staff everyone localaccounts _appserverusr admin _appserveradm _lpadmin _appstore _lpoperator _developer _analyticsusers com.apple.access_ftp com.apple.access_screensharing com.apple.access_ssh com.apple.access_remote_ae\n');
   return 0;
 });
 
 def('hostname', (ctx) => {
-  ctx.out(ctx.sh.opt.host + (gnu(ctx) ? '' : '.local') + '\n');
+  ctx.out(ctx.sh.opt.host + (gnu(ctx) || ctx.sh.opt.env === 'freebsd' ? '' : '.local') + '\n');
   return 0;
 });
 
@@ -41,6 +55,15 @@ def('uname', (ctx) => {
     else if (a.includes('m')) ctx.out('x86_64\n');
     else if (a.includes('n')) ctx.out(ctx.sh.opt.host + '\n');
     else ctx.out(sys + '\n');
+    return 0;
+  }
+  if (env === 'freebsd') {
+    const r = '15.1-RELEASE';
+    if (a.includes('a')) ctx.out(`FreeBSD ${ctx.sh.opt.host} ${r} FreeBSD ${r} releng/15.1-n281024-1c3fc2e5e1d4 GENERIC amd64\n`);
+    else if (a.includes('r')) ctx.out(r + '\n');
+    else if (a.includes('m') || a.includes('p')) ctx.out('amd64\n');
+    else if (a.includes('n')) ctx.out(ctx.sh.opt.host + '\n');
+    else ctx.out('FreeBSD\n');
     return 0;
   }
   if (env === 'wsl' || env === 'arch' || env === 'fedora') {
