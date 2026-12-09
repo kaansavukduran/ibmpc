@@ -3,158 +3,21 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>Sanal IBM PC 5150</title>
-  <meta name="description" content="1981 IBM PC'nin tarayıcıda çalışan 3 boyutlu kopyası: aç, disket tak, DOS komutları yaz, BASIC programla, kasayı açıp parçaları incele." />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='18' rx='2' fill='%23d8d1bd'/%3E%3Crect x='6' y='8' width='20' height='12' fill='%23123'/%3E%3Ctext x='8' y='17' font-size='8' fill='%2355ff88' font-family='monospace'%3EA%3E%3C/text%3E%3Crect x='4' y='25' width='24' height='4' rx='1' fill='%23bdb5a0'/%3E%3C/svg%3E" />
+  <title>Bilgisayar Müzesi</title>
+  <meta name="description" content="1972'den bugüne bilgisayarlar, konsollar ve telefonlar: 3 boyutlu, içini açıp parçalarını sökebildiğin, kullanarak öğrendiğin bir müze." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='18' rx='2' fill='%23d8d1bd'/%3E%3Crect x='6' y='8' width='20' height='12' fill='%23123'/%3E%3Crect x='4' y='25' width='24' height='4' rx='1' fill='%23bdb5a0'/%3E%3C/svg%3E" />
 </head>
-<body>
-  <canvas id="scene" aria-label="3 boyutlu IBM PC 5150. Sürükleyerek döndür, tekerlekle yaklaş, parçalara tıkla."></canvas>
-
-  <header class="bar">
-    <div class="brand">
-      <strong>IBM PC 5150</strong>
-      <span id="status" role="status">Kapalı</span>
-    </div>
-    <nav class="tools" aria-label="Kontroller">
-      <button id="btn-power" class="primary" aria-pressed="false" title="PC'yi ve monitörü aç/kapat">Aç</button>
-      <button id="btn-use" aria-pressed="false" title="Ekrana yaklaş (ekrana çift tıklamak da olur)">Ekrana yaklaş</button>
-      <button id="btn-inside" aria-pressed="false" title="Kasayı aç ve parçaları tek tek tanı">İçini aç</button>
-      <button id="btn-lessons" aria-pressed="false">Dersler</button>
-      <details class="more">
-        <summary>Diğer ▾</summary>
-        <div class="menu">
-          <p class="menu-h">Donanım</p>
-          <div class="menu-row">
-            <button id="btn-monitor" aria-pressed="false" title="Monitörün kendi düğmesi">Monitör</button>
-            <button id="btn-diskA">A: çıkar</button>
-            <button id="btn-diskB">B: boş disket tak</button>
-          </div>
-          <button id="btn-putback">Sökülen parçaları geri tak</button>
-          <p class="menu-h">Görünüm</p>
-          <div class="menu-row" role="group" aria-label="Görünüm">
-            <button data-view="genel" aria-pressed="true">Genel</button>
-            <button data-view="ekran">Ekran</button>
-            <button data-view="klavye">Klavye</button>
-            <button data-view="arka">Arka</button>
-            <button id="btn-sharp" aria-pressed="false" title="Emülatör görüntüsünü net göster">Net ekran</button>
-          </div>
-          <p class="menu-h">Disketler</p>
-          <label class="file">Kendi .img dosyanı A:'ya tak<input id="img-input" type="file" accept=".img,.ima,.dsk,.flp" /></label>
-          <button id="btn-save">A: diskini indir (.img)</button>
-          <button id="btn-wipe">Disketleri ilk hâline döndür</button>
-          <p>Dosyaların bu tarayıcıda saklanır, sayfayı kapatsan da kalır.</p>
-          <button id="btn-about" onclick="document.getElementById('about').showModal()">Hakkında</button>
-        </div>
-      </details>
-    </nav>
+<body class="museum">
+  <header class="m-head">
+    <h1>Bilgisayar Müzesi</h1>
+    <p>1972'den bugüne. Bir cihaz seç: aç, kullan, içini aç, parçalarını sök.</p>
+    <div class="m-filter" id="filter" role="toolbar" aria-label="Türe göre süz"></div>
   </header>
-
-  <aside id="lessons" aria-label="Kurs" hidden>
-    <button id="lessons-close" class="x" aria-label="Kapat">×</button>
-    <div class="lessons-head">
-      <h1>IBM PC'yi sıfırdan öğren</h1>
-      <div class="progress" aria-label="İlerleme"><div id="progress-bar"></div></div>
-      <span id="progress-text">0</span>
-      <div class="tabs" role="tablist">
-        <button role="tab" data-tab="ders" aria-selected="true">Ders</button>
-        <button role="tab" data-tab="icerik" aria-selected="false">İçindekiler</button>
-        <button role="tab" data-tab="sozluk" aria-selected="false">Komut sözlüğü</button>
-      </div>
-    </div>
-    <section id="tab-ders" class="pane"></section>
-    <section id="tab-icerik" class="pane toc" hidden></section>
-    <section id="tab-sozluk" class="pane" hidden></section>
-    <div class="lessons-foot">
-      <details>
-        <summary>Tuş rehberi</summary>
-        <dl class="keys">
-          <dt>ENTER ↵</dt><dd>komutu çalıştırır</dd>
-          <dt>BACKSPACE ←</dt><dd>son harfi siler</dd>
-          <dt>F3</dt><dd>son komutu geri getirir</dd>
-          <dt>CTRL + C</dt><dd>çalışan programı durdurur</dd>
-          <dt>CTRL + Z / F6</dt><dd>COPY CON'da dosyayı bitirir</dd>
-          <dt>ALT</dt><dd>EDIT'te menüyü açar</dd>
-          <dt>CTRL+ALT+DEL</dt><dd>yeniden başlatır</dd>
-        </dl>
-        <p>Kendi klavyenle yazarsın (Türkçe Q de olur; ı, ş, ğ gibi harfler i, s, g'ye döner, çünkü DOS'ta yoklar). 3D tuşlara tıklamak da çalışır: Shift, Ctrl, Alt basılı kalır, sonraki tuşla bırakılır.</p>
-      </details>
-      <button id="btn-reset" class="link">İlerlemeyi sıfırla</button>
-    </div>
-  </aside>
-
-  <div id="guide" class="guide" hidden></div>
-  <div id="tour" class="guide tour-card" hidden></div>
-  <button id="pointer" type="button" hidden><span>Buraya tıkla</span><b>▼</b></button>
-  <div id="coach-bubble" class="coach-bubble" role="status" hidden></div>
-
-  <div id="info" class="card" hidden>
-    <button id="info-close" aria-label="Kapat">×</button>
-    <h3 id="info-title"></h3>
-    <p id="info-body"></p>
-  </div>
-
-  <form class="typebar" onsubmit="return false">
-    <label for="typebar-input">Yaz</label>
-    <input id="typebar-input" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="enter" placeholder="Buraya yaz" />
-    <button id="typebar-enter" type="button" title="Enter">Enter ↵</button>
-    <button id="btn-keys" type="button" aria-pressed="false" title="Ctrl, Alt, oklar gibi özel tuşlar">Özel tuşlar</button>
-    <span class="special" hidden>
-      <button type="button" data-sc="1d,2e,ae,9d" title="Ctrl+C: programı durdur">^C</button>
-      <button type="button" data-sc="1d,2c,ac,9d" title="Ctrl+Z: dosya sonu">^Z</button>
-      <button type="button" data-sc="38,b8" title="Alt: EDIT menüsü">Alt</button>
-      <button type="button" data-sc="01,81" title="Esc">Esc</button>
-      <button type="button" data-sc="0f,8f" title="Tab">Tab</button>
-      <button type="button" data-sc="3d,bd" title="F3: son komut">F3</button>
-      <button type="button" data-sc="e0,48,e0,c8" title="Yukarı">↑</button>
-      <button type="button" data-sc="e0,50,e0,d0" title="Aşağı">↓</button>
-      <button type="button" data-sc="e0,4b,e0,cb" title="Sol">←</button>
-      <button type="button" data-sc="e0,4d,e0,cd" title="Sağ">→</button>
-      <button type="button" data-sc="1d,38,53,d3,b8,9d" title="Ctrl+Alt+Del: yeniden başlat">C+A+Del</button>
-    </span>
-  </form>
-
-  <div id="tip" hidden></div>
-  <div id="toast" role="status" hidden></div>
-
-  <div id="v86" aria-hidden="true"><div style="white-space: pre; font: 14px monospace; line-height: 14px"></div><canvas></canvas></div>
-
-  <dialog id="welcome">
-    <h2>Merhaba! 👋</h2>
-    <p>Karşında 1981'in <b>IBM PC</b>'si var. Gerçekten çalışıyor.</p>
-    <p>Sana adım adım öğreteceğim:</p>
-    <ol>
-      <li>Alttaki kartta <b>ne yapacağın</b> yazar. Tek cümle.</li>
-      <li>Tıklayacağın yerde sarı <b>"Buraya tıkla"</b> etiketi çıkar. Etikete ya da altındaki parçaya dokun.</li>
-      <li>Doğru yaptığında kendiliğinden <b>sonraki adıma</b> geçer.</li>
-    </ol>
-    <p class="dim">Sahneyi parmağınla ya da fareyle döndürebilir, iki parmakla yakınlaşabilirsin.</p>
-    <form method="dialog"><button class="big primary-next" autofocus>Başlayalım →</button></form>
-  </dialog>
-
-  <dialog id="about">
-    <form method="dialog"><button class="close" aria-label="Kapat">×</button></form>
-    <h2>Bu sayfa ne?</h2>
-    <p>1981'de çıkan IBM Personal Computer 5150'nin tarayıcıda çalışan, kodla çizilmiş 3 boyutlu bir canlandırması. Ekrandaki bilgisayar gerçekten çalışır: <a href="https://github.com/copy/v86">v86</a> emülatörü x86 işlemciyi WebAssembly ile taklit eder, disketten <a href="https://www.freedos.org/">FreeDOS 1.3</a> açılır.</p>
-    <h3>Gerçek 5150 ile farklar</h3>
-    <ul>
-      <li>IBM'in BIOS'u ve PC-DOS telifli olduğu için açık kaynak SeaBIOS ve FreeDOS kullanılıyor. DOS komutları aynı mantıkla çalışır.</li>
-      <li>Emülatör 4,77 MHz 8088'den çok daha hızlıdır ve 640 KB DOS belleği + 1 MB genişletilmiş bellek sunar (BASIC yorumlayıcısı için).</li>
-      <li>Sanal disketler 1,44 MB; orijinal 5,25" disketler 160 KB idi.</li>
-      <li>Monitör 1983'te çıkan renkli 5153 modelinden esinlenir.</li>
-      <li>Bu site IBM ile bağlantılı değildir; eğitim amaçlı bir canlandırmadır.</li>
-    </ul>
-    <h3>Gerçek bilgiler</h3>
-    <ul>
-      <li>Tanıtım: 12 Ağustos 1981, giriş fiyatı 1.565 ABD doları.</li>
-      <li>İşlemci: Intel 8088, 4,77 MHz (içte 16, dışta 8 bit veri yolu).</li>
-      <li>Bellek: 16 KB'tan başlar; anakartta 256 KB'a kadar (sonraki anakart sürümü).</li>
-      <li>5 adet 8 bitlik genişleme yuvası. Disket: tek yüzlü, sonra 360 KB çift yüzlü.</li>
-    </ul>
-    <p class="src">Kaynaklar: <a href="https://en.wikipedia.org/wiki/IBM_Personal_Computer">Wikipedia: IBM Personal Computer</a> · <a href="https://oldcomputers.net/ibm5150.html">oldcomputers.net</a> · <a href="https://www.ibm.com/history/personal-computer">IBM History</a> (erişim 2026-12-09).</p>
-    <h3>Lisanslar</h3>
-    <p>FreeDOS bileşenleri GPL, BSD ve kamu malı lisanslarla gelir; kaynak kodları <a href="https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.3/">FreeDOS deposunda</a>. v86: BSD-2. SeaBIOS: LGPL. Three.js: MIT.</p>
-  </dialog>
-
-  <script type="module" src="/src/main.js"></script>
+  <main id="timeline" class="m-timeline"></main>
+  <footer class="m-foot">
+    <p><b>Gerçek emülasyon</b>: içinde gerçek yazılım çalışır. <b>Görsel simülasyon</b>: görüntü ve davranış aslının aynısı, ama gerçek kod çalışmaz.</p>
+    <p>Kaynak kodu MIT lisanslı. Markalar sahiplerine aittir; bu site onlarla bağlantılı değildir.</p>
+  </footer>
+  <script type="module" src="./src/museum/home.js"></script>
 </body>
 </html>

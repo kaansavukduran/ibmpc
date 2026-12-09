@@ -1,0 +1,17 @@
+#screen2d {
+  position: fixed; left: 50%; top: 50%; transform: translate(-50%, -56%); z-index: 3; background: #111; padding: 12px;
+  border-radius: 14px; border: 8px solid #3a3a3a; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+#screen2d[hidden] { display: none; }
+#screen2d canvas {
+  display: block; width: min(88vw, calc((100dvh - 260px) * var(--ar, 1.33))); height: auto; image-rendering: pixelated;
+  touch-action: none;
+}
+a.m-btn { color: var(--text); text-decoration: none; border: 1px solid #3f9a5c; border-radius: 8px; display: inline-block; }
+.dev-specs { padding-left: 18px; margin: 0 0 8px; color: var(--dim); font-size: 13px; }
+body:not(.on) .typebar { display: none; }
+.typebar input { text-transform: none; }
+@media (max-width: 620px) {
+  #screen2d { top: 38%; padding: 6px; border-width: 5px; }
+  #screen2d canvas { width: calc(100vw - 34px); }
+}

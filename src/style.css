@@ -247,3 +247,5 @@ body.sharp #v86 canvas { display: block; width: min(86vw, calc((100dvh - 250px) 
 }
 
 body.nosignal #v86 canvas { visibility: hidden; }
+a.home { color: var(--dim); text-decoration: none; font-weight: 500; margin-right: 6px; }
+a.home:hover { color: var(--text); }

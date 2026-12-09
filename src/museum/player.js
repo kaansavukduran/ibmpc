@@ -1,0 +1,627 @@
+// Generic museum device player: loads one device module and gives it a desk, a camera, a screen,
+// power, case opening, the parts tour with removal, a coach card with lessons, and phone input.
+import "../style.css";
+import "./player.css";
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { DEVICES } from "./catalog.js";
+import { LOADERS } from "./devices/index.js";
+import { desk } from "./kit3d.js";
+
+const $ = (s) => document.querySelector(s);
+const id = new URLSearchParams(location.search).get("d") || "spectrum";
+const meta = DEVICES.find((d) => d.id === id);
+
+async function start() {
+  if (!meta || !LOADERS[id]) {
+    $("#status").textContent = "Bu cihaz henüz hazır değil.";
+    $("#dev-name").textContent = meta ? meta.name : "Bilinmeyen cihaz";
+    return;
+  }
+  document.title = `${meta.name} · Bilgisayar Müzesi`;
+  $("#dev-name").textContent = meta.name;
+  const dev = (await LOADERS[id]()).default;
+  run(dev);
+}
+
+function run(dev) {
+  // ---------- renderer / scene ----------
+  const canvas = $("#scene");
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x17181b);
+  scene.fog = new THREE.Fog(0x17181b, 260, 520);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+  scene.environmentIntensity = 0.55;
+  scene.add(new THREE.HemisphereLight(0xfff4e0, 0x2a2018, 0.55));
+  const keyL = new THREE.DirectionalLight(0xfff1dc, 2.1);
+  keyL.position.set(70, 120, 90);
+  keyL.castShadow = true;
+  keyL.shadow.mapSize.set(2048, 2048);
+  Object.assign(keyL.shadow.camera, { left: -90, right: 90, top: 90, bottom: -90, near: 20, far: 320 });
+  keyL.shadow.bias = -0.0004;
+  keyL.shadow.normalBias = 0.04;
+  scene.add(keyL);
+  const fillL = new THREE.DirectionalLight(0xc8d8ff, 0.5);
+  fillL.position.set(-90, 60, 40);
+  scene.add(fillL);
+  if (!dev.noDesk) scene.add(desk(dev.deskW || 210, dev.deskD || 120));
+
+  const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 1200);
+  const controls = new OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = dev.minDistance || 10;
+  controls.maxDistance = 260;
+  controls.maxPolarAngle = Math.PI * 0.49;
+
+  // ---------- device screen canvas ----------
+  const W = dev.screen?.w || 0, H = dev.screen?.h || 0;
+  const scr = document.createElement("canvas");
+  scr.width = W || 2; scr.height = H || 2;
+  scr.className = "dev-screen";
+  const g = scr.getContext("2d");
+
+  const built = dev.build({ scr, W, H });
+  scene.add(built.root);
+  const parts = built.parts || {};
+  const tourStops = dev.tour || [];
+
+  // ---------- state ----------
+  const P = {
+    on: false, caseOpen: false, lidP: 0, sharp: false, tourOn: false,
+    seen: new Set(), removedEver: false, booted: false, flags: new Set(),
+  };
+  const removed = new Map(); // part -> { out, p, home, spot }
+  const partOut = (n) => !!removed.get(n)?.out;
+
+  function toast(t, ms = 3200) {
+    const el = $("#toast");
+    el.textContent = t; el.hidden = false;
+    clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), ms);
+  }
+  function setStatus(t) { $("#status").textContent = t; }
+
+  const store = {
+    get(k, d = null) { try { return JSON.parse(localStorage.getItem(`muze-${id}-${k}`)) ?? d; } catch { return d; } },
+    set(k, v) { localStorage.setItem(`muze-${id}-${k}`, JSON.stringify(v)); },
+  };
+
+  const ctx = {
+    g, W, H, store, toast, setStatus,
+    missing: (n) => partOut(n),
+    flag: (f) => P.flags.add(f),
+    get on() { return P.on; },
+    redraw: () => (dirty = true),
+  };
+  const os = dev.createOS ? dev.createOS(ctx) : { state: {} };
+  let dirty = true;
+
+  // ---------- views ----------
+  const bb = new THREE.Box3().setFromObject(built.root);
+  const c0 = bb.getCenter(new THREE.Vector3());
+  const sz = bb.getSize(new THREE.Vector3());
+  const R = Math.max(sz.x, sz.y * 1.4, sz.z) || 40;
+  const VIEWS = {
+    genel: { pos: [c0.x + R * 0.45, c0.y + R * 0.6, c0.z + R * 1.15], target: [c0.x, c0.y * 0.7, c0.z] },
+    ...dev.views,
+  };
+  if (!VIEWS.ekran && built.screen) {
+    const sp = built.screen.mesh.getWorldPosition(new THREE.Vector3());
+    const n = new THREE.Vector3(0, 0, 1).applyQuaternion(built.screen.mesh.getWorldQuaternion(new THREE.Quaternion()));
+    const d = Math.max(dev.screen.size?.[0] || 20, 10) * 2.4;
+    VIEWS.ekran = { pos: sp.clone().addScaledVector(n, d).toArray(), target: sp.toArray() };
+  }
+  const VIEW_NAMES = { genel: "Genel", ekran: "Ekran", ic: "İçi", arka: "Arka", klavye: "Klavye", panel: "Panel" };
+  $("#views").innerHTML = Object.keys(VIEWS).map((k) => `<button data-view="${k}">${VIEW_NAMES[k] || k}</button>`).join("");
+  let camGoal = null;
+  function goView(name) {
+    const v = VIEWS[name];
+    if (!v) return;
+    const target = new THREE.Vector3(...v.target);
+    const pos = new THREE.Vector3(...v.pos);
+    const aspect = canvas.clientWidth / canvas.clientHeight;
+    if (aspect < 1) pos.sub(target).multiplyScalar(Math.min(1.9, 1 / aspect ** 0.7)).add(target);
+    camGoal = { pos, target, t0: performance.now() };
+  }
+  function focusObj(obj, dist = 2.6) {
+    const b = new THREE.Box3().setFromObject(obj);
+    let c, s;
+    if (b.isEmpty()) { c = obj.getWorldPosition(new THREE.Vector3()); s = 6; }
+    else { c = b.getCenter(new THREE.Vector3()); s = Math.max(b.getSize(new THREE.Vector3()).length(), 6); }
+    const dir = P.tourOn ? new THREE.Vector3(...(dev.tourDir || [0.2, 1, 0.65])).normalize() : camera.position.clone().sub(controls.target).normalize();
+    if (dir.y < 0.45) { dir.y = 0.45; dir.normalize(); }
+    let d = s * dist;
+    if (canvas.clientWidth < canvas.clientHeight) d *= 1.5;
+    camGoal = { pos: c.clone().addScaledVector(dir, d), target: c, t0: performance.now() };
+  }
+  document.querySelector("#views").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-view]"); if (b) goView(b.dataset.view);
+  });
+  const v0 = VIEWS.genel;
+  camera.position.set(...v0.pos);
+  controls.target.set(...v0.target);
+  canvas.addEventListener("pointerdown", () => (camGoal = null));
+
+  function resize() {
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w < h ? 58 : 38;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+  if (canvas.clientWidth < canvas.clientHeight) goView("genel");
+
+  // ---------- power ----------
+  function screenLive() {
+    return P.on && P.booted && !dead() && !(built.screenPart && partOut(built.screenPart)) && !tourStops.some((s) => s.effect === "noScreen" && partOut(s.part));
+  }
+  function dead() { return tourStops.find((s) => s.effect === "dead" && partOut(s.part)); }
+  function setPower(on) {
+    if (on && P.caseOpen && !dev.runsOpen) { toast("Önce kapağı kapat: içi açıkken açmak tehlikeli."); return; }
+    P.on = on;
+    document.body.classList.toggle("on", on && !!os.key);
+    $("#btn-power").textContent = on ? "Kapat" : "Aç";
+    $("#btn-power").setAttribute("aria-pressed", on);
+    built.onPower?.(on);
+    if (on) {
+      const d = dead();
+      P.booted = !d;
+      if (d) { setStatus("Açık ama çalışmıyor: bir parça eksik"); toast(d.out, 5000); }
+      else {
+        os.boot?.();
+        const m = tourStops.find((s) => s.out && partOut(s.part));
+        if (m) { toast(m.out, 5000); setStatus("Açık · ama bir parça eksik"); }
+        else setStatus("Açık");
+      }
+    } else {
+      P.booted = false;
+      os.off?.();
+      setStatus("Kapalı");
+    }
+    built.screen?.setOn(screenLive());
+    dirty = true;
+  }
+  $("#btn-power").addEventListener("click", () => setPower(!P.on));
+
+  // ---------- case / tour ----------
+  function setCase(open) {
+    if (open && P.on && !dev.runsOpen) { toast("Önce cihazı kapat."); return false; }
+    P.caseOpen = open;
+    $("#btn-inside").setAttribute("aria-pressed", open);
+    $("#btn-inside").textContent = open ? "Kapağı kapat" : "İçini aç";
+    if (!open) endTour();
+    return true;
+  }
+  let tourI = 0;
+  function renderTour() {
+    const st = tourStops[tourI];
+    if (!st) return;
+    const out = partOut(st.part);
+    $("#tour").innerHTML = `
+      <div class="g-head"><span class="g-tag">Donanım turu · ${tourI + 1} / ${tourStops.length}</span><span class="g-title"></span><button class="g-list" id="tour-x" aria-label="Turu kapat">×</button></div>
+      <div class="g-steps">${tourStops.map((_, i) => `<i class="${i < tourI ? "d" : i === tourI ? "n" : ""}"></i>`).join("")}</div>
+      <div class="t-name">${st.name}</div>
+      <div class="g-text">${st.t}</div>
+      ${st.like ? `<p class="t-like">💡 ${st.like}</p>` : ""}
+      ${st.out ? `<div class="t-swap">${out
+        ? `<p>🧩 Masada duruyor. ${st.out} İstersen kapağı kapatıp cihazı açmayı dene.</p><button class="big" data-in>Yerine tak</button>`
+        : `<button class="big" data-out ${P.on ? "disabled" : ""}>🔧 Sök</button>${P.on ? `<span class="dim">Önce cihazı kapat.</span>` : ""}`}</div>` : ""}
+      ${[...removed.values()].some((r) => r.out) ? `<button class="link" id="tour-putback">Sökülen tüm parçaları geri tak</button>` : ""}
+      <div class="tools-row">
+        <button data-go="-1" ${tourI === 0 ? "disabled" : ""}>← Önceki</button>
+        ${tourI < tourStops.length - 1 ? `<button class="big primary-next" data-go="1">Sonraki parça →</button>` : `<button class="big primary-next" id="tour-end">Turu bitir ✓</button>`}
+      </div>`;
+    $("#tour").querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => tourGo(tourI + Number(b.dataset.go))));
+    $("#tour-end")?.addEventListener("click", () => endTour());
+    $("#tour-x").addEventListener("click", () => endTour());
+    $("#tour [data-out]")?.addEventListener("click", () => { setPartOut(st.part, true); renderTour(); });
+    $("#tour [data-in]")?.addEventListener("click", () => { setPartOut(st.part, false); renderTour(); });
+    $("#tour-putback")?.addEventListener("click", putBackAll);
+  }
+  function tourGo(i) {
+    tourI = Math.max(0, Math.min(tourStops.length - 1, i));
+    const st = tourStops[tourI];
+    P.seen.add(st.part);
+    renderTour();
+    const o = parts[st.part];
+    if (o) focusObj(o, st.dist || 2.4);
+  }
+  function startTour() {
+    if (!tourStops.length) return;
+    if (!P.caseOpen && !setCase(true)) return;
+    P.tourOn = true;
+    document.body.classList.add("tour");
+    $("#tour").hidden = false;
+    exitSharp();
+    tourGo(0);
+  }
+  function endTour() {
+    if (!P.tourOn) return;
+    P.tourOn = false;
+    document.body.classList.remove("tour");
+    $("#tour").hidden = true;
+    goView(VIEWS.ic ? "ic" : "genel");
+  }
+  $("#btn-inside").addEventListener("click", () => {
+    if (P.caseOpen) { setCase(false); goView("genel"); }
+    else startTour();
+  });
+  if (!tourStops.length) $("#btn-inside").hidden = true;
+
+  // ---------- removing parts ----------
+  let spotN = 0;
+  function setPartOut(name, out) {
+    if (P.on) { toast("Önce cihazı kapat."); return; }
+    const o = parts[name];
+    if (!o) return;
+    let r = removed.get(name);
+    if (!r) {
+      const wp = o.getWorldPosition(new THREE.Vector3());
+      const sb = dev.spotBase || [bb.max.x + 14, c0.z + 18];
+      const spotW = new THREE.Vector3(sb[0] + (spotN % 3) * 12, wp.y - (new THREE.Box3().setFromObject(o).min.y) + 0.2, sb[1] + Math.floor(spotN / 3) * 12);
+      spotN++;
+      const parent = o.parent;
+      r = { p: 0, home: o.position.clone(), spot: parent.worldToLocal(spotW.clone()), lift: parent.worldToLocal(wp.clone().add(new THREE.Vector3(0, 22, 0))).sub(o.position.clone()).y };
+      removed.set(name, r);
+    }
+    r.out = out;
+    if (out) P.removedEver = true;
+    if (P.tourOn) setTimeout(() => focusObj(o, 2.4), 50);
+  }
+  function putBackAll() {
+    if (P.on) { toast("Önce cihazı kapat."); return; }
+    for (const [n, r] of removed) if (r.out) setPartOut(n, false);
+    if (P.tourOn) renderTour();
+  }
+  $("#btn-putback").addEventListener("click", putBackAll);
+  function updateParts(dt) {
+    for (const [n, r] of removed) {
+      const goal = r.out ? 1 : 0;
+      if (r.p === goal) continue;
+      r.p += Math.sign(goal - r.p) * Math.min(Math.abs(goal - r.p), dt * 0.9);
+      const o = parts[n];
+      // 0..0.3 lift, 0.3..0.7 move, 0.7..1 lower
+      const p = r.p;
+      const up = Math.min(1, p / 0.3) - Math.max(0, (p - 0.7) / 0.3);
+      const mv = Math.min(1, Math.max(0, (p - 0.3) / 0.4));
+      o.position.lerpVectors(r.home, r.spot, mv);
+      o.position.y = r.home.y + (r.spot.y - r.home.y) * mv + up * r.lift;
+    }
+  }
+
+  // ---------- picking ----------
+  const ray = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  function pick(ev) {
+    const rect = canvas.getBoundingClientRect();
+    ndc.set(((ev.clientX - rect.left) / rect.width) * 2 - 1, -((ev.clientY - rect.top) / rect.height) * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hits = ray.intersectObject(built.root, true);
+    return hits.find((h) => h.object.visible) || null;
+  }
+  let downAt = null, screenDrag = false;
+  canvas.addEventListener("pointerdown", (ev) => {
+    downAt = { x: ev.clientX, y: ev.clientY };
+    const h = pick(ev);
+    if (h?.object.userData.screen && os.pointer && screenLive() && h.uv) {
+      screenDrag = true; controls.enabled = false;
+      os.pointer("down", h.uv.x * W, (1 - h.uv.y) * H);
+    }
+  });
+  canvas.addEventListener("pointermove", (ev) => {
+    if (!screenDrag) return;
+    const h = pick(ev);
+    if (h?.object.userData.screen && h.uv) os.pointer("move", h.uv.x * W, (1 - h.uv.y) * H);
+  });
+  addEventListener("pointerup", (ev) => {
+    if (screenDrag) {
+      screenDrag = false; controls.enabled = true;
+      const h = pick(ev);
+      if (h?.uv) os.pointer("up", h.uv.x * W, (1 - h.uv.y) * H);
+      else os.pointer("up", -1, -1);
+      return;
+    }
+    if (!downAt || ev.target !== canvas) return;
+    const moved = Math.hypot(ev.clientX - downAt.x, ev.clientY - downAt.y);
+    downAt = null;
+    if (moved > 6) return;
+    const h = pick(ev);
+    if (h) activate(h.object.userData);
+  });
+  function activate(d) {
+    if (!d) return;
+    if (d.action === "power") return setPower(!P.on);
+    if (d.action === "lid") return P.caseOpen ? (setCase(false), goView("genel")) : startTour();
+    if (d.key != null && os.key && P.on && P.booted && !noKeys()) { os.key(normKey(d.key)); flash(d); return; }
+    if (d.act) { os.action?.(d.act); P.flags.add("act:" + d.act); return; }
+    if (d.part) {
+      const i = tourStops.findIndex((s) => s.part === d.part);
+      if (P.tourOn && i >= 0) tourGo(i);
+      else if (P.caseOpen && i >= 0) { startTour(); tourGo(i); }
+    }
+  }
+  function flash() { /* key press feedback is drawn by the screen */ }
+
+  // ---------- keyboard ----------
+  function normKey(k) {
+    if (typeof k === "object") return k;
+    return { key: k, ctrl: false, alt: false, shift: false };
+  }
+  const noKeys = () => tourStops.some((s) => s.effect === "noKeys" && partOut(s.part));
+  addEventListener("keydown", (e) => {
+    if (!P.on || !os.key || !P.booted || noKeys()) return;
+    if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    if (e.metaKey) return;
+    const k = { key: e.key, code: e.code, ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey };
+    if (os.key(k) !== false) e.preventDefault();
+  });
+  // phone typing bar: diff the field so autocorrect and predictive text still work
+  const inp = $("#typebar-input");
+  let prev = "";
+  inp.addEventListener("input", () => {
+    const v = inp.value;
+    if (!P.booted || noKeys()) { inp.value = ""; prev = ""; return; }
+    let i = 0;
+    while (i < prev.length && i < v.length && prev[i] === v[i]) i++;
+    for (let k = 0; k < prev.length - i; k++) os.key?.(normKey("Backspace"));
+    for (const ch of v.slice(i)) os.key?.(normKey(ch));
+    prev = v;
+    if (v.length > 40) { inp.value = ""; prev = ""; }
+  });
+  inp.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") { e.preventDefault(); os.key?.(normKey("Enter")); inp.value = ""; prev = ""; }
+    else if (e.key === "Backspace" && !inp.value) os.key?.(normKey("Backspace"));
+  });
+  $("#typebar-enter").addEventListener("click", () => { os.key?.(normKey("Enter")); inp.value = ""; prev = ""; });
+  if (dev.special) {
+    $("#special").innerHTML = dev.special.map(([lab, k]) => `<button type="button" data-k="${k}">${lab}</button>`).join("");
+    $("#special").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-k]"); if (b) os.key?.(normKey(b.dataset.k));
+    });
+  }
+  if (!os.key) document.querySelector(".typebar").hidden = true;
+
+  // ---------- sharp screen ----------
+  const s2 = $("#screen2d");
+  if (W) s2.appendChild(scr);
+  scr.style.aspectRatio = `${dev.screen?.aspect || W / H}`;
+  s2.style.setProperty("--ar", dev.screen?.aspect || W / H);
+  function setSharp(on) {
+    if (!W) return;
+    P.sharp = on;
+    s2.hidden = !on;
+    document.body.classList.toggle("sharp2", on);
+    $("#btn-use").setAttribute("aria-pressed", on);
+    $("#btn-use").textContent = on ? "Geri çekil" : "Ekrana yaklaş";
+    if (on && P.tourOn) endTour();
+  }
+  function exitSharp() { if (P.sharp) setSharp(false); }
+  $("#btn-use").addEventListener("click", () => setSharp(!P.sharp));
+  if (!W) $("#btn-use").hidden = true;
+  const toScr = (ev) => {
+    const r = scr.getBoundingClientRect();
+    return [((ev.clientX - r.left) / r.width) * W, ((ev.clientY - r.top) / r.height) * H];
+  };
+  scr.addEventListener("pointerdown", (ev) => { if (os.pointer && screenLive()) { scr.setPointerCapture(ev.pointerId); os.pointer("down", ...toScr(ev)); } });
+  scr.addEventListener("pointermove", (ev) => { if (os.pointer && screenLive()) os.pointer(ev.buttons ? "move" : "hover", ...toScr(ev)); });
+  scr.addEventListener("pointerup", (ev) => { if (os.pointer && screenLive()) os.pointer("up", ...toScr(ev)); });
+
+  // ---------- lessons ----------
+  const LESSONS = [
+    { title: `${meta.name} ile tanış`, steps: [
+      { t: `${meta.story}`, ack: "Anladım" },
+      ...(dev.firstSteps || [{ t: "Cihazı aç: açma düğmesine bas.", target: "power", check: (S) => S.on }]),
+    ] },
+    ...(dev.lessons || []),
+  ];
+  if (tourStops.length) {
+    const need = Math.min(4, tourStops.length);
+    const canRemove = tourStops.some((s) => s.out);
+    LESSONS.push({ title: "İçini tanı", steps: [
+      { t: "Önce cihazı kapat.", target: "power", check: (S) => !S.on },
+      { t: "<b>İçini aç</b>'a bas. Donanım turu başlar.", check: (S) => S.tourOn || S.caseOpen },
+      { t: `Turda <b>Sonraki parça</b> ile en az ${need} parçayı tanı.`, check: (S) => S.seen.size >= need },
+      ...(canRemove ? [{ t: "Bir parçayı <b>Sök</b>, sonra <b>Yerine tak</b>. İstersen eksikken cihazı açıp ne olduğunu gör.", check: (S) => S.removedEver && S.removedCount === 0 }] : []),
+      { t: "Bitince kapağı kapat: <b>Kapağı kapat</b>.", check: (S) => !S.caseOpen },
+    ] });
+  }
+  const prog = store.get("ilerleme", { l: 0, s: 0, done: [] });
+  function S() {
+    return { ...os.state, on: P.on, booted: P.booted, caseOpen: P.caseOpen, tourOn: P.tourOn, sharp: P.sharp, seen: P.seen,
+      removedEver: P.removedEver, removedCount: [...removed.values()].filter((r) => r.out).length, flags: P.flags };
+  }
+  let acked = false;
+  function cur() { return LESSONS[prog.l]?.steps[prog.s]; }
+  function saveProg() {
+    store.set("ilerleme", prog);
+    const pct = Math.round((prog.done.length / LESSONS.length) * 100);
+    $("#progress-bar").style.width = pct + "%";
+    $("#progress-text").textContent = `${prog.done.length} / ${LESSONS.length} ders`;
+    if (prog.done.length === LESSONS.length) {
+      const all = JSON.parse(localStorage.getItem("muze-bitti") || "{}");
+      all[id] = true;
+      localStorage.setItem("muze-bitti", JSON.stringify(all));
+    }
+  }
+  function startStep() {
+    acked = false;
+    const s = cur();
+    s?.onStart?.(os, S());
+    renderGuide();
+  }
+  function renderGuide() {
+    const L = LESSONS[prog.l];
+    const el = $("#guide");
+    el.hidden = false;
+    if (!L) {
+      el.innerHTML = `<div class="g-head"><span class="g-tag">Tebrikler</span><span class="g-title"></span><button class="g-list" data-panel>☰</button></div>
+        <div class="g-text g-done">✓ ${meta.name} kursunu bitirdin!</div>
+        <div class="tools-row"><a class="big primary-next m-btn" href="./index.html">Müzeye dön →</a><button class="g-hide">Kartı gizle</button></div>`;
+      bindGuide(); return;
+    }
+    const s = L.steps[prog.s];
+    if (!s) {
+      el.innerHTML = `<div class="g-head"><span class="g-tag">Ders ${prog.l + 1} / ${LESSONS.length}</span><span class="g-title">${L.title}</span><button class="g-list" data-panel>☰</button></div>
+        <div class="g-text g-done">✓ Bu dersi bitirdin!</div>
+        ${L.recap ? `<p class="g-why">${L.recap}</p>` : ""}
+        <div class="tools-row"><button class="big primary-next" data-next>Sonraki ders →</button></div>`;
+      bindGuide(); return;
+    }
+    el.innerHTML = `<div class="g-head"><span class="g-tag">Ders ${prog.l + 1} / ${LESSONS.length}</span><span class="g-title">${L.title}</span><button class="g-list" data-panel title="Ders listesi">☰</button><button class="g-list g-hide" title="Kartı gizle">–</button></div>
+      <div class="g-steps">${L.steps.map((_, i) => `<i class="${i < prog.s ? "d" : i === prog.s ? "n" : ""}"></i>`).join("")}</div>
+      <div class="g-text">${s.t}</div>
+      ${s.why ? `<details class="g-why"><summary>Neden?</summary><p>${s.why}</p></details>` : ""}
+      <div class="tools-row">
+        ${s.type ? `<button data-type>⌨ Benim yerime yaz</button>` : ""}
+        ${s.ack || !s.check ? `<button class="big primary-next" data-ack>${s.ack || "Tamam"}</button>` : ""}
+        ${s.target ? `<button data-show>Nerede?</button>` : ""}
+      </div>`;
+    bindGuide();
+  }
+  function bindGuide() {
+    const el = $("#guide");
+    el.querySelector("[data-panel]")?.addEventListener("click", () => openPanel(true));
+    el.querySelector("[data-next]")?.addEventListener("click", () => { prog.l++; prog.s = 0; saveProg(); startStep(); });
+    el.querySelector("[data-ack]")?.addEventListener("click", () => { acked = true; tick(); });
+    el.querySelector("[data-show]")?.addEventListener("click", () => showTarget(true));
+    el.querySelector("[data-type]")?.addEventListener("click", () => typeText(cur().type));
+    el.querySelectorAll(".g-hide").forEach((b) => b.addEventListener("click", () => { el.hidden = true; showGuideBtn(true); }));
+  }
+  function showGuideBtn(on) { $("#btn-lessons").setAttribute("aria-pressed", !on); }
+  function typeText(t) {
+    if (!P.on) { toast("Önce cihazı aç."); return; }
+    let i = 0;
+    const step = () => {
+      if (i >= t.length) return;
+      const ch = t[i++];
+      os.key?.(normKey(ch === "\n" ? "Enter" : ch));
+      setTimeout(step, 45);
+    };
+    step();
+  }
+  function tick() {
+    const s = cur();
+    if (!s) return;
+    const ok = s.check ? s.check(S(), os) : acked;
+    if (ok && (acked || !s.ack || s.check)) {
+      prog.s++;
+      if (prog.s >= LESSONS[prog.l].steps.length) { if (!prog.done.includes(prog.l)) prog.done.push(prog.l); }
+      saveProg();
+      startStep();
+    }
+  }
+  setInterval(tick, 300);
+  function openPanel(on) {
+    $("#lessons").hidden = !on;
+    $("#btn-lessons").setAttribute("aria-pressed", on);
+    if (!on) return;
+    $("#lessons-title").textContent = `${meta.name} dersleri`;
+    $("#lesson-list").innerHTML = `<ol>${LESSONS.map((L, i) => `<li><button data-l="${i}" aria-current="${i === prog.l}"><span class="mark">${prog.done.includes(i) ? "✓" : i + 1}</span>${L.title}</button></li>`).join("")}</ol>
+      <h3>Bu cihaz</h3><ul class="dev-specs">${meta.specs.map((x) => `<li>${x}</li>`).join("")}</ul>
+      <p class="dim">${dev.simNote || "Görsel simülasyon: ekran ve davranış aslının aynısı olacak şekilde canlandırıldı; içinde gerçek yazılım çalışmaz."}</p>`;
+    $("#lesson-list").querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", () => {
+      prog.l = Number(b.dataset.l); prog.s = 0; saveProg(); startStep(); openPanel(false); $("#guide").hidden = false;
+    }));
+  }
+  $("#btn-lessons").addEventListener("click", () => {
+    if ($("#guide").hidden) { $("#guide").hidden = false; showGuideBtn(false); }
+    else openPanel($("#lessons").hidden);
+  });
+  $("#lessons-close").addEventListener("click", () => openPanel(false));
+  $("#btn-reset").addEventListener("click", () => {
+    prog.l = 0; prog.s = 0; prog.done = []; saveProg(); startStep();
+  });
+  $("#dev-about").innerHTML = `<p class="dim">${dev.simNote || "Görsel simülasyon: ekran ve davranış aslına göre canlandırıldı."}</p>`;
+
+  // ---------- pointer label ----------
+  const pointer = $("#pointer");
+  let showUntil = 0;
+  function showTarget(force) {
+    const s = cur();
+    if (!s?.target) return;
+    const o = targetObj(s.target);
+    if (o && force) focusObj(o, s.target === "screen" ? 1.6 : 3);
+    showUntil = performance.now() + 6000;
+  }
+  function targetObj(t) {
+    if (t === "power") return built.power;
+    if (t === "screen") return built.screen?.mesh;
+    if (t.startsWith("part:")) return parts[t.slice(5)];
+    if (t.startsWith("act:")) { let f = null; built.root.traverse((o) => { if (!f && o.userData.act === t.slice(4)) f = o; }); return f; }
+    if (t.startsWith("obj:")) return built.objects?.[t.slice(4)];
+    return null;
+  }
+  pointer.addEventListener("click", () => {
+    const s = cur();
+    if (!s?.target) return;
+    if (s.target === "power") setPower(!P.on);
+    else if (s.target === "screen") setSharp(true);
+    else { const o = targetObj(s.target); if (o) { let d = o.userData; if (!d.act && !d.action && !d.part) o.traverse((c) => { if (!d.act && (c.userData.act || c.userData.action)) d = c.userData; }); activate(d); } }
+  });
+  const tmpV = new THREE.Vector3();
+  function placePointer() {
+    const s = cur();
+    const o = s?.target && !P.tourOn && !P.sharp ? targetObj(s.target) : null;
+    if (!o || (s.check && s.check(S(), os))) { pointer.hidden = true; return; }
+    const b = new THREE.Box3().setFromObject(o);
+    if (b.isEmpty()) o.getWorldPosition(tmpV); else { b.getCenter(tmpV); tmpV.y = b.max.y; }
+    tmpV.project(camera);
+    if (tmpV.z > 1) { pointer.hidden = true; return; }
+    pointer.hidden = false;
+    pointer.style.left = ((tmpV.x + 1) / 2) * canvas.clientWidth + "px";
+    pointer.style.top = ((1 - tmpV.y) / 2) * canvas.clientHeight - 6 + "px";
+    const touch = matchMedia("(pointer: coarse)").matches;
+    pointer.querySelector("span").textContent = s.target === "screen" ? "Ekrana bak" : s.label || (touch ? "Buraya dokun" : "Buraya tıkla");
+  }
+
+  // ---------- loop ----------
+  let last = performance.now(), lastScr = 0, last3d = 0;
+  function frame(now) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.1, (now - last) / 1000);
+    last = now;
+    // lid
+    const goal = P.caseOpen ? 1 : 0;
+    if (P.lidP !== goal) {
+      P.lidP += Math.sign(goal - P.lidP) * Math.min(Math.abs(goal - P.lidP), dt * 1.6);
+      built.lid?.(P.lidP);
+    }
+    updateParts(dt);
+    built.tick?.(dt, now, P);
+    // device screen
+    const live = screenLive();
+    if (live && os.frame && now - lastScr > 33) {
+      lastScr = now;
+      if (os.frame(now, dt) !== false || dirty) { built.screen.texture.needsUpdate = true; dirty = false; }
+    }
+    built.screen?.setOn(live);
+    if (W && !live) { g.fillStyle = "#000"; g.fillRect(0, 0, W, H); }
+    if (camGoal) {
+      camera.position.lerp(camGoal.pos, 0.12);
+      controls.target.lerp(camGoal.target, 0.12);
+      if (camera.position.distanceTo(camGoal.pos) < 0.3 || now - camGoal.t0 > 2200) camGoal = null;
+    }
+    controls.update();
+    if (P.sharp && now - last3d < 250) return;
+    last3d = now;
+    placePointer();
+    renderer.render(scene, camera);
+  }
+  requestAnimationFrame(frame);
+
+  saveProg();
+  startStep();
+  setStatus("Kapalı");
+  window.__dev = { P, os, setPower, setCase, setPartOut, startTour, setSharp, tourGo, S, prog, built, camera, controls };
+}
+
+start();

@@ -1,0 +1,140 @@
+// Apple II (1977) with a green monochrome monitor and a Disk II drive. Applesoft BASIC "]" prompt.
+import { THREE, M, mat, box, cyl, group, label, dip, tag } from "../kit3d.js";
+import { crtMonitor, wedgeCase, floppy525, ledOn, mainboard, chipRow } from "../kits/retro3d.js";
+import { msComputer } from "../kits/msbasic.js";
+import { basicLessons } from "../kits/lessons8.js";
+import { tone } from "../kits/sound.js";
+
+const S = 2;
+const PAL = ["#000000", "#33ff66", "#0d3a18"];
+
+function appleNum(n) {
+  if (Number.isInteger(n) && Math.abs(n) < 1e9) return String(n);
+  let s = String(parseFloat(n.toPrecision(9)));
+  if (s.startsWith("0.")) s = s.slice(1);
+  else if (s.startsWith("-0.")) s = "-" + s.slice(2);
+  return s.toUpperCase();
+}
+
+function createOS(ctx) {
+  const bc = msComputer(ctx, {
+    cols: 40, rows: 24, palette: PAL, fg: 1, bg: 0, border: 0,
+    cw: 7 * S, ch: 8 * S, pad: [14 * S, 12 * S], font: `${8 * S}px "Press Start 2P", monospace`,
+    errors: "long", ready: null, prompt: "]", cursor: "checker", numFmt: appleNum, zone: 16, beepOnError: true, blink: 270,
+    bootDelay: 1600,
+    banner: (b) => {
+      b.ts.print(" ".repeat(16) + "APPLE ][");
+      tone(1000, 0.1);
+    },
+    afterBoot: (b) => { b.ts.cls(); b.ts.newline(); b.ts.print("]"); b.state.started = true; },
+    cmd: (b, name) => { if (name === "CALL" || name === "TEXT" || name === "GR") return; },
+  });
+  bc.cfg.glyph = (g, ch, x, y) => {
+    // the 7-pixel-wide Apple font: squeeze the 8-pixel glyph a little
+    g.save(); g.translate(x, y); g.scale(7 / 8, 1); g.fillText(ch, 0, 0); g.restore();
+  };
+  return bc;
+}
+
+function build({ scr }) {
+  const root = new THREE.Group();
+  const parts = {};
+  const BEIGE = 0xd6caa6;
+  // case: a wedge with the keyboard at the front, flat lid at the back
+  const ROWS = [
+    ["ESC", ..."1234567890".split(""), ":", "-", "RESET"],
+    ["CTRL", ..."QWERTYUIOP".split(""), "REPT", "RETURN"],
+    [..."ASDFGHJKL".split(""), ";", "←", "→"],
+    ["SHIFT", ..."ZXCVBNM".split(""), ",", ".", "/", "SHIFT"],
+    ["SPACE"],
+  ].map((r, i) => r.map((k) => [k, k === "SPACE" ? 9 : k === "RETURN" || k === "SHIFT" ? 1.5 : 1]));
+  const kb = wedgeCase({ w: 38, d: 12, hb: 7, hf: 5, color: BEIGE, rows: ROWS,
+    keyOpts: { unit: 1.85, gap: 0.3, h: 0.9, m: mat(0x3b3029, 0.55), bg: "#3b3029", fg: "#e9e2d0", font: 22 }, keyZ: -0.3 });
+  kb.keys.traverse((o) => {
+    const kk = o.userData.key;
+    if (kk == null) return;
+    o.userData.key = { RETURN: "Enter", ESC: "Escape", SPACE: " ", "←": "Backspace" }[kk] ?? (kk.length === 1 ? kk : "x" + kk);
+  });
+  kb.obj.position.z = 12;
+  const body = group(kb.obj);
+  // back part (under the monitor) with the removable lid
+  body.add(box(38, 0.6, 32, mat(BEIGE, 0.6), 0, 0.3, -4, 0.3));
+  body.add(box(38, 7.4, 0.6, mat(BEIGE, 0.6), 0, 3.7, -19.7, 0.2));
+  body.add(box(0.6, 7.4, 26, mat(BEIGE, 0.6), 18.7, 3.7, -7, 0.2), box(0.6, 7.4, 26, mat(BEIGE, 0.6), -18.7, 3.7, -7, 0.2));
+  const lid = box(38, 0.7, 26, mat(BEIGE, 0.6), 0, 0, 0, 0.4);
+  const logo = label("apple ][", 6, 1.2, { fg: "#6b5a40", font: "italic 700 40px Arial" });
+  logo.rotation.x = -Math.PI / 2; logo.position.set(-12, 0.4, 11);
+  lid.add(logo);
+  const lidPivot = group(lid);
+  lid.position.set(0, 0, 13);
+  lidPivot.position.set(0, 7.6, -20);
+  tag(lid, { action: "lid" });
+  body.add(lidPivot);
+  root.add(body);
+  // power switch at the back left (the famous rear switch)
+  const sw = group(box(1, 1.8, 1, mat(0x222222, 0.5), 0, 0, 0, 0.2));
+  sw.position.set(-16, 4, -20.3);
+  tag(sw, { action: "power" });
+  body.add(sw);
+  const pled = cyl(0.3, 0.2, mat(0x330000, 0.3), 12, -16.5, 5.4, 12.2);
+  pled.rotation.x = 0.2;
+  body.add(pled);
+  // board on the floor of the case
+  const brd = mainboard(36, 24, [
+    { name: "cpu", obj: dip(40, "6502"), x: -6, z: 3 },
+    { name: "rom", obj: chipRow(6, 24, "ROM", 2, true), x: 6, z: 3 },
+    { name: "ram", obj: group(chipRow(8, 16, "4116", 1.3), (() => { const r = chipRow(8, 16, "4116", 1.3); r.position.z = 2.2; return r; })(), (() => { const r = chipRow(8, 16, "4116", 1.3); r.position.z = 4.4; return r; })()), x: -6, z: 6 },
+    { name: "slots", obj: group(...Array.from({ length: 8 }, (_, i) => box(0.6, 1, 8, mat(0x6b5133, 0.6), -10 + i * 2.8, 0.5, 0, 0.1))), x: 0, z: -7 },
+    { name: "diskcard", obj: group(box(0.2, 6, 7.5, M.pcb, 0, 3.4, 0, 0.05), (() => { const c = dip(20, "P5"); c.rotation.z = Math.PI / 2; c.position.set(0.3, 3.6, 0); return c; })()), x: 6.8, z: -7 },
+    { name: "speaker", obj: cyl(3, 1.2, mat(0x333333, 0.6), 24, 0, 0.6, 0), x: 13, z: 7 },
+    { name: "psu", obj: box(7, 6.5, 22, mat(0x8e959a, 0.35, 0.7), 0, 3.25, 0, 0.3), x: -14.5, z: -1 },
+  ], parts);
+  brd.position.set(0, 0.6, -6);
+  body.add(brd);
+  // monitor on top
+  const mon = crtMonitor(scr, { w: 34, h: 28, d: 30, color: 0xcfc4a2, bezel: 0x222222, sw: 25, sh: 19, label: "Monitor II" });
+  mon.obj.position.set(0, 7.6, -8);
+  root.add(mon.obj);
+  tag(mon.power, { action: "power" });
+  // Disk II at the side
+  const drv = floppy525(BEIGE, { w: 16, h: 9, d: 22 });
+  drv.obj.position.set(30, 0, -2);
+  const dl = label("disk II", 4, 1, { fg: "#6b5a40", font: "italic 700 40px Arial" });
+  dl.position.set(-4, 7, 11.05);
+  drv.obj.add(dl);
+  root.add(drv.obj);
+  return {
+    root, parts, screen: mon.screen, power: sw,
+    lid: (p) => { lidPivot.rotation.x = -p * 1.4; lidPivot.position.y = 7.6 + p * 0.5; },
+    onPower: (on) => { ledOn(pled, on, 0xffffff); },
+  };
+}
+
+const lessons = basicLessons({ enter: "RETURN", stop: "Ctrl+C" });
+export default {
+  screen: { w: 308 * S, h: 216 * S, size: [25, 19] },
+  build,
+  createOS,
+  simNote: "Görsel simülasyon: APPLE ][ açılışı, ] istemi, yeşil fosfor ekran, dama imleç ve Applesoft hata mesajları aslına göre canlandırıldı. (Açılış davranışı Apple II Plus'a göredir.) BASIC'i yazdığımız bir yorumlayıcı çalıştırır.",
+  views: {
+    genel: { pos: [42, 68, 112], target: [2, 14, 0] },
+    ekran: { pos: [0, 30, 40], target: [0, 26.5, -4] },
+    ic: { pos: [0, 50, 34], target: [0, 4, -6] },
+  },
+  spotBase: [-46, 30],
+  special: [["CTRL+C", "Escape"], ['"', '"'], [":", ":"], [";", ";"], ["$", "$"], ["*", "*"]],
+  tour: [
+    { part: "cpu", name: "İşlemci: MOS 6502", t: "1 MHz. Ucuzluğuyla devrim yaptı: rakipleri 10 kat pahalıydı.", like: "Aşçı.", out: "İşlemci yok: ekran karışık karakterlerle dolar ve öyle kalır.", effect: "dead" },
+    { part: "rom", name: "ROM yongaları", t: "Applesoft BASIC ve Monitor programı burada. Açılışta önce Monitor çalışır.", like: "Tarif kitabı.", out: "ROM yok: işlemci ne yapacağını bilmez.", effect: "dead" },
+    { part: "ram", name: "Bellek: 24 × 4116", t: "Üç sıra, 48 KB. Apple II 4 KB ile satılır, sıra sıra yonga eklenerek büyütülürdü.", like: "Çalışma masası.", out: "Bellek yok: açılmaz.", effect: "dead" },
+    { part: "slots", name: "8 genişleme yuvası", t: "Wozniak'ın en önemli kararı: kartlarla disket, yazıcı, 80 sütun ekran eklenebildi.", like: "Boş prizler." },
+    { part: "diskcard", name: "Disk II denetleyici kartı", t: "Yuva 6'da. Wozniak çok az yongayla çalışan dâhice bir disket denetleyicisi tasarladı.", like: "Kilerin kapısı.", out: "Kart yok: disketten açılamaz, doğrudan BASIC'e düşer." },
+    { part: "speaker", name: "Hoparlör", t: "Tek bit ile sürülen basit bir hoparlör: açılıştaki bip buradan gelir.", like: "Kapı zili.", out: "Hoparlör yok: bip sesi gelmez." },
+    { part: "psu", name: "Anahtarlamalı güç kaynağı", t: "Fan gerektirmeyen, serin çalışan bir güç kaynağı: o dönemde yenilikti.", like: "Evin elektrik panosu.", out: "Güç kaynağı yok: hiçbir şey çalışmaz.", effect: "dead" },
+  ],
+  firstSteps: [
+    { t: "Açma düğmesi <b>arkada, sol köşede</b>. Ona ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },
+    { t: "Önce bip sesiyle <b>APPLE ][</b> yazar, sonra <b>]</b> istemi gelir: Applesoft BASIC hazır.", target: "screen", check: (S) => S.started },
+  ],
+  lessons,
+};

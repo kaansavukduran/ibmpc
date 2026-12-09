@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Bilgisayar Müzesi</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='18' rx='2' fill='%23d8d1bd'/%3E%3Crect x='6' y='8' width='20' height='12' fill='%23123'/%3E%3Crect x='4' y='25' width='24' height='4' rx='1' fill='%23bdb5a0'/%3E%3C/svg%3E" />
+</head>
+<body>
+  <canvas id="scene" aria-label="3 boyutlu cihaz. Sürükleyerek döndür, tekerlekle yaklaş, parçalara tıkla."></canvas>
+  <header class="bar">
+    <div class="brand">
+      <strong><a class="home" href="./index.html" title="Müzeye dön">‹ Müze</a> <span id="dev-name"></span></strong>
+      <span id="status" role="status">Yükleniyor…</span>
+    </div>
+    <nav class="tools" aria-label="Kontroller">
+      <button id="btn-power" class="primary" aria-pressed="false">Aç</button>
+      <button id="btn-use" aria-pressed="false" title="Ekranı büyük ve net göster">Ekrana yaklaş</button>
+      <button id="btn-inside" aria-pressed="false" title="İçini aç ve parçaları tek tek tanı">İçini aç</button>
+      <button id="btn-lessons" aria-pressed="false">Dersler</button>
+      <details class="more">
+        <summary>Diğer ▾</summary>
+        <div class="menu">
+          <p class="menu-h">Görünüm</p>
+          <div class="menu-row" id="views"></div>
+          <button id="btn-putback">Sökülen parçaları geri tak</button>
+          <button id="btn-reset" class="link">Bu cihazın ilerlemesini sıfırla</button>
+          <div id="dev-about"></div>
+        </div>
+      </details>
+    </nav>
+  </header>
+
+  <aside id="lessons" aria-label="Dersler" hidden>
+    <button id="lessons-close" class="x" aria-label="Kapat">×</button>
+    <div class="lessons-head">
+      <h1 id="lessons-title">Dersler</h1>
+      <div class="progress"><div id="progress-bar"></div></div>
+      <span id="progress-text">0</span>
+    </div>
+    <section id="lesson-list" class="pane toc"></section>
+  </aside>
+
+  <div id="guide" class="guide" hidden></div>
+  <div id="tour" class="guide tour-card" hidden></div>
+  <button id="pointer" type="button" hidden><span>Buraya tıkla</span><b>▼</b></button>
+  <div id="screen2d" hidden></div>
+
+  <form class="typebar" onsubmit="return false">
+    <label for="typebar-input">Yaz</label>
+    <input id="typebar-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter" placeholder="Buraya yaz" />
+    <button id="typebar-enter" type="button">Enter ↵</button>
+    <span class="special" id="special"></span>
+  </form>
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="/src/museum/player.js"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+// Commodore PET 2001 (1977): screen, keyboard and tape recorder in one steel case.
+import { THREE, M, mat, box, cyl, group, label, dip, tag, keyRows, screenSurface } from "../kit3d.js";
+import { mainboard, chipRow, ledOn } from "../kits/retro3d.js";
+import { msComputer } from "../kits/msbasic.js";
+import { basicLessons } from "../kits/lessons8.js";
+
+const S = 2;
+const PAL = ["#000000", "#d9f7e4"];
+
+function createOS(ctx) {
+  return msComputer(ctx, {
+    cols: 40, rows: 25, palette: PAL, fg: 1, bg: 0, border: 0,
+    cw: 8 * S, ch: 8 * S, pad: [16 * S, 14 * S], font: `${8 * S}px "Press Start 2P", monospace`,
+    errors: "long2", ready: "READY.", prompt: "", cursor: "block", free: 7167, blink: 330,
+    banner: (b) => {
+      b.ts.print("*** COMMODORE BASIC ***"); b.ts.newline(); b.ts.newline();
+      b.ts.print(" 7167 BYTES FREE"); b.ts.newline(); b.ts.newline();
+      b.ts.print("READY."); b.ts.newline();
+    },
+    cmd: (b, name) => {
+      if (name === "LOAD" || name === "SAVE") {
+        b.ts.newline(); b.ts.print("PRESS PLAY ON TAPE #1"); b.ts.newline();
+        b.ts.print("(BU MUZEDE KASET YOK)"); b.ts.newline();
+      }
+    },
+  });
+}
+
+function build({ scr }) {
+  const root = new THREE.Group();
+  const parts = {};
+  const CASE = 0xc4c6bf;
+  const pet = group();
+  // lower body with the keyboard and tape deck
+  pet.add(box(42, 9, 46, mat(CASE, 0.5, 0.15), 0, 4.5, 0, 0.8));
+  pet.add(box(40, 0.6, 18, mat(0x2b2b2b, 0.5), 0, 9.1, 12, 0.3));
+  // chiclet calculator-style keyboard (main block + numeric pad)
+  const main = [
+    ["!", '"', "#", "$", "%", "'", "&", "\\", "(", ")", "←"],
+    ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "↑"],
+    ["A", "S", "D", "F", "G", "H", "J", "K", "L", ":", "RET"],
+    ["Z", "X", "C", "V", "B", "N", "M", ",", ";", "?", "DEL"],
+    ["SHIFT", "RVS", "[", "]", "SPACE", "<", ">", "STOP", "SHIFT"],
+  ].map((r) => r.map((k) => [k, k === "SPACE" ? 2 : 1]));
+  const kb = keyRows(main, { unit: 1.55, gap: 0.3, h: 0.6, m: mat(0xe9e6dd, 0.45), bg: "#e9e6dd", fg: "#333", font: 26 });
+  kb.position.set(-5, 9.3, 6.8);
+  kb.traverse((o) => {
+    const kk = o.userData.key;
+    if (kk == null) return;
+    o.userData.key = { RET: "Enter", DEL: "Backspace", STOP: "Escape", SPACE: " ", "←": "Backspace" }[kk] ?? (kk.length === 1 ? kk : "x" + kk);
+  });
+  pet.add(kb);
+  const pad = keyRows([["7", "8", "9", "/"], ["4", "5", "6", "*"], ["1", "2", "3", "+"], ["0", ".", "-", "="]].map((r) => r.map((k) => [k, 1])),
+    { unit: 1.55, gap: 0.3, h: 0.6, m: mat(0xe9e6dd, 0.45), bg: "#e9e6dd", fg: "#333", font: 26 });
+  pad.position.set(14.5, 9.3, 7.6);
+  pet.add(pad);
+  // built-in datasette on the left
+  pet.add(box(10, 1, 12, mat(0x222222, 0.4), -14.5, 9.4, 12.5, 0.3));
+  for (let i = 0; i < 6; i++) pet.add(box(1.4, 0.8, 1.2, mat(0x9a9a9a, 0.5), -18.2 + i * 1.5, 9.9, 18.8, 0.15));
+  // monitor hood: lifts at the back like a car bonnet
+  const hood = group();
+  const hoodBox = box(42, 26, 26, mat(CASE, 0.5, 0.15), 0, 13, 0, 1.5);
+  hood.add(hoodBox);
+  hood.add(box(36, 22, 1, mat(0x111111, 0.6), 0, 13.5, 13.1, 0.6));
+  const screen = screenSurface(27, 20.25, scr, { kind: "crt" });
+  screen.mesh.position.set(0, 13.5, 13.7);
+  hood.add(screen.mesh);
+  const nm = label("commodore", 7, 1.2, { fg: "#333", font: "700 40px Arial" });
+  nm.position.set(-11, 1.2, 13.05);
+  hood.add(nm);
+  hood.position.set(0, 0, 13);
+  const hoodPivot = group(hood);
+  hoodPivot.position.set(0, 9, -23);
+  tag(hoodBox, { action: "lid" });
+  pet.add(hoodPivot);
+  // the hood covers the back half of the body: move hood so it sits over z -23..3
+  hood.position.set(0, 0, 13);
+  // power switch at the back left
+  const sw = group(box(1.4, 1.4, 0.8, mat(0x222222, 0.5), 0, 0, 0, 0.2));
+  sw.position.set(-18, 5, -23.3);
+  tag(sw, { action: "power" });
+  pet.add(sw);
+  const led = cyl(0.3, 0.2, mat(0x330000, 0.3), 12, 18, 9.5, 4.2);
+  pet.add(led);
+  // logic board on the floor under the hood
+  const brd = mainboard(38, 20, [
+    { name: "cpu", obj: dip(40, "6502"), x: -6, z: -3 },
+    { name: "rom", obj: chipRow(7, 24, "ROM", 1.9, true), x: 8, z: -5 },
+    { name: "ram", obj: group(chipRow(8, 22, "6550", 1.6), (() => { const r = chipRow(8, 22, "6550", 1.6); r.position.z = 2.6; return r; })()), x: -6, z: 4 },
+    { name: "vram", obj: chipRow(2, 18, "VRAM", 1.6), x: 10, z: 3 },
+    { name: "pia", obj: group(dip(40, "PIA 6520"), (() => { const c = dip(40, "VIA 6522"); c.position.z = 2.4; return c; })()), x: 10, z: 7 },
+  ], parts);
+  brd.position.set(0, 9.2, -10);
+  pet.add(brd);
+  root.add(pet);
+  return {
+    root, parts, screen, power: sw,
+    lid: (p) => { hoodPivot.rotation.x = -p * 1.2; },
+    onPower: (on) => ledOn(led, on),
+  };
+}
+
+export default {
+  screen: { w: 352 * S, h: 228 * S, size: [27, 20.25] },
+  build,
+  createOS,
+  simNote: "Görsel simülasyon: PET 2001'in açılış yazısı, READY. istemi ve hata mesajları aslına göre canlandırıldı. BASIC'i yazdığımız bir yorumlayıcı çalıştırır.",
+  views: {
+    genel: { pos: [42, 64, 96], target: [0, 16, 2] },
+    ekran: { pos: [0, 30, 54], target: [0, 26, 0] },
+    ic: { pos: [0, 62, 50], target: [0, 10, -8] },
+  },
+  spotBase: [-50, 30],
+  special: [["STOP", "Escape"], ['"', '"'], [":", ":"], [";", ";"], ["$", "$"], ["*", "*"]],
+  tour: [
+    { part: "cpu", name: "İşlemci: MOS 6502", t: "1 MHz. Commodore bu yongayı üreten MOS şirketini satın almıştı.", like: "Aşçı.", out: "İşlemci yok: ekranda anlamsız karakterler kalır.", effect: "dead" },
+    { part: "rom", name: "ROM yongaları", t: "BASIC, KERNAL ve ekran düzenleyici burada. PET, BASIC'i ROM'da hazır sunan ilk bilgisayarlardandı.", like: "Tarif kitabı.", out: "ROM yok: açılmaz.", effect: "dead" },
+    { part: "ram", name: "Bellek (8 KB)", t: "Programın burada tutulur. İlk PET'ler 4 ve 8 KB ile satıldı.", like: "Çalışma masası.", out: "Bellek yok: açılmaz.", effect: "dead" },
+    { part: "vram", name: "Ekran belleği", t: "Ekrandaki 1000 karakterin her biri burada bir bayt.", like: "Duvara asılı tahta.", out: "Ekran belleği yok: görüntü karmakarışık olur.", effect: "noScreen" },
+    { part: "pia", name: "PIA ve VIA", t: "Klavyeyi, kaset çaları ve IEEE-488 bağlantısını yönetir.", like: "Santral.", out: "PIA yok: klavye okunmaz.", effect: "noKeys" },
+  ],
+  firstSteps: [
+    { t: "Açma düğmesi <b>arkada, sol altta</b>. Ona ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },
+    { t: "<b>*** COMMODORE BASIC ***</b> ve <b>READY.</b>: PET komut bekliyor.", target: "screen", ack: "Gördüm" },
+  ],
+  lessons: basicLessons({ enter: "RETURN", stop: "STOP (Esc)" }),
+};
