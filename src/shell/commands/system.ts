@@ -240,6 +240,32 @@ def('ps', (ctx) => {
     let out = '    PID TTY          TIME CMD\n';
     out += `${String(sh.pid).padStart(7)} pts/0    00:00:00 ${sh.name}\n`;
     if (full) out = '    PID TTY      STAT   TIME COMMAND\n' + `${String(sh.pid).padStart(7)} pts/0    Ss     0:00 ${sh.name}\n`;
+    if (ctx.args.some((a) => /^-?aux$/.test(a) || a === '-ef')) {
+      // ps aux: every process, with its user and use of CPU and memory
+      const u = sh.opt.user.slice(0, 8);
+      const ef = ctx.args.includes('-ef');
+      sh.updateJobs();
+      const procs: [string, number, string, string][] = [
+        ['root', 1, '?', '/sbin/init splash'],
+        ['root', 812, '?', '/usr/sbin/cron -f'],
+        [u, 1023, '?', '/usr/bin/gnome-shell'],
+        [u, 1544, '?', '/usr/libexec/gnome-terminal-server'],
+        [u, sh.pid, 'pts/0', sh.name],
+        ...sh.jobs.filter((j) => j.state === 'Running' || j.state === 'Stopped').map((j) => [u, j.pid, 'pts/0', j.cmd] as [string, number, string, string]),
+        [u, sh.pid + 41, 'pts/0', `ps ${ctx.args.join(' ')}`],
+      ];
+      ctx.out(
+        ef
+          ? 'UID          PID    PPID  C STIME TTY          TIME CMD\n' + procs.map(([us, pid, tty, cmd]) => `${us.padEnd(8)} ${String(pid).padStart(7)} ${String(pid === 1 ? 0 : pid === sh.pid ? 1544 : pid > sh.pid ? sh.pid : 1).padStart(7)}  0 08:12 ${tty.padEnd(8)} 00:00:00 ${cmd}`).join('\n') + '\n'
+          : 'USER         PID %CPU %MEM    VSZ   RSS TTY      STAT START   TIME COMMAND\n' + procs.map(([us, pid, tty, cmd]) => `${us.padEnd(8)} ${String(pid).padStart(7)}  ${cmd.includes('gnome-shell') ? '1.3  2.4 5432112 398204' : '0.0  0.0  11240  5120'} ${tty.padEnd(8)} ${pid === sh.pid + 41 ? 'R+  ' : tty === '?' ? 'Ss  ' : sh.jobs.find((j) => j.pid === pid)?.state === 'Stopped' ? 'T   ' : 'S   '} 08:12   0:00 ${cmd}`).join('\n') + '\n',
+      );
+      return 0;
+    }
+    sh.updateJobs();
+    for (const j of sh.jobs.filter((x) => x.state === 'Running' || x.state === 'Stopped')) {
+      const name = j.cmd.split(' ')[0];
+      out += full ? `${String(j.pid).padStart(7)} pts/0    ${j.state === 'Stopped' ? 'T ' : 'S '}     0:00 ${j.cmd}\n` : `${String(j.pid).padStart(7)} pts/0    00:00:00 ${name}\n`;
+    }
     out += full ? `${String(sh.pid + 41).padStart(7)} pts/0    R+     0:00 ps ${ctx.args.join(' ')}\n` : `${String(sh.pid + 41).padStart(7)} pts/0    00:00:00 ps\n`;
     ctx.out(out);
   } else {
@@ -248,7 +274,24 @@ def('ps', (ctx) => {
   return 0;
 });
 
+const SIGNALS = ['HUP', 'INT', 'QUIT', 'ILL', 'TRAP', 'ABRT', 'BUS', 'FPE', 'KILL', 'USR1', 'SEGV', 'USR2', 'PIPE', 'ALRM', 'TERM', 'STKFLT', 'CHLD', 'CONT', 'STOP', 'TSTP', 'TTIN', 'TTOU', 'URG', 'XCPU', 'XFSZ', 'VTALRM', 'PROF', 'WINCH', 'IO', 'PWR', 'SYS'];
 B('kill', (ctx) => {
+  if (ctx.args[0] === '-l' || ctx.args[0] === '-L') {
+    if (ctx.sh.name === 'zsh' || !gnu(ctx)) {
+      ctx.out(SIGNALS.filter((x) => !['STKFLT', 'PWR'].includes(x)).join(' ') + '\n');
+      return 0;
+    }
+    // bash: five per row, then the real-time signals
+    const all: [number, string][] = SIGNALS.map((x, i) => [i + 1, 'SIG' + x]);
+    for (let n = 34; n <= 64; n++) all.push([n, n <= 49 ? (n === 34 ? 'SIGRTMIN' : `SIGRTMIN+${n - 34}`) : n === 64 ? 'SIGRTMAX' : `SIGRTMAX-${64 - n}`]);
+    let out = '';
+    all.forEach(([n, name], i) => {
+      out += `${String(n).padStart(2)}) ${name}`;
+      out += (i + 1) % 5 === 0 || i === all.length - 1 ? '\n' : '\t';
+    });
+    ctx.out(out);
+    return 0;
+  }
   const ids = ctx.args.filter((a) => !a.startsWith('-'));
   if (!ids.length) {
     ctx.err(ctx.sh.name === 'zsh' ? 'kill: not enough arguments\n' : 'kill: usage: kill [-s sigspec | -n signum | -sigspec] pid | jobspec ... or kill -l [sigspec]\n');
@@ -256,6 +299,16 @@ B('kill', (ctx) => {
   }
   for (const id of ids) {
     if (Number(id) === ctx.sh.pid) continue;
+    // a job (%1) or the pid of a job: it ends, and the shell reports it before the next prompt
+    const job = ctx.sh.findJob(id);
+    if (job) {
+      job.state = 'Terminated';
+      continue;
+    }
+    if (id.startsWith('%')) {
+      ctx.err(ctx.sh.name === 'zsh' ? `kill: ${id}: no such job\n` : `${ctx.sh.name}: kill: ${id}: no such job\n`);
+      return 1;
+    }
     ctx.err(ctx.sh.name === 'zsh' ? `kill: kill ${id} failed: no such process\n` : `${ctx.sh.name}: kill: (${id}) - No such process\n`);
     return 1;
   }
@@ -269,6 +322,39 @@ def('free', { fn: (ctx) => {
   return 0;
 }, only: 'gnu', dir: '/usr/bin' });
 
+// top (procps-ng): one screen; q leaves it. -b -n 1 prints the screen once (batch mode)
+def('top', { fn: async (ctx) => {
+  const { sh } = ctx;
+  const now = new Date();
+  const up = Math.floor((Date.now() - sh.startTime) / 60000) + 134;
+  sh.updateJobs();
+  const u = sh.opt.user;
+  const rows: [number, string, string, string, string, string][] = [
+    [1, 'root', '0.0', '0.1', '0:02.91', 'systemd'],
+    [812, 'root', '0.0', '0.0', '0:00.04', 'cron'],
+    [1023, u, '1.3', '2.4', '0:41.20', 'gnome-shell'],
+    [1544, u, '0.7', '0.3', '0:03.11', 'gnome-terminal-'],
+    [sh.pid, u, '0.0', '0.0', '0:00.05', sh.name],
+    ...sh.jobs.filter((j) => j.state === 'Running' || j.state === 'Stopped').map((j) => [j.pid, u, '0.0', '0.0', '0:00.00', j.cmd.split(' ')[0]] as [number, string, string, string, string, string]),
+    [sh.pid + 41, u, '0.3', '0.0', '0:00.01', 'top'],
+  ];
+  rows.sort((a, b) => +b[2] - +a[2] || a[0] - b[0]);
+  const text =
+    `top - ${strftime('%T', now)} up ${Math.floor(up / 60)}:${String(up % 60).padStart(2, '0')},  1 user,  load average: 0.52, 0.48, 0.41\n` +
+    `Tasks: ${210 + rows.length} total,   1 running, ${209 + rows.length} sleeping,   0 stopped,   0 zombie\n` +
+    '%Cpu(s):  2.1 us,  0.8 sy,  0.0 ni, 96.9 id,  0.1 wa,  0.0 hi,  0.1 si,  0.0 st\n' +
+    'MiB Mem :  15933.9 total,   8560.0 free,   4026.8 used,   3375.8 buff/cache\n' +
+    'MiB Swap:   4096.0 total,   4096.0 free,      0.0 used.  11597.4 avail Mem\n\n' +
+    '    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND\n' +
+    rows.map(([pid, user, cpu, mem, time, cmd]) => `${String(pid).padStart(7)} ${user.padEnd(8).slice(0, 8)}  20   0  ${cmd === 'gnome-shell' ? '5432112' : '  11240'} ${cmd === 'gnome-shell' ? '398204' : '  5120'}   3584 ${cmd === 'top' ? 'R' : 'S'}  ${cpu.padStart(4)}  ${mem.padStart(4)}  ${time.padStart(8)} ${cmd}`).join('\n') + '\n';
+  if (ctx.args.includes('-b') || !ctx.isTTY) {
+    ctx.out(text);
+    return 0;
+  }
+  await sh.host.pager(text, 'top');
+  return 0;
+}, only: 'gnu', dir: '/usr/bin' });
+
 // ---------------------------------------------------------------- network (simulated)
 def('ping', async (ctx) => {
   const { sh } = ctx;
@@ -278,7 +364,7 @@ def('ping', async (ctx) => {
     ctx.err(gnu(ctx) ? 'ping: usage error: Destination address required\n' : 'usage: ping [-AaDdfnoQqRrv] [-c count] [-G sweepmaxsize]\n            [-g sweepminsize] [-h sweepincrsize] [-i wait]\n            [-l preload] [-M mask | time] [-m ttl] [-p pattern]\n            [-S src_addr] [-s packetsize] [-t timeout][-W waittime]\n            [-z tos] host\n');
     return gnu(ctx) ? 1 : 64;
   }
-  const known: Record<string, string> = { 'example.com': '93.184.215.14', 'google.com': '142.250.187.206', 'github.com': '140.82.121.4', localhost: '127.0.0.1', '127.0.0.1': '127.0.0.1', '1.1.1.1': '1.1.1.1', '8.8.8.8': '8.8.8.8' };
+  const known: Record<string, string> = { 'example.com': '93.184.215.14', 'google.com': '142.250.187.206', 'github.com': '140.82.121.4', localhost: '127.0.0.1', '127.0.0.1': '127.0.0.1', '1.1.1.1': '1.1.1.1', '8.8.8.8': '8.8.8.8', 'site.example': '192.0.2.10' };
   const ip = known[host] ?? (/^\d+\.\d+\.\d+\.\d+$/.test(host) ? host : null);
   if (!ip) {
     ctx.err(gnu(ctx) ? `ping: ${host}: Name or service not known\n` : `ping: cannot resolve ${host}: Unknown host\n`);
@@ -650,22 +736,26 @@ def('say', { fn: (ctx) => {
 // ---------------------------------------------------------------- editor
 const editor = async (ctx: Ctx) => {
   const { sh } = ctx;
+  const vim = ctx.name === 'vi' || ctx.name === 'vim';
   const f = ctx.args.filter((a) => !a.startsWith('-'))[0];
   const abs = f ? sh.abs(f) : '';
   let content = '';
   if (f) {
     const n = sh.fs.lookup(abs);
     if (n?.type === 'dir') {
-      ctx.err(`${ctx.name === 'pico' || !gnu(ctx) ? 'pico' : 'nano'}: ${f} is a directory\n`);
-      return 1;
+      if (vim) ctx.err(`"${f}" is a directory\n`);
+      else {
+        ctx.err(`${ctx.name === 'pico' || !gnu(ctx) ? 'pico' : 'nano'}: ${f} is a directory\n`);
+        return 1;
+      }
     }
-    if (n) content = n.content ?? '';
+    if (n?.type === 'file') content = n.content ?? '';
   }
   if (!sh.host.editor) {
     ctx.err('Editor not available.\n');
     return 1;
   }
-  const result = await sh.host.editor(f ?? '', content);
+  const result = await sh.host.editor(f ?? '', content, vim ? 'vim' : 'nano');
   if (result !== null && f) {
     try {
       sh.fs.writeFile(abs, result);
@@ -678,3 +768,6 @@ const editor = async (ctx: Ctx) => {
 };
 def('nano', editor);
 def('pico', { fn: editor, only: 'bsd', dir: '/usr/bin' });
+def('vi', editor);
+// vim itself: macOS ships it; Ubuntu has only vim-tiny as vi
+def('vim', { fn: editor, only: 'bsd', dir: '/usr/bin' });

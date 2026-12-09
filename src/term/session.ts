@@ -10,6 +10,7 @@ import { stripAnsi, columns, strftime } from '../shell/util';
 import { Profile } from './profiles';
 import { Pager } from './pager';
 import { Editor } from './editor';
+import { Vim } from './vim';
 import { FishShell } from '../fish/shell';
 import { gitBranch } from '../shell/commands/git';
 import { NuShell } from '../nu/shell';
@@ -57,7 +58,8 @@ export class TermSession implements Host {
   private search: { q: string; idx: number; failed: boolean } | null = null;
   private readState: { prompt: string; hidden: boolean; buf: string; resolve: (v: string | null) => void } | null = null;
   private pagerView: Pager | null = null;
-  private editorView: Editor | null = null;
+  private editorView: Editor | Vim | null = null;
+  private editorKind: 'nano' | 'vim' = 'nano';
   private lastChar = '\n';
   private primary = '';
   private clip = '';
@@ -338,6 +340,8 @@ export class TermSession implements Host {
     this.drawnRows = 0;
     this.drawnCursorRow = 0;
     this.mode = 'prompt';
+    // finished background jobs: bash and zsh report them before the prompt
+    if (this.sh instanceof Shell && !this.pending) this.out(this.sh.jobNotices());
     if (this.gitbash && !this.pending) this.out(this.gitbashHeader());
     this.out(this.promptText());
     if (this.nu && !this.pending) this.redraw();
@@ -394,7 +398,7 @@ export class TermSession implements Host {
         else t = sh instanceof Shell && sh.posix && !sh.nest.length ? 'Terminal' : `${sh.opt.user}@${sh.opt.host}: ${dir}`;
         break;
       case 'mac':
-        t = `${sh.opt.user} — ${this.mode === 'pager' ? 'less' : this.mode === 'editor' ? (this.spec.os === 'macos' ? 'pico' : 'nano') : '-zsh'} — ${c}×${r}`;
+        t = `${sh.opt.user} — ${this.mode === 'pager' ? 'less' : this.mode === 'editor' ? (this.editorKind === 'vim' ? 'vim' : this.spec.os === 'macos' ? 'pico' : 'nano') : '-zsh'} — ${c}×${r}`;
         break;
       case 'iterm':
         t = `${dir} (-zsh)`;
@@ -601,12 +605,13 @@ export class TermSession implements Host {
     this.updateTitle();
   }
 
-  async editor(path: string, content: string): Promise<string | null> {
+  async editor(path: string, content: string, kind: 'nano' | 'vim' = 'nano'): Promise<string | null> {
     const prev = this.mode;
     this.mode = 'editor';
+    this.editorKind = kind;
     this.updateTitle();
-    this.emit('editor-open');
-    this.editorView = new Editor(this.term, path, content, this.spec.os === 'macos', (k) => this.emit(k));
+    this.emit(kind === 'vim' ? 'vim-open' : 'editor-open');
+    this.editorView = kind === 'vim' ? new Vim(this.term, path, content, (k) => this.emit(k)) : new Editor(this.term, path, content, this.spec.os === 'macos', (k) => this.emit(k));
     const r = await this.editorView.done;
     this.editorView = null;
     this.mode = prev;
@@ -679,6 +684,13 @@ export class TermSession implements Host {
     if (this.tmuxCur && this.mode === 'prompt' && this.tmuxKey(k)) return;
     switch (this.mode) {
       case 'running':
+        if (k === '\x1a' && this.sh instanceof Shell && !(this.sh instanceof NuShell)) {
+          // Ctrl+Z: the terminal shows ^Z and the command stops (sleep, fg)
+          this.emit('ctrl-z');
+          this.out('^Z');
+          this.sh.suspend();
+          return;
+        }
         if (k === '\x03') {
           this.emit('ctrl-c');
           this.out('^C');

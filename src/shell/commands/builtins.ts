@@ -1,4 +1,4 @@
-import { def, Ctx, ExitSignal, registry } from '../shell';
+import { def, Ctx, ExitSignal, registry, Suspend } from '../shell';
 import { FsError } from '../vfs';
 import { readInput } from '../util';
 
@@ -553,16 +553,67 @@ B('umask', (ctx) => {
   return 0;
 });
 
-B('jobs', () => 0);
-B('fg', (ctx) => {
-  ctx.err(ctx.sh.name === 'zsh' ? 'fg: no current job\n' : ctx.sh.builtinErr('fg', 'current: no such job'));
+B('jobs', (ctx) => {
+  const { sh } = ctx;
+  sh.updateJobs();
+  const l = ctx.args.includes('-l');
+  for (const j of sh.jobs) {
+    const line = sh.jobLine(j, true);
+    ctx.out(l ? line.replace(/^(\[\d+\][+\- ]{1,3})/, `$1${j.pid} `) : line);
+  }
+  // reported here, so not again before the prompt
+  sh.jobs = sh.jobs.filter((j) => j.state === 'Running' || j.state === 'Stopped');
+  return 0;
+});
+const noJob = (ctx: Ctx, cmd: string, spec?: string) => {
+  ctx.err(ctx.sh.name === 'zsh' ? (spec ? `${cmd}: ${spec}: no such job\n` : `${cmd}: no current job\n`) : ctx.sh.builtinErr(cmd, `${spec ?? 'current'}: no such job`));
   return 1;
+};
+B('fg', async (ctx) => {
+  const { sh } = ctx;
+  const job = sh.findJob(ctx.args[0]);
+  if (!job) return noJob(ctx, 'fg', ctx.args[0]);
+  ctx.out(sh.name === 'zsh' ? `[${job.id}]  - continued  ${job.cmd}\n` : `${job.cmd}\n`);
+  const left = job.state === 'Stopped' ? job.remaining : Math.max(0, job.endAt - Date.now());
+  sh.jobs = sh.jobs.filter((j) => j !== job);
+  try {
+    await sh.sleep(left);
+  } catch (e) {
+    if (e instanceof Suspend) {
+      // Ctrl+Z again: the same job stops again
+      job.state = 'Stopped';
+      job.remaining = e.remaining;
+      sh.jobs.push(job);
+      sh.jobs.sort((a, b) => a.id - b.id);
+      ctx.out('\n' + sh.jobLine(job));
+      return 148;
+    }
+    throw e;
+  }
+  return 0;
 });
 B('bg', (ctx) => {
-  ctx.err(ctx.sh.name === 'zsh' ? 'bg: no current job\n' : ctx.sh.builtinErr('bg', 'current: no such job'));
-  return 1;
+  const { sh } = ctx;
+  const job = sh.findJob(ctx.args[0]);
+  if (!job) return noJob(ctx, 'bg', ctx.args[0]);
+  if (job.state === 'Running') {
+    ctx.err(sh.name === 'zsh' ? `bg: job already in background\n` : sh.builtinErr('bg', `job ${job.id} already in background`));
+    return sh.name === 'zsh' ? 1 : 0;
+  }
+  job.state = 'Running';
+  job.endAt = Date.now() + job.remaining;
+  ctx.out(sh.name === 'zsh' ? `[${job.id}]  - continued  ${job.cmd}\n` : `[${job.id}]${sh.jobMark(job)} ${job.cmd} &\n`);
+  return 0;
 });
-B('wait', () => 0);
+B('wait', async (ctx) => {
+  const { sh } = ctx;
+  sh.updateJobs();
+  const run = sh.jobs.filter((j) => j.state === 'Running');
+  const until = Math.max(0, ...run.map((j) => j.endAt - Date.now()));
+  if (until) await sh.sleep(until);
+  sh.updateJobs();
+  return 0;
+});
 
 B('help', async (ctx) => {
   if (ctx.sh.name === 'zsh') {

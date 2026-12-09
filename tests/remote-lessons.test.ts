@@ -1,6 +1,9 @@
 // ssh, tmux and VS Code lessons (Linux and macOS paths): type steps and task solutions must work.
 import { describe, it, expect } from 'vitest';
 import { REMOTE } from '../src/lessons/remote';
+import { TOOLS } from '../src/lessons/tools';
+import { VIMGIT } from '../src/lessons/vimgit';
+import { COMPARE } from '../src/lessons/compare';
 import { IncompleteInput } from '../src/shell/parser';
 import { fill } from '../src/lessons/engine';
 import { createFs, addSampleFiles, homeOf, createShell, hostName } from '../src/shell/setup';
@@ -10,12 +13,12 @@ import { tx, setLang } from '../src/i18n';
 import { testHost } from './helpers';
 
 // steps that show an error on purpose, or that need a terminal (pagers, editors)
-const EXPECTED_ERR = /^$/;
+const EXPECTED_ERR = /^(kill %1)$/;
 
 for (const os of ['linux', 'macos'] as const)
   describe(`${os} remote lessons`, () => {
-    for (const m of REMOTE.filter((x) => !x.only || x.only === os))
-      for (const l of m.lessons)
+    for (const m of [...REMOTE, ...TOOLS, ...VIMGIT, ...COMPARE].filter((x) => !x.only || x.only === os))
+      for (const l of m.lessons.filter((x) => !x.only || x.only === os))
         it(`${l.id} ${tx(l.title)}`, async () => {
           setLang('en');
           const spec = { os, user: 'kaan' };
@@ -24,7 +27,7 @@ for (const os of ['linux', 'macos'] as const)
           addSampleFiles(fs, spec);
           const home = homeOf(spec);
           l.setup?.(fs, home, os);
-          const sh = createShell(spec, { ...testHost(), readLine: async (p: string) => (/password|passphrase/.test(p) ? 'pw' : /yes\/no/.test(p) ? 'yes' : /Enter file/.test(p) ? '' : 'y'), tmux: () => 0 }, fs) as Shell;
+          const sh = createShell(spec, { ...testHost(), readLine: async (p: string) => (/password|passphrase/.test(p) ? 'pw' : /yes\/no/.test(p) ? 'yes' : /Enter file/.test(p) ? '' : 'y'), tmux: () => 0, editor: async (_p: string, c: string) => c || 'Merhaba\n' }, fs) as Shell;
           if (l.cwd) sh.cwd = `${home}/${l.cwd}`;
           let out = '';
           sh.write = (s) => (out += s);

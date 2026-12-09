@@ -374,9 +374,60 @@ interface SedCmd {
   print?: boolean;
   text?: string;
 }
+/** split a sed script at ; and newlines, but not inside /regex/ or the parts of s/a/b/ */
+function splitSed(script: string): string[] {
+  const out: string[] = [];
+  let cur = '';
+  let i = 0;
+  const skipDelimited = (d: string, count: number) => {
+    // copy up to `count` unescaped delimiters d
+    while (i < script.length && count > 0) {
+      const ch = script[i];
+      cur += ch;
+      i++;
+      if (ch === '\\' && i < script.length) {
+        cur += script[i];
+        i++;
+      } else if (ch === d) count--;
+    }
+  };
+  let atStart = true;
+  while (i < script.length) {
+    const ch = script[i];
+    if (ch === ';' || ch === '\n') {
+      out.push(cur);
+      cur = '';
+      i++;
+      atStart = true;
+      continue;
+    }
+    if (atStart && ch === '/') {
+      cur += ch;
+      i++;
+      skipDelimited('/', 1);
+      continue;
+    }
+    if (ch === 's' && /^[\s\d$,]*$|\/$/.test(cur.trim() === '' ? '' : cur.trim().slice(-1))) {
+      const d = script[i + 1];
+      if (d && d !== ';' && d !== '\n') {
+        cur += ch + d;
+        i += 2;
+        skipDelimited(d, 2);
+        atStart = false;
+        continue;
+      }
+    }
+    if (ch !== ' ' && ch !== ',' && !/\d|\$/.test(ch)) atStart = false;
+    cur += ch;
+    i++;
+  }
+  out.push(cur);
+  return out;
+}
+
 function parseSed(script: string, ere: boolean): SedCmd[] | string {
   const cmds: SedCmd[] = [];
-  for (const raw of script.split(/;|\n/).map((s) => s.trim()).filter(Boolean)) {
+  for (const raw of splitSed(script).map((s) => s.trim()).filter(Boolean)) {
     let s = raw;
     const addrOne = (): ((ln: number, line: string, last: boolean) => boolean) | null => {
       let m: RegExpExecArray | null;
@@ -566,6 +617,8 @@ def('awk', async (ctx) => {
   if (!rules.length || prog.slice(consumed).trim()) {
     const p = prog.trim();
     if (p.startsWith('/') && p.endsWith('/')) rules.push({ kind: 'main', pat: new RegExp(p.slice(1, -1)), body: 'print' });
+    // a pattern without an action prints the matching lines: awk '$2 > 60'
+    else if (!rules.length && p && !/[{}]/.test(p)) rules.push({ kind: 'main', pat: p, body: 'print' });
     else if (!rules.length) {
       ctx.err(`awk: syntax error at source line 1\n`);
       return 2;
@@ -602,6 +655,39 @@ def('awk', async (ctx) => {
     }
     return String(acc);
   };
+  /** a pattern: comparisons, /regex/ and $n ~ /regex/, joined by && and || */
+  const testPat = (pat: string, f: string[], l: string): boolean => {
+    const ors = pat.split('||');
+    return ors.some((or) =>
+      or.split('&&').every((part) => {
+        let p = part.trim();
+        let neg = false;
+        if (p.startsWith('!') && !p.startsWith('!=')) {
+          neg = true;
+          p = p.slice(1).trim();
+        }
+        let ok: boolean;
+        let rm: RegExpExecArray | null;
+        if (/^\/.*\/$/.test(p)) ok = new RegExp(p.slice(1, -1)).test(l);
+        else if ((rm = /^(.+?)\s*(!?~)\s*\/(.*)\/$/.exec(p))) ok = new RegExp(rm[3]).test(evalExpr(rm[1], f)) === (rm[2] === '~');
+        else {
+          const pm = /^(.+?)\s*(==|!=|>=|<=|>|<)\s*(.+)$/.exec(p);
+          if (pm) {
+            const a = evalExpr(pm[1], f);
+            const b = evalExpr(pm[3], f);
+            const [na, nb] = [Number(a), Number(b)];
+            const numeric = !isNaN(na) && !isNaN(nb) && a !== '' && b !== '';
+            const [x, y] = numeric ? [na, nb] : [a, b];
+            ok = pm[2] === '==' ? x === y : pm[2] === '!=' ? x !== y : pm[2] === '>' ? x > y : pm[2] === '<' ? x < y : pm[2] === '>=' ? x >= y : x <= y;
+          } else {
+            const v = evalExpr(p, f);
+            ok = v !== '' && v !== '0';
+          }
+        }
+        return neg ? !ok : ok;
+      }),
+    );
+  };
   const runBody = (body: string, f: string[]) => {
     for (const stmt of body.split(';').map((s) => s.trim()).filter(Boolean)) {
       let mm: RegExpExecArray | null;
@@ -633,18 +719,7 @@ def('awk', async (ctx) => {
         for (const r of rules) {
           if (r.kind !== 'main') continue;
           if (r.pat instanceof RegExp && !r.pat.test(l)) continue;
-          if (typeof r.pat === 'string') {
-            const pm = /^(.+?)\s*(==|!=|>=|<=|>|<)\s*(.+)$/.exec(r.pat);
-            if (pm) {
-              const a = evalExpr(pm[1], f);
-              const b = evalExpr(pm[3], f);
-              const [na, nb] = [Number(a), Number(b)];
-              const numeric = !isNaN(na) && !isNaN(nb) && a !== '' && b !== '';
-              const [x, y] = numeric ? [na, nb] : [a, b];
-              const ok = pm[2] === '==' ? x === y : pm[2] === '!=' ? x !== y : pm[2] === '>' ? x > y : pm[2] === '<' ? x < y : pm[2] === '>=' ? x >= y : x <= y;
-              if (!ok) continue;
-            }
-          }
+          if (typeof r.pat === 'string' && !testPat(r.pat, f, l)) continue;
           runBody(r.body, f);
         }
       }
