@@ -1,7 +1,8 @@
 // Museum smoke test (plan K1). Needs a running preview: npm run build && npx vite preview --port 4173
 // Then: node tools/museum-test.mjs [deviceId ...]   (BASE=http://... to point elsewhere)
 // For every device: the page loads, the lesson list exists, the device powers on and draws, the English mode loads,
-// and no page error is thrown. Also checks the home page (catalog, concept paths, badges) and the workshop.
+// and no page error is thrown. The English pass runs at phone size (390x844) and also checks the layout: no sideways
+// overflow, no visible control off screen, the lesson card inside the screen. Also checks the home page and the workshop.
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -17,8 +18,9 @@ let pass = 0;
 const lessonCount = {};
 const check = (ok, what) => { if (ok) pass++; else fails.push(what); };
 
-async function open(url, lang = "tr") {
-  const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
+const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
+async function open(url, lang = "tr", phone = false) {
+  const page = await browser.newPage(phone ? PHONE : { viewport: { width: 1280, height: 860 } });
   const errs = [];
   page.on("pageerror", (e) => errs.push(e.message));
   await page.addInitScript((l) => { if (!sessionStorage.t) { sessionStorage.t = 1; localStorage.clear(); localStorage.setItem("muze-dil", l); } }, lang);
@@ -42,7 +44,7 @@ if (!only.length) {
 
 for (const d of DEVICES.filter((x) => !x.page && (!only.length || only.includes(x.id)))) {
   for (const lang of ["tr", "en"]) {
-    const { page, errs } = await open(`/device.html?d=${d.id}`, lang);
+    const { page, errs } = await open(`/device.html?d=${d.id}`, lang, lang === "en");
     try {
       await page.waitForFunction(() => window.__dev?.LESSONS && window.__dev.os, null, { timeout: 20000 });
       const n = await page.evaluate(() => window.__dev.LESSONS.length);
@@ -52,6 +54,23 @@ for (const d of DEVICES.filter((x) => !x.page && (!only.length || only.includes(
         await page.evaluate(() => window.__dev.setPower(true));
         await page.waitForTimeout(2500);
         check(await page.evaluate(() => window.__dev.P.on), `${d.id}: powers on`);
+      } else {
+        await page.evaluate(() => window.__dev.setPower(true));
+        await page.waitForTimeout(1500);
+        const bad = await page.evaluate(() => {
+          const W = innerWidth, H = innerHeight, out = [];
+          const vis = (el) => el && el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true });
+          if (document.documentElement.scrollWidth > W + 1) out.push(`sideways overflow ${document.documentElement.scrollWidth}px`);
+          for (const el of document.querySelectorAll("button, a")) {
+            if (!vis(el)) continue;
+            const q = el.getBoundingClientRect();
+            if (q.width && (q.right > W + 1 || q.left < -1)) out.push(`off screen: "${el.textContent.trim().slice(0, 20)}"`);
+          }
+          const g = document.querySelector("#guide");
+          if (vis(g)) { const q = g.getBoundingClientRect(); if (q.bottom > H + 1 || q.top < 0) out.push("lesson card leaves the screen"); }
+          return out;
+        });
+        check(!bad.length, `${d.id}: phone layout ${bad.join(" | ")}`);
       }
     } catch (e) { fails.push(`${d.id}/${lang}: ${e.message.split("\n")[0]}`); }
     check(!errs.length, `${d.id}/${lang}: page errors ${errs.join(" | ")}`);
