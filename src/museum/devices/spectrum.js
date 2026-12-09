@@ -54,7 +54,7 @@ class SpectrumOS {
     this.basic = new Basic(this.io, {
       trueVal: 1, zone: 16, loose: true, undefinedVarError: true, inputMark: "", sinclair: true,
       // about 41 KB for BASIC on a 48K machine, under 9 KB on a 16K one (the screen alone takes 6.75 KB)
-      get free() { return self.ctx.missing("ramUpper") ? 8900 : 41500; },
+      get free() { return self.ctx.missing("ramUpper") || self.ctx.swap?.("ramUpper") === "16" ? 8900 : 41500; },
       numFmt: specNum,
       listLine: (n, t) => `${String(n).padStart(4)} ${t}`,
       onError: (b, code, line, pc) => { self.state.errors++; self.report(`${REPORT[code] || REPORT.SN}, ${line ?? 0}:${pc?.si || 1}`); },
@@ -394,7 +394,11 @@ export default {
     { part: "ula", name: "ULA (özel yonga)", t: "Ferranti yapımı tek yonga: ekranı çizer, klavyeyi okur, kaset sesini işler. Spectrum'u ucuz yapan buydu.", like: "Tek kişinin hem garson hem kasiyer olması.", out: "ULA yok: görüntü de klavye de ses de gider.", effect: "dead" },
     { part: "rom", name: "ROM (16 KB)", t: "İçinde BASIC ve açılış programı kalıcı olarak yazılı. Elektrik gitse de silinmez.", like: "Ezberlenmiş tarif kitabı.", out: "ROM yok: işlemci ne yapacağını bilmez, ekran boş kalır.", effect: "dead" },
     { part: "ram", name: "Alt bellek (16 KB)", t: "Ekran görüntüsü ve BASIC programın burada tutulur. Elektrik gidince silinir.", like: "Mutfak tezgâhı.", out: "Alt bellek yok: ekran belleği olmadığı için açılmaz.", effect: "dead" },
-    { part: "ramUpper", name: "Üst bellek (32 KB)", t: "48K modelin fazladan belleği. Büyük oyunlar için gerekliydi.", like: "Ek tezgâh.", out: "Üst bellek yok: 16K Spectrum gibi çalışır, büyük programlar sığmaz." },
+    { part: "ramUpper", name: "Üst bellek (32 KB)", t: "48K modelin fazladan belleği. Büyük oyunlar için gerekliydi.", like: "Ek tezgâh.", out: "Üst bellek yok: 16K Spectrum gibi çalışır, büyük programlar sığmaz.",
+      swap: [
+        { id: "48", name: "48K (üst bellek takılı)", t: "48K Spectrum: BASIC için yaklaşık 41 500 bayt boş." },
+        { id: "16", name: "16K model (üst bellek yuvası boş)", t: "1982'de daha ucuz 16K model de satılıyordu: aynı anakart, üst bellek yongaları takılmamış. BASIC'e yaklaşık 8 900 bayt kalır; büyük program yazınca '4 Out of memory' çıkar. Sahipleri sonradan 32K yükseltme kiti takabiliyordu." },
+      ] },
     { part: "modulator", name: "UHF modülatör", t: "Görüntüyü televizyonun anlayacağı yayın sinyaline çevirir. TV'yi 36. kanala ayarlardın.", like: "Tercüman.", out: "Modülatör yok: bilgisayar çalışır ama TV'de görüntü yok.", effect: "noScreen",
       swap: [
         { id: "color", name: "Renkli TV", t: "8 renk, her birinin parlak hâli: toplam 15 farklı renk." },

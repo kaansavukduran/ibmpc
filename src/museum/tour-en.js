@@ -919,4 +919,8 @@ export const TOUR_EN = {
   "Fabrika durumu: market pilleri.": "Stock: shop-bought batteries.",
   "Şarj edilebilir NiCd pil paketi": "Rechargeable NiCd battery pack",
   "Apple'ın ayrıca sattığı şarjlı paket: pil almak gerekmez, cihazda şarj olur.": "A rechargeable pack Apple sold separately: no more buying batteries, it charges in the device.",
+  "48K (üst bellek takılı)": "48K (upper memory fitted)",
+  "48K Spectrum: BASIC için yaklaşık 41 500 bayt boş.": "48K Spectrum: about 41,500 bytes free for BASIC.",
+  "16K model (üst bellek yuvası boş)": "16K model (upper memory sockets empty)",
+  "1982'de daha ucuz 16K model de satılıyordu: aynı anakart, üst bellek yongaları takılmamış. BASIC'e yaklaşık 8 900 bayt kalır; büyük program yazınca '4 Out of memory' çıkar. Sahipleri sonradan 32K yükseltme kiti takabiliyordu.": "In 1982 a cheaper 16K model was sold too: the same board without the upper memory chips. About 8,900 bytes remain for BASIC; a big program gives '4 Out of memory'. Owners could later fit a 32K upgrade kit.",
 };
