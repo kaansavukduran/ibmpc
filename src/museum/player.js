@@ -788,7 +788,7 @@ function run(dev) {
   saveProg();
   startStep();
   setStatus(t("Kapalı"));
-  if (lang === "en") toast(t("dilnot"), 5000);
+  if (lang === "en" && !sessionStorage.getItem("muze-dilnot")) { sessionStorage.setItem("muze-dilnot", "1"); toast(t("dilnot"), 5000); }
   window.__dev = { P, os, LESSONS, tourStops, setSwap, setPower, setCase, setPartOut, startTour, setSharp, tourGo, S, prog, built, camera, controls };
 }
 
