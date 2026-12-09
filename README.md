@@ -48,5 +48,7 @@ node tools/shot.mjs http://localhost:5173/ shots/test '[{"click":"#btn-power","w
 
 ## Lisanslar
 
+Ayrıntılı kayıt (her paket, sürüm, kaynak yeri): [docs/LISANSLAR.md](docs/LISANSLAR.md).
+
 Kod: [MIT](LICENSE). FreeDOS bileşenleri GPL / BSD / kamu malı (kaynaklar: https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.3/),
 v86 BSD-2, SeaBIOS LGPL, [jsnes](https://github.com/bfirsh/jsnes) Apache-2.0 (NES emülasyonu), [gameboy-emulator](https://github.com/roblouie/gameboy-emulator) ISC (Game Boy emülasyonu). `public/roms/muze-demo.nes` ve `muze-demo.gb` bu proje için yazıldı (`tools/demo-nes.py`, `tools/demo-gb.py`), MIT. Bu proje IBM ile bağlantılı değildir.
