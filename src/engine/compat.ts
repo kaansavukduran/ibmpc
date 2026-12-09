@@ -1,5 +1,6 @@
 // Compatibility engine (PLAN §5). Each rule returns findings with a level, a bilingual reason and the parts to highlight.
-import { cpuMemMax, type Cpu, type FormFactor, type Gpu, type L, type MemType, type PcieGen } from "../data/schema";
+import { cpuMemMax, type Chipset, type Cpu, type FormFactor, type Gpu, type L, type MemType, type PcieGen } from "../data/schema";
+import { cpuGen } from "../data/catalog";
 import { boardFitsCase } from "../data/formfactors";
 
 export type Level = "error" | "warning" | "info";
@@ -19,6 +20,7 @@ export interface BoardSpec {
   form: FormFactor;
   dimmSlots: 2 | 4;
   pcieGen: PcieGen;
+  chipset?: Chipset;
 }
 
 export interface RamKit {
@@ -67,10 +69,40 @@ export const RULES: Record<string, Rule> = {
       ? [f("cpuMem", "error", `${cpu.name} yalnız ${cpu.mem.join("/")} destekler. Anakart ${board.mem} kullanıyor.`, `${cpu.name} supports only ${cpu.mem.join("/")}. The board uses ${board.mem}.`, ["socket", "dimm0"])]
       : [],
 
-  ramSpeed: ({ cpu, ram }) =>
-    cpu && ram && cpu.mem.includes(ram.type) && ram.mts > cpuMemMax(cpu, ram.type)
+  ramSpeed: ({ cpu, ram, board }) =>
+    cpu && ram && cpu.mem.includes(ram.type) && ram.mts > cpuMemMax(cpu, ram.type) && board?.chipset?.memOverclock === false
+      ? [f("ramSpeed", "warning", `${board.chipset.name} yonga seti bellek hız aşırtmasına izin vermez. ${ram.type}-${ram.mts} modül ${cpuMemMax(cpu, ram.type)} MT/s hızda çalışır.`, `The ${board.chipset.name} chipset does not allow memory overclocking. The ${ram.type}-${ram.mts} module runs at ${cpuMemMax(cpu, ram.type)} MT/s.`, ["dimm0", "chipset"])]
+      : cpu && ram && cpu.mem.includes(ram.type) && ram.mts > cpuMemMax(cpu, ram.type)
       ? [f("ramSpeed", "info", `Bellek ${ram.type}-${ram.mts}, işlemcinin resmî ${ram.type} desteği ${cpuMemMax(cpu, ram.type)} MT/s. Bu hıza BIOS'ta XMP/EXPO açınca çıkar; kararlılık garanti değildir.`, `The memory is ${ram.type}-${ram.mts}; the CPU's official ${ram.type} support is ${cpuMemMax(cpu, ram.type)} MT/s. It reaches that speed only with XMP/EXPO in the BIOS, and stability is not guaranteed.`, ["dimm0"])]
       : [],
+
+  chipsetSocket: ({ board }) =>
+    board?.chipset && !board.chipset.sockets.includes(board.socket)
+      ? [f("chipsetSocket", "error", `${board.chipset.name} yonga seti ${board.socket} soketli anakartta yok.`, `The ${board.chipset.name} chipset is not used on ${board.socket} boards.`, ["chipset"])]
+      : [],
+
+  cpuSupport: ({ cpu, board }) => {
+    const cs = board?.chipset;
+    if (!cpu || !cs || !cs.sockets.includes(cpu.socket)) return [];
+    const gen = cpuGen(cpu);
+    const s = cs.cpuSupport[gen];
+    if (s === "no")
+      return [f("cpuSupport", "error", `${cs.name} yonga seti ${gen} işlemcileri desteklemez. İşlemci sokete girer ama sistem açılmaz.`, `The ${cs.name} chipset does not support ${gen} CPUs. The CPU fits the socket, but the system does not start.`, ["socket", "chipset"])];
+    if (s === "bios")
+      return [f("cpuSupport", "warning", `${cs.name} anakart ${gen} işlemciyi ancak BIOS güncellemesinden sonra tanır. Kutudan çıkan BIOS eskiyse ekran gelmez. Çözüm: BIOS Flashback düğmesi veya eski bir işlemciyle güncelleme.`, `A board with the ${cs.name} chipset recognises a ${gen} CPU only after a BIOS update. With an old BIOS from the box there is no picture. Fix: the BIOS Flashback button, or update with an older CPU.`, ["socket", "cmos"])];
+    if (s === "varies" || s === "partial")
+      return [f("cpuSupport", "warning", `${cs.name} anakartlarda ${gen} desteği modele göre değişir. Anakartın işlemci destek listesine bak.`, `${gen} support on ${cs.name} boards depends on the model. Check the board's CPU support list.`, ["socket"])];
+    if (s === undefined)
+      return [f("cpuSupport", "info", `Kaynak tablo ${cs.name} için ${gen} desteğini belirtmiyor.`, `The source table does not state ${gen} support for ${cs.name}.`, ["socket"])];
+    return [];
+  },
+
+  cpuOverclock: ({ cpu, board }) => {
+    const cs = board?.chipset;
+    // Intel names unlocked CPUs with a K suffix (K, KF, KS).
+    if (!cpu || !cs || cpu.vendor !== "Intel" || !/\d+K[FS]?\b/.test(cpu.name) || cs.cpuOverclock === "yes") return [];
+    return [f("cpuOverclock", "info", `${cpu.name} çarpanı açık bir işlemcidir, ama ${cs.name} yonga seti işlemci hız aşırtmasına izin vermez.`, `${cpu.name} is an unlocked CPU, but the ${cs.name} chipset does not allow CPU overclocking.`, ["chipset"])];
+  },
 
   dualChannel: ({ ram, board }) => {
     if (!ram || !board) return [];

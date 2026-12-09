@@ -9,8 +9,9 @@ Plan: [docs/PLAN.md](docs/PLAN.md) · Veri kaynakları / data sources: [docs/res
 
 - 3B çalışma masası, parametrik anakart (E-ATX, ATX, mATX, ITX; DDR2–DDR5), TR + EN.
 - 256 masaüstü işlemci (AM4, AM5, LGA1700, LGA1851) ve 135 masaüstü ekran kartı (NVIDIA, AMD, Intel; 2016–2026), her biri Wikipedia sürüm bağlantısı ile.
-- Uyumluluk motoru: 9 kural, canlı panel.
-- Anakart modeli, güç kaynağı ve kasa verisi henüz yok. Sürüm / version: 0.3.0.
+- Uyumluluk motoru: 12 kural, canlı panel.
+- 34 yonga seti (AM4, AM5, LGA1700, LGA1851): hız aşırtma, PCIe, işlemci desteği ve BIOS güncellemesi gereği.
+- Güç kaynağı, kasa ve soğutucu sınıfları henüz yok. Sürüm / version: 0.4.0.
 
 ## Geliştirme / Development
 

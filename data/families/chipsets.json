@@ -1,0 +1,118 @@
+{
+ "note": "Desktop chipsets per socket. supportKeys: CPU generations as the source tables name them. Intel CPU families map to these keys with chipsetKey in intel-cpu.json; AMD CPUs use their arch.",
+ "sockets": [
+  {
+   "socket": "AM4",
+   "vendor": "AMD",
+   "mem": [
+    "DDR4"
+   ],
+   "page": "Socket_AM4",
+   "headings": [
+    "Chipsets"
+   ],
+   "shape": "rows",
+   "headerRows": 2,
+   "year": 2017,
+   "supportKeys": [
+    "Zen",
+    "Zen+",
+    "Zen 2",
+    "Zen 3"
+   ],
+   "exclude": [
+    "Pro 500"
+   ],
+   "assumed": {
+    "A300": {
+     "gpuSlotGen": 3
+    },
+    "X300": {
+     "gpuSlotGen": 3
+    },
+    "A320": {
+     "gpuSlotGen": 3
+    },
+    "B350": {
+     "gpuSlotGen": 3
+    },
+    "X370": {
+     "gpuSlotGen": 3
+    },
+    "B450": {
+     "gpuSlotGen": 3
+    },
+    "X470": {
+     "gpuSlotGen": 3
+    },
+    "A520": {
+     "gpuSlotGen": 3
+    },
+    "B550": {
+     "gpuSlotGen": 4
+    },
+    "X570": {
+     "gpuSlotGen": 4
+    }
+   },
+   "assumedNote": "gpuSlotGen for AM4 is not in the table: PCIe 4.0 on X570/B550 with a Zen 2 or newer CPU, else 3.0 (ASSUMED, to verify)."
+  },
+  {
+   "socket": "AM5",
+   "vendor": "AMD",
+   "mem": [
+    "DDR5"
+   ],
+   "page": "Socket_AM5",
+   "headings": [
+    "Feature table"
+   ],
+   "shape": "columns",
+   "labelCols": 3,
+   "year": 2022,
+   "supportKeys": [
+    "Zen 4",
+    "Zen 5"
+   ]
+  },
+  {
+   "socket": "LGA1700",
+   "vendor": "Intel",
+   "mem": [
+    "DDR4",
+    "DDR5"
+   ],
+   "page": "LGA_1700",
+   "headings": [
+    "Alder Lake chipsets (600 series)",
+    "Raptor Lake chipsets (700 series)"
+   ],
+   "shape": "columns",
+   "labelCols": 3,
+   "year": 2021,
+   "memOcInTable": true,
+   "supportKeys": [
+    "Alder Lake",
+    "Raptor Lake"
+   ]
+  },
+  {
+   "socket": "LGA1851",
+   "vendor": "Intel",
+   "mem": [
+    "DDR5"
+   ],
+   "page": "LGA_1851",
+   "headings": [
+    "Arrow Lake chipsets (800 series)"
+   ],
+   "shape": "columns",
+   "labelCols": 3,
+   "year": 2024,
+   "memOcInTable": true,
+   "supportKeys": [
+    "Arrow Lake"
+   ]
+  }
+ ]
+}

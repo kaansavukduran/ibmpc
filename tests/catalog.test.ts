@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ALL_PARTS, CPUS, GPUS } from "../src/data/catalog";
+import { ALL_PARTS, CHIPSETS, CPUS, GPUS, cpuGen } from "../src/data/catalog";
 import { validateAll, releaseYear, gpuBandwidthGBs } from "../src/data/schema";
 import amdFam from "../data/families/amd-cpu.json";
 import intelFam from "../data/families/intel-cpu.json";
@@ -60,5 +60,28 @@ describe("graphics card data", () => {
   });
   it("ray tracing hardware starts with Turing RTX, RDNA 2 and Arc", () => {
     for (const g of GPUS) if (/GTX|RX [45]\d\d\b|Vega|Radeon VII|RX 5\d00/.test(g.name)) expect(g.rayTracing, g.id).toBe(false);
+  });
+});
+
+describe("chipset data", () => {
+  const get = (id: string) => CHIPSETS.find((c) => c.id === id)!;
+  it("every CPU generation in the catalog appears in a chipset table of its socket", () => {
+    for (const c of CPUS) {
+      const keys = CHIPSETS.filter((x) => x.sockets.includes(c.socket)).flatMap((x) => Object.keys(x.cpuSupport));
+      expect(keys, c.id).toContain(cpuGen(c));
+    }
+  });
+  it("spot values match the source tables", () => {
+    expect(get("amd-b450").cpuSupport["Zen 3"]).toBe("bios");
+    expect(get("amd-b350").biosUpdateFor).toEqual(["Zen 2", "Zen 3"]);
+    expect(get("amd-x570").chipsetLanes).toEqual([{ gen: 4, lanes: 16 }]);
+    expect(get("intel-z690").cpuSupport["Raptor Lake"]).toBe("bios");
+    expect(get("intel-z790").cpuSupport["Raptor Lake"]).toBe("yes");
+    expect(get("intel-h610")).toMatchObject({ dimmsMax: 2, cpuOverclock: "no", memOverclock: false });
+    expect(get("amd-x870e")).toMatchObject({ gpuSlotGen: 5, m2CpuGen: 5, x16Split: true });
+    expect(get("amd-a620")).toMatchObject({ cpuOverclock: "no", gpuSlotGen: 4 });
+  });
+  it("AM4 graphics slot generation is marked ASSUMED (not in the source table)", () => {
+    for (const c of CHIPSETS.filter((x) => x.sockets.includes("AM4"))) expect(c.fieldStatus?.gpuSlotGen, c.id).toBe("ASSUMED");
   });
 });

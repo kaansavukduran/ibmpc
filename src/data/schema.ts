@@ -109,10 +109,33 @@ export interface Chipset extends Base {
   vendor: "Intel" | "AMD";
   sockets: string[];
   mem: MemType[];
-  overclock: boolean;
+  /** CPU multiplier overclocking: "limited" = only some CPUs or some boards (see the source note). */
+  cpuOverclock: "yes" | "limited" | "no";
+  /** Memory overclocking (XMP/EXPO above the official speed). Absent = not stated in the source. */
+  memOverclock?: boolean;
+  /** CPU generation (as the source table names it: "Zen 3", "Raptor Lake") → support on boards with this chipset. */
+  cpuSupport: Record<string, Support>;
+  /** Footnote text from the source table, per CPU generation. */
+  supportNotes?: Record<string, string>;
   /** CPU generations that need a newer BIOS on boards with this chipset. */
   biosUpdateFor?: string[];
+  /** PCIe generation of the main graphics slot (CPU lanes). */
+  gpuSlotGen?: PcieGen;
+  /** "optional": the board maker may wire the faster generation (here: PCIe 5.0). */
+  gpuSlotGen5?: "optional";
+  m2CpuGen?: PcieGen;
+  m2CpuGen5?: "optional";
+  /** The CPU's x16 lanes can split into 2 × x8 (two graphics slots). */
+  x16Split?: boolean;
+  /** PCIe lanes from the chipset itself, per generation. */
+  chipsetLanes: { gen: PcieGen; lanes: number }[];
+  sataMax?: number;
+  dimmsMax?: number;
+  /** Chipset-to-CPU link, e.g. "DMI 4.0 ×4". */
+  link?: string;
 }
+
+export type Support = "yes" | "bios" | "varies" | "partial" | "no";
 
 export type Part = Cpu | Gpu | Chipset;
 
@@ -161,6 +184,10 @@ export function validate(p: Part): Issue[] {
     if (p.outputs && !p.outputs.length) bad("outputs", "no display output");
     if (![4, 8, 16].includes(p.pcieLanes)) bad("pcieLanes", "must be 4, 8 or 16");
   } else if (p.kind === "chipset") {
+    if (!["yes", "limited", "no"].includes(p.cpuOverclock)) bad("cpuOverclock", "must be yes, limited or no");
+    if (!Object.keys(p.cpuSupport).length) bad("cpuSupport", "no CPU generation");
+    for (const [k, v] of Object.entries(p.cpuSupport)) if (!["yes", "bios", "varies", "partial", "no"].includes(v)) bad("cpuSupport", `${k}: ${v}`);
+    for (const k of p.biosUpdateFor ?? []) if (p.cpuSupport[k] !== "bios") bad("biosUpdateFor", `${k} is not "bios" in cpuSupport`);
     if (!p.sockets.length) bad("sockets", "no socket");
     if (!p.mem.length) bad("mem", "no memory type");
   }

@@ -1,0 +1,1618 @@
+[
+ {
+  "id": "amd-a300",
+  "kind": "chipset",
+  "name": "AMD A300",
+  "vendor": "AMD",
+  "sockets": [
+   "AM4"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2017-02",
+  "cpuOverclock": "no",
+  "chipsetLanes": [],
+  "cpuSupport": {
+   "Zen": "yes",
+   "Zen+": "yes",
+   "Zen 2": "yes",
+   "Zen 3": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM4&oldid=1388231698",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388231698
+   }
+  ],
+  "gpuSlotGen": 3,
+  "fieldStatus": {
+   "gpuSlotGen": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-x300",
+  "kind": "chipset",
+  "name": "AMD X300",
+  "vendor": "AMD",
+  "sockets": [
+   "AM4"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2017-02",
+  "cpuOverclock": "yes",
+  "chipsetLanes": [],
+  "cpuSupport": {
+   "Zen": "yes",
+   "Zen+": "yes",
+   "Zen 2": "yes",
+   "Zen 3": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM4&oldid=1388231698",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388231698
+   }
+  ],
+  "gpuSlotGen": 3,
+  "fieldStatus": {
+   "gpuSlotGen": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-a320",
+  "kind": "chipset",
+  "name": "AMD A320",
+  "vendor": "AMD",
+  "sockets": [
+   "AM4"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2017-02",
+  "cpuOverclock": "limited",
+  "chipsetLanes": [
+   {
+    "gen": 2,
+    "lanes": 4
+   }
+  ],
+  "sataMax": 4,
+  "cpuSupport": {
+   "Zen": "yes",
+   "Zen+": "yes",
+   "Zen 2": "bios",
+   "Zen 3": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM4&oldid=1388231698",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388231698
+   }
+  ],
+  "biosUpdateFor": [
+   "Zen 2",
+   "Zen 3"
+  ],
+  "supportNotes": {
+   "Zen 2": "BIOS update needed. Availability may depend on manufacturer.",
+   "Zen 3": "BIOS update needed. Availability may depend on manufacturer."
+  },
+  "gpuSlotGen": 3,
+  "fieldStatus": {
+   "gpuSlotGen": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-b350",
+  "kind": "chipset",
+  "name": "AMD B350",
+  "vendor": "AMD",
+  "sockets": [
+   "AM4"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2017-02",
+  "cpuOverclock": "yes",
+  "chipsetLanes": [
+   {
+    "gen": 2,
+    "lanes": 6
+   }
+  ],
+  "sataMax": 4,
+  "cpuSupport": {
+   "Zen": "yes",
+   "Zen+": "yes",
+   "Zen 2": "bios",
+   "Zen 3": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM4&oldid=1388231698",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388231698
+   }
+  ],
+  "biosUpdateFor": [
+   "Zen 2",
+   "Zen 3"
+  ],
+  "supportNotes": {
+   "Zen 2": "BIOS update needed. Availability may depend on manufacturer.",
+   "Zen 3": "BIOS update needed. Availability may depend on manufacturer."
+  },
+  "gpuSlotGen": 3,
+  "fieldStatus": {
+   "gpuSlotGen": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-x370",
+  "kind": "chipset",
+  "name": "AMD X370",
+  "vendor": "AMD",
+  "sockets": [
+   "AM4"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2017-02",
+  "cpuOverclock": "yes",
+  "chipsetLanes": [
+   {
+    "gen": 2,
+    "lanes": 8
+   }
+  ],
+  "sataMax": 8,
+  "cpuSupport": {
+   "Zen": "yes",
+   "Zen+": "yes",
+   "Zen 2": "bios",
+   "Zen 3": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM4&oldid=1388231698",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388231698
+   }
+  ],
+  "biosUpdateFor": [
+   "Zen 2",
+   "Zen 3"
+  ],
+  "supportNotes": {
+   "Zen 2": "BIOS update needed. Availability may depend on manufacturer.",
+   "Zen 3": "BIOS update needed. Availability may depend on manufacturer."
+  },
+  "gpuSlotGen": 3,
+  "fieldStatus": {
+   "gpuSlotGen": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-b450",
+  "kind": "chipset",
+  "name": "AMD B450",
+  "vendor": "AMD",
+  "sockets": [
+   "AM4"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2018-03",
+  "cpuOverclock": "yes",
+  "chipsetLanes": [
+   {
+    "gen": 2,
+    "lanes": 6
+   }
+  ],
+  "sataMax": 4,
+  "cpuSupport": {
+   "Zen": "yes",
+   "Zen+": "yes",
+   "Zen 2": "yes",
+   "Zen 3": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM4&oldid=1388231698",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388231698
+   }
+  ],
+  "biosUpdateFor": [
+   "Zen 3"
+  ],
+  "supportNotes": {
+   "Zen 3": "Beta BIOS updates may be made available by motherboard manufacturers."
+  },
+  "gpuSlotGen": 3,
+  "fieldStatus": {
+   "gpuSlotGen": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-x470",
+  "kind": "chipset",
+  "name": "AMD X470",
+  "vendor": "AMD",
+  "sockets": [
+   "AM4"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2018-03",
+  "cpuOverclock": "yes",
+  "chipsetLanes": [
+   {
+    "gen": 2,
+    "lanes": 8
+   }
+  ],
+  "sataMax": 8,
+  "cpuSupport": {
+   "Zen": "yes",
+   "Zen+": "yes",
+   "Zen 2": "yes",
+   "Zen 3": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM4&oldid=1388231698",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388231698
+   }
+  ],
+  "biosUpdateFor": [
+   "Zen 3"
+  ],
+  "supportNotes": {
+   "Zen 3": "Beta BIOS updates may be made available by motherboard manufacturers."
+  },
+  "gpuSlotGen": 3,
+  "fieldStatus": {
+   "gpuSlotGen": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-a520",
+  "kind": "chipset",
+  "name": "AMD A520",
+  "vendor": "AMD",
+  "sockets": [
+   "AM4"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2020-08",
+  "cpuOverclock": "no",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 6
+   }
+  ],
+  "sataMax": 4,
+  "cpuSupport": {
+   "Zen": "varies",
+   "Zen+": "yes",
+   "Zen 2": "yes",
+   "Zen 3": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM4&oldid=1388231698",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388231698
+   }
+  ],
+  "biosUpdateFor": [
+   "Zen 3"
+  ],
+  "supportNotes": {
+   "Zen 3": "Beta BIOS updates may be made available by motherboard manufacturers."
+  },
+  "gpuSlotGen": 3,
+  "fieldStatus": {
+   "gpuSlotGen": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-b550",
+  "kind": "chipset",
+  "name": "AMD B550",
+  "vendor": "AMD",
+  "sockets": [
+   "AM4"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2020-06",
+  "cpuOverclock": "yes",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 10
+   }
+  ],
+  "sataMax": 6,
+  "cpuSupport": {
+   "Zen": "varies",
+   "Zen+": "yes",
+   "Zen 2": "yes",
+   "Zen 3": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM4&oldid=1388231698",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388231698
+   }
+  ],
+  "biosUpdateFor": [
+   "Zen 3"
+  ],
+  "supportNotes": {
+   "Zen 3": "Beta BIOS updates may be made available by motherboard manufacturers."
+  },
+  "gpuSlotGen": 4,
+  "fieldStatus": {
+   "gpuSlotGen": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-x570",
+  "kind": "chipset",
+  "name": "AMD X570",
+  "vendor": "AMD",
+  "sockets": [
+   "AM4"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2019-07",
+  "cpuOverclock": "yes",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 16
+   }
+  ],
+  "sataMax": 12,
+  "cpuSupport": {
+   "Zen": "yes",
+   "Zen+": "yes",
+   "Zen 2": "yes",
+   "Zen 3": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM4",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM4&oldid=1388231698",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388231698
+   }
+  ],
+  "gpuSlotGen": 4,
+  "fieldStatus": {
+   "gpuSlotGen": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-a620",
+  "kind": "chipset",
+  "name": "AMD A620",
+  "vendor": "AMD",
+  "sockets": [
+   "AM5"
+  ],
+  "mem": [
+   "DDR5"
+  ],
+  "released": "2023-03",
+  "cpuOverclock": "no",
+  "sataMax": 4,
+  "link": "PCIe 4.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 8
+   }
+  ],
+  "gpuSlotGen": 4,
+  "m2CpuGen": 4,
+  "x16Split": false,
+  "cpuSupport": {
+   "Zen 4": "yes",
+   "Zen 5": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM5&oldid=1386936800",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386936800
+   }
+  ],
+  "biosUpdateFor": [
+   "Zen 5"
+  ],
+  "supportNotes": {
+   "Zen 5": "A BIOS update is more likely to be needed if the motherboard was manufactured at an earlier date."
+  }
+ },
+ {
+  "id": "amd-a620a",
+  "kind": "chipset",
+  "name": "AMD A620A",
+  "vendor": "AMD",
+  "sockets": [
+   "AM5"
+  ],
+  "mem": [
+   "DDR5"
+  ],
+  "released": "2023-03",
+  "cpuOverclock": "no",
+  "sataMax": 4,
+  "link": "PCIe 4.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 8
+   }
+  ],
+  "gpuSlotGen": 4,
+  "m2CpuGen": 4,
+  "x16Split": false,
+  "cpuSupport": {
+   "Zen 4": "yes",
+   "Zen 5": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM5&oldid=1386936800",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386936800
+   }
+  ],
+  "biosUpdateFor": [
+   "Zen 5"
+  ],
+  "supportNotes": {
+   "Zen 5": "A BIOS update is more likely to be needed if the motherboard was manufactured at an earlier date."
+  }
+ },
+ {
+  "id": "amd-b650",
+  "kind": "chipset",
+  "name": "AMD B650",
+  "vendor": "AMD",
+  "sockets": [
+   "AM5"
+  ],
+  "mem": [
+   "DDR5"
+  ],
+  "released": "2022-10",
+  "cpuOverclock": "yes",
+  "sataMax": 4,
+  "link": "PCIe 4.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 8
+   },
+   {
+    "gen": 3,
+    "lanes": 4
+   }
+  ],
+  "gpuSlotGen": 4,
+  "m2CpuGen": 5,
+  "m2CpuGen5": "optional",
+  "x16Split": true,
+  "cpuSupport": {
+   "Zen 4": "yes",
+   "Zen 5": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM5&oldid=1386936800",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386936800
+   }
+  ],
+  "biosUpdateFor": [
+   "Zen 5"
+  ],
+  "supportNotes": {
+   "Zen 5": "A BIOS update is more likely to be needed if the motherboard was manufactured at an earlier date."
+  }
+ },
+ {
+  "id": "amd-b650e",
+  "kind": "chipset",
+  "name": "AMD B650E",
+  "vendor": "AMD",
+  "sockets": [
+   "AM5"
+  ],
+  "mem": [
+   "DDR5"
+  ],
+  "released": "2022-10",
+  "cpuOverclock": "yes",
+  "sataMax": 4,
+  "link": "PCIe 4.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 8
+   },
+   {
+    "gen": 3,
+    "lanes": 4
+   }
+  ],
+  "gpuSlotGen": 5,
+  "m2CpuGen": 5,
+  "x16Split": true,
+  "cpuSupport": {
+   "Zen 4": "yes",
+   "Zen 5": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM5&oldid=1386936800",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386936800
+   }
+  ],
+  "biosUpdateFor": [
+   "Zen 5"
+  ],
+  "supportNotes": {
+   "Zen 5": "A BIOS update is more likely to be needed if the motherboard was manufactured at an earlier date."
+  }
+ },
+ {
+  "id": "amd-x670",
+  "kind": "chipset",
+  "name": "AMD X670",
+  "vendor": "AMD",
+  "sockets": [
+   "AM5"
+  ],
+  "mem": [
+   "DDR5"
+  ],
+  "released": "2022-09",
+  "cpuOverclock": "yes",
+  "sataMax": 8,
+  "link": "PCIe 4.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 12
+   },
+   {
+    "gen": 3,
+    "lanes": 8
+   }
+  ],
+  "gpuSlotGen": 4,
+  "m2CpuGen": 5,
+  "x16Split": true,
+  "cpuSupport": {
+   "Zen 4": "yes",
+   "Zen 5": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM5&oldid=1386936800",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386936800
+   }
+  ],
+  "biosUpdateFor": [
+   "Zen 5"
+  ],
+  "supportNotes": {
+   "Zen 5": "A BIOS update is more likely to be needed if the motherboard was manufactured at an earlier date."
+  }
+ },
+ {
+  "id": "amd-x670e",
+  "kind": "chipset",
+  "name": "AMD X670E",
+  "vendor": "AMD",
+  "sockets": [
+   "AM5"
+  ],
+  "mem": [
+   "DDR5"
+  ],
+  "released": "2022-09",
+  "cpuOverclock": "yes",
+  "sataMax": 8,
+  "link": "PCIe 4.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 12
+   },
+   {
+    "gen": 3,
+    "lanes": 8
+   }
+  ],
+  "gpuSlotGen": 5,
+  "m2CpuGen": 5,
+  "x16Split": true,
+  "cpuSupport": {
+   "Zen 4": "yes",
+   "Zen 5": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM5&oldid=1386936800",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386936800
+   }
+  ],
+  "biosUpdateFor": [
+   "Zen 5"
+  ],
+  "supportNotes": {
+   "Zen 5": "A BIOS update is more likely to be needed if the motherboard was manufactured at an earlier date."
+  }
+ },
+ {
+  "id": "amd-b840",
+  "kind": "chipset",
+  "name": "AMD B840",
+  "vendor": "AMD",
+  "sockets": [
+   "AM5"
+  ],
+  "mem": [
+   "DDR5"
+  ],
+  "released": "2025-01",
+  "cpuOverclock": "no",
+  "sataMax": 4,
+  "link": "PCIe 4.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 10
+   }
+  ],
+  "gpuSlotGen": 4,
+  "m2CpuGen": 4,
+  "x16Split": false,
+  "cpuSupport": {
+   "Zen 4": "yes",
+   "Zen 5": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM5&oldid=1386936800",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386936800
+   }
+  ]
+ },
+ {
+  "id": "amd-b850",
+  "kind": "chipset",
+  "name": "AMD B850",
+  "vendor": "AMD",
+  "sockets": [
+   "AM5"
+  ],
+  "mem": [
+   "DDR5"
+  ],
+  "released": "2025-01",
+  "cpuOverclock": "yes",
+  "sataMax": 4,
+  "link": "PCIe 4.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 8
+   },
+   {
+    "gen": 3,
+    "lanes": 4
+   }
+  ],
+  "gpuSlotGen": 4,
+  "gpuSlotGen5": "optional",
+  "m2CpuGen": 5,
+  "x16Split": true,
+  "cpuSupport": {
+   "Zen 4": "yes",
+   "Zen 5": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM5&oldid=1386936800",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386936800
+   }
+  ]
+ },
+ {
+  "id": "amd-x870",
+  "kind": "chipset",
+  "name": "AMD X870",
+  "vendor": "AMD",
+  "sockets": [
+   "AM5"
+  ],
+  "mem": [
+   "DDR5"
+  ],
+  "released": "2024-09",
+  "cpuOverclock": "yes",
+  "sataMax": 4,
+  "link": "PCIe 4.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 8
+   },
+   {
+    "gen": 3,
+    "lanes": 4
+   }
+  ],
+  "gpuSlotGen": 5,
+  "m2CpuGen": 5,
+  "x16Split": true,
+  "cpuSupport": {
+   "Zen 4": "yes",
+   "Zen 5": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM5&oldid=1386936800",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386936800
+   }
+  ]
+ },
+ {
+  "id": "amd-x870e",
+  "kind": "chipset",
+  "name": "AMD X870E",
+  "vendor": "AMD",
+  "sockets": [
+   "AM5"
+  ],
+  "mem": [
+   "DDR5"
+  ],
+  "released": "2024-09",
+  "cpuOverclock": "yes",
+  "sataMax": 8,
+  "link": "PCIe 4.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 12
+   },
+   {
+    "gen": 3,
+    "lanes": 8
+   }
+  ],
+  "gpuSlotGen": 5,
+  "m2CpuGen": 5,
+  "x16Split": true,
+  "cpuSupport": {
+   "Zen 4": "yes",
+   "Zen 5": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Socket AM5",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Socket_AM5&oldid=1386936800",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386936800
+   }
+  ]
+ },
+ {
+  "id": "intel-h610",
+  "kind": "chipset",
+  "name": "Intel H610",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1700"
+  ],
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "released": "2022",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 2,
+  "sataMax": 4,
+  "link": "DMI 4.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 8
+   }
+  ],
+  "gpuSlotGen": 5,
+  "x16Split": false,
+  "m2CpuGen": 4,
+  "cpuSupport": {
+   "Alder Lake": "yes",
+   "Raptor Lake": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1700",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1700&oldid=1386937470",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386937470
+   }
+  ],
+  "biosUpdateFor": [
+   "Raptor Lake"
+  ],
+  "supportNotes": {
+   "Raptor Lake": "a BIOS update may be required"
+  }
+ },
+ {
+  "id": "intel-b660",
+  "kind": "chipset",
+  "name": "Intel B660",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1700"
+  ],
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "released": "2022",
+  "cpuOverclock": "limited",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 4,
+  "link": "DMI 4.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 6
+   },
+   {
+    "gen": 3,
+    "lanes": 8
+   }
+  ],
+  "gpuSlotGen": 5,
+  "x16Split": false,
+  "m2CpuGen": 4,
+  "cpuSupport": {
+   "Alder Lake": "yes",
+   "Raptor Lake": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1700",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1700&oldid=1386937470",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386937470
+   }
+  ],
+  "biosUpdateFor": [
+   "Raptor Lake"
+  ],
+  "supportNotes": {
+   "Raptor Lake": "a BIOS update may be required"
+  }
+ },
+ {
+  "id": "intel-h670",
+  "kind": "chipset",
+  "name": "Intel H670",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1700"
+  ],
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "released": "2022",
+  "cpuOverclock": "no",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 8,
+  "link": "DMI 4.0 ×8",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 12
+   },
+   {
+    "gen": 3,
+    "lanes": 12
+   }
+  ],
+  "gpuSlotGen": 5,
+  "x16Split": true,
+  "m2CpuGen": 4,
+  "cpuSupport": {
+   "Alder Lake": "yes",
+   "Raptor Lake": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1700",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1700&oldid=1386937470",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386937470
+   }
+  ],
+  "biosUpdateFor": [
+   "Raptor Lake"
+  ],
+  "supportNotes": {
+   "Raptor Lake": "a BIOS update may be required"
+  }
+ },
+ {
+  "id": "intel-q670",
+  "kind": "chipset",
+  "name": "Intel Q670",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1700"
+  ],
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "released": "2022",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 4,
+  "sataMax": 8,
+  "link": "DMI 4.0 ×8",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 12
+   },
+   {
+    "gen": 3,
+    "lanes": 12
+   }
+  ],
+  "gpuSlotGen": 5,
+  "x16Split": true,
+  "m2CpuGen": 4,
+  "cpuSupport": {
+   "Alder Lake": "yes",
+   "Raptor Lake": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1700",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1700&oldid=1386937470",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386937470
+   }
+  ],
+  "biosUpdateFor": [
+   "Raptor Lake"
+  ],
+  "supportNotes": {
+   "Raptor Lake": "a BIOS update may be required"
+  }
+ },
+ {
+  "id": "intel-z690",
+  "kind": "chipset",
+  "name": "Intel Z690",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1700"
+  ],
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "released": "2021",
+  "cpuOverclock": "yes",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 8,
+  "link": "DMI 4.0 ×8",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 12
+   },
+   {
+    "gen": 3,
+    "lanes": 16
+   }
+  ],
+  "gpuSlotGen": 5,
+  "x16Split": true,
+  "m2CpuGen": 4,
+  "cpuSupport": {
+   "Alder Lake": "yes",
+   "Raptor Lake": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1700",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1700&oldid=1386937470",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386937470
+   }
+  ],
+  "biosUpdateFor": [
+   "Raptor Lake"
+  ],
+  "supportNotes": {
+   "Raptor Lake": "a BIOS update may be required"
+  }
+ },
+ {
+  "id": "intel-w680",
+  "kind": "chipset",
+  "name": "Intel W680",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1700"
+  ],
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "released": "2022",
+  "cpuOverclock": "no",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 8,
+  "link": "DMI 4.0 ×8",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 12
+   },
+   {
+    "gen": 3,
+    "lanes": 16
+   }
+  ],
+  "gpuSlotGen": 5,
+  "x16Split": true,
+  "m2CpuGen": 4,
+  "cpuSupport": {
+   "Alder Lake": "yes",
+   "Raptor Lake": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1700",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1700&oldid=1386937470",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386937470
+   }
+  ],
+  "biosUpdateFor": [
+   "Raptor Lake"
+  ],
+  "supportNotes": {
+   "Raptor Lake": "a BIOS update may be required"
+  }
+ },
+ {
+  "id": "intel-b760",
+  "kind": "chipset",
+  "name": "Intel B760",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1700"
+  ],
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "released": "2023",
+  "cpuOverclock": "limited",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 4,
+  "link": "DMI 4.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 10
+   },
+   {
+    "gen": 3,
+    "lanes": 4
+   }
+  ],
+  "gpuSlotGen": 5,
+  "x16Split": false,
+  "m2CpuGen": 4,
+  "cpuSupport": {
+   "Alder Lake": "yes",
+   "Raptor Lake": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1700",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1700&oldid=1386937470",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386937470
+   }
+  ]
+ },
+ {
+  "id": "intel-h770",
+  "kind": "chipset",
+  "name": "Intel H770",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1700"
+  ],
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "released": "2023",
+  "cpuOverclock": "no",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 8,
+  "link": "DMI 4.0 ×8",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 16
+   },
+   {
+    "gen": 3,
+    "lanes": 8
+   }
+  ],
+  "gpuSlotGen": 5,
+  "x16Split": true,
+  "m2CpuGen": 4,
+  "cpuSupport": {
+   "Alder Lake": "yes",
+   "Raptor Lake": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1700",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1700&oldid=1386937470",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386937470
+   }
+  ]
+ },
+ {
+  "id": "intel-z790",
+  "kind": "chipset",
+  "name": "Intel Z790",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1700"
+  ],
+  "mem": [
+   "DDR4",
+   "DDR5"
+  ],
+  "released": "2022",
+  "cpuOverclock": "yes",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 8,
+  "link": "DMI 4.0 ×8",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 20
+   },
+   {
+    "gen": 3,
+    "lanes": 8
+   }
+  ],
+  "gpuSlotGen": 5,
+  "x16Split": true,
+  "m2CpuGen": 4,
+  "cpuSupport": {
+   "Alder Lake": "yes",
+   "Raptor Lake": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1700",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1700&oldid=1386937470",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386937470
+   }
+  ]
+ },
+ {
+  "id": "intel-h810",
+  "kind": "chipset",
+  "name": "Intel H810",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1851"
+  ],
+  "mem": [
+   "DDR5"
+  ],
+  "released": "2025",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 2,
+  "sataMax": 4,
+  "link": "DMI 4.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 8
+   }
+  ],
+  "gpuSlotGen": 5,
+  "x16Split": false,
+  "m2CpuGen": 5,
+  "cpuSupport": {
+   "Arrow Lake": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1851",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1851&oldid=1377686838",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1377686838
+   }
+  ]
+ },
+ {
+  "id": "intel-b860",
+  "kind": "chipset",
+  "name": "Intel B860",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1851"
+  ],
+  "mem": [
+   "DDR5"
+  ],
+  "released": "2025",
+  "cpuOverclock": "no",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 4,
+  "link": "DMI 4.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 14
+   }
+  ],
+  "gpuSlotGen": 5,
+  "x16Split": false,
+  "m2CpuGen": 5,
+  "cpuSupport": {
+   "Arrow Lake": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1851",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1851&oldid=1377686838",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1377686838
+   }
+  ]
+ },
+ {
+  "id": "intel-q870",
+  "kind": "chipset",
+  "name": "Intel Q870",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1851"
+  ],
+  "mem": [
+   "DDR5"
+  ],
+  "released": "2025",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 4,
+  "sataMax": 8,
+  "link": "DMI 4.0 ×8",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 20
+   }
+  ],
+  "gpuSlotGen": 5,
+  "x16Split": true,
+  "m2CpuGen": 5,
+  "cpuSupport": {
+   "Arrow Lake": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1851",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1851&oldid=1377686838",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1377686838
+   }
+  ]
+ },
+ {
+  "id": "intel-w880",
+  "kind": "chipset",
+  "name": "Intel W880",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1851"
+  ],
+  "mem": [
+   "DDR5"
+  ],
+  "released": "2025",
+  "cpuOverclock": "no",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 8,
+  "link": "DMI 4.0 ×8",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 24
+   }
+  ],
+  "gpuSlotGen": 5,
+  "x16Split": true,
+  "m2CpuGen": 5,
+  "cpuSupport": {
+   "Arrow Lake": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1851",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1851&oldid=1377686838",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1377686838
+   }
+  ]
+ },
+ {
+  "id": "intel-z890",
+  "kind": "chipset",
+  "name": "Intel Z890",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1851"
+  ],
+  "mem": [
+   "DDR5"
+  ],
+  "released": "2024",
+  "cpuOverclock": "yes",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 8,
+  "link": "DMI 4.0 ×8",
+  "chipsetLanes": [
+   {
+    "gen": 4,
+    "lanes": 24
+   }
+  ],
+  "gpuSlotGen": 5,
+  "x16Split": true,
+  "m2CpuGen": 5,
+  "cpuSupport": {
+   "Arrow Lake": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1851",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1851&oldid=1377686838",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1377686838
+   }
+  ]
+ }
+]

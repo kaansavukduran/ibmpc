@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { check, canBoot, RULES, type Build, type BoardSpec } from "../src/engine/compat";
-import { CPUS, GPUS } from "../src/data/catalog";
+import { CHIPSETS, CPUS, GPUS } from "../src/data/catalog";
 import type { Gpu } from "../src/data/schema";
 
 const cpu = (id: string) => {
@@ -74,6 +74,19 @@ describe("compatibility rules", () => {
     const r = check({ gpu, board: { ...am4, pcieGen: 3 } });
     expect(r.map((x) => x.rule)).toEqual(["pcieGen"]);
     expect(r[0]!.msg.en).toContain("x8");
+  });
+  it("chipset: BIOS update, board-dependent support, locked overclocking", () => {
+    const cs = (id: string) => CHIPSETS.find((x) => x.id === id)!;
+    const brd = (socket: string, mem: "DDR4" | "DDR5", chip: string): BoardSpec => ({ socket, mem, form: "ATX", dimmSlots: 4, pcieGen: 4, chipset: cs(chip) });
+    expect(ids({ gpu, cpu: cpu("amd-ryzen-7-3700x"), board: brd("AM4", "DDR4", "amd-b350") })).toEqual(["cpuSupport:warning"]);
+    expect(ids({ gpu, cpu: cpu("amd-ryzen-7-3700x"), board: brd("AM4", "DDR4", "amd-x570") })).toEqual([]);
+    expect(ids({ gpu, cpu: cpu("amd-ryzen-7-9700x"), board: brd("AM5", "DDR5", "amd-a620") })).toEqual(["cpuSupport:warning"]);
+    expect(ids({ gpu, cpu: cpu("intel-core-i5-13600k"), board: brd("LGA1700", "DDR5", "intel-b760") })).toEqual(["cpuOverclock:info"]);
+    expect(ids({ gpu, cpu: cpu("intel-core-i5-13600k"), board: brd("LGA1700", "DDR5", "intel-z790") })).toEqual([]);
+    expect(ids({ gpu, cpu: cpu("intel-core-i5-13400"), board: brd("LGA1700", "DDR5", "intel-z690") })).toEqual(["cpuSupport:warning"]);
+    const ram = { type: "DDR5" as const, modules: 2, mts: 6000, slots: [0, 1] };
+    expect(ids({ gpu, cpu: cpu("intel-core-i5-13400"), board: { ...brd("LGA1700", "DDR5", "intel-h610"), dimmSlots: 2 }, ram })).toContain("ramSpeed:warning");
+    expect(ids({ board: brd("AM5", "DDR5", "amd-b450") })).toContain("chipsetSocket:error");
   });
   it("every rule has text in both languages", () => {
     expect(Object.keys(RULES).length).toBeGreaterThanOrEqual(9);

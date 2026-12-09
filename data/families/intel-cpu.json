@@ -26,7 +26,8 @@
    "memMaxByType": {
     "DDR4": 3200,
     "DDR5": 4800
-   }
+   },
+   "chipsetKey": "Alder Lake"
   },
   {
    "id": "raptor-lake-s",
@@ -63,7 +64,8 @@
    "memMaxByType": {
     "DDR4": 3200,
     "DDR5": 4800
-   }
+   },
+   "chipsetKey": "Raptor Lake"
   },
   {
    "id": "raptor-lake-s-refresh",
@@ -104,7 +106,8 @@
    "memMaxByType": {
     "DDR4": 3200,
     "DDR5": 4800
-   }
+   },
+   "chipsetKey": "Raptor Lake"
   },
   {
    "id": "arrow-lake-s",
@@ -125,7 +128,8 @@
     "page": "Arrow_Lake_(microprocessor)",
     "revision": 1388009853,
     "quote": "Socket(s) LGA 1851 ... Arrow Lake is Intel's first desktop architecture to feature DDR5 memory support exclusively ... Arrow Lake-S desktop processors support the same DDR5-5600 UDIMM speeds as Raptor Lake ... PCIe lanes 20 PCIe 5.0 lanes 4 PCIe 4.0 lanes DMI version DMI 4.0 x8"
-   }
+   },
+   "chipsetKey": "Arrow Lake"
   },
   {
    "id": "arrow-lake-s-refresh",
@@ -146,7 +150,8 @@
     "page": "Arrow_Lake_(microprocessor)",
     "revision": 1388009853,
     "quote": "Socket(s) LGA 1851 ... Arrow Lake is Intel's first desktop architecture to feature DDR5 memory support exclusively ... Arrow Lake-S desktop processors support the same DDR5-5600 UDIMM speeds as Raptor Lake ... PCIe lanes 20 PCIe 5.0 lanes 4 PCIe 4.0 lanes DMI version DMI 4.0 x8"
-   }
+   },
+   "chipsetKey": "Arrow Lake"
   }
  ]
 }
