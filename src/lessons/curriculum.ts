@@ -777,6 +777,11 @@ function retext<X>(x: X, pairs: [string, string][]): X {
   return x;
 }
 
+/** WSL, Arch and Fedora: no Ubuntu text console here (m25.l1); the package manager lesson stays */
+function withoutConsole(ms: Module[]): Module[] {
+  return ms.map((m) => (m.id === 'm25' ? { ...m, title: { tr: 'Paket yöneticileri', en: 'Package managers' }, lessons: m.lessons.filter((l) => l.id !== 'm25.l1') } : m));
+}
+
 export function modulesFor(os: Track): Module[] {
   if (os === 'openbsd') return OPENBSD;
   if (os === 'alpine') return ALPINE;
@@ -784,12 +789,12 @@ export function modulesFor(os: Track): Module[] {
   if (os === 'tcsh') return TCSH;
   if (os === 'arch' || os === 'fedora') {
     // the apt lesson (m11) is replaced by the distribution's own package manager
-    const linux = retext(modulesFor('linux').filter((m) => m.id !== 'm11'), DISTRO_TEXT[os]);
+    const linux = withoutConsole(retext(modulesFor('linux').filter((m) => m.id !== 'm11'), DISTRO_TEXT[os]));
     return os === 'arch' ? [...ARCH, ARCH_DIFF, ...linux] : [...FEDORA, FEDORA_DIFF, ...linux];
   }
   if (os === 'nu') return NU;
   if (os === 'gitbash') return GITBASH;
-  if (os === 'wsl') return [...WSL, ...modulesFor('linux')];
+  if (os === 'wsl') return [...WSL, ...withoutConsole(modulesFor('linux'))];
   if (os === 'cmd') return CMD;
   if (os === 'sh') return SH;
   if (os === 'fish') return FISH;

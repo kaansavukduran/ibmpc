@@ -7,6 +7,9 @@
   --fg2: #a7abb8;
   --acc: #e95420;
   --acc2: #ff7a45;
+  /* the accent behind white text: 4.7:1 (WCAG AA) */
+  --acc-btn: #c64a1f;
+  --acc-btn2: #b03f17;
   --ok: #2ec27e;
   --err: #f66151;
   --info: #62a0ea;
@@ -26,8 +29,8 @@ code, pre, kbd { font-family: var(--mono); }
 .btn { border: 1px solid var(--line); background: var(--bg3); border-radius: 8px; padding: 8px 14px; cursor: pointer; line-height: 1.2; }
 .btn:hover:not(:disabled) { border-color: #4a5060; background: #2d313c; }
 .btn:disabled { opacity: .45; cursor: default; }
-.btn.primary { background: var(--acc); border-color: var(--acc); color: #fff; font-weight: 600; }
-.btn.primary:hover:not(:disabled) { background: var(--acc2); border-color: var(--acc2); }
+.btn.primary { background: var(--acc-btn); border-color: var(--acc-btn); color: #fff; font-weight: 600; }
+.btn.primary:hover:not(:disabled) { background: var(--acc-btn2); border-color: var(--acc-btn2); }
 .btn.ghost { background: transparent; }
 .btn.danger { border-color: #7a2a24; color: #ffb3ab; background: transparent; }
 .btn.small { padding: 5px 10px; font-size: 13px; }
@@ -68,6 +71,7 @@ code, pre, kbd { font-family: var(--mono); }
 /* ---------- top bar ---------- */
 .top { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 14px; background: var(--bg2); border-bottom: 1px solid var(--line); }
 .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; white-space: nowrap; }
+.brand-name { font: inherit; margin: 0; }
 .tabs { display: flex; gap: 2px; margin-left: 14px; background: var(--bg); border-radius: 9px; padding: 3px; }
 .tab { border: 0; background: transparent; padding: 5px 12px; border-radius: 7px; cursor: pointer; color: var(--fg2); font-size: 14px; }
 .tab.on { background: var(--bg3); color: var(--fg); }
@@ -259,6 +263,7 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 1
 /* ---------- mobile key bar ---------- */
 .keybar { display: none; gap: 6px; padding: 6px 8px; overflow-x: auto; background: var(--bg2); border-top: 1px solid var(--line); }
 .kb { flex: none; border: 1px solid var(--line); background: var(--bg3); border-radius: 7px; padding: 7px 11px; font: 13px var(--mono); }
+.kb.on { background: var(--acc-btn); border-color: var(--acc-btn); color: #fff; }
 @media (pointer: coarse) { .keybar { display: flex; } }
 
 /* ---------- drawer, modal, menu, toast ---------- */
@@ -334,3 +339,10 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 1
 .chrome-vscode .vsc-tabs .on { color: #E7E7E7; border-bottom: 1px solid #0078D4; }
 .chrome-vscode .vsc-shell { color: #CCCCCC; margin-right: 6px; font-size: 12px; }
 .chrome-vscode .vsc-btn { width: 22px; text-align: center; color: #CCCCCC; font-size: 13px; }
+
+/* ---------- level test ---------- */
+.ob-count { color: var(--fg2); font-weight: 400; font-size: .8em; }
+.ob-q { font-size: 17px; margin: 4px 0 14px; }
+.ob-q code, .ob-card code { font-family: var(--mono); background: var(--bg3); border-radius: 4px; padding: 0 4px; }
+.ob-result { color: var(--ok); margin: 12px 0 0; }
+.ob-test { margin-top: 12px; width: 100%; }
