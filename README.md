@@ -6,6 +6,7 @@ An interactive web app that teaches the terminal step by step, in a real-looking
 - **Sürüm 1 / Release 1:** Linux (bash, Ubuntu 24.04) ve macOS (zsh).
 - **Sürüm 1.1 / Release 1.1:** Windows: PowerShell 7.6 (Windows Terminal) ve Windows PowerShell 5.1 (Windows Terminal veya mavi konsol).
 - **Sürüm 1.2 / Release 1.2:** Windows Komut İstemi / Command Prompt (cmd), Windows Terminal veya klasik siyah konsol (conhost) içinde: 9 modül, 20 ders.
+- **Sürüm 1.15 / Release 1.15:** "Gerçek Linux" sekmesi: tarayıcıda v86 ile gerçek bir Linux 6.8 çekirdeği, BusyBox ve bash (deneysel, yaklaşık 6 MB, isteğe bağlı). Ayrıntı: [lab/README.md](lab/README.md).
 - **Sürüm 1.14 / Release 1.14:** çevrimdışı çalışma (PWA), erişilebilirlik düzeltmeleri (axe: 0 ihlal), F6 ile terminalden çıkış, mobil tuş çubuğunda Ctrl, karşılamada 6 soruluk seviye testi.
 - **Sürüm 1.13 / Release 1.13:** Ubuntu metin konsolu (Ctrl+Alt+F3 veya `sudo chvt 3`, `login:`, `/dev/tty3`) ve paket yöneticisi karşılaştırması (apt, dnf, pacman, apk, pkg, brew, winget); Linux yoluna 1 yeni modül (2 ders).
 - **Sürüm 1.12 / Release 1.12:** tmux bölmeleri (Ctrl+b `%`, `"`, `o`, `z`, `x`), GNU screen ve Zellij; Linux yoluna 1 yeni modül (3 ders).
@@ -64,13 +65,14 @@ npm run build      # dist/
 
 ## Yol haritası / Roadmap
 
-Yaygınlık sırası / in order of popularity: ~~v1.1 PowerShell + Windows Terminal~~ · ~~v1.2 cmd + Windows Console~~ · ~~v1.3 sh (dash), fish~~ · ~~v1.4 Nushell~~ · ~~v1.5 WSL, Git Bash~~ · ~~v1.6 Arch, Fedora~~ · ~~v1.7 FreeBSD, tcsh~~ · ~~v1.8 OpenBSD ksh, Alpine~~ · ~~v1.9 SSH, tmux, VS Code~~ · ~~v1.10 süreçler, sed/awk, arşivler, vim, git~~ · ~~v1.11 ağ (curl, wget, ping), kabuk karşılaştırma~~ · ~~v1.12 tmux bölmeleri, screen, Zellij~~ · ~~v1.13 metin konsolu, paket yöneticileri~~ · ~~v1.14 PWA, erişilebilirlik, seviye testi~~ (yapıldı / done).
+Yaygınlık sırası / in order of popularity: ~~v1.1 PowerShell + Windows Terminal~~ · ~~v1.2 cmd + Windows Console~~ · ~~v1.3 sh (dash), fish~~ · ~~v1.4 Nushell~~ · ~~v1.5 WSL, Git Bash~~ · ~~v1.6 Arch, Fedora~~ · ~~v1.7 FreeBSD, tcsh~~ · ~~v1.8 OpenBSD ksh, Alpine~~ · ~~v1.9 SSH, tmux, VS Code~~ · ~~v1.10 süreçler, sed/awk, arşivler, vim, git~~ · ~~v1.11 ağ (curl, wget, ping), kabuk karşılaştırma~~ · ~~v1.12 tmux bölmeleri, screen, Zellij~~ · ~~v1.13 metin konsolu, paket yöneticileri~~ · ~~v1.14 PWA, erişilebilirlik, seviye testi~~ · ~~v1.15 gerçek Linux laboratuvarı~~ (yapıldı / done).
 Ayrıntı / details: [PLAN.md](PLAN.md).
 
 ## Lisanslar / Licenses
 
 - Kod / code: [MIT](LICENSE).
 - [xterm.js](https://github.com/xtermjs/xterm.js) (MIT).
+- Gerçek Linux laboratuvarı / real Linux lab: v86 (BSD-2), SeaBIOS (LGPL-3.0), Linux (GPL-2.0), BusyBox (GPL-2.0), bash (GPL-3.0), glibc (LGPL-2.1). Kaynaklar / sources: [lab/README.md](lab/README.md).
 - Ubuntu Mono yazı tipi / font: Ubuntu Font Licence 1.0. DejaVu Mono: Bitstream Vera / DejaVu licence. Cascadia Mono: SIL Open Font License 1.1.
 - Kılavuz sayfaları bu proje için yeniden yazıldı; asıl kılavuzlardan kopyalanmadı.
   The manual pages were written for this project; they are not copies of the upstream manuals.
