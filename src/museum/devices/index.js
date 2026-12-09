@@ -19,10 +19,15 @@ export const LOADERS = {
   tabletpc: () => import("./tabletpc.js"),
   athlon64: () => import("./athlon64.js"),
   core: () => import("./core.js"),
+  iphone: () => import("./iphone.js"),
+  htcdream: () => import("./htcdream.js"),
+  ipad: () => import("./ipad.js"),
   win10: () => import("./win10.js"),
   m1: () => import("./m1.js"),
   win11: () => import("./win11.js"),
+  ipadpro: () => import("./ipadpro.js"),
   copilotpc: () => import("./copilotpc.js"),
   pantherlake: () => import("./pantherlake.js"),
+  iphone18: () => import("./iphone18.js"),
 };
 export const READY = Object.keys(LOADERS);

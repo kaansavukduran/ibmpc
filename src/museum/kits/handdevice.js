@@ -1,0 +1,130 @@
+// 3D slab devices (phones, PDAs, tablets) and a factory that wires them to handheldOS with a tour and a course.
+import { THREE, M, mat, box, cyl, group, label, tag, screenSurface, keyRows, squareChip, board } from "../kit3d.js";
+import { handheldOS } from "./handheld.js";
+
+/**
+ * Slab device standing on a small stand. o: { w, h, d, color, back, sw, sh, sy, r, homeBtn, kind: "lcd"|"crt", buttons: [...] , lean }
+ * Front faces +z. Returns { root, parts, screen, power, lid, onPower, body }.
+ */
+export function slab(scr, o) {
+  const root = new THREE.Group();
+  const parts = {};
+  const W = o.w, H = o.h, D = o.d;
+  const body = group();
+  const shell = mat(o.color ?? 0x1c1c1e, o.rough ?? 0.4, o.metal ?? 0.3);
+  body.add(box(W, H, D * 0.45, shell, 0, H / 2, D * 0.25, Math.min(o.r ?? 0.6, D * 0.2)));
+  body.add(box(W - 0.2, H - 0.2, 0.05, mat(o.glass ?? 0x0a0a0a, 0.1), 0, H / 2, D * 0.25 + D * 0.225 + 0.01, 0));
+  const screen = screenSurface(o.sw, o.sh, scr, { kind: o.kind || "lcd", offColor: o.offColor ?? 0x0b0c0c });
+  screen.mesh.position.set(0, o.sy ?? H / 2, D * 0.5 + 0.04);
+  body.add(screen.mesh);
+  // inside layer (visible when the back is removed)
+  const inner = group();
+  const b = board(W * 0.8, H * 0.35, { m: M.pcb });
+  b.rotation.x = Math.PI / 2; b.position.set(0, H * 0.72, 0);
+  inner.add(b);
+  const put = (name, obj, x, y) => { obj.position.set(x, y, -0.1); obj.rotation.x = Math.PI / 2; tag(obj, { part: name }); parts[name] = obj; inner.add(obj); };
+  put("soc", squareChip(Math.min(W * 0.22, 2.2), o.soc || "SoC", M.chip, 0.12), -W * 0.15, H * 0.75);
+  put("ram", squareChip(Math.min(W * 0.16, 1.4), "RAM", M.chip, 0.1), W * 0.18, H * 0.78);
+  put("storage", squareChip(Math.min(W * 0.18, 1.6), o.storageLabel || "BELLEK", mat(0x222222, 0.4), 0.1), W * 0.18, H * 0.66);
+  put("battery", box(W * 0.78, H * 0.45, 0.4, mat(o.batColor ?? 0x3a3f4a, 0.6), 0, 0, 0, 0.1), 0, H * 0.3);
+  if (o.camera !== false) put("camera", cyl(Math.min(W * 0.08, 0.6), 0.3, mat(0x111111, 0.2), 20, 0, 0, 0), -W * 0.3, H * 0.92);
+  put("radio", box(W * 0.25, H * 0.06, 0.15, M.steel, 0, 0, 0, 0.02), 0, H * 0.94);
+  body.add(inner);
+  const back = box(W, H, D * 0.5, mat(o.back ?? o.color ?? 0x1c1c1e, o.rough ?? 0.4, o.metal ?? 0.3), 0, H / 2, -D * 0.2, Math.min(o.r ?? 0.6, D * 0.2));
+  tag(back, { action: "lid" });
+  body.add(back);
+  // power button on the side (or top)
+  const pw = box(0.25, Math.max(0.8, H * 0.08), Math.min(0.5, D * 0.4), mat(o.btnColor ?? 0x555555, 0.4, 0.4), W / 2 + 0.08, H * 0.8, 0, 0.08);
+  tag(pw, { action: "power" });
+  body.add(pw);
+  if (o.homeBtn) {
+    const hb = cyl(o.homeBtn, 0.08, mat(0x111111, 0.3), 24, 0, o.homeY ?? H * 0.06, D * 0.5 + 0.03);
+    hb.rotation.x = Math.PI / 2;
+    tag(hb, { act: "home" });
+    body.add(hb);
+  }
+  if (o.extra) o.extra(body, parts);
+  const lean = o.lean ?? 0.28;
+  body.rotation.x = -lean;
+  body.position.set(0, 1.2, 0);
+  // stand
+  root.add(box(W * 0.9, 1.2, Math.max(4, H * 0.3), mat(0x3b3b3b, 0.6), 0, 0.6, -H * 0.1, 0.3));
+  root.add(body);
+  return {
+    root, parts, screen, power: pw, body,
+    lid: (p) => { back.position.set(p * W * 0.2, H / 2 + p * H * 0.15, -D * 0.2 - p * Math.max(8, W * 1.2)); back.rotation.y = p * 0.4; },
+    onPower: () => {},
+  };
+}
+
+const PART_TEXT = {
+  soc: { name: "İşlemci (yonga üstü sistem)", t: "İşlemci, grafik ve radyo denetimi tek yongada.", like: "Beyin.", out: "Yonga yok: cihaz açılmaz.", effect: "dead" },
+  ram: { name: "Çalışma belleği", t: "Açık uygulamalar burada durur.", like: "Masa.", out: "Bellek yok: açılmaz.", effect: "dead" },
+  storage: { name: "Kalıcı bellek (flash)", t: "Uygulamalar, fotoğraflar ve notlar burada kalır.", like: "Çekmece.", out: "Flash yok: işletim sistemi bulunamaz.", effect: "dead" },
+  battery: { name: "Pil", t: "Lityum-iyon.", like: "Yakıt deposu.", out: "Pil yok: cihaz enerjisiz kalır.", effect: "dead" },
+  camera: { name: "Kamera", t: "Arka kamera modülü.", like: "Göz." },
+  radio: { name: "Radyo ve anten", t: "Baz istasyonuyla konuşan kısım.", like: "Kulak ve ağız.", out: "Radyo yok: arama yapılamaz (cihaz yine açılır)." },
+  screen: { name: "Ekran", t: "Görüntü ve dokunma algılayıcı.", like: "Pencere." },
+};
+
+export function handLessons(spec) {
+  const L = [];
+  const o = spec.os;
+  const has = (a) => (o.apps || []).includes(a);
+  L.push({ title: "İlk dokunuş", steps: [
+    ...(o.lock ? [{ t: o.lock === "slide" ? "Kilit ekranındaki düğmeyi <b>sağa kaydır</b>." : "Ekrana <b>dokun</b> ya da yukarı kaydır: kilit açılır.", check: (S) => S.unlocked, doIt: (os) => os.unlock() }] : []),
+    { t: `${o.home === "list" ? "Listeden" : "Ana ekrandan"} bir uygulamaya <b>dokun</b>.`, check: (S) => S.opened.length > 0, doIt: (os) => os.open((o.apps || [])[0]) },
+    { t: spec.homeHint || "Ana ekrana dön: <b>Ana ekran</b> düğmesine bas (ya da Esc).", check: (S) => S.home > 0, doIt: (os) => os.home() },
+  ] });
+  if (has("notes") || has("messages")) {
+    const a = has("notes") ? "notes" : "messages";
+    L.push({ title: "Yazmak", steps: [
+      { t: `<b>${o.names?.[a] || (a === "notes" ? "Notlar" : "Mesajlar")}</b>'ı aç.`, check: (S) => S.opened.includes(a), doIt: (os) => os.open(a) },
+      { t: o.keyboard === "screen" ? "Ekrandaki klavyeyle birkaç harf yaz (ya da bilgisayar klavyeni kullan)." : "Klavyeyle birkaç harf yaz.", check: (S) => S.typed.length >= 3, doIt: (os) => os.typeText("merhaba") },
+      a === "notes" ? { t: "Sağ üstteki <b>Kaydet</b>'e dokun.", check: (S) => S.saved, doIt: (os) => os.app?.tap?.(9999, 0) } : { t: "<b>Enter</b> ile gönder.", check: (S) => S.msgs > 0, doIt: (os) => os.app?.key?.({ key: "Enter" }) },
+    ] });
+  }
+  if (has("phone")) L.push({ title: "Telefon etmek", steps: [
+    { t: "<b>Rehber</b>'den birine dokun ya da <b>Telefon</b>'dan numara çevirip <b>Ara</b>'ya bas.", check: (S) => !!S.called, doIt: (os) => { os.open("phone"); os.app.dial("0532 111 22 33"); } },
+    { t: "Konuşma başladı (temsilî). <b>Kapat</b>'a bas.", check: (S) => S.hungUp, doIt: (os) => os.app?.tap?.(0, 9999) },
+  ] });
+  if (has("sketch")) L.push({ title: o.stylus ? "Kalemle yazmak" : "Parmakla çizmek", steps: [
+    { t: `<b>${o.names?.sketch || "Çizim"}</b>'i aç ve ekrana bir şey çiz.`, check: (S) => S.drew, doIt: (os) => os.open("sketch") },
+  ] });
+  if (has("snake")) L.push({ title: "Oyun molası", steps: [
+    { t: "<b>Yılan</b>'ı aç. Ok tuşları ya da alttaki düğmelerle yönlendir, 2 yem ye.", check: (S) => S.score >= 2, doIt: (os) => os.open("snake") },
+  ] });
+  return L.concat(spec.lessons || []);
+}
+
+/**
+ * spec: { build(scr) | slab: {...}, screen: { lw, lh, scale, size }, os: handheldOS cfg, tour: {part: {...}}, tourOrder, ... }
+ */
+export function handDevice(spec) {
+  const sc = spec.screen.scale || 1;
+  const W = Math.round(spec.screen.lw * sc), H = Math.round(spec.screen.lh * sc);
+  const order = spec.tourOrder || ["soc", "ram", "storage", "battery", "camera", "radio"];
+  return {
+    screen: { w: W, h: H, size: spec.screen.size, aspect: spec.screen.lw / spec.screen.lh },
+    build({ scr }) { return spec.build ? spec.build(scr) : slab(scr, spec.slab); },
+    createOS(ctx) {
+      spec._ctx = ctx;
+      const os = handheldOS(ctx, { ...spec.os, lw: spec.screen.lw, lh: spec.screen.lh });
+      // a missing radio means calls cannot connect
+      return os;
+    },
+    simNote: spec.simNote,
+    views: spec.views,
+    minDistance: spec.minDistance ?? 8,
+    spotBase: spec.spotBase || [18, 4],
+    special: spec.special || [["Ana ekran", "Home"], ["⌫", "Backspace"], ["↵", "Enter"]],
+    tour: order.map((p) => ({ part: p, ...PART_TEXT[p], ...(spec.tour?.[p] || {}) })),
+    firstSteps: spec.firstSteps || [
+      { t: spec.powerHint || "Güç düğmesi yanda. Ona ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },
+      { t: spec.bootHint || "Açılışı izle.", target: "screen", check: (S) => S.started },
+    ],
+    lessons: handLessons(spec),
+  };
+}
+
+export { keyRows, box, cyl, group, mat, M, label, tag, THREE, squareChip };
