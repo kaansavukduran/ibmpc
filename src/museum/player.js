@@ -10,6 +10,7 @@ import { LOADERS } from "./devices/index.js";
 import { desk } from "./kit3d.js";
 import { t, lang, applyStatic, langButton } from "./i18n.js";
 import { EN as CAT_EN } from "./catalog-en.js";
+import { LESSONS_EN } from "./lessons-en.js";
 
 applyStatic();
 document.querySelector(".brand strong")?.append(langButton());
@@ -24,6 +25,7 @@ async function start() {
     $("#dev-name").textContent = meta ? meta.name : "Bilinmeyen cihaz";
     return;
   }
+  if (lang === "en" && meta.nameEn) meta.name = meta.nameEn;
   document.title = `${meta.name} · ${t("Bilgisayar Müzesi")}`;
   $("#dev-name").textContent = meta.name;
   const dev = (await LOADERS[id]()).default;
@@ -212,17 +214,17 @@ function run(dev) {
     if (!st) return;
     const out = partOut(st.part);
     $("#tour").innerHTML = `
-      <div class="g-head"><span class="g-tag">Donanım turu · ${tourI + 1} / ${tourStops.length}</span><span class="g-title"></span><button class="g-list" id="tour-x" aria-label="Turu kapat">×</button></div>
+      <div class="g-head"><span class="g-tag">${t("Donanım turu")} · ${tourI + 1} / ${tourStops.length}</span><span class="g-title"></span><button class="g-list" id="tour-x" aria-label="${t("Turu kapat")}">×</button></div>
       <div class="g-steps">${tourStops.map((_, i) => `<i class="${i < tourI ? "d" : i === tourI ? "n" : ""}"></i>`).join("")}</div>
       <div class="t-name">${st.name}</div>
       <div class="g-text">${st.t}</div>
       ${st.like ? `<p class="t-like">💡 ${st.like}</p>` : ""}
       ${st.out ? `<div class="t-swap">${out
-        ? `<p>🧩 Masada duruyor. ${st.out} İstersen kapağı kapatıp cihazı açmayı dene.</p><button class="big" data-in>${t("Yerine tak")}</button>`
+        ? `<p>🧩 ${t("Masada duruyor.")} ${st.out} ${t("İstersen kapağı kapatıp cihazı açmayı dene.")}</p><button class="big" data-in>${t("Yerine tak")}</button>`
         : `<button class="big" data-out ${P.on ? "disabled" : ""}>${t("🔧 Sök")}</button>${P.on ? `<span class="dim">${t("Önce cihazı kapat.")}</span>` : ""}`}</div>` : ""}
-      ${[...removed.values()].some((r) => r.out) ? `<button class="link" id="tour-putback">Sökülen tüm parçaları geri tak</button>` : ""}
+      ${[...removed.values()].some((r) => r.out) ? `<button class="link" id="tour-putback">${t("Sökülen tüm parçaları geri tak")}</button>` : ""}
       <div class="tools-row">
-        <button data-go="-1" ${tourI === 0 ? "disabled" : ""}>← Önceki</button>
+        <button data-go="-1" ${tourI === 0 ? "disabled" : ""}>${t("← Önceki")}</button>
         ${tourI < tourStops.length - 1 ? `<button class="big primary-next" data-go="1">${t("Sonraki parça →")}</button>` : `<button class="big primary-next" id="tour-end">${t("Turu bitir ✓")}</button>`}
       </div>`;
     $("#tour").querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => tourGo(tourI + Number(b.dataset.go))));
@@ -439,6 +441,18 @@ function run(dev) {
       { t: "Bitince kapağı kapat: <b>Kapağı kapat</b>.", check: (S) => !S.caseOpen },
     ] });
   }
+  if (lang === "en") {
+    const tr = (x) => (typeof x === "string" ? LESSONS_EN[x] ?? x : x);
+    for (const L of LESSONS) {
+      L.title = L.title.endsWith(" ile tanış") ? `Meet the ${meta.name}` : tr(L.title);
+      L.recap = tr(L.recap);
+      for (const st of L.steps) { st.t = tr(st.t); st.ack = tr(st.ack); st.label = tr(st.label); st.why = tr(st.why); }
+    }
+  }
+  function simNote() {
+    if (lang === "en") return dev.simNoteEn || (dev.simNote && /gerçek emülasyon|Gerçek emülasyon/.test(dev.simNote) ? "Two layers: the mini games are a visual simulation; <b>Demo ROM</b> and <b>ROM yükle</b> (load ROM) are real emulation. The file you load never leaves your device. Sound is off." : "Visual simulation: the screen and behavior are recreated to match the original; no real software runs inside.");
+    return dev.simNote || "Görsel simülasyon: ekran ve davranış aslının aynısı olacak şekilde canlandırıldı; içinde gerçek yazılım çalışmaz.";
+  }
   const prog = store.get("ilerleme", { l: 0, s: 0, done: [] });
   function S() {
     return { ...os.state, on: P.on, booted: P.booted, caseOpen: P.caseOpen, tourOn: P.tourOn, sharp: P.sharp, seen: P.seen,
@@ -468,28 +482,28 @@ function run(dev) {
     const el = $("#guide");
     el.hidden = false;
     if (!L) {
-      el.innerHTML = `<div class="g-head"><span class="g-tag">Tebrikler</span><span class="g-title"></span><button class="g-list" data-panel>☰</button></div>
-        <div class="g-text g-done">✓ ${meta.name} kursunu bitirdin!</div>
-        <div class="tools-row"><a class="big primary-next m-btn" href="./index.html">Müzeye dön →</a><button class="g-hide">Kartı gizle</button></div>`;
+      el.innerHTML = `<div class="g-head"><span class="g-tag">${t("Tebrikler")}</span><span class="g-title"></span><button class="g-list" data-panel>☰</button></div>
+        <div class="g-text g-done">✓ ${t("Kursu bitirdin:")} ${meta.name}!</div>
+        <div class="tools-row"><a class="big primary-next m-btn" href="./index.html">${t("Müzeye dön →")}</a><button class="g-hide">${t("Kartı gizle")}</button></div>`;
       bindGuide(); return;
     }
     const s = L.steps[prog.s];
     if (!s) {
-      el.innerHTML = `<div class="g-head"><span class="g-tag">Ders ${prog.l + 1} / ${LESSONS.length}</span><span class="g-title">${L.title}</span><button class="g-list" data-panel>☰</button></div>
-        <div class="g-text g-done">✓ Bu dersi bitirdin!</div>
+      el.innerHTML = `<div class="g-head"><span class="g-tag">${t("Ders")} ${prog.l + 1} / ${LESSONS.length}</span><span class="g-title">${L.title}</span><button class="g-list" data-panel>☰</button></div>
+        <div class="g-text g-done">✓ ${t("Bu dersi bitirdin!")}</div>
         ${L.recap ? `<p class="g-why">${L.recap}</p>` : ""}
-        <div class="tools-row"><button class="big primary-next" data-next>Sonraki ders →</button></div>`;
+        <div class="tools-row"><button class="big primary-next" data-next>${t("Sonraki ders →")}</button></div>`;
       bindGuide(); return;
     }
-    el.innerHTML = `<div class="g-head"><span class="g-tag">Ders ${prog.l + 1} / ${LESSONS.length}</span><span class="g-title">${L.title}</span><button class="g-list" data-panel title="Ders listesi">☰</button><button class="g-list g-hide" title="Kartı gizle">–</button></div>
+    el.innerHTML = `<div class="g-head"><span class="g-tag">${t("Ders")} ${prog.l + 1} / ${LESSONS.length}</span><span class="g-title">${L.title}</span><button class="g-list" data-panel title="${t("Ders listesi")}">☰</button><button class="g-list g-hide" title="${t("Kartı gizle")}">–</button></div>
       <div class="g-steps">${L.steps.map((_, i) => `<i class="${i < prog.s ? "d" : i === prog.s ? "n" : ""}"></i>`).join("")}</div>
       <div class="g-text">${s.t}</div>
-      ${s.why ? `<details class="g-why"><summary>Neden?</summary><p>${s.why}</p></details>` : ""}
+      ${s.why ? `<details class="g-why"><summary>${t("Neden?")}</summary><p>${s.why}</p></details>` : ""}
       <div class="tools-row">
-        ${s.type ? `<button data-type>⌨ Benim yerime yaz</button>` : ""}
-        ${s.doIt ? `<button data-do>⚡ Benim yerime yap</button>` : ""}
-        ${s.ack || !s.check ? `<button class="big primary-next" data-ack>${s.ack || "Tamam"}</button>` : ""}
-        ${s.target ? `<button data-show>Nerede?</button>` : ""}
+        ${s.type ? `<button data-type>${t("⌨ Benim yerime yaz")}</button>` : ""}
+        ${s.doIt ? `<button data-do>${t("⚡ Benim yerime yap")}</button>` : ""}
+        ${s.ack || !s.check ? `<button class="big primary-next" data-ack>${s.ack || t("Tamam")}</button>` : ""}
+        ${s.target ? `<button data-show>${t("Nerede?")}</button>` : ""}
       </div>`;
     bindGuide();
   }
@@ -531,10 +545,10 @@ function run(dev) {
     $("#lessons").hidden = !on;
     $("#btn-lessons").setAttribute("aria-pressed", on);
     if (!on) return;
-    $("#lessons-title").textContent = `${meta.name} dersleri`;
+    $("#lessons-title").textContent = lang === "en" ? `${meta.name} lessons` : `${meta.name} dersleri`;
     $("#lesson-list").innerHTML = `<ol>${LESSONS.map((L, i) => `<li><button data-l="${i}" aria-current="${i === prog.l}"><span class="mark">${prog.done.includes(i) ? "✓" : i + 1}</span>${L.title}</button></li>`).join("")}</ol>
       <h3>Bu cihaz</h3><ul class="dev-specs">${meta.specs.map((x) => `<li>${x}</li>`).join("")}</ul>
-      <p class="dim">${dev.simNote || "Görsel simülasyon: ekran ve davranış aslının aynısı olacak şekilde canlandırıldı; içinde gerçek yazılım çalışmaz."}</p>`;
+      <p class="dim">${simNote()}</p>`;
     $("#lesson-list").querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", () => {
       prog.l = Number(b.dataset.l); prog.s = 0; saveProg(); startStep(); openPanel(false); $("#guide").hidden = false;
     }));
@@ -547,7 +561,7 @@ function run(dev) {
   $("#btn-reset").addEventListener("click", () => {
     prog.l = 0; prog.s = 0; prog.done = []; saveProg(); startStep();
   });
-  $("#dev-about").innerHTML = `<p class="dim">${dev.simNote || "Görsel simülasyon: ekran ve davranış aslına göre canlandırıldı."}</p>`;
+  $("#dev-about").innerHTML = `<p class="dim">${simNote()}</p>`;
 
   // ---------- pointer label ----------
   const pointer = $("#pointer");

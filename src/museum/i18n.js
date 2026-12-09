@@ -11,7 +11,7 @@ const EN = {
   "Aç ve kullan →": "Open and use →", "Hazırlanıyor": "Coming soon",
   "foot1": "<b>Real emulation</b>: real software runs inside. <b>Visual simulation</b>: the picture and behavior match the original, but no real code runs.",
   "foot2": "Source code under the MIT license. Trademarks belong to their owners; this site is not affiliated with them.",
-  "dilnot": "Device lessons and the workshop tools are in Turkish for now.",
+  "dilnot": "Lessons are in English; app names and texts inside the device screens stay Turkish (with English in brackets in the lessons). The workshop tools are in Turkish for now.",
   // player
   "‹ Müze": "‹ Museum", "Müzeye dön": "Back to the museum", "Yükleniyor…": "Loading…",
   "Aç": "Turn on", "Kapat": "Turn off", "Ekrana yaklaş": "Zoom to screen", "Geri çekil": "Step back",
@@ -24,7 +24,11 @@ const EN = {
   "Bu cihaz henüz hazır değil.": "This device is not ready yet.",
   "Genel": "Overview", "Ekran": "Screen", "İçi": "Inside", "Arka": "Back", "Klavye": "Keyboard", "Panel": "Panel",
   "Buraya tıkla": "Click here", "Buraya dokun": "Tap here", "Ekrana bak": "Look at the screen",
-  "Sonraki parça →": "Next part →", "Turu bitir ✓": "Finish the tour ✓", "Yerine tak": "Put it back", "Anladım": "Got it", "🔧 Sök": "🔧 Remove",
+  "Sonraki parça →": "Next part →", "Turu bitir ✓": "Finish the tour ✓", "Yerine tak": "Put it back", "Donanım turu": "Hardware tour", "Turu kapat": "Close the tour", "Masada duruyor.": "It is on the desk.",
+  "İstersen kapağı kapatıp cihazı açmayı dene.": "If you like, close the case and try turning the device on.", "Sökülen tüm parçaları geri tak": "Put all removed parts back",
+  "← Önceki": "← Previous", "Tebrikler": "Well done", "Kursu bitirdin:": "You finished the course:", "Müzeye dön →": "Back to the museum →", "Kartı gizle": "Hide the card",
+  "Ders": "Lesson", "Bu dersi bitirdin!": "You finished this lesson!", "Sonraki ders →": "Next lesson →", "Ders listesi": "Lesson list", "Neden?": "Why?",
+  "⌨ Benim yerime yaz": "⌨ Type it for me", "⚡ Benim yerime yap": "⚡ Do it for me", "Tamam": "OK", "Nerede?": "Where?", "Anladım": "Got it", "🔧 Sök": "🔧 Remove",
   // lab chrome
   "Atölye": "Workshop",
   "labintro": "Breaking things is allowed here. Build a PC, tinker with the BIOS, do the same job in different eras.",
