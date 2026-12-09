@@ -173,6 +173,10 @@ body:not(.on) .guide { bottom: 12px; }
 .g-why { margin-top: 8px; font-size: 13px; color: #cfcabb; }
 .g-why summary { background: none; border: 0; padding: 2px 0; color: var(--dim); font-size: 12px; text-decoration: underline; }
 .g-why p { margin: 6px 0 0; }
+.g-real { margin: 8px 0; font-size: 13px; color: #cfcabb; }
+.g-real summary { cursor: pointer; color: var(--accent, #6fd58f); font-weight: 600; }
+.g-real ul { margin: 6px 0 0; padding-left: 18px; }
+.g-real li { margin-bottom: 4px; }
 .g-real { color: #d9d3c3; }
 button.big { font-size: 14px; padding: 10px 14px; }
 .coach-bubble {

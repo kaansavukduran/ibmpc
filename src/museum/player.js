@@ -14,6 +14,7 @@ import { LESSONS_EN } from "./lessons-en.js";
 import { TOUR_EN } from "./tour-en.js";
 import { screenEn, installScreenEn } from "./screen-en.js";
 import { BADGES, earnBadge } from "./badges.js";
+import { realChecklist } from "./real.js";
 
 applyStatic();
 if (lang === "en") installScreenEn();
@@ -562,6 +563,11 @@ function run(dev) {
     s?.onStart?.(os, S());
     renderGuide();
   }
+  // plan section 5: the course ends with what you would do on the real device
+  function realList() {
+    const items = realChecklist(id, lang);
+    return items.length ? `<details class="g-real"><summary>${t("Gerçeğinde ne yaparsın?")}</summary><ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul></details>` : "";
+  }
   function renderGuide() {
     const L = LESSONS[prog.l];
     const el = $("#guide");
@@ -569,6 +575,7 @@ function run(dev) {
     if (!L) {
       el.innerHTML = `<div class="g-head"><span class="g-tag">${t("Tebrikler")}</span><span class="g-title"></span><button class="g-list" data-panel>☰</button></div>
         <div class="g-text g-done">✓ ${t("Kursu bitirdin:")} ${meta.name}!</div>
+        ${realList()}
         <div class="tools-row"><a class="big primary-next m-btn" href="./index.html">${t("Müzeye dön →")}</a><button class="g-hide">${t("Kartı gizle")}</button></div>`;
       bindGuide(); return;
     }
@@ -651,7 +658,7 @@ function run(dev) {
     if (!on) return;
     $("#lessons-title").textContent = lang === "en" ? `${meta.name} lessons` : `${meta.name} dersleri`;
     $("#lesson-list").innerHTML = `<ol>${LESSONS.map((L, i) => `<li><button data-l="${i}" aria-current="${i === prog.l}"><span class="mark">${prog.done.includes(i) ? "✓" : i + 1}</span>${L.title}</button></li>`).join("")}</ol>
-      <h3>Bu cihaz</h3><ul class="dev-specs">${meta.specs.map((x) => `<li>${x}</li>`).join("")}</ul>
+      ${realList()}<h3>${t("Bu cihaz")}</h3><ul class="dev-specs">${meta.specs.map((x) => `<li>${x}</li>`).join("")}</ul>
       <p class="dim">${simNote()}</p>`;
     $("#lesson-list").querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", () => {
       exam = null; prog.l = Number(b.dataset.l); prog.s = 0; saveProg(); startStep(); openPanel(false); $("#guide").hidden = false;
