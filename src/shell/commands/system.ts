@@ -364,7 +364,7 @@ def('ping', async (ctx) => {
     ctx.err(gnu(ctx) ? 'ping: usage error: Destination address required\n' : 'usage: ping [-AaDdfnoQqRrv] [-c count] [-G sweepmaxsize]\n            [-g sweepminsize] [-h sweepincrsize] [-i wait]\n            [-l preload] [-M mask | time] [-m ttl] [-p pattern]\n            [-S src_addr] [-s packetsize] [-t timeout][-W waittime]\n            [-z tos] host\n');
     return gnu(ctx) ? 1 : 64;
   }
-  const known: Record<string, string> = { 'example.com': '93.184.215.14', 'google.com': '142.250.187.206', 'github.com': '140.82.121.4', localhost: '127.0.0.1', '127.0.0.1': '127.0.0.1', '1.1.1.1': '1.1.1.1', '8.8.8.8': '8.8.8.8' };
+  const known: Record<string, string> = { 'example.com': '93.184.215.14', 'google.com': '142.250.187.206', 'github.com': '140.82.121.4', localhost: '127.0.0.1', '127.0.0.1': '127.0.0.1', '1.1.1.1': '1.1.1.1', '8.8.8.8': '8.8.8.8', 'site.example': '192.0.2.10' };
   const ip = known[host] ?? (/^\d+\.\d+\.\d+\.\d+$/.test(host) ? host : null);
   if (!ip) {
     ctx.err(gnu(ctx) ? `ping: ${host}: Name or service not known\n` : `ping: cannot resolve ${host}: Unknown host\n`);

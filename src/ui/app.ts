@@ -648,7 +648,7 @@ export class App {
             ),
           ),
         ),
-        h('section', { class: 'mod soon' }, h('h3', {}, t('soonModules')), h('ul', {}, ...NEXT_MODULES.map((n) => h('li', {}, tx(n))))),
+        ...(NEXT_MODULES.length ? [h('section', { class: 'mod soon' }, h('h3', {}, t('soonModules')), h('ul', {}, ...NEXT_MODULES.map((n) => h('li', {}, tx(n)))))] : []),
       ),
     );
     drawer.classList.remove('hidden');
@@ -673,8 +673,7 @@ export class App {
       h('ul', { class: 'rm' }, ...SHELLS.map((s) => h('li', {}, h('span', {}, s.name, h('small', {}, ` · ${s.os}`)), chip(s.status === 'ready', (s as any).release)))),
       h('h3', {}, t('terminals')),
       h('ul', { class: 'rm' }, ...[...PROFILES].sort((a, b) => a.rank - b.rank).map((p) => h('li', {}, h('span', {}, p.name), chip(p.status === 'ready', p.release)))),
-      h('h3', {}, t('soonModules')),
-      h('ul', { class: 'rm plain' }, ...NEXT_MODULES.map((n) => h('li', {}, tx(n)))),
+      ...(NEXT_MODULES.length ? [h('h3', {}, t('soonModules')), h('ul', { class: 'rm plain' }, ...NEXT_MODULES.map((n) => h('li', {}, tx(n))))] : []),
     );
   }
 

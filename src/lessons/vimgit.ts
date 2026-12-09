@@ -1,4 +1,4 @@
-// The vi/vim editor and git (Linux and macOS paths).
+// The vi/vim editor, git and the network: ping, curl, wget (Linux and macOS paths).
 import type { Module, Step, CheckCtx } from './types';
 import type { T } from '../i18n';
 import type { VFS } from '../shell/vfs';
@@ -167,6 +167,70 @@ export const VIMGIT: Module[] = [
               ['`git switch deneme`', '`git switch deneme`'],
             ],
             'git switch deneme',
+          ),
+        ],
+      },
+    ],
+  },
+  {
+    id: 'm22',
+    title: t('Ağ: ping, curl, wget', 'Network: ping, curl, wget'),
+    lessons: [
+      {
+        id: 'm22.l1',
+        title: t('ping ve curl', 'ping and curl'),
+        steps: [
+          ex(
+            'Bu derste `site.example` adlı örnek bir web sunucusu kullanırsın. `.example` adları örnekler için ayrılmıştır. Komutlar gerçek internete gitmez.\n\n- `ping`: bir bilgisayar cevap veriyor mu?\n- `curl`: bir adresin (URL) içeriğini getirir.\n- `wget`: bir adresteki dosyayı indirir.',
+            'In this lesson you use an example web server with the name `site.example`. The `.example` names are reserved for examples. The commands do not go to the real internet.\n\n- `ping`: does a computer answer?\n- `curl`: gets the content of an address (URL).\n- `wget`: downloads the file at an address.',
+          ),
+          ty('ping -c 3 site.example', '`-c 3` üç paket gönderir ve durur. `time=` her cevabın kaç milisaniye sürdüğünü gösterir.', '`-c 3` sends three packets and stops. `time=` shows how many milliseconds each answer took.'),
+          ty('curl https://site.example/merhaba.txt', '`curl` sayfanın içeriğini ekrana yazar.', '`curl` writes the content of the page on the screen.'),
+          ty('curl -I https://site.example/', '`-I` yalnız **başlıkları** (headers) getirir. `200` "tamam" demektir. `content-type` içeriğin türüdür.', '`-I` gets only the **headers**. `200` means "OK". `content-type` is the type of the content.'),
+          ty('curl -L http://site.example/merhaba.txt', '`http` adresi `https` adresine **yönlendirir** (301). `-L` yönlendirmeyi izler.', 'The `http` address **redirects** (301) to the `https` address. `-L` follows the redirect.'),
+          ty('curl -o hava.json https://site.example/hava.json', '`-o dosya` içeriği bir dosyaya yazar. curl ilerleme tablosunu gösterir.', '`-o file` writes the content into a file. curl shows the progress table.'),
+          ty('cat hava.json', 'İndirilen dosyayı oku. Bu bir **JSON** verisidir.', 'Read the downloaded file. This is **JSON** data.'),
+          ty('curl -s https://site.example/hava.json | grep derece', '`-s` (silent) ilerleme tablosunu gizler. Çıktıyı borudan başka bir komuta gönderebilirsin.', '`-s` (silent) hides the progress table. You can send the output through a pipe to another command.'),
+          task(
+            '`https://site.example/dosya.txt` adresini aynı adla (`dosya.txt`) indir.',
+            'Download `https://site.example/dosya.txt` with the same name (`dosya.txt`).',
+            (c) => /indirildi/.test(c.read('dosya.txt') ?? ''),
+            [
+              ['Büyük `-O`, sunucudaki dosya adını kullanır.', 'The capital `-O` uses the file name on the server.'],
+              ['`curl -O https://site.example/dosya.txt`', '`curl -O https://site.example/dosya.txt`'],
+            ],
+            'curl -O https://site.example/dosya.txt',
+          ),
+          quiz(
+            '`curl https://yok.example` şunu yazar: `curl: (6) Could not resolve host`. Bu ne demektir?',
+            '`curl https://yok.example` writes: `curl: (6) Could not resolve host`. What does this mean?',
+            [['Sayfa bulunamadı (404)', 'The page was not found (404)'], ['Ad bir IP adresine çevrilemedi: böyle bir sunucu yok', 'The name could not be changed into an IP address: there is no such server'], ['İnternet çok yavaş', 'The internet is too slow']],
+            1,
+            'Doğru. `resolve` adı IP adresine çevirmek demektir (DNS: alan adı sistemi). 404 ise sunucu var ama sayfa yok demektir.',
+            'Correct. `resolve` means to change the name into an IP address (DNS: Domain Name System). 404 means that the server is there but the page is not.',
+          ),
+        ],
+      },
+      {
+        id: 'm22.l2',
+        title: t('wget ile indirmek', 'Downloading with wget'),
+        only: 'linux',
+        steps: [
+          ex(
+            '`wget` dosyayı indirir ve sunucudaki adla kaydeder. Her adımı yazar: ad çözme, bağlantı, cevap, boyut ve ilerleme çubuğu.\n\nmacOS\'ta `wget` yoktur. Orada `curl -O` kullanılır.',
+            '`wget` downloads the file and saves it with the name on the server. It writes each step: name resolution, connection, answer, size and the progress bar.\n\nmacOS has no `wget`. There, `curl -O` is used.',
+          ),
+          ty('wget https://site.example/dosya.txt', 'Dosyayı indir.', 'Download the file.'),
+          ty('wget https://site.example/dosya.txt', 'Aynı dosyayı yine indir. wget eski dosyayı silmez. Yeni dosyanın adı `dosya.txt.1` olur.', 'Download the same file again. wget does not delete the old file. The name of the new file is `dosya.txt.1`.'),
+          ty('ls', 'İki dosyayı gör.', 'See the two files.'),
+          ty('wget -O sayfa.html https://site.example/', '`-O ad` dosyayı istediğin adla kaydeder.', '`-O name` saves the file with the name you want.'),
+          quiz(
+            '`wget` bir dosyayı indirirken `ERROR 404: Not Found.` yazdı. Ne oldu?',
+            '`wget` wrote `ERROR 404: Not Found.` while it downloaded a file. What happened?',
+            [['Sunucu var, ama bu adreste dosya yok', 'The server is there, but there is no file at this address'], ['İnternet bağlantısı yok', 'There is no internet connection'], ['Disk dolu', 'The disk is full']],
+            0,
+            'Doğru. 404 bir HTTP durum kodudur: istenen sayfa sunucuda yok.',
+            'Correct. 404 is an HTTP status code: the requested page is not on the server.',
           ),
         ],
       },

@@ -6,6 +6,7 @@ import './commands/text';
 import './commands/system';
 import './commands/windows';
 import './commands/git';
+import './commands/net';
 import './commands/bsd';
 import './commands/obsd';
 import './commands/ssh';
@@ -513,7 +514,7 @@ export const FREEBSD_RELEASE = '15.1-RELEASE';
 /** programs of FreeBSD's /bin (the rest are in /usr/bin) */
 const BSD_BIN = ['ls', 'cat', 'cp', 'mv', 'rm', 'mkdir', 'rmdir', 'pwd', 'echo', 'date', 'chmod', 'ps', 'sleep', 'kill', 'ln', 'df', 'hostname', 'test', '[', 'expr', 'realpath'];
 /** Linux and macOS programs that FreeBSD does not have */
-const NOT_ON_FREEBSD = ['apt', 'apt-get', 'sudo', 'snap', 'systemctl', 'journalctl', 'dpkg', 'nano', 'lsb_release', 'free', 'useradd', 'open', 'pbcopy', 'pbpaste', 'say', 'sw_vers', 'brew', 'pico', 'htop', 'vim'];
+const NOT_ON_FREEBSD = ['apt', 'apt-get', 'sudo', 'snap', 'systemctl', 'journalctl', 'dpkg', 'nano', 'lsb_release', 'free', 'useradd', 'open', 'pbcopy', 'pbpaste', 'say', 'sw_vers', 'brew', 'pico', 'htop', 'vim', 'curl'];
 
 function createFreeBsdFs(spec: SystemSpec): VFS {
   const fs = new VFS();
@@ -789,7 +790,7 @@ function createGitBashFs(spec: SystemSpec): VFS {
   };
   for (const [name, d] of registry) {
     if (d.builtin || d.only === 'bsd' || d.env || name in PACKAGES || ['sh', 'dash', 'bash'].includes(name)) continue;
-    if (['apt', 'apt-get', 'sudo', 'snap', 'systemctl', 'journalctl', 'dpkg', 'service', 'useradd', 'adduser', 'passwd', 'nano', 'man', 'top', 'htop', 'free', 'lsb_release'].includes(name)) continue;
+    if (['apt', 'apt-get', 'sudo', 'snap', 'systemctl', 'journalctl', 'dpkg', 'service', 'useradd', 'adduser', 'passwd', 'nano', 'man', 'top', 'htop', 'free', 'lsb_release', 'wget'].includes(name)) continue;
     bin(`/usr/bin/${name}`);
   }
   for (const n of EXTRA_BINARIES) bin(`/usr/bin/${n}`);
