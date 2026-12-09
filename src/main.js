@@ -76,7 +76,7 @@ function goView(name) {
   // narrow, tall screens: step back so the whole subject fits across
   const aspect = canvas.clientWidth / canvas.clientHeight;
   if (aspect < 1) pos.sub(target).multiplyScalar(Math.min(1.9, 1 / aspect ** 0.7)).add(target);
-  camGoal = { pos, target };
+  camGoal = { pos, target, t0: performance.now() };
   document.querySelectorAll("[data-view]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.view === name));
 }
 camera.position.set(...VIEWS.genel.pos);
@@ -260,19 +260,24 @@ function pick(ev) {
   }
   return null;
 }
-canvas.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; });
-canvas.addEventListener("pointerup", (e) => {
-  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
-  const d = pick(e);
-  if (!d) { hideInfo(); return; }
+canvas.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; camGoal = null; });
+function activate(d) {
   if (d.key) { pressKey(d.key); return; }
+  if (d.look) { state.clicked.add(d.part); showInfo(d.part); return; }
   if (d.part) state.clicked.add(d.part);
   if (d.action) state.clicked.add(d.action);
   if (d.action === "power") { setPower(!state.on); showInfo("power"); return; }
   if (d.action === "monitorPower") { setMonitor(!state.monitorOn); showInfo("monitorPower"); return; }
   if (d.action === "diskA" || (d.action === "driveA")) { toggleDisk("A"); showInfo(d.part === "disk" ? "disk" : "driveA"); return; }
   if (d.action === "diskB" || (d.action === "driveB")) { toggleDisk("B"); showInfo(d.part === "disk" ? "disk" : "driveB"); return; }
+  if (d.screen && state.on) { enterUse(true); return; }
   if (d.part) showInfo(d.part);
+}
+canvas.addEventListener("pointerup", (e) => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  const d = pick(e);
+  if (!d) { hideInfo(); return; }
+  activate(d);
 });
 const tip = $("#tip");
 canvas.addEventListener("pointermove", (e) => {
@@ -296,6 +301,8 @@ function showInfo(part) {
   $("#info-title").textContent = info[0];
   $("#info-body").textContent = info[1];
   $("#info").hidden = false;
+  clearTimeout(showInfo.h);
+  showInfo.h = setTimeout(hideInfo, 7000);
   if (state.caseOpen && INTERIOR.has(part)) state.partsSeen.add(part);
 }
 function hideInfo() { $("#info").hidden = true; }
@@ -404,7 +411,8 @@ const box = new THREE.Box3();
 function targetObject(name) {
   switch (name) {
     case "power": return parts.powerRocker;
-    case "driveA": return parts.drives[0].group;
+    case "driveA": case "lookDrive": return parts.drives[0].group;
+    case "lookDisk": return state.diskB ? parts.diskA : parts.diskB;
     case "driveB": return parts.drives[1].group;
     case "diskA": return state.diskA ? parts.drives[0].group : parts.diskA;
     case "diskB": return state.diskB ? parts.drives[1].group : parts.diskB;
@@ -415,6 +423,16 @@ function targetObject(name) {
     default: return null;
   }
 }
+// bounds of a part; falls back to a small box around its position if three.js finds none
+function fitBox(obj) {
+  obj.updateWorldMatrix(true, true);
+  box.setFromObject(obj);
+  if (box.isEmpty() || !Number.isFinite(box.min.x)) {
+    const p = obj.getWorldPosition(new THREE.Vector3());
+    box.setFromCenterAndSize(p, new THREE.Vector3(10, 2, 8));
+  }
+  return box;
+}
 function setTarget(name, focus = false) {
   markerName = name;
   if (!focus || !name || useMode) return;
@@ -422,17 +440,31 @@ function setTarget(name, focus = false) {
   if (name === "keyboard") { goView("klavye"); return; }
   const obj = targetObject(name);
   if (!obj) return;
-  const c = box.setFromObject(obj).getCenter(new THREE.Vector3());
+  const c = fitBox(obj).getCenter(new THREE.Vector3());
   const off = name === "power" ? new THREE.Vector3(70, 22, 30) : new THREE.Vector3(26, 34, 70);
-  camGoal = { pos: c.clone().add(off), target: c };
+  camGoal = { pos: c.clone().add(off), target: c, t0: performance.now() };
 }
 const pointer = $("#pointer");
+const TARGET_HIT = {
+  power: { action: "power", part: "power" },
+  monitorPower: { action: "monitorPower", part: "monitorPower" },
+  driveA: { action: "driveA" },
+  driveB: { action: "driveB" },
+  diskA: { action: "diskA", part: "disk" },
+  diskB: { action: "diskB", part: "disk" },
+  monitor: { part: "crt" },
+  lookDrive: { part: "driveA", look: true },
+  lookDisk: { part: "disk", look: true },
+  screen: { part: "crt", screen: true },
+};
+pointer.addEventListener("click", () => { const d = TARGET_HIT[markerName]; if (d) activate(d); });
+const touch = matchMedia("(pointer: coarse)").matches;
 const pv = new THREE.Vector3();
 function updateMarker() {
   marker.visible = false;
   const obj = markerName && targetObject(markerName);
   if (!obj || useMode || document.body.classList.contains("sharp")) { pointer.hidden = true; return; }
-  box.setFromObject(obj);
+  fitBox(obj);
   const c = box.getCenter(pv);
   if (markerName === "power") pv.set(box.max.x, c.y + 1, c.z);
   else pv.set(c.x, box.max.y + 0.5, c.z);
@@ -440,7 +472,7 @@ function updateMarker() {
   if (pv.z > 1 || Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05) { pointer.hidden = true; return; }
   const r = canvas.getBoundingClientRect();
   pointer.hidden = false;
-  pointer.firstChild.textContent = markerName === "screen" ? "Ekrana bak" : "Buraya tıkla";
+  pointer.firstChild.textContent = markerName === "screen" ? "Ekrana bak" : touch ? "Buraya dokun" : "Buraya tıkla";
   pointer.style.left = r.left + ((pv.x + 1) / 2) * r.width + "px";
   pointer.style.top = r.top + ((1 - pv.y) / 2) * r.height + "px";
 }
@@ -538,7 +570,8 @@ function frame() {
     camera.position.y = follow(camera.position.y, camGoal.pos.y, 4 * r, dt);
     camera.position.z = follow(camera.position.z, camGoal.pos.z, 4 * r, dt);
     controls.target.lerp(camGoal.target, 1 - Math.exp(-4 * r * dt));
-    if (camera.position.distanceTo(camGoal.pos) < 0.3) camGoal = null;
+    // done when close, or after a moment (the orbit limits may keep it from the exact spot)
+    if (camera.position.distanceTo(camGoal.pos) < 0.3 || nowT - camGoal.t0 > 2200) camGoal = null;
   }
   controls.update();
 
@@ -569,7 +602,7 @@ function frame() {
       home.y + (slot.y - home.y) * p1 + Math.sin(p1 * Math.PI) * 12,
       home.z + (slot.z - home.z) * p1 - 14 * p2,
     );
-    disk.rotation.y = (D === "A" ? home.rA : home.rB) * (1 - p1);
+    disk.rotation.y = (D === "A" ? parts.diskHome.rA : parts.diskHome.rB) * (1 - p1);
     disk.rotation.x = 0;
     disk.visible = t < 0.985;
     const drv = parts.drives[i];
@@ -632,4 +665,5 @@ requestAnimationFrame(frame);
 goView("genel");
 
 // expose for tests
+window.__cam = () => [camera.position.toArray(), controls.target.toArray(), camGoal && camGoal.pos.toArray()];
 window.__pc = { machine, state, setPower, setMonitor, toggleDisk, setCase, tutor, enterUse, setSharp };

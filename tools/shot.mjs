@@ -22,6 +22,7 @@ for (const s of steps) {
   if (s.up) await page.keyboard.up(s.up);
   if (s.wait) await page.waitForTimeout(s.wait);
   if (s.shot) { await page.screenshot({ path: `${out}-${s.shot}.png` }); n++; }
+  if (s.camera) console.log(JSON.stringify(await page.evaluate(() => window.__cam())));
   if (s.screen) console.log((await page.evaluate(() => window.__pc.machine.screenLines().join("\n"))).trimEnd());
 }
 await page.screenshot({ path: `${out}-final.png` });

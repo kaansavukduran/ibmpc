@@ -15,12 +15,12 @@ export const CHAPTERS = [
       {
         id: "parts",
         title: "Masadakiler",
-        intro: "Bir IBM PC üç ana parçadan oluşur: <b>sistem birimi</b> (kasa: işlemci, bellek, disket sürücüleri içinde), <b>monitör</b> (ekran) ve <b>klavye</b>. Bir de bilgiyi taşıyan <b>disketler</b> var. 5150'de sabit disk yoktu: her şey disketten yüklenir.",
+        intro: "Bir IBM PC üç ana parçadan oluşur: <b>sistem birimi</b> (kasa: işlemci, bellek, disket sürücüleri içinde), <b>monitör</b> (ekran) ve <b>klavye</b>. Bir de bilgiyi taşıyan <b>disketler</b> var. 5150'de sabit disk yoktu: her şey disketten yüklenir. 5153 monitörün kendi açma düğmesi var; kablosu PC'nin arkasındaki prize takılır.",
         real: "Kasanın arkasında klavye soketi ve bir de kaset çalar soketi bulunur: en ucuz model disket sürücüsü olmadan, teyp kasetiyle satıldı.",
         steps: [
-          { t: "Kasaya tıkla: sağdaki iki siyah yuva <b>disket sürücüleri</b>; soldaki <b>A:</b>, sağdaki <b>B:</b>.", target: "driveA", check: ({ state }) => state.clicked.has("driveA") || state.clicked.has("driveB") },
-          { t: "Monitöre tıkla. 5153 renkli monitörün <b>kendi açma düğmesi</b> var (sağ alttaki yuvarlak düğme). Kablosu PC'nin arkasındaki prize takılıdır: monitör düğmesi açık bırakılırsa PC'nin şalteriyle birlikte açılır.", target: "monitor", check: ({ state }) => state.clicked.has("crt") || state.clicked.has("monitorPower") },
-          { t: "Masadaki disketlerden birine tıkla, kartını oku. (Disket sürücüye girebilir; sorun değil, sonraki derste düzelteceğiz.)", target: "diskB", check: ({ state }) => state.clicked.has("disk") },
+          { t: "Bunlar <b>disket sürücüleri</b>. Soldaki <b>A:</b>, sağdaki <b>B:</b>. Etikete dokun.", target: "lookDrive", check: ({ state }) => state.clicked.has("driveA") || state.clicked.has("driveB") },
+          { t: "Bu da <b>monitör</b>. Etikete dokun.", target: "monitor", check: ({ state }) => state.clicked.has("crt") || state.clicked.has("monitorPower") },
+          { t: "Masadaki <b>disketler</b>: programlar bunlarda durur. Etikete dokun.", target: "lookDisk", check: ({ state }) => state.clicked.has("disk") },
         ],
         recall: { q: "5150'de programlar ve dosyalar nerede saklanır?", a: "Disketlerde. Sabit disk yoktu; bilgisayar her açılışta işletim sistemini disketten yükler." },
       },
