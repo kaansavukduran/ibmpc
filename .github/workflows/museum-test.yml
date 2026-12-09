@@ -2,11 +2,15 @@ name: Museum tests
 
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
+
+concurrency:
+  group: museum-test-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   smoke:
