@@ -736,22 +736,26 @@ def('say', { fn: (ctx) => {
 // ---------------------------------------------------------------- editor
 const editor = async (ctx: Ctx) => {
   const { sh } = ctx;
+  const vim = ctx.name === 'vi' || ctx.name === 'vim';
   const f = ctx.args.filter((a) => !a.startsWith('-'))[0];
   const abs = f ? sh.abs(f) : '';
   let content = '';
   if (f) {
     const n = sh.fs.lookup(abs);
     if (n?.type === 'dir') {
-      ctx.err(`${ctx.name === 'pico' || !gnu(ctx) ? 'pico' : 'nano'}: ${f} is a directory\n`);
-      return 1;
+      if (vim) ctx.err(`"${f}" is a directory\n`);
+      else {
+        ctx.err(`${ctx.name === 'pico' || !gnu(ctx) ? 'pico' : 'nano'}: ${f} is a directory\n`);
+        return 1;
+      }
     }
-    if (n) content = n.content ?? '';
+    if (n?.type === 'file') content = n.content ?? '';
   }
   if (!sh.host.editor) {
     ctx.err('Editor not available.\n');
     return 1;
   }
-  const result = await sh.host.editor(f ?? '', content);
+  const result = await sh.host.editor(f ?? '', content, vim ? 'vim' : 'nano');
   if (result !== null && f) {
     try {
       sh.fs.writeFile(abs, result);
@@ -764,3 +768,6 @@ const editor = async (ctx: Ctx) => {
 };
 def('nano', editor);
 def('pico', { fn: editor, only: 'bsd', dir: '/usr/bin' });
+def('vi', editor);
+// vim itself: macOS ships it; Ubuntu has only vim-tiny as vi
+def('vim', { fn: editor, only: 'bsd', dir: '/usr/bin' });

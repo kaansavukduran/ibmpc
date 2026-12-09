@@ -116,6 +116,12 @@ async function answerReads(page) {
             'pager-quit': () => page.keyboard.press('q'),
             'pager-next': () => page.keyboard.press(' '),
             'editor-exit': () => page.keyboard.press('Control+x'),
+            'vim-insert': async () => { await page.keyboard.press('i'); await page.keyboard.type('Merhaba'); },
+            'vim-esc': () => page.keyboard.press('Escape'),
+            'vim :wq': async () => { await page.keyboard.type(':wq'); await page.keyboard.press('Enter'); },
+            'vim :q!': async () => { await page.keyboard.type(':q!'); await page.keyboard.press('Enter'); },
+            'vim-dd': () => page.keyboard.type('jdd'),
+            'vim-undo': () => page.keyboard.press('u'),
             'editor-save': async () => { await page.keyboard.type('ekmek'); await page.keyboard.press('Control+o'); await page.keyboard.press('Enter'); },
             copy: async () => { await page.evaluate(() => window.__tk.session.term.selectAll()); await page.keyboard.press(os === 'macos' ? 'Meta+c' : winKeys ? 'Control+c' : 'Control+Shift+C'); },
             paste: async () => { await page.keyboard.type('echo '); await page.keyboard.press(os === 'macos' ? 'Meta+v' : winKeys ? 'Control+v' : 'Control+Shift+V'); },
@@ -140,7 +146,8 @@ async function answerReads(page) {
         const nextKind = await page.evaluate(() => { const r = window.__tk.runner; return r.finished ? null : r.step.kind; });
         const mode = await page.evaluate(() => window.__tk.session.mode);
         if (nextKind !== 'key' && mode === 'pager') await page.keyboard.press('q');
-        if (nextKind !== 'key' && mode === 'editor') { await page.keyboard.press('Control+x'); await sleep(50); if ((await page.evaluate(() => window.__tk.session.mode)) === 'editor') await page.keyboard.press('n'); }
+        if (nextKind !== 'key' && mode === 'editor' && (await page.evaluate(() => window.__tk.session.editorKind)) === 'vim') { await page.keyboard.press('Escape'); await page.keyboard.type(':q!'); await page.keyboard.press('Enter'); await sleep(50); }
+        else if (nextKind !== 'key' && mode === 'editor') { await page.keyboard.press('Control+x'); await sleep(50); if ((await page.evaluate(() => window.__tk.session.mode)) === 'editor') await page.keyboard.press('n'); }
         if (mode === 'exited') await page.keyboard.press('Enter');
         if (mode === 'running') { await page.keyboard.press('Control+c'); }
         if (mode === 'search') { await page.keyboard.press('Escape'); }

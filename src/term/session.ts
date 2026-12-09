@@ -10,6 +10,7 @@ import { stripAnsi, columns, strftime } from '../shell/util';
 import { Profile } from './profiles';
 import { Pager } from './pager';
 import { Editor } from './editor';
+import { Vim } from './vim';
 import { FishShell } from '../fish/shell';
 import { gitBranch } from '../shell/commands/git';
 import { NuShell } from '../nu/shell';
@@ -57,7 +58,8 @@ export class TermSession implements Host {
   private search: { q: string; idx: number; failed: boolean } | null = null;
   private readState: { prompt: string; hidden: boolean; buf: string; resolve: (v: string | null) => void } | null = null;
   private pagerView: Pager | null = null;
-  private editorView: Editor | null = null;
+  private editorView: Editor | Vim | null = null;
+  private editorKind: 'nano' | 'vim' = 'nano';
   private lastChar = '\n';
   private primary = '';
   private clip = '';
@@ -396,7 +398,7 @@ export class TermSession implements Host {
         else t = sh instanceof Shell && sh.posix && !sh.nest.length ? 'Terminal' : `${sh.opt.user}@${sh.opt.host}: ${dir}`;
         break;
       case 'mac':
-        t = `${sh.opt.user} — ${this.mode === 'pager' ? 'less' : this.mode === 'editor' ? (this.spec.os === 'macos' ? 'pico' : 'nano') : '-zsh'} — ${c}×${r}`;
+        t = `${sh.opt.user} — ${this.mode === 'pager' ? 'less' : this.mode === 'editor' ? (this.editorKind === 'vim' ? 'vim' : this.spec.os === 'macos' ? 'pico' : 'nano') : '-zsh'} — ${c}×${r}`;
         break;
       case 'iterm':
         t = `${dir} (-zsh)`;
@@ -603,12 +605,13 @@ export class TermSession implements Host {
     this.updateTitle();
   }
 
-  async editor(path: string, content: string): Promise<string | null> {
+  async editor(path: string, content: string, kind: 'nano' | 'vim' = 'nano'): Promise<string | null> {
     const prev = this.mode;
     this.mode = 'editor';
+    this.editorKind = kind;
     this.updateTitle();
-    this.emit('editor-open');
-    this.editorView = new Editor(this.term, path, content, this.spec.os === 'macos', (k) => this.emit(k));
+    this.emit(kind === 'vim' ? 'vim-open' : 'editor-open');
+    this.editorView = kind === 'vim' ? new Vim(this.term, path, content, (k) => this.emit(k)) : new Editor(this.term, path, content, this.spec.os === 'macos', (k) => this.emit(k));
     const r = await this.editorView.done;
     this.editorView = null;
     this.mode = prev;

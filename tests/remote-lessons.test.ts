@@ -2,6 +2,7 @@
 import { describe, it, expect } from 'vitest';
 import { REMOTE } from '../src/lessons/remote';
 import { TOOLS } from '../src/lessons/tools';
+import { VIMGIT } from '../src/lessons/vimgit';
 import { IncompleteInput } from '../src/shell/parser';
 import { fill } from '../src/lessons/engine';
 import { createFs, addSampleFiles, homeOf, createShell, hostName } from '../src/shell/setup';
@@ -15,7 +16,7 @@ const EXPECTED_ERR = /^(kill %1)$/;
 
 for (const os of ['linux', 'macos'] as const)
   describe(`${os} remote lessons`, () => {
-    for (const m of [...REMOTE, ...TOOLS].filter((x) => !x.only || x.only === os))
+    for (const m of [...REMOTE, ...TOOLS, ...VIMGIT].filter((x) => !x.only || x.only === os))
       for (const l of m.lessons)
         it(`${l.id} ${tx(l.title)}`, async () => {
           setLang('en');
@@ -25,7 +26,7 @@ for (const os of ['linux', 'macos'] as const)
           addSampleFiles(fs, spec);
           const home = homeOf(spec);
           l.setup?.(fs, home, os);
-          const sh = createShell(spec, { ...testHost(), readLine: async (p: string) => (/password|passphrase/.test(p) ? 'pw' : /yes\/no/.test(p) ? 'yes' : /Enter file/.test(p) ? '' : 'y'), tmux: () => 0 }, fs) as Shell;
+          const sh = createShell(spec, { ...testHost(), readLine: async (p: string) => (/password|passphrase/.test(p) ? 'pw' : /yes\/no/.test(p) ? 'yes' : /Enter file/.test(p) ? '' : 'y'), tmux: () => 0, editor: async (_p: string, c: string) => c || 'Merhaba\n' }, fs) as Shell;
           if (l.cwd) sh.cwd = `${home}/${l.cwd}`;
           let out = '';
           sh.write = (s) => (out += s);

@@ -244,8 +244,9 @@ def('git', {
     const win = sh.opt.env === 'gitbash';
     const where = (p: string) => (win ? winPath(p, '/') : p);
     if (sub === '--version' || sub === '-v' || sub === 'version') {
-      // Git for Windows, or the git package of Ubuntu 24.04 (WSL)
-      ctx.out(`git version ${win ? GIT_VERSION : '2.43.0'}\n`);
+      // Git for Windows, Apple Git (Command Line Tools), Arch/Fedora (current release) or Ubuntu 24.04
+      const e = sh.opt.env;
+      ctx.out(`git version ${win ? GIT_VERSION : sh.opt.flavor === 'bsd' && !e ? '2.39.5 (Apple Git-154)' : e === 'arch' || e === 'fedora' ? '2.56.1' : '2.43.0'}\n`);
       return 0;
     }
     if (sub === 'config') return gitConfig(ctx, args);
@@ -256,7 +257,11 @@ def('git', {
       if (!again) {
         sh.fs.mkdir(root, true);
         for (const d of ['.git/objects/info', '.git/objects/pack', '.git/refs/heads', '.git/refs/tags', '.git/hooks', '.git/info']) sh.fs.mkdir(`${root}/${d}`, true);
-        sh.fs.writeFile(`${root}/.git/config`, '[core]\n\trepositoryformatversion = 0\n\tfilemode = false\n\tbare = false\n\tlogallrefupdates = true\n\tsymlinks = false\n\tignorecase = true\n');
+        const mac = sh.opt.flavor === 'bsd' && !sh.opt.env;
+        sh.fs.writeFile(
+          `${root}/.git/config`,
+          `[core]\n\trepositoryformatversion = 0\n\tfilemode = ${win ? 'false' : 'true'}\n\tbare = false\n\tlogallrefupdates = true\n` + (win ? '\tsymlinks = false\n\tignorecase = true\n' : mac ? '\tignorecase = true\n\tprecomposeunicode = true\n' : ''),
+        );
         sh.fs.writeFile(`${root}/.git/description`, "Unnamed repository; edit this file 'description' to name the repository.\n");
         const set = config(sh, null).get('init.defaultbranch');
         const branch = set ?? 'master';

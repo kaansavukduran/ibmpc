@@ -266,6 +266,8 @@ export function createFs(spec: SystemSpec): VFS {
     }
     if (spec.unix === 'fish') bin('/usr/bin/fish');
     if (spec.unix === 'nu') bin('/usr/bin/nu');
+    // the git lessons assume an installed git (Ubuntu desktop: sudo apt install git)
+    bin('/usr/bin/git');
     if (spec.unix === 'wsl') addWsl(fs, spec);
   } else {
     for (const d of ['Applications', 'Library', 'System/Library', 'Users/Shared', 'Volumes', 'bin', 'cores', 'dev', 'opt/homebrew/bin', 'private/etc', 'private/var/log', 'sbin', 'usr/bin', 'usr/lib', 'usr/libexec', 'usr/local/bin', 'usr/sbin', 'usr/share']) dir('/' + d);
@@ -284,6 +286,8 @@ export function createFs(spec: SystemSpec): VFS {
     }
     for (const n of EXTRA_BINARIES) bin(`${MAC_BIN.includes(n) ? '/bin' : '/usr/bin'}/${n}`);
     for (const n of ['sh', 'bash', 'zsh']) bin(`/bin/${n}`);
+    // Apple git from the Command Line Tools
+    bin('/usr/bin/git');
   }
 
   // home directory, owned by the user
@@ -441,7 +445,7 @@ export function createShell(spec: SystemSpec, host: Host, fs?: VFS): AnyShell {
   if (spec.os === 'linux' && spec.unix !== 'sh') {
     // aliases from ~/.bashrc (sourced the simple way to keep startup fast)
     for (const [k, v] of Object.entries({ ls: 'ls --color=auto', grep: 'grep --color=auto', fgrep: 'fgrep --color=auto', egrep: 'egrep --color=auto', ll: 'ls -alF', la: 'ls -A', l: 'ls -CF' })) sh.aliases.set(k, v);
-    sh.cnfHook = (name) => (name in PACKAGES ? `Command '${name}' not found, but can be installed with:\nsudo apt install ${name}\n` : null);
+    sh.cnfHook = (name) => (name in PACKAGES || name === 'vim' ? `Command '${name}' not found, but can be installed with:\nsudo apt install ${name}\n` : null);
   }
   return sh;
 }
@@ -509,7 +513,7 @@ export const FREEBSD_RELEASE = '15.1-RELEASE';
 /** programs of FreeBSD's /bin (the rest are in /usr/bin) */
 const BSD_BIN = ['ls', 'cat', 'cp', 'mv', 'rm', 'mkdir', 'rmdir', 'pwd', 'echo', 'date', 'chmod', 'ps', 'sleep', 'kill', 'ln', 'df', 'hostname', 'test', '[', 'expr', 'realpath'];
 /** Linux and macOS programs that FreeBSD does not have */
-const NOT_ON_FREEBSD = ['apt', 'apt-get', 'sudo', 'snap', 'systemctl', 'journalctl', 'dpkg', 'nano', 'lsb_release', 'free', 'useradd', 'open', 'pbcopy', 'pbpaste', 'say', 'sw_vers', 'brew', 'pico', 'htop'];
+const NOT_ON_FREEBSD = ['apt', 'apt-get', 'sudo', 'snap', 'systemctl', 'journalctl', 'dpkg', 'nano', 'lsb_release', 'free', 'useradd', 'open', 'pbcopy', 'pbpaste', 'say', 'sw_vers', 'brew', 'pico', 'htop', 'vim'];
 
 function createFreeBsdFs(spec: SystemSpec): VFS {
   const fs = new VFS();

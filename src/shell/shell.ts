@@ -9,7 +9,7 @@ export type Flavor = 'gnu' | 'bsd';
 export interface Host {
   readLine(prompt: string, hidden?: boolean): Promise<string | null>;
   pager(text: string, title?: string): Promise<void>;
-  editor?(path: string, content: string): Promise<string | null>;
+  editor?(path: string, content: string, kind?: 'nano' | 'vim'): Promise<string | null>;
   /** tmux: the terminal keeps the sessions and draws the status bar */
   tmux?(args: string[], out: (s: string) => void, err: (s: string) => void): number;
   clear(): void;
