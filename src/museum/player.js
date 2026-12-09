@@ -399,6 +399,25 @@ function run(dev) {
   }
   if (!os.key) document.querySelector(".typebar").hidden = true;
 
+  // ---------- device side panel (e.g. the Altair CPU window) ----------
+  if (dev.panel) {
+    const pb = document.createElement("button");
+    pb.id = "btn-panel"; pb.setAttribute("aria-pressed", "false");
+    pb.textContent = lang === "en" ? dev.panel.labelEn || dev.panel.label : dev.panel.label;
+    $("#btn-lessons").before(pb);
+    const box = document.createElement("aside");
+    box.id = "devpanel"; box.hidden = true; box.setAttribute("aria-label", pb.textContent);
+    document.body.appendChild(box);
+    const setPanel = (open) => {
+      box.hidden = !open; pb.setAttribute("aria-pressed", open);
+      if (os.state) os.state.panelOpen = open || os.state.panelOpen;
+      if (open) dev.panel.update(box, os, { lang, on: P.on && P.booted });
+    };
+    dev.panel.mount(box, os, { lang, close: () => setPanel(false) });
+    pb.addEventListener("click", () => setPanel(box.hidden));
+    setInterval(() => { if (!box.hidden) dev.panel.update(box, os, { lang, on: P.on && P.booted }); }, 120);
+  }
+
   // ---------- sharp screen ----------
   const s2 = $("#screen2d");
   if (W) s2.appendChild(scr);

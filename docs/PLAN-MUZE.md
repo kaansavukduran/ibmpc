@@ -239,7 +239,8 @@ P1: IBM PC kodunu "makine çekirdeği + IBM PC modülü" diye ayırmak. Hiçbir 
 | Xerox Alto, IBM PC/AT | Bitti | Alto portre ekran ve Smalltalk benzeri masaüstü; PC/AT 286 POST ve CMOS pili turu |
 | İngilizce (i18n) | Büyük kısmı | TR/EN düğmesi; ana sayfa, katalog, oynatıcı, ders kartları ve 50 cihazın bütün dersleri (463 metin: adımlar, 'Neden?' açıklamaları, özetler) İngilizce. Donanım turu da İngilizce (720 metin). Atölye de İngilizce. Hâlâ Türkçe: cihaz ekranlarının içi (uygulama adları, menüler); dersler İngilizce karşılığını parantezde verir |
 | Gerçek emülasyon: ROM | Bitti (NES, Game Boy) | jsnes (Apache-2.0) ve gameboy-emulator (ISC). Müzenin kendi yazdığı demo ROM'lar (`tools/demo-nes.py`, `tools/demo-gb.py`) ve kullanıcının kendi ROM'u (dosya tarayıcıdan çıkmaz). NES'te ses var; Game Boy'da ses kapalı (kütüphanenin ses yolu GitHub Pages'te olmayan bir tarayıcı izni istiyor). Game Boy'da MBC yok/MBC1/MBC3 kartuşlar |
-| Açık işler | Yapılmadı | Cihaz ekranlarının içinin İngilizcesi; Game Boy emülatöründe ses; CD tabanlı konsollar (PS1 ve sonrası) için gerçek emülasyon yok, BIOS dosyası gerektiriyor |
+| O7 CPU penceresi | Bitti (8080) | Altair'de üst çubukta 'CPU penceresi': A-L yazmaçları, PC, SP, bayraklar, sıradaki komutun açıklaması, 6 satır ayrıştırma (disassembly), bellek tablosu; Tek komut / Çalıştır / Durdur / RESET. Yeni ders: 'CPU penceresi: işlemcinin içi'. Z80 ve 6502 için pencere yok: o makinelerde işlemci çekirdeği değil BASIC yorumlayıcısı çalışıyor |
+| Açık işler | Yapılmadı | Cihaz ekranlarının içinin İngilizcesi; Game Boy emülatöründe ses; Z80/6502 CPU penceresi (önce o işlemcilerin çekirdekleri gerekir); CD tabanlı konsollar (PS1 ve sonrası) için gerçek emülasyon yok, BIOS dosyası gerektiriyor |
 
 ---
 
@@ -252,3 +253,4 @@ P1: IBM PC kodunu "makine çekirdeği + IBM PC modülü" diye ayırmak. Hiçbir 
 - 0.5 · 2026-12-09 · Donanım turunun İngilizcesi (720 metin).
 - 0.6 · 2026-12-09 · NES emülatöründe ses; demo ROM A tuşunda nota çalar.
 - 0.7 · 2026-12-09 · Atölyenin İngilizcesi (PC toplama, BIOS laboratuvarı, zaman yolculuğu).
+- 0.8 · 2026-12-09 · Altair'de CPU penceresi (O7): canlı 8080 yazmaçları, bellek, ayrıştırma, adım adım çalıştırma ve yeni ders.

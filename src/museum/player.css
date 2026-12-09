@@ -17,3 +17,33 @@ body:not(.on) .typebar { display: none; }
 }
 .brand .lang-btn { margin-left: 8px; font: 600 11px/1 system-ui, sans-serif; color: inherit; background: rgba(255,255,255,.08);
   border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 4px 8px; cursor: pointer; vertical-align: 1px; }
+#devpanel { position: fixed; left: 10px; top: 116px; width: 340px; max-height: calc(100dvh - 200px); overflow: auto; z-index: 4;
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px; backdrop-filter: blur(10px); padding: 10px 12px; font-size: 13px; }
+#devpanel[hidden] { display: none; }
+#devpanel header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+#devpanel .x { padding: 2px 8px; font-size: 16px; }
+#devpanel code { font: 12px/1.35 ui-monospace, Menlo, Consolas, monospace; }
+#devpanel .cw-off { display: none; }
+#devpanel.is-off .cw-off { display: block; }
+#devpanel.is-off > :not(header):not(.cw-off) { display: none; }
+.cw-regs div { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 4px; }
+.cw-regs span { font: 13px ui-monospace, Menlo, Consolas, monospace; background: rgba(255,255,255,.06); border: 1px solid var(--line);
+  border-radius: 6px; padding: 2px 6px; transition: background .3s; }
+.cw-regs span i { font-style: normal; color: var(--dim); margin-right: 4px; font-size: 11px; }
+.cw-regs span.chg { background: rgba(240, 200, 60, .35); border-color: #e7c54a; }
+.cw-next { margin: 6px 0; padding: 6px 8px; border-radius: 8px; background: rgba(80, 160, 255, .1); }
+.cw-dis { list-style: none; margin: 0 0 6px; padding: 0; font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; }
+.cw-dis li.pc { background: rgba(80, 200, 120, .18); border-radius: 4px; }
+.cw-dis li.pc::before { content: "▶ "; color: #5fd38a; }
+.cw-dis li:not(.pc)::before { content: "  "; white-space: pre; }
+.cw-h { margin: 4px 0 2px; color: var(--dim); font-size: 11px; }
+.cw-mem div { white-space: nowrap; }
+.cw-mem code { margin-right: 3px; }
+.cw-mem code.pc { background: #2f8a4f; color: #fff; border-radius: 3px; }
+.cw-mem code.op { background: rgba(80, 200, 120, .25); border-radius: 3px; }
+.cw-ctl { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.cw-note { font-size: 11px; margin: 6px 0 0; }
+@media (max-width: 620px) {
+  #devpanel { left: 6px; right: 6px; width: auto; top: 104px; max-height: 42dvh; }
+  #devpanel .cw-mem code { margin-right: 3px; font-size: 10px; }
+}

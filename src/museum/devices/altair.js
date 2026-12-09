@@ -4,6 +4,7 @@ import { mainboard, chipRow } from "../kits/retro3d.js";
 import { dip } from "../kit3d.js";
 import { I8080 } from "../kits/i8080.js";
 import { tone } from "../kits/sound.js";
+import { dis8080, gloss, hx } from "../kits/dis8080.js";
 
 // Programs: the adding example from the operator's manual style, and our own lamp chaser.
 const ADD = [0x3a, 0x80, 0x00, 0x47, 0x3a, 0x81, 0x00, 0x80, 0x32, 0x82, 0x00, 0xc3, 0x00, 0x00];
@@ -233,10 +234,75 @@ function build() {
   };
 }
 
+
+// ---------- CPU window: live 8080 registers, memory and disassembly ----------
+const cpuPanel = {
+  label: "CPU penceresi", labelEn: "CPU window",
+  mount(el, os, { lang, close }) {
+    const en = lang === "en", T = (tr, e) => (en ? e : tr);
+    el.innerHTML = `<header><b>Intel 8080 · ${T("işlemcinin içi", "inside the CPU")}</b><button class="x" data-close aria-label="${T("Kapat", "Close")}">×</button></header>
+      <p class="cw-off dim">${T("Cihaz kapalı: önce aç.", "The machine is off: switch it on first.")}</p>
+      <div class="cw-regs"></div>
+      <div class="cw-next"></div>
+      <ol class="cw-dis"></ol>
+      <p class="cw-h">${T("Bellek (16'lık)", "Memory (hex)")}</p>
+      <div class="cw-mem"></div>
+      <div class="cw-ctl">
+        <button data-a="step" class="primary">${T("Tek komut", "Step")}</button>
+        <button data-a="run">${T("Çalıştır", "Run")}</button>
+        <button data-a="stop">${T("Durdur", "Stop")}</button>
+        <button data-a="reset">RESET</button>
+      </div>
+      <p class="dim cw-note">${T("Değişen yazmaçlar sarı yanar. Bayraklar: S işaret, Z sıfır, AC yarım elde, P eşlik, CY elde.",
+        "Changed registers light up yellow. Flags: S sign, Z zero, AC aux carry, P parity, CY carry.")}</p>`;
+    el.addEventListener("click", (e) => {
+      if (e.target.closest("[data-close]")) return close();
+      const b = e.target.closest("[data-a]");
+      if (b) { os.action(b.dataset.a); cpuPanel.update(el, os, { lang, on: true }); }
+    });
+    el._en = en;
+  },
+  snap: (c) => ({ A: c.a, B: c.b, C: c.c, D: c.d, E: c.e, H: c.h, L: c.l, PC: c.pc, SP: c.sp, S: c.fs, Z: c.fz, AC: c.fac, P: c.fp, CY: c.fcy }),
+  update(el, os, { on }) {
+    const c = os.cpu, en = el._en;
+    el.classList.toggle("is-off", !on);
+    if (!on) return;
+    const v = cpuPanel.snap(c);
+    if (el._shown && Object.keys(v).some((k) => v[k] !== el._shown[k])) el._snap = el._shown;
+    const old = el._snap || v;
+    const cell = (k, w) => `<span class="${!os.running && old[k] !== v[k] ? "chg" : ""}"><i>${k}</i>${w ? hx(v[k], w) : v[k]}</span>`;
+    el.querySelector(".cw-regs").innerHTML =
+      `<div>${["A", "B", "C", "D", "E", "H", "L"].map((k) => cell(k, 2)).join("")}</div>` +
+      `<div>${cell("PC", 4)}${cell("SP", 4)}</div>` +
+      `<div class="fl">${["S", "Z", "AC", "P", "CY"].map((k) => cell(k, 0)).join("")}</div>`;
+    const cur = dis8080(c.mem, c.pc);
+    const bytes = (a, n) => Array.from({ length: n }, (_, i) => hx(c.mem[(a + i) & 0xffff], 2)).join(" ");
+    el.querySelector(".cw-next").innerHTML = os.running
+      ? `<b>${en ? "Running" : "Çalışıyor"}</b> · ${en ? "about 500,000 instructions a second" : "saniyede yaklaşık 500.000 komut"}`
+      : c.halted ? `<b>HLT</b> · ${en ? "the CPU has stopped" : "işlemci durdu"}`
+      : `${en ? "Next" : "Sıradaki"}: <code>${hx(c.pc, 4)}  ${bytes(c.pc, cur.len)}</code> <b>${cur.text}</b><br><span class="dim">${gloss(cur.text, en)}</span>`;
+    let a = c.pc, rows = "";
+    for (let i = 0; i < 6; i++) {
+      const d = dis8080(c.mem, a);
+      rows += `<li class="${i === 0 ? "pc" : ""}"><code>${hx(a, 4)}</code> <code class="dim">${bytes(a, d.len).padEnd(8)}</code> ${d.text}</li>`;
+      a = (a + d.len) & 0xffff;
+    }
+    el.querySelector(".cw-dis").innerHTML = rows;
+    const base = Math.max(0, (c.pc & 0xfff0) - 16) & 0xffff;
+    const show = [base, base + 16, base + 32];
+    if (!show.includes(0x80)) show.push(0x80); // the data area of the lesson programs
+    el.querySelector(".cw-mem").innerHTML = show.map((r) => `<div><code class="dim">${hx(r & 0xffff, 4)}</code> ${
+      Array.from({ length: 16 }, (_, i) => { const ad = (r + i) & 0xffff; const inCur = ad >= c.pc && ad < c.pc + cur.len;
+        return `<code class="${ad === c.pc ? "pc" : inCur ? "op" : ""}">${hx(c.mem[ad], 2)}</code>`; }).join("")}</div>`).join("");
+    el._shown = v;
+  },
+};
+
 const CTL_INDEX = { stop: [0, 1], run: [0, -1], step: [1, 1], exam: [2, 1], examnext: [2, -1], dep: [3, 1], depnext: [3, -1], reset: [4, 1], clr: [4, -1] };
 
 const dev = {
   noScreen: true,
+  panel: cpuPanel,
   build: () => { const b = build(); dev._b = b; return b; },
   createOS: (ctx) => {
     const os = new AltairOS(ctx);
@@ -292,6 +358,21 @@ const dev = {
         target: "act:exam", check: (S) => S.examined.has(0x82) && S.mem[0x82] === 12, doIt: (os) => { os.setSwitches(0x82); os.action("exam"); },
         why: "5 + 7 = 12. İkilik 1100: 8 + 4. Ekran yok, sonucu ışıklardan okursun." },
     ] },
+    { title: "CPU penceresi: işlemcinin içi", steps: [
+      { t: "Üst çubuktaki <b>CPU penceresi</b> düğmesine bas. Gerçek Altair'de bu pencere yoktu: içeriyi yalnız ışıklardan tahmin ederdin.", check: (S) => S.panelOpen,
+        doIt: () => document.getElementById("btn-panel")?.click() },
+      { t: "<b>⚡ Benim yerime yap</b>: toplama programını ve 5, 7 sayılarını yükle, adresi 0'a al.",
+        check: (S, os) => os.cpu.mem[0] === 0x3a && os.cpu.mem[0x80] === 5 && os.cpu.mem[0x81] === 7 && os.cpu.pc === 0 && !os.running,
+        doIt: (os) => { os.action("stop"); os.load(ADD); os.cpu.mem[0x80] = 5; os.cpu.mem[0x81] = 7; os.action("reset"); },
+        why: "Pencerede ▶ işaretli satır sıradaki komut: LDA 0080h. Bellek tablosunda yeşil kutu PC'nin (program sayacı) gösterdiği bayt." },
+      { t: "Pencerede <b>Tek komut</b>'a bas. LDA çalışır: <b>A</b> yazmacı 05 olur, PC 3 ilerler.", check: (S, os) => os.cpu.a === 5 && os.cpu.pc === 3,
+        doIt: (os) => os.action("step"), why: "LDA üç bayttır: komut kodu 3A ve adres 80 00. Adres ters sırayla yazılır (önce düşük bayt): 8080 'little-endian' bir işlemcidir." },
+      { t: "<b>Tek komut</b>'a 3 kez daha bas: MOV B,A; LDA 0081h; ADD B. Sonunda A = <b>0C</b> (12).", check: (S, os) => os.cpu.a === 12 && os.cpu.pc === 8,
+        doIt: (os) => { while (os.cpu.pc < 8) os.action("step"); },
+        why: "Yazmaçlar işlemcinin içindeki minik kutulardır; bellekten çok daha hızlıdır. Toplama yalnız A'da yapılır, o yüzden adı 'akümülatör'." },
+      { t: "Bir kez daha: <b>STA 0082h</b> sonucu belleğe yazar. Bellek tablosunda 0080 satırında 05 07 0C'yi gör.", check: (S, os) => os.cpu.mem[0x82] === 12 && os.cpu.pc === 11,
+        doIt: (os) => os.action("step"), why: "Hesap işlemcide yapılır, sonuç belleğe geri yazılır. Bugünkü işlemciler de aynı döngüyü yapar: oku, işle, yaz." },
+    ], recap: "Işıkların arkasında yazmaçlar, program sayacı ve bayraklar var. Her komut bir sayıdır; işlemci onu okur, çalıştırır, sıradakine geçer." },
     { title: "Işık yürüten program", steps: [
       { t: "<b>⚡ Benim yerime yap</b>: ışık yürüten programı belleğe yükle.", check: (S) => S.mem[0] === 0x11 && S.mem[0x1c] === 0x00 && S.mem[0x1a] === 0xc3, doIt: (os) => { os.load(CHASE); os.action("reset"); } },
       { t: "<b>RUN</b>'a bas ve adres ışıklarını izle: bir ışık soldan sağa kayar.", target: "act:run", check: (S) => S.ran >= 2, why: "Program aynı adresi çok sık okur; o adresin ışığı parlak yanar. Adresi her seferinde iki katına çıkarır, ışık kayar." },
