@@ -48,8 +48,8 @@ const KNOWN: [string, RegExp, string][] = [
   ['7', /^@\{/, 'hashtable-order'],
   // the runner is an admin with policy RemoteSigned; the simulator is a new home PC
   ['*', /ExecutionPolicy|\.\\hi\.ps1/, 'runner-policy'],
-  // powershell.exe started from pwsh inherits its PATH and module path (old runs)
-  ['5', /^\$env:Path|^Get-Command Get-|^Get-Command -Verb/, 'inherited-env'],
+  // the runner's PATH starts with its build tools
+  ['5', /^\$env:Path/, 'runner-path'],
 ];
 
 async function sim(flavor: '7' | '5', cmd: string) {

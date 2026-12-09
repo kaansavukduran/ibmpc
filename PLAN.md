@@ -25,7 +25,7 @@ Kaan'ın kararları (2026-12-09): ad "Terminal Kadıköy"; ilk sürüm Linux ve 
 | v1.1 Görünümler: Windows Terminal (PowerShell 7 ve 5.1, Campbell renkleri, Cascadia Mono), Windows PowerShell 5.1 konsolu (mavi) | YAPILDI | `src/term/profiles.ts`, `src/style.css` |
 | v1.1 Windows fare ve tuşları: seçim varken Ctrl+C kopyalar, Ctrl+V yapıştırır, sağ tık kopyalar/yapıştırır, Esc satırı siler | YAPILDI | `src/term/session.ts` |
 | v1.1 Windows müfredatı: 11 modül, 22 ders, TR + EN | YAPILDI | `src/lessons/windows.ts`, `tests/windows-lessons.test.ts` (iki sürümde de bütün çözümler geçer) |
-| PowerShell çıktılarının gerçek pwsh ile eşlik testi | KISMEN YAPILDI | `windows-latest` üzerinde gerçek pwsh 7.6.10 ve Windows PowerShell 5.1 çıktısı toplandı (`tests/win-parity/golden.json`). 140 karşılaştırmanın 121'i birebir aynı, 17'si bilinen fark (çalıştırıcı yönetici hakları, yardım dosyası yok, 5.1 BOM'suz UTF-8), 2'si eski ölçüm hatası. `tests/win-parity.test.ts` her test çalıştırmasında bunu denetler. cmd çıktısı da toplandı; cmd motoru v1.2'de. |
+| PowerShell çıktılarının gerçek pwsh ile eşlik testi | KISMEN YAPILDI | `windows-latest` üzerinde gerçek pwsh 7.6.10 ve Windows PowerShell 5.1 çıktısı toplandı (`tests/win-parity/golden.json`). 140 karşılaştırmanın 125'i birebir aynı, 15'i bilinen fark (çalıştırıcının yönetici hakları ve PATH değeri, yardım dosyası yok, 5.1 BOM'suz UTF-8, PS7 hashtable sırası). `tests/win-parity.test.ts` her test çalıştırmasında bunu denetler. cmd çıktısı da toplandı; cmd motoru v1.2'de. |
 | v1.2 cmd + Windows Console | PLANLANDI | |
 | v1.3 sh, fish · v1.4 Nushell | PLANLANDI | |
 | Sıradaki Linux/macOS modülleri: süreçler, sed/awk, arşivler, ağ, git, vim, tmux | PLANLANDI | `NEXT_MODULES` |
