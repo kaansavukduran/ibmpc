@@ -5,6 +5,7 @@ import { crtMonitor } from "./retro3d.js";
 import { lcdMonitor } from "./pc3d.js";
 import { makeGame, GAME_INFO } from "./games.js";
 import { tone } from "./sound.js";
+import { startRom, pickRomFile, fetchRom } from "./romemu.js";
 
 const KEYMAP = { ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", " ": "a", z: "a", x: "b", A: "a", B: "b", Enter: "start", Escape: "menu", Tab: "select", Home: "menu", Menü: "menu", Seç: "select" };
 
@@ -18,8 +19,35 @@ export function consoleOS(ctx, cfg) {
   const fs = cfg.fs || Math.max(6, Math.round(LH / 22));
   const look = cfg.look || {};
   const games = cfg.games || ["raket"];
-  const state = { started: false, played: [], best: ctx.store.get("rekor", {}), score: 0, over: false, saved: false, saveFailed: false, loaded: null, menu: 0, sel: 0, overlay: false, lastLoad: null, dashOpened: [] };
-  let phase = "off", t0 = 0, game = null, gid = null, sel = 0, last = 0, loadEnd = 0, pane = null;
+  const state = { started: false, played: [], best: ctx.store.get("rekor", {}), score: 0, over: false, saved: false, saveFailed: false, loaded: null, menu: 0, sel: 0, overlay: false, lastLoad: null, dashOpened: [], emu: null, romsRun: 0 };
+  let phase = "off", t0 = 0, game = null, gid = null, sel = 0, last = 0, loadEnd = 0, pane = null, host = null, emuBack = "title";
+  async function runRom(src) {
+    if (!cfg.emu) return;
+    if (phase === "off" || phase === "boot") { ctx.toast("Önce konsolu aç."); return; }
+    let rom;
+    try { rom = src === "demo" ? { name: cfg.emu.demoName || "Müze demo", bytes: await fetchRom(cfg.emu.demo) } : await pickRomFile(cfg.emu.accept); }
+    catch { ctx.toast("ROM okunamadı."); return; }
+    if (!rom) return;
+    try {
+      host?.stop();
+      host = await startRom(cfg.emu.kind, rom.bytes);
+      if (phase !== "emu") emuBack = phase === "game" || phase === "load" ? (cfg.dash ? "dash" : "title") : phase;
+      game = null; state.inGame = true; phase = "emu";
+      state.emu = rom.name; state.romsRun++;
+      ctx.toast(`Gerçek emülasyon: ${rom.name}. Çıkmak için Menü (Esc).`, 4000);
+    } catch (e) { host = null; ctx.toast("Bu dosya çalıştırılamadı: geçerli bir " + cfg.emu.accept + " dosyası mı?"); }
+  }
+  function exitRom() { host?.stop(); host = null; state.emu = null; state.inGame = false; phase = emuBack; }
+  if (cfg.emu) {
+    const phys = (e, down) => {
+      if (phase !== "emu" || !host) return;
+      const b = KEYMAP[e.key] || KEYMAP[e.key?.toLowerCase?.()];
+      if (!b || b === "menu") return;
+      if (down) host.press(b, true); else host.release(b);
+    };
+    addEventListener("keydown", (e) => phys(e, true), true);
+    addEventListener("keyup", (e) => phys(e, false), true);
+  }
   const held = {}, pressed = {};
   const T = (s, x, y, o = {}) => { g.font = `${o.b ? "bold " : ""}${o.size || fs}px ${o.font || font}`; g.fillStyle = o.c || look.fg || "#fff"; g.textAlign = o.a || "left"; g.textBaseline = "middle"; g.fillText(s, x, y); g.textAlign = "left"; };
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
@@ -94,7 +122,7 @@ export function consoleOS(ctx, cfg) {
   const api = {
     state,
     boot() { phase = "boot"; t0 = performance.now(); state.started = false; game = null; sel = 0; },
-    off() { phase = "off"; game = null; },
+    off() { host?.stop(); host = null; state.emu = null; phase = "off"; game = null; },
     frame(now) {
       g.setTransform(SC, 0, 0, SC, 0, 0);
       const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
@@ -110,6 +138,7 @@ export function consoleOS(ctx, cfg) {
         }
         return true;
       }
+      if (phase === "emu") { g.setTransform(1, 0, 0, 1, 0, 0); host.draw(g, ctx.W, ctx.H, now); return true; }
       if (phase === "title") drawTitle(now);
       else if (phase === "dash") drawDash(now);
       else if (phase === "load") {
@@ -135,9 +164,11 @@ export function consoleOS(ctx, cfg) {
       return true;
     },
     key(k) {
+      if (k.key === "RomYukle" || k.key === "RomDemo") { runRom(k.key === "RomDemo" ? "demo" : "file"); return true; }
       const b = KEYMAP[k.key] || KEYMAP[k.key?.toLowerCase?.()];
       if (!b || phase === "off" || phase === "boot") return !!b;
       const now = performance.now();
+      if (phase === "emu") { if (b === "menu") exitRom(); else if (!k.physical) host?.press(b); return true; }
       if (phase === "game") {
         if (b === "menu") { toMenu(); tone(440, 0.04); return true; }
         if (b === "start" && state.over) { begin(); return true; }
@@ -169,6 +200,7 @@ export function consoleOS(ctx, cfg) {
     pointer(type, px, py) {
       const x = px / SC, y = py / SC, now = performance.now();
       if (type !== "down") return;
+      if (phase === "emu") { const b = x < LW / 3 ? (y < LH / 3 ? "up" : y > LH * 2 / 3 ? "down" : "left") : x > LW * 2 / 3 ? (y < LH / 3 ? "up" : y > LH * 2 / 3 ? "down" : "right") : y > LH * 0.8 ? "start" : "a"; host?.press(b); return; }
       if (phase === "game") {
         if (state.over) { begin(); return; }
         const b = x < LW / 3 ? (y < LH / 3 ? "up" : y > LH * 2 / 3 ? "down" : "left") : x > LW * 2 / 3 ? (y < LH / 3 ? "up" : y > LH * 2 / 3 ? "down" : "right") : "a";
@@ -183,10 +215,11 @@ export function consoleOS(ctx, cfg) {
     },
     action(a) {
       if (a === "overlay") { state.overlay = !state.overlay; ctx.toast(state.overlay ? "Renkli plastik kaplama ekrana yapıştırıldı." : "Kaplama çıkarıldı."); }
+      else if (a === "reset" && phase === "emu") host?.reset();
       else if (a === "reset") { if (phase !== "off") { toMenu(); if (cfg.direct) { gid = games[0]; begin(); } } }
       else cfg.onAction?.(a, api);
     },
-    start, toMenu,
+    start, toMenu, runRom, exitRom,
     get phase() { return phase; }, get game() { return game; },
     play(id) { start(id || games[0]); if (phase === "load") { loadEnd = performance.now(); } },
     cheat(n) { if (game) { game.score = n; state.score = n; } },
@@ -255,7 +288,8 @@ export function consoleDevice(spec) {
     minDistance: spec.minDistance ?? 12,
     spotBase: spec.spotBase || [30, 14],
     runsOpen: spec.runsOpen,
-    special: spec.special || [["◀", "ArrowLeft"], ["▲", "ArrowUp"], ["▼", "ArrowDown"], ["▶", "ArrowRight"], ["A", " "], ["Start", "Enter"], ["Menü", "Escape"]],
+    special: (spec.special || [["◀", "ArrowLeft"], ["▲", "ArrowUp"], ["▼", "ArrowDown"], ["▶", "ArrowRight"], ["A", " "], ["Start", "Enter"], ["Menü", "Escape"]])
+      .concat(spec.os.emu ? [["B", "x"], ["Demo ROM", "RomDemo"], ["ROM yükle…", "RomYukle"]] : []),
     tour: order.map((p) => ({ part: p, ...PART_TEXT[p], ...(spec.tour?.[p] || {}) })),
     firstSteps: spec.firstSteps || [
       { t: spec.powerHint || "Konsolun güç düğmesine ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },
@@ -277,6 +311,12 @@ export function consoleLessons(spec) {
   ] }];
   if ((o.games || []).length > 1) L.push({ title: "Başka bir oyun", steps: [
     { t: o.dash ? "Menüden ikinci bir oyunu aç." : "Başlık ekranında <b>SELECT</b> (Tab) ile oyunu değiştir, START'a bas.", check: (S) => S.played.length > 1, doIt: (os) => os.play(o.games[1]) },
+  ] });
+  if (o.emu) L.push({ title: "Gerçek emülasyon", steps: [
+    { t: `Şimdiye kadar oynadıkların görsel simülasyondu. Şimdi gerçek ${o.emu.system} kodu çalıştıralım: alttaki <b>Demo ROM</b> düğmesine bas. Bu, müze için yazılmış küçük bir ${o.emu.system} programı; gerçek işlemci komutları emülatörde tek tek çalışır.`, check: (S) => S.romsRun > 0, doIt: (os) => os.runRom("demo") },
+    { t: "Yön tuşlarıyla topu gezdir, <b>A</b> (boşluk) ile arka plan rengini değiştir, <b>B</b> (x) ile eski rengine döndür.", ack: "Denedim" },
+    { t: `Kendi ${o.emu.accept} dosyan varsa <b>ROM yükle…</b> ile açabilirsin. Dosya bilgisayarından dışarı gönderilmez; yalnızca sahip olduğun ya da serbestçe dağıtılan (homebrew) ROM'ları kullan.`, ack: "Anladım" },
+    { t: "<b>Menü</b> (Esc) ile emülasyondan çık.", check: (S) => S.romsRun > 0 && !S.emu, doIt: (os) => os.exitRom() },
   ] });
   return L.concat(spec.lessons || []);
 }

@@ -49,4 +49,4 @@ node tools/shot.mjs http://localhost:5173/ shots/test '[{"click":"#btn-power","w
 ## Lisanslar
 
 Kod: [MIT](LICENSE). FreeDOS bileşenleri GPL / BSD / kamu malı (kaynaklar: https://www.ibiblio.org/pub/micro/pc-stuff/freedos/files/repositories/1.3/),
-v86 BSD-2, SeaBIOS LGPL. Bu proje IBM ile bağlantılı değildir.
+v86 BSD-2, SeaBIOS LGPL, [jsnes](https://github.com/bfirsh/jsnes) Apache-2.0 (NES emülasyonu). `public/roms/muze-demo.nes` bu proje için yazıldı (`tools/demo-nes.py`), MIT. Bu proje IBM ile bağlantılı değildir.

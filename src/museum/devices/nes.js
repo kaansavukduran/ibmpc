@@ -11,6 +11,7 @@ export default consoleDevice({
     look: { bg: "#5c94fc", sky: "#5c94fc", fg: "#fcfcfc", a: "#f83800", b: "#00a800", c: "#ac7c00" },
     boot: (g, W, H) => { g.fillStyle = "#000"; g.fillRect(0, 0, W, H); },
     bootMs: 500,
+    emu: { kind: "nes", system: "NES", accept: ".nes", demo: "roms/muze-demo.nes", demoName: "Müze demo (NES)" },
   },
   body: {
     w: 26, h: 9, d: 20, color: 0xb4b4b0, top: 0xc4c4c0, r: 0.4, stripe: 0x3a3a3a, reset: true, pwColor: 0x444444,
@@ -29,5 +30,5 @@ export default consoleDevice({
   },
   tourOrder: ["cart", "cpu", "gpu", "ram"],
   bootHint: "Açılış ekranı yok: oyunun başlık ekranı gelir.",
-  simNote: "Görsel simülasyon: 8 bit renk paletiyle özgün mini oyunlar (Koşucu, Labirent). Nintendo karakterleri, oyunları ve logosu kullanılmadı.",
+  simNote: "İki katman: menüdeki mini oyunlar görsel simülasyon (özgün oyunlar, Nintendo karakteri ve logosu yok). <b>Demo ROM</b> ve <b>ROM yükle</b> ise gerçek emülasyon: jsnes (Apache-2.0) gerçek NES işlemcisini ve görüntü yongasını çalıştırır. Ses şimdilik kapalı. Yüklediğin dosya cihazından dışarı çıkmaz.",
 });

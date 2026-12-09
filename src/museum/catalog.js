@@ -44,7 +44,7 @@ export const DEVICES = [
   { id: "dynatac", year: 1983, name: "Motorola DynaTAC 8000X", kind: "telefon",
     specs: ["~800 gram", "Yaklaşık 30 dakika konuşma", "Sadece arama"],
     story: "Satılan ilk el tipi cep telefonu." },
-  { id: "nes", year: 1983, name: "Famicom / NES", kind: "konsol",
+  { id: "nes", year: 1983, name: "Famicom / NES", kind: "konsol", rom: true,
     specs: ["Ricoh 2A03 (6502 tabanlı), ~1,8 MHz", "2 KB RAM", "Kartuş ve kontrolcü"],
     story: "1983'te Japonya'da Famicom, 1985'te ABD'de NES olarak çıktı." },
   { id: "ibmpcat", year: 1984, name: "IBM PC/AT", kind: "pc",

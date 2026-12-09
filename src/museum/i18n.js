@@ -7,7 +7,7 @@ const EN = {
   "1972'den bugüne. Bir cihaz seç: aç, kullan, içini aç, parçalarını sök.": "From 1972 to today. Pick a device: turn it on, use it, open it up, take parts out.",
   "Atölye: PC topla, BIOS kurcala, zaman yolculuğu →": "Workshop: build a PC, tinker with the BIOS, time travel →",
   "Hepsi": "All", "Bilgisayar": "Computer", "Konsol": "Console", "Telefon": "Phone", "Tablet / PDA": "Tablet / PDA", "İşletim sistemi": "Operating system", "İşlemci": "Processor",
-  "'ler": "s", "gerçek emülasyon": "real emulation", "doğrulanmadı": "not verified", "✓ kursu bitti": "✓ course done",
+  "'ler": "s", "gerçek emülasyon": "real emulation", "gerçek emülasyon: ROM yükle": "real emulation: load a ROM", "doğrulanmadı": "not verified", "✓ kursu bitti": "✓ course done",
   "Aç ve kullan →": "Open and use →", "Hazırlanıyor": "Coming soon",
   "foot1": "<b>Real emulation</b>: real software runs inside. <b>Visual simulation</b>: the picture and behavior match the original, but no real code runs.",
   "foot2": "Source code under the MIT license. Trademarks belong to their owners; this site is not affiliated with them.",
