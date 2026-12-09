@@ -11,7 +11,7 @@ import { onboarding } from './onboarding';
 import { h } from './dom';
 
 /** first module for each level (0 = beginner) */
-const levelStart = (track: Track, level: number) => (track === 'windows' ? ['w0', 'w4', 'w6'] : track === 'cmd' ? ['c0', 'c3', 'c6'] : track === 'sh' ? ['s0', 's2', 's4'] : track === 'fish' ? ['f0', 'f2', 'f4'] : track === 'nu' ? ['n0', 'n2', 'n4'] : track === 'gitbash' ? ['g0', 'g1', 'g2'] : track === 'wsl' ? ['wsl0', 'm4', 'm7'] : ['m0', 'm4', 'm7'])[level];
+const levelStart = (track: Track, level: number) => (track === 'windows' ? ['w0', 'w4', 'w6'] : track === 'cmd' ? ['c0', 'c3', 'c6'] : track === 'sh' ? ['s0', 's2', 's4'] : track === 'fish' ? ['f0', 'f2', 'f4'] : track === 'nu' ? ['n0', 'n2', 'n4'] : track === 'gitbash' ? ['g0', 'g1', 'g2'] : track === 'wsl' ? ['wsl0', 'm4', 'm7'] : track === 'arch' ? ['arch0', 'm4', 'm7'] : track === 'fedora' ? ['fed0', 'm4', 'm7'] : ['m0', 'm4', 'm7'])[level];
 /** the lesson path for an OS and its profile: cmd.exe has its own lessons */
 const trackOf = (os: OsId, profile?: string): Track => {
   const p = profile ? profileById(profile) : null;
@@ -84,7 +84,7 @@ export class App {
   /** the key of the saved sandbox files: WSL and Git Bash have their own */
   get fsKey(): string {
     const u = this.profile.unix;
-    return u === 'wsl' || u === 'gitbash' ? u : this.os;
+    return u === 'wsl' || u === 'gitbash' || u === 'arch' || u === 'fedora' ? u : this.os;
   }
   get modules(): Module[] {
     return modulesFor(this.track);
@@ -170,6 +170,8 @@ export class App {
       h('option', { value: 'sh' }, t('pathSh')),
       PROFILES.some((p) => p.id === 'gnome-fish' && p.status === 'ready') ? h('option', { value: 'fish' }, t('pathFish')) : null,
       PROFILES.some((p) => p.id === 'gnome-nu' && p.status === 'ready') ? h('option', { value: 'nu' }, t('pathNu')) : null,
+      h('option', { value: 'arch' }, t('pathArch')),
+      h('option', { value: 'fedora' }, t('pathFedora')),
       h('option', { value: 'wsl' }, t('pathWsl')),
       h('option', { value: 'gitbash' }, t('pathGitBash')),
       h('option', { value: 'macos' }, t('pathMac')),
@@ -180,7 +182,7 @@ export class App {
     pathSel.onchange = () => {
       // a learning path is an OS plus, for some, the window that runs another shell
       const v = pathSel.value as Track;
-      const map: Record<Track, [OsId, string | undefined]> = { linux: ['linux', undefined], sh: ['linux', 'gnome-sh'], fish: ['linux', 'gnome-fish'], nu: ['linux', 'gnome-nu'], wsl: ['linux', 'wt-wsl'], gitbash: ['linux', 'mintty'], macos: ['macos', undefined], windows: ['windows', undefined], cmd: ['windows', 'wt-cmd'] };
+      const map: Record<Track, [OsId, string | undefined]> = { linux: ['linux', undefined], sh: ['linux', 'gnome-sh'], fish: ['linux', 'gnome-fish'], nu: ['linux', 'gnome-nu'], wsl: ['linux', 'wt-wsl'], gitbash: ['linux', 'mintty'], arch: ['linux', 'kgx-arch'], fedora: ['linux', 'ptyxis-fedora'], macos: ['macos', undefined], windows: ['windows', undefined], cmd: ['windows', 'wt-cmd'] };
       const [os, prof] = map[v];
       this.switchOs(os, prof);
     };
@@ -215,6 +217,7 @@ export class App {
         break;
       case 'gnome':
       case 'ptyxis':
+      case 'kgx':
         bar = h(
           'div',
           { class: 'bar' },
@@ -441,7 +444,7 @@ export class App {
     if (this.s.mode === 'sandbox') {
       panel.replaceChildren(
         h('div', { class: 'p-head' }, h('h2', {}, t('sandbox'))),
-        h('div', { class: 'p-body md', html: md(t(this.track === 'cmd' ? 'sandboxIntroCmd' : this.track === 'sh' ? 'sandboxIntroSh' : this.track === 'fish' ? 'sandboxIntroFish' : this.track === 'nu' ? 'sandboxIntroNu' : this.track === 'wsl' ? 'sandboxIntroWsl' : this.track === 'gitbash' ? 'sandboxIntroGitBash' : this.os === 'windows' ? 'sandboxIntroWin' : 'sandboxIntro')) }),
+        h('div', { class: 'p-body md', html: md(t(this.track === 'cmd' ? 'sandboxIntroCmd' : this.track === 'sh' ? 'sandboxIntroSh' : this.track === 'fish' ? 'sandboxIntroFish' : this.track === 'nu' ? 'sandboxIntroNu' : this.track === 'wsl' ? 'sandboxIntroWsl' : this.track === 'gitbash' ? 'sandboxIntroGitBash' : this.track === 'arch' ? 'sandboxIntroArch' : this.track === 'fedora' ? 'sandboxIntroFedora' : this.os === 'windows' ? 'sandboxIntroWin' : 'sandboxIntro')) }),
         h('p', { class: 'p-note' }, t('simNote')),
         h('p', { class: 'p-note' }, t('browserKeys')),
         h(

@@ -24,7 +24,7 @@ function esc(s: string) {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
-/** Very small markdown: `code`, **bold**, "- " lists, paragraphs. */
+/** Very small markdown: `code`, **bold**, "- " lists, | tables |, paragraphs. */
 export function md(text: string): string {
   const blocks = text.split(/\n{2,}/);
   return blocks
@@ -34,6 +34,12 @@ export function md(text: string): string {
         esc(s)
           .replace(/`([^`]+)`/g, '<code>$1</code>')
           .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      if (lines.length > 2 && lines.every((l) => /^\|.*\|$/.test(l)) && /^\|[-| ]+\|$/.test(lines[1])) {
+        const cells = (l: string) => l.slice(1, -1).split('|').map((c) => c.trim());
+        const head = cells(lines[0]).map((c) => `<th>${inline(c)}</th>`).join('');
+        const body = lines.slice(2).map((l) => `<tr>${cells(l).map((c, i) => (i === 0 ? `<th>${inline(c)}</th>` : `<td>${inline(c)}</td>`)).join('')}</tr>`).join('');
+        return `<table class="md-table"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+      }
       if (lines.every((l) => /^(- |\d+\. )/.test(l))) {
         const ordered = /^\d+\. /.test(lines[0]);
         const items = lines.map((l) => `<li>${inline(l.replace(/^(- |\d+\. )/, ''))}</li>`).join('');

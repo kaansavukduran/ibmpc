@@ -43,9 +43,11 @@ def('uname', (ctx) => {
     else ctx.out(sys + '\n');
     return 0;
   }
-  if (env === 'wsl') {
-    const k = '6.18.54.1-microsoft-standard-WSL2';
-    if (a.includes('a')) ctx.out(`Linux ${ctx.sh.opt.host} ${k} #1 SMP PREEMPT_DYNAMIC Tue Sep 30 18:04:12 UTC 2026 x86_64 x86_64 x86_64 GNU/Linux\n`);
+  if (env === 'wsl' || env === 'arch' || env === 'fedora') {
+    // Fedora 45 ships kernel 7.2; the Arch kernel moves every week (a recent value, not exact)
+    const k = env === 'wsl' ? '6.18.54.1-microsoft-standard-WSL2' : env === 'fedora' ? '7.2.15-300.fc45.x86_64' : '7.1.3-arch2-2';
+    const build = env === 'wsl' ? '#1 SMP PREEMPT_DYNAMIC Tue Sep 30 18:04:12 UTC 2026 x86_64 x86_64 x86_64' : env === 'fedora' ? '#1 SMP PREEMPT_DYNAMIC Mon Nov  2 16:20:31 UTC 2026 x86_64' : '#1 SMP PREEMPT_DYNAMIC Thu, 26 Nov 2026 19:41:08 +0000 x86_64';
+    if (a.includes('a')) ctx.out(`Linux ${ctx.sh.opt.host} ${k} ${build} GNU/Linux\n`);
     else if (a.includes('r')) ctx.out(k + '\n');
     else if (a.includes('o')) ctx.out('GNU/Linux\n');
     else if (a.includes('m')) ctx.out('x86_64\n');
@@ -328,6 +330,11 @@ def('sudo', async (ctx) => {
     return 1;
   }
   if (Date.now() > sh.sudoUntil && !sh.root) {
+    // sudo's default lecture=once (Ubuntu does not show it to the first user)
+    if ((sh.opt.env === 'arch' || sh.opt.env === 'fedora') && !sh.lectured) {
+      sh.lectured = true;
+      ctx.err('\nWe trust you have received the usual lecture from the local System\nAdministrator. It usually boils down to these three things:\n\n    #1) Respect the privacy of others.\n    #2) Think before you type.\n    #3) With great power comes great responsibility.\n\n');
+    }
     let ok = false;
     for (let i = 0; i < 3; i++) {
       const pw = await sh.host.readLine(gnu(ctx) ? `[sudo] password for ${sh.opt.user}: ` : 'Password:', true);
@@ -370,12 +377,13 @@ def('sudo', async (ctx) => {
 });
 
 // ---------------------------------------------------------------- packages
-export const PACKAGES: Record<string, { apt: string; brew: string; size: string }> = {
-  tree: { apt: '2.1.1-2ubuntu3', brew: '2.2.1', size: '47.1 kB' },
-  cowsay: { apt: '3.03+dfsg2-8', brew: '3.8.4', size: '18.6 kB' },
+/** package versions; the Arch and Fedora ones are close to the 2026 repositories, not exact */
+export const PACKAGES: Record<string, { apt: string; brew: string; size: string; arch: string; fedora: string; kib: number; desc: { arch: string; fedora: string } }> = {
+  tree: { apt: '2.1.1-2ubuntu3', brew: '2.2.1', size: '47.1 kB', arch: '2.2.1-1', fedora: '2.2.1-2.fc45', kib: 110.6, desc: { arch: 'A directory listing program displaying a depth indented list of files', fedora: 'File system tree viewer' } },
+  cowsay: { apt: '3.03+dfsg2-8', brew: '3.8.4', size: '18.6 kB', arch: '3.8.4-1', fedora: '3.8.4-3.fc45', kib: 41.2, desc: { arch: 'Configurable talking cow (and a few other creatures)', fedora: 'Configurable speaking/thinking cow' } },
 };
 
-function install(ctx: Ctx, pkg: string, dir: string) {
+export function install(ctx: Ctx, pkg: string, dir: string) {
   const fs = ctx.sh.fs;
   const wasRoot = fs.asRoot;
   fs.asRoot = true;

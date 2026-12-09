@@ -50,6 +50,14 @@ const S = {
     tr: 'Serbest pratik modundasın. Bu pencerede **Git Bash** çalışıyor. `C:` sürücüsü `/c` klasöründedir.\n\n`git` hazırdır. Yapıştırmak için **Shift+Insert** kullan.',
     en: 'You are in free practice mode. This window runs **Git Bash**. The drive `C:` is in the folder `/c`.\n\n`git` is ready. To paste, use **Shift+Insert**.',
   },
+  sandboxIntroArch: {
+    tr: 'Serbest pratik modundasın. Bu pencere **GNOME Console**. İçinde **Arch Linux** ve **bash** çalışıyor.\n\nPaket aramak için `pacman -Ss tree` yaz. Kurmak için `sudo pacman -S tree` yaz.',
+    en: 'You are in free practice mode. This window is **GNOME Console**. It runs **Arch Linux** and **bash**.\n\nTo search for a package, type `pacman -Ss tree`. To install it, type `sudo pacman -S tree`.',
+  },
+  sandboxIntroFedora: {
+    tr: 'Serbest pratik modundasın. Bu pencere **Ptyxis**. İçinde **Fedora 45** ve **bash** çalışıyor.\n\nPaket aramak için `dnf search tree` yaz. Kurmak için `sudo dnf install tree` yaz.',
+    en: 'You are in free practice mode. This window is **Ptyxis**. It runs **Fedora 45** and **bash**.\n\nTo search for a package, type `dnf search tree`. To install it, type `sudo dnf install tree`.',
+  },
   sandboxIntroNu: {
     tr: 'Serbest pratik modundasın. Bu pencerede **Nushell** çalışıyor. Komutlar metin değil, tablo ve kayıt verir.\n\nYardım için `help commands` yaz. Gri öneriyi kabul etmek için → tuşuna bas.',
     en: 'You are in free practice mode. This window runs **Nushell**. Commands give tables and records, not text.\n\nFor help, type `help commands`. To accept the grey suggestion, press →.',
@@ -126,6 +134,8 @@ const S = {
   pathSh: { tr: 'Linux (sh, dash)', en: 'Linux (sh, dash)' },
   pathFish: { tr: 'Linux (fish)', en: 'Linux (fish)' },
   pathNu: { tr: 'Linux (Nushell)', en: 'Linux (Nushell)' },
+  pathArch: { tr: 'Arch Linux (pacman)', en: 'Arch Linux (pacman)' },
+  pathFedora: { tr: 'Fedora (dnf)', en: 'Fedora (dnf)' },
   pathWsl: { tr: 'Windows (WSL, Ubuntu)', en: 'Windows (WSL, Ubuntu)' },
   pathGitBash: { tr: 'Windows (Git Bash)', en: 'Windows (Git Bash)' },
   pathCmd: { tr: 'Windows (cmd)', en: 'Windows (cmd)' },

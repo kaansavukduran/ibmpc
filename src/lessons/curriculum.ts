@@ -8,6 +8,7 @@ import { FISH } from './fish';
 import { NU } from './nu';
 import { WSL, GITBASH } from './winbash';
 import { WINDOWS } from './windows';
+import { ARCH, FEDORA, ARCH_DIFF, FEDORA_DIFF } from './distro';
 
 // ---------------------------------------------------------------- helpers
 const t = (tr: string, en: string): T => ({ tr, en });
@@ -740,7 +741,38 @@ export const NEXT_MODULES: T[] = [
   t('tmux ile oturum yönetimi', 'Sessions with tmux'),
 ];
 
-export function modulesFor(os: OsId | 'cmd' | 'sh' | 'fish' | 'nu' | 'wsl' | 'gitbash'): Module[] {
+/** Ubuntu-specific words of the Linux path, for Arch and Fedora */
+const DISTRO_TEXT: Record<'arch' | 'fedora', [string, string][]> = {
+  arch: [
+    ["Ubuntu Linux\'taki GNOME Terminal", "Arch Linux\'taki GNOME Console"],
+    ["Ubuntu Linux'taki GNOME Terminal", "Arch Linux'taki GNOME Console"],
+    ['GNOME Terminal on Ubuntu Linux', 'GNOME Console on Arch Linux'],
+    ['`lss: command not found`', '`bash: lss: command not found`'],
+    ['Ubuntu bazı kısa adlarla gelir. Örnek: `ll`', 'Arch yalnız `ls` ve `grep` için kısa ad içerir.'],
+    ['Ubuntu comes with some aliases. Example: `ll`', 'Arch has aliases only for `ls` and `grep`.'],
+  ],
+  fedora: [
+    ["Ubuntu Linux'taki GNOME Terminal", "Fedora Linux'taki Ptyxis"],
+    ['GNOME Terminal on Ubuntu Linux', 'Ptyxis on Fedora Linux'],
+    ['`lss: command not found`', '`bash: lss: command not found...`'],
+    ['Ubuntu bazı kısa adlarla gelir. Örnek: `ll`', 'Fedora bazı kısa adlarla gelir. Örnek: `ll`'],
+    ['Ubuntu comes with some aliases. Example: `ll`', 'Fedora comes with some aliases. Example: `ll`'],
+  ],
+};
+
+function retext<X>(x: X, pairs: [string, string][]): X {
+  if (typeof x === 'string') return pairs.reduce((s, [a, b]) => s.split(a).join(b), x as string) as X;
+  if (Array.isArray(x)) return x.map((y) => retext(y, pairs)) as X;
+  if (x && typeof x === 'object') return Object.fromEntries(Object.entries(x).map(([k, v]) => [k, typeof v === 'function' ? v : retext(v, pairs)])) as X;
+  return x;
+}
+
+export function modulesFor(os: OsId | 'cmd' | 'sh' | 'fish' | 'nu' | 'wsl' | 'gitbash' | 'arch' | 'fedora'): Module[] {
+  if (os === 'arch' || os === 'fedora') {
+    // the apt lesson (m11) is replaced by the distribution's own package manager
+    const linux = retext(modulesFor('linux').filter((m) => m.id !== 'm11'), DISTRO_TEXT[os]);
+    return os === 'arch' ? [...ARCH, ARCH_DIFF, ...linux] : [...FEDORA, FEDORA_DIFF, ...linux];
+  }
   if (os === 'nu') return NU;
   if (os === 'gitbash') return GITBASH;
   if (os === 'wsl') return [...WSL, ...modulesFor('linux')];

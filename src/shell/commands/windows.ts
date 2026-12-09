@@ -71,7 +71,7 @@ def('cmd.exe', {
 });
 
 function cwdOf(sh: Shell): string {
-  const env = sh.opt.env ?? 'gitbash';
+  const env = sh.opt.env === 'wsl' ? 'wsl' : 'gitbash';
   const d = driveOf(sh.cwd, env);
   if (d) return d.replace(/\//g, '\\').replace(/\\$/, (m, i: number) => (i === 2 ? m : ''));
   return env === 'wsl' ? 'C:\\Windows' : winPath(sh.cwd);
