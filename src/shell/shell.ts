@@ -12,6 +12,10 @@ export interface Host {
   editor?(path: string, content: string, kind?: 'nano' | 'vim'): Promise<string | null>;
   /** tmux: the terminal keeps the sessions and draws the status bar */
   tmux?(args: string[], out: (s: string) => void, err: (s: string) => void): number;
+  /** GNU screen: sessions and windows, kept by the terminal like tmux */
+  screen?(args: string[], out: (s: string) => void, err: (s: string) => void): number;
+  /** Zellij: sessions, tabs and framed panes */
+  zellij?(args: string[], out: (s: string) => void, err: (s: string) => void): number;
   clear(): void;
   cols(): number;
   rows(): number;

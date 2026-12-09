@@ -15,6 +15,7 @@ import { REMOTE } from './remote';
 import { TOOLS } from './tools';
 import { VIMGIT } from './vimgit';
 import { COMPARE } from './compare';
+import { MUX } from './mux';
 import type { Track } from '../ui/store';
 
 // ---------------------------------------------------------------- helpers
@@ -721,6 +722,7 @@ export const CURRICULUM: Module[] = [
   ...TOOLS,
   ...VIMGIT,
   ...COMPARE,
+  ...MUX,
   // ------------------------------------------------------------ 13 (macOS only)
   {
     id: 'm13',
