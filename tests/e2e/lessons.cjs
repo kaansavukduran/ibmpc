@@ -2,7 +2,7 @@
 // Usage: npm run build && npx vite preview --port 4173 & node tests/e2e/lessons.cjs
 const { chromium } = require('playwright');
 const SP = process.env.SHOTS || require('os').tmpdir();
-const BASE = process.env.BASE || BASE;
+const BASE = process.env.BASE || 'http://localhost:4173/';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 (async () => {
   const browser = await chromium.launch();
