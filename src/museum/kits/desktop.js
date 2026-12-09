@@ -5,6 +5,9 @@ import { VFS } from "../../vendor/tk/shell/vfs.ts";
 import { THEMES, drawFrame, titleButtons, clientRect, fillSpec, drawIcon, bevel } from "./themes.js";
 import { Bios, roundRect } from "./bios.js";
 import { tone } from "./sound.js";
+import { lang } from "../i18n.js";
+import { screenEn } from "../screen-en.js";
+const screenEnText = (t) => (lang === "en" ? screenEn(t) : t);
 
 export const APP_NAMES = {
   term: "Terminal", notes: "Not Defteri", files: "Dosyalar", calc: "Hesap Makinesi", paint: "Çizim",
@@ -978,6 +981,7 @@ export function desktopOS(ctx, cfg) {
 }
 
 function wrap(g, text, maxW) {
+  text = screenEnText(text);
   const out = [];
   for (const para of text.split("\n")) {
     let line = "";

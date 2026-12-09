@@ -5,6 +5,8 @@ import { crtMonitor } from "./retro3d.js";
 import { lcdMonitor } from "./pc3d.js";
 import { makeGame, GAME_INFO } from "./games.js";
 import { tone } from "./sound.js";
+import { lang } from "../i18n.js";
+import { screenEn } from "../screen-en.js";
 import { startRom, pickRomFile, fetchRom } from "./romemu.js";
 
 const KEYMAP = { ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", " ": "a", z: "a", x: "b", A: "a", B: "b", Enter: "start", Escape: "menu", Tab: "select", Home: "menu", Menü: "menu", Seç: "select" };
@@ -114,7 +116,7 @@ export function consoleOS(ctx, cfg) {
     if (Math.floor(now / 500) % 2) T("START'a bas", LW / 2, LH * 0.55, { a: "center", c: look.fg });
     const hs = Math.max(5, fs * 0.6);
     g.font = `${hs}px ${font}`;
-    const words = GAME_INFO[id].how.split(" "), lines = [""];
+    const words = (lang === "en" ? screenEn(GAME_INFO[id].how) : GAME_INFO[id].how).split(" "), lines = [""];
     words.forEach((w) => { const t = lines[lines.length - 1] ? lines[lines.length - 1] + " " + w : w; if (g.measureText(t).width > LW * 0.9 && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; });
     lines.forEach((l, i) => T(l, LW / 2, LH * 0.66 + i * hs * 1.4, { a: "center", size: hs, c: look.fg }));
     if (games.length > 1) T("SELECT: oyun değiştir", LW / 2, LH * 0.84, { a: "center", size: Math.max(5, fs * 0.6), c: look.b });

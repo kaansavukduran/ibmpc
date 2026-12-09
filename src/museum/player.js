@@ -422,7 +422,7 @@ function run(dev) {
   });
   $("#typebar-enter").addEventListener("click", () => { os.key?.(normKey("Enter")); inp.value = ""; prev = ""; });
   if (dev.special) {
-    $("#special").innerHTML = dev.special.map(([lab, k]) => `<button type="button" data-k="${k}">${lab}</button>`).join("");
+    $("#special").innerHTML = dev.special.map(([lab, k]) => `<button type="button" data-k="${k}">${lang === "en" ? screenEn(lab) : lab}</button>`).join("");
     $("#special").addEventListener("click", (e) => {
       const b = e.target.closest("[data-k]"); if (b) os.key?.(normKey(b.dataset.k));
     });

@@ -1,5 +1,6 @@
 // BIOS power-on self test and setup screens for PCs, from the 1980s text BIOS to graphical UEFI.
 import { tone } from "./sound.js";
+import { lang } from "../i18n.js";
 
 /** Boot device options. ok = the operating system is found there. */
 export const BOOT_OLD = [
@@ -35,7 +36,7 @@ export class Bios {
   }
   get items() {
     const it = [
-      { k: "date", label: "Tarih / saat", val: () => new Date().toLocaleString("tr-TR") },
+      { k: "date", label: "Tarih / saat", val: () => new Date().toLocaleString(lang === "en" ? "en-US" : "tr-TR") },
       { k: "boot", label: "Önyükleme sırası", val: () => this.boot[this.set.boot].label, cycle: () => (this.set.boot = (this.set.boot + 1) % this.boot.length) },
       { k: "fast", label: "Hızlı açılış (bellek testini atla)", val: () => (this.set.fast ? "Açık" : "Kapalı"), cycle: () => (this.set.fast = !this.set.fast) },
       { k: "numlock", label: "Açılışta Num Lock", val: () => (this.set.numlock ? "Açık" : "Kapalı"), cycle: () => (this.set.numlock = !this.set.numlock) },
@@ -72,7 +73,7 @@ export class Bios {
     const kb = c.memKB || 640;
     // counting more memory takes longer (as on real machines), less memory is quicker
     const memMs = fast ? 0 : 1500 * Math.min(2.2, Math.max(0.5, Math.sqrt(kb / (this.cfg.memKB || kb))));
-    const shown = Math.min(kb, Math.floor((t / Math.max(1, memMs)) * kb));
+    const shown = Math.max(0, Math.min(kb, Math.floor((t / Math.max(1, memMs)) * kb)));
     L.push(`Bellek testi : ${fast ? kb : shown}K ${fast || t >= memMs ? "Tamam" : ""}`);
     if (t < memMs) return { lines: L, done: false };
     L.push("");

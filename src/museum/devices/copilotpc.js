@@ -5,10 +5,10 @@ import { barSplash } from "../kits/splashes.js";
 
 export const AI_RULES = [
   [/npu|nöral|neural/, "NPU, yapay zekâ hesaplarını (çoğunlukla matris çarpımı) çok az enerjiyle yapan özel birimdir. Copilot+ PC'ler en az 40 TOPS, yani saniyede 40 trilyon işlem ister."],
-  [/pil|batarya|enerji/, "Yapay zekâ işini NPU'ya verince işlemci ve ekran kartı dinlenir: pil daha uzun gider."],
-  [/gizlilik|internet|bulut|veri/, "Bazı özellikler (canlı altyazı, görüntü düzenleme, arama) cihaz üstünde çalışır: veri buluta gitmeden işlenir. Bazıları ise hâlâ bulut ister."],
-  [/işlemci|cpu|arm|snapdragon|intel|amd/, "İlk Copilot+ PC'ler 2024'te ARM tabanlı Snapdragon X yongalarıyla çıktı; sonra Intel ve AMD de 40+ TOPS NPU'lu yongalar getirdi."],
-  [/merhaba|selam/, "Merhaba! Bana NPU, pil, gizlilik ya da işlemci hakkında soru sorabilirsin."],
+  [/pil|batarya|enerji|battery|power|energy/, "Yapay zekâ işini NPU'ya verince işlemci ve ekran kartı dinlenir: pil daha uzun gider."],
+  [/gizlilik|internet|bulut|veri|privacy|cloud|data/, "Bazı özellikler (canlı altyazı, görüntü düzenleme, arama) cihaz üstünde çalışır: veri buluta gitmeden işlenir. Bazıları ise hâlâ bulut ister."],
+  [/işlemci|cpu|arm|snapdragon|intel|amd|processor|chip/, "İlk Copilot+ PC'ler 2024'te ARM tabanlı Snapdragon X yongalarıyla çıktı; sonra Intel ve AMD de 40+ TOPS NPU'lu yongalar getirdi."],
+  [/merhaba|selam|hello|\bhi\b|hey/, "Merhaba! Bana NPU, pil, gizlilik ya da işlemci hakkında soru sorabilirsin."],
 ];
 
 export default pcDevice({

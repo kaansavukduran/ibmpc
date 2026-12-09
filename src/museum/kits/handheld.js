@@ -3,6 +3,8 @@
 import { tone } from "./sound.js";
 import { roundRect } from "./bios.js";
 import { wrap } from "./desktop.js";
+import { lang } from "../i18n.js";
+const LOC = () => (lang === "en" ? "en-US" : "tr-TR");
 
 export const H_NAMES = {
   phone: "Telefon", notes: "Notlar", calc: "Hesap", contacts: "Rehber", calendar: "Takvim", photos: "Fotoğraflar",
@@ -227,9 +229,9 @@ export function handheldOS(ctx, cfg) {
         const h = header(names.calendar);
         R(0, top + h, LW, LH - top - h, mono ? BG : C.panel);
         const d = new Date(), y = d.getFullYear(), m = d.getMonth();
-        T(d.toLocaleDateString("tr-TR", { month: "long", year: "numeric" }), LW / 2, top + h + fs * 1.2, { a: "center", b: true });
+        T(d.toLocaleDateString(LOC(), { month: "long", year: "numeric" }), LW / 2, top + h + fs * 1.2, { a: "center", b: true });
         const first = (new Date(y, m, 1).getDay() + 6) % 7, days = new Date(y, m + 1, 0).getDate(), cw = LW / 7, y0 = top + h + fs * 3;
-        ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"].forEach((n, i) => T(n, i * cw + cw / 2, y0, { a: "center", size: fs * 0.8, c: mono ? FG : "#8e8e93" }));
+        (lang === "en" ? ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"] : ["Pt", "Sa", "Ça", "Pe", "Cu", "Ct", "Pz"]).forEach((n, i) => T(n, i * cw + cw / 2, y0, { a: "center", size: fs * 0.8, c: mono ? FG : "#8e8e93" }));
         for (let k = 1; k <= days; k++) {
           const i = first + k - 1, x = (i % 7) * cw, yy = y0 + fs * 1.6 + Math.floor(i / 7) * fs * 2;
           if (k === d.getDate()) { g.fillStyle = mono ? FG : "#ff3b30"; g.beginPath(); g.arc(x + cw / 2, yy, fs * 0.85, 0, 7); g.fill(); }
@@ -248,7 +250,7 @@ export function handheldOS(ctx, cfg) {
         hand(((d.getHours() % 12) + d.getMinutes() / 60) / 12 * Math.PI * 2, r * 0.5, 4, mono ? FG : "#fff");
         hand(d.getMinutes() / 60 * Math.PI * 2, r * 0.75, 3, mono ? FG : "#fff");
         hand(d.getSeconds() / 60 * Math.PI * 2, r * 0.85, 1, mono ? FG : "#ff9f0a");
-        T(d.toLocaleTimeString("tr-TR"), cx, top + (LH - top) * 0.82, { a: "center", size: fs * 1.6, c: mono ? FG : "#fff" });
+        T(d.toLocaleTimeString(LOC()), cx, top + (LH - top) * 0.82, { a: "center", size: fs * 1.6, c: mono ? FG : "#fff" });
       },
     }),
     photos: () => {
@@ -466,7 +468,7 @@ export function handheldOS(ctx, cfg) {
     if (!mono) R(0, 0, LW, LH, "rgba(0,0,0,0.25)");
     const d = new Date();
     T(`${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`, LW / 2, LH * 0.2, { a: "center", size: fs * 4, c: mono ? FG : "#fff" });
-    T(d.toLocaleDateString("tr-TR", { weekday: "long", day: "numeric", month: "long" }), LW / 2, LH * 0.28, { a: "center", c: mono ? FG : "#fff" });
+    T(d.toLocaleDateString(LOC(), { weekday: "long", day: "numeric", month: "long" }), LW / 2, LH * 0.28, { a: "center", c: mono ? FG : "#fff" });
     if (cfg.lock === "slide") {
       const bx = LW * 0.1, bw = LW * 0.8, by = LH * 0.82, bh = fs * 3;
       R(bx, by, bw, bh, "rgba(0,0,0,0.5)", bh / 2);
