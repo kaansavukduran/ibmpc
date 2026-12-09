@@ -8,6 +8,22 @@ B('cd', (ctx) => {
   const { sh, args } = ctx;
   const zsh = sh.name === 'zsh';
   const a = args.filter((x) => x !== '-L' && x !== '-P');
+  if (sh.posix) {
+    // dash: one message for every failure
+    const target = a[0] ?? sh.getVar('HOME') ?? '/';
+    const dest = target === '-' ? sh.oldpwd || sh.cwd : target;
+    const node = sh.fs.lookup(sh.abs(dest));
+    if (!node || node.type !== 'dir' || (!sh.fs.asRoot && !sh.root && !(node.owner === sh.opt.user ? node.mode & 0o100 : node.mode & 0o001))) {
+      ctx.err(sh.builtinErr('cd', `can't cd to ${target}`));
+      return 2;
+    }
+    sh.oldpwd = sh.cwd;
+    sh.cwd = sh.abs(dest);
+    sh.setVar('PWD', sh.cwd);
+    sh.setVar('OLDPWD', sh.oldpwd);
+    if (target === '-') ctx.out(sh.cwd + '\n');
+    return 0;
+  }
   if (a.length > 1) {
     if (zsh) ctx.err(`cd: string not in pwd: ${a[0]}\n`);
     else ctx.err(sh.builtinErr('cd', 'too many arguments'));
@@ -93,6 +109,16 @@ function unescape(s: string): { text: string; stop: boolean } {
 B('echo', (ctx) => {
   let args = ctx.args;
   let nl = true;
+  if (ctx.sh.posix) {
+    // dash: only -n, and backslash escapes always work
+    if (args[0] === '-n') {
+      nl = false;
+      args = args.slice(1);
+    }
+    const r = unescape(args.join(' '));
+    ctx.out(r.text + (nl && !r.stop ? '\n' : ''));
+    return 0;
+  }
   let esc = ctx.sh.name === 'zsh';
   while (args.length && /^-[neE]+$/.test(args[0])) {
     for (const c of args[0].slice(1)) {
@@ -270,7 +296,10 @@ B('type', (ctx) => {
     }
     const p = sh.which(n);
     if (p) ctx.out(`${n} is ${p}\n`);
-    else {
+    else if (sh.posix) {
+      ctx.out(`${n}: not found\n`);
+      code = 127;
+    } else {
       ctx.err(zsh ? `${n} not found\n` : sh.builtinErr('type', `${n}: not found`));
       code = 1;
     }
@@ -353,6 +382,12 @@ function test(ctx: Ctx, args: string[]): number {
     }
     if (a.length === 3) {
       const [l, op, r] = a;
+      if (op === '==' && sh.posix) throw new TestError(`${l}: unexpected operator`);
+      if (/^-(eq|ne|lt|le|gt|ge)$/.test(op)) {
+        for (const x of [l, r]) {
+          if (!/^\s*-?\d+\s*$/.test(x)) throw new TestError(sh.posix ? `Illegal number: ${x}` : `${x}: integer expression expected`);
+        }
+      }
       const nl = Number(l);
       const nr = Number(r);
       switch (op) {
@@ -381,8 +416,16 @@ function test(ctx: Ctx, args: string[]): number {
     }
     return false;
   };
-  return evalExpr(args) ? 0 : 1;
+  try {
+    return evalExpr(args) ? 0 : 1;
+  } catch (e) {
+    if (!(e instanceof TestError)) throw e;
+    ctx.err(sh.name === 'zsh' ? `${ctx.name}: ${e.message}\n` : sh.builtinErr(ctx.name, e.message));
+    return 2;
+  }
 }
+
+class TestError extends Error {}
 
 B('test', (ctx) => test(ctx, ctx.args));
 B('[', (ctx) => {
@@ -425,12 +468,25 @@ B('read', async (ctx) => {
 
 B('shift', (ctx) => {
   const n = Number(ctx.args[0] ?? 1);
+  if (n > ctx.sh.positional.length) {
+    if (ctx.sh.posix) {
+      ctx.err(ctx.sh.builtinErr('shift', "can't shift that many"));
+      // a special builtin error ends a non-interactive dash
+      if (ctx.sh.scripting) throw new ExitSignal(2);
+      return 2;
+    }
+    return 1;
+  }
   ctx.sh.positional = ctx.sh.positional.slice(n);
   return 0;
 });
 
 B('return', (ctx) => ctx.sh.throwReturn(Number(ctx.args[0] ?? ctx.sh.lastCode)));
 B('local', (ctx) => {
+  if (!ctx.sh.funcDepth) {
+    ctx.err(ctx.sh.posix ? ctx.sh.builtinErr('local', 'not in a function') : ctx.sh.builtinErr('local', 'can only be used in a function'));
+    return ctx.sh.posix ? 2 : 1;
+  }
   for (const a of ctx.args) {
     const [k, v] = a.split(/=(.*)/s);
     ctx.sh.setVar(k, v ?? '');
@@ -533,4 +589,55 @@ def('which', {
 // helper used by interactive commands
 export async function readAll(ctx: Ctx) {
   return readInput(ctx);
+}
+
+// sh, dash and bash as programs: `sh file`, `sh -c 'text'`, or a new shell at the prompt
+const SHELL_PROGRAMS = ['sh', 'dash', 'bash'];
+for (const prog of SHELL_PROGRAMS) {
+  def(prog, {
+    dir: '/usr/bin',
+    fn: async (ctx) => {
+      const { sh } = ctx;
+      const as = prog === 'bash' ? 'bash' : 'sh';
+      const args = [...ctx.args];
+      if (args[0] === '-c') {
+        if (args.length < 2) {
+          ctx.err(as === 'sh' ? `${prog}: 0: -c requires an argument\n` : 'bash: -c: option requires an argument\n');
+          return 2;
+        }
+        const [, text, name, ...rest] = args;
+        const io = { stdin: ctx.stdin, out: ctx.out, err: ctx.err, isTTY: ctx.isTTY, inTTY: ctx.inTTY };
+        if (as === 'sh') {
+          const savedOpt = sh.opt;
+          const saved = [sh.errName, sh.positional, sh.lineBase] as const;
+          sh.opt = { ...sh.opt, name: 'sh' };
+          sh.errName = name ?? prog;
+          sh.positional = rest;
+          try {
+            const r = await sh.runPosix(text, io);
+            return r ?? sh.lastCode;
+          } finally {
+            sh.opt = savedOpt;
+            [sh.errName, sh.positional, sh.lineBase] = saved;
+          }
+        }
+        return sh.runScript(text, rest, io, name ?? 'bash', 'bash');
+      }
+      if (args.length) {
+        const file = args[0];
+        const node = sh.fs.lookup(sh.abs(file));
+        if (!node || node.type !== 'file') {
+          ctx.err(as === 'sh' ? `${prog}: 0: cannot open ${file}: No such file\n` : `bash: ${file}: No such file or directory\n`);
+          return as === 'sh' ? 2 : 127;
+        }
+        return sh.runScript(node.content ?? '', args.slice(1), { stdin: ctx.stdin, out: ctx.out, err: ctx.err, isTTY: ctx.isTTY, inTTY: ctx.inTTY }, file, as);
+      }
+      if (ctx.inTTY && ctx.isTTY) {
+        // a new interactive shell inside this one: `exit` comes back
+        sh.enter(as);
+        return 0;
+      }
+      return sh.runScript(ctx.stdin, [], { stdin: '', out: ctx.out, err: ctx.err, isTTY: false, inTTY: false }, prog, as);
+    },
+  });
 }

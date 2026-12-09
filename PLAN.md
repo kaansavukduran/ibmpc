@@ -27,7 +27,8 @@ Kaan'ın kararları (2026-12-09): ad "Terminal Kadıköy"; ilk sürüm Linux ve 
 | v1.1 Windows müfredatı: 11 modül, 22 ders, TR + EN | YAPILDI | `src/lessons/windows.ts`, `tests/windows-lessons.test.ts` (iki sürümde de bütün çözümler geçer) |
 | PowerShell çıktılarının gerçek pwsh ile eşlik testi | KISMEN YAPILDI | `windows-latest` üzerinde gerçek pwsh 7.6.10 ve Windows PowerShell 5.1 çıktısı toplandı (`tests/win-parity/golden.json`). PowerShell ve cmd birlikte: 300 karşılaştırmanın 261'i birebir aynı, 39'u bilinen fark (çalıştırıcının yönetici hakları ve PATH değeri, yardım dosyası yok, 5.1 BOM'suz UTF-8, PS7 hashtable sırası). `tests/win-parity.test.ts` her test çalıştırmasında bunu denetler. cmd için stdout ve stderr ayrı karşılaştırılır. |
 | v1.2 cmd motoru + klasik konsol (conhost): `%DEĞİŞKEN%`, `& && || | ( ) ^`, yönlendirme, `if`, `for` (/l /d /f), `.bat` (goto, %1, ~ değiştiriciler), `set /a`, 60'tan fazla komut, gerçek yardım metinleri; 9 modül, 20 ders | YAPILDI | `src/cmd/`, `src/lessons/cmd.ts`, `tests/cmd.test.ts`, `tests/cmd-lessons.test.ts` |
-| v1.3 sh, fish · v1.4 Nushell | PLANLANDI | |
+| v1.3 sh (dash) kipi ve fish | YAPILIYOR | `tests/sh-parity.test.ts`: 56 durumun 56'sı gerçek dash ile aynı |
+| v1.4 Nushell · v1.5 WSL, Git Bash · v1.6 Arch, Fedora · v1.7 FreeBSD, tcsh · v1.8 OpenBSD ksh, Alpine · v1.9 SSH, tmux | PLANLANDI | Bölüm 4.3 |
 | Sıradaki Linux/macOS modülleri: süreçler, sed/awk, arşivler, ağ, git, vim, tmux | PLANLANDI | `NEXT_MODULES` |
 
 ---
@@ -185,6 +186,63 @@ Her profil şunları taklit eder: pencere çerçevesi, başlık çubuğu, renk p
 | cmd | Eski Windows kabuğu | 4 | F5 |
 | fish | Kolay, otomatik öneri | 5 | F6 |
 | Nushell | Yapılı veri | İsteğe bağlı | sonra |
+
+### 4.3 Genişletilmiş katalog: işletim sistemleri, terminaller, kabuklar (v1.5 sonrası)
+
+Durum: ÖNERİ (2026-12-09). Kaynaklı bilgiler bölüm 13'tedir. Sıra yaygınlığa göredir. Her satır kendi uyum testiyle gelir.
+
+**İşletim sistemleri ve varsayılanları**
+
+| Sistem | Varsayılan kabuk | Varsayılan terminal | Paket yöneticisi | Simülasyon notu | Sürüm |
+|---|---|---|---|---|---|
+| Ubuntu / Debian | bash; `/bin/sh` = dash | GNOME Terminal veya Ptyxis | apt | Var (Linux yolu) | v1 |
+| macOS | zsh (2019'dan beri) | Terminal.app | Homebrew (ek) | Var | v1 |
+| Windows | PowerShell, cmd | Windows Terminal, conhost | winget | Var | v1.1, v1.2 |
+| Windows + WSL | bash (Ubuntu) | Windows Terminal | apt | Linux motoru, Windows çerçevesi, `/mnt/c` | v1.5 |
+| Windows + Git Bash | bash (MSYS2) | MinTTY | yok | bash motoru, `/c/Users` yolları | v1.5 |
+| Arch Linux | Kurulu sistemde bash; kurulum ortamında zsh | Yok; kullanıcı seçer (Konsole, kitty, Alacritty, GNOME Console) | pacman | bash motoru + `pacman`, `archinstall` dersi | v1.6 |
+| Fedora | bash | Ptyxis (GNOME), Konsole (KDE) | dnf | bash motoru + `dnf`, SELinux mesajları | v1.6 |
+| FreeBSD | sh (14.0'dan beri root için de); csh/tcsh hâlâ var | Metin konsolu vt(4); masaüstünde seçime bağlı | pkg | Ayrı FreeBSD sh kipi (satır düzenleme ve geçmiş var), BSD komut seçenekleri (macOS'tan), `pkg`, `freebsd-version` | v1.7 |
+| OpenBSD | ksh (pdksh) | xterm | pkg_add | ksh kipi | v1.8 |
+| Alpine (Docker) | ash (BusyBox) | yok (konteyner) | apk | BusyBox kipi: kısa hata mesajları, az seçenek | v1.8 |
+
+**Kabuk dilleri**
+
+| Kabuk | Nerede karşılaşılır | Öğretilecek ana fark | Sürüm |
+|---|---|---|---|
+| sh (dash) | Betikler, Debian/Ubuntu `/bin/sh` | Dizi yok, `[[` yok, satır düzenleme yok | v1.3 |
+| fish | Kişisel tercih | `set`, `and/or`, `end`, öneriler | v1.3 |
+| Nushell | Yapılı veri | Tablolar, `where`, `select` | v1.4 |
+| tcsh / csh | FreeBSD, eski Unix | `setenv`, `set var = x`, `foreach` | v1.7 |
+| ksh | OpenBSD, AIX | `print`, `typeset` | v1.8 |
+| BusyBox ash | Docker, gömülü sistemler | Kısıtlı araçlar | v1.8 |
+
+**Terminal türleri (görünüm profilleri)**
+
+| Grup | Profiller | Sürüm |
+|---|---|---|
+| Masaüstü (var) | GNOME Terminal, Ptyxis, Konsole, Terminal.app, iTerm2, Ghostty, Alacritty, kitty, WezTerm, xterm, Windows Terminal, conhost | v1–v1.2 |
+| Yeni masaüstü | GNOME Console, MinTTY (Git Bash), Warp | v1.5–v1.6 |
+| Metin konsolu | Linux sanal konsol (Ctrl+Alt+F3), FreeBSD vt(4): fare yok, kaydırma yok | v1.7 |
+| Uzak ve çoğullayıcı | SSH oturumu (`ssh kullanici@sunucu`), tmux, GNU screen, Zellij | v1.9 |
+| Gömülü | VS Code terminali | v1.9 |
+
+**Ek müfredat modülleri**
+
+1. Dağıtım farkları: aynı iş `apt`, `dnf`, `pacman`, `pkg`, `brew`, `winget` ile.
+2. Kurulum ortamı: Arch kurulum ISO'sunda zsh ve `archinstall` (yalnızca gösterim, disk işlemi yok).
+3. Metin konsolu: grafik arayüz yokken çalışma.
+4. Uzak sistem: SSH ile bağlanma, `scp`, anahtar oluşturma (simülasyon).
+5. Kabuk karşılaştırma: bir görevi bash, sh, fish, PowerShell, cmd ve tcsh ile çöz.
+
+**Uyum testi kaynağı (ÖNERİ)**
+
+| Hedef | Gerçek çıktı kaynağı |
+|---|---|
+| dash, fish, bash | Bu depo: Linux CI (Ubuntu) |
+| Arch, Fedora, Alpine | GitHub Actions içinde resmî Docker imajları (`archlinux`, `fedora`, `alpine`) |
+| FreeBSD, OpenBSD | GitHub Actions içinde sanal makine (üçüncü taraf eylem; önce denenmeli) |
+| Windows | `windows-latest` (var) |
 
 ---
 
@@ -469,6 +527,8 @@ Kaan bu önerilerden birini değiştirirse, etkilenen fazlar yeniden planlanır.
 | GitHub Pages sınırları | https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits | Resmî | 2026-12-09 |
 | Windows Terminal seçim ve sağ tık | https://learn.microsoft.com/en-us/windows/terminal/selection · https://learn.microsoft.com/windows/terminal/customize-settings/interaction | Resmî | 2026-12-09 |
 | GNOME Terminal kopyala/yapıştır | https://help.gnome.org/gnome-terminal/txt-copy-paste.html | Resmî | 2026-12-09 |
+| FreeBSD 14.0: root için varsayılan kabuk sh | https://forums.freebsd.org/threads/in-freebsd-14-system-default-shell-for-the-root.91451/ ve kaynak ağacı RELNOTES | Resmî sürüm notu (kaynak) | 2026-12-09 |
+| Arch kurulum ortamı zsh, yeni kullanıcı bash | https://wiki.archlinux.org/title/Installation_guide, https://wiki.archlinux.org/title/Zsh | ArchWiki (resmî) | 2026-12-09 |
 | v86 emülatör | https://github.com/copy/v86 (BSD lisans) | Resmî depo | 2026-12-09 |
 | WebVM lisansı | https://github.com/leaningtech/webvm | Resmî depo | 2026-12-09 |
 | PowerShell 7.6 LTS | https://devblogs.microsoft.com/powershell/announcing-powershell-7-6/ · https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle | Resmî | 2026-12-09 |

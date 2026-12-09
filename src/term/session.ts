@@ -149,6 +149,11 @@ export class TermSession implements Host {
     return this.sh instanceof CmdShell ? this.sh : null;
   }
 
+  /** sh (dash): no line editor, the terminal driver's plain line input */
+  get dash(): Shell | null {
+    return this.sh instanceof Shell && this.sh.posix ? this.sh : null;
+  }
+
   setProfile(p: Profile) {
     this.profile = p;
     this.term.options.theme = p.theme;
@@ -193,6 +198,7 @@ export class TermSession implements Host {
     if (sh instanceof PwshShell) return this.pending ? '>> ' : `PS ${sh.winCwd}> `;
     if (sh instanceof CmdShell) return this.pending ? 'More? ' : sh.promptText();
     if (this.pending) return '> ';
+    if (sh.posix) return sh.root ? '# ' : '$ ';
     if (sh.opt.name === 'zsh') {
       const cwd = sh.tildify(sh.cwd);
       const short = cwd === '~' || cwd === '/' ? cwd : cwd.split('/').pop()!;
@@ -557,6 +563,7 @@ export class TermSession implements Host {
   private promptKey(k: string) {
     if (this.ps && this.psKey(k)) return;
     if (this.cmd && this.cmdKey(k)) return;
+    if (this.dash) return this.dashKey(k);
     if (k !== '\t') {
       this.tabCount = 0;
       if (this.zshMenu && k !== '\t') this.zshMenu = null;
@@ -674,7 +681,7 @@ export class TermSession implements Host {
           this.emit('ctrl-d');
           if (this.pending) return this.bell();
           this.out(this.sh.name === 'bash' ? 'exit\n' : '\n');
-          return this.exited();
+          return this.leaveOrExit();
         }
         if (this.cur < this.line.length) {
           this.line.splice(this.cur, 1);
@@ -701,6 +708,90 @@ export class TermSession implements Host {
         this.insert(k);
         this.redraw();
     }
+  }
+
+  /** what the terminal driver echoes for a typed character (control keys as ^X) */
+  private static caret(c: string): string {
+    if (c === '\t' || c >= ' ') return c === '\x7f' ? '^?' : c;
+    return '^' + String.fromCharCode(c.charCodeAt(0) + 64);
+  }
+
+  /** redraw the dash input line: tabs go to the next tab stop, control keys show as ^X */
+  private dashDraw() {
+    const p = stripAnsi(this.promptText()).length;
+    const cols = this.term.cols;
+    let col = p;
+    let vis = '';
+    for (const c of this.line.join('')) {
+      if (c === '\t') {
+        const n = 8 - (col % 8);
+        vis += ' '.repeat(n);
+        col += n;
+      } else {
+        const t = TermSession.caret(c);
+        vis += t;
+        col += t.length;
+      }
+    }
+    let s = '';
+    if (this.drawnCursorRow > 0) s += `\x1b[${this.drawnCursorRow}A`;
+    s += '\r' + this.promptText() + vis + '\x1b[J';
+    if (col > 0 && col % cols === 0) s += ' \b';
+    this.drawnCursorRow = Math.floor(col / cols);
+    this.drawnRows = this.drawnCursorRow;
+    this.cur = this.line.length;
+    this.term.write(s);
+  }
+
+  /** dash keys: only Enter, Backspace, Ctrl+U, Ctrl+W, Ctrl+C and Ctrl+D do something */
+  private dashKey(k: string) {
+    const named: Record<string, string> = { '\x1b[A': 'up', '\x1b[B': 'down', '\t': 'tab', '\x0c': 'ctrl-l', '\x01': 'ctrl-a', '\x12': 'ctrl-r', '\x1b[D': 'left', '\x1b[C': 'right' };
+    if (named[k]) this.emit(named[k]);
+    switch (k) {
+      case '\r':
+        return void this.enter();
+      case '\x7f':
+      case '\b':
+        this.line.pop();
+        return this.dashDraw();
+      case '\x15':
+        this.emit('ctrl-u');
+        this.line = [];
+        return this.dashDraw();
+      case '\x17': {
+        this.emit('ctrl-w');
+        while (this.line.length && /\s/.test(this.line[this.line.length - 1])) this.line.pop();
+        while (this.line.length && !/\s/.test(this.line[this.line.length - 1])) this.line.pop();
+        return this.dashDraw();
+      }
+      case '\x03':
+        this.emit('ctrl-c');
+        this.out('^C\n');
+        this.pending = '';
+        this.prompt();
+        return;
+      case '\x04':
+        if (this.line.length) return;
+        this.emit('ctrl-d');
+        this.out('\n');
+        return this.leaveOrExit();
+      case '\x1a':
+      case '\x1c':
+        return;
+    }
+    // everything else goes into the line as it is: arrows become ^[[A
+    this.line.push(...k);
+    this.dashDraw();
+  }
+
+  /** exit: back to the outer shell after `sh` or `bash`, else the window ends */
+  private leaveOrExit(code = 0) {
+    const sh = this.sh;
+    if (sh instanceof Shell && sh.leave()) {
+      this.prompt();
+      return;
+    }
+    return this.exited(code);
   }
 
   /** PSReadLine keys (Windows edit mode). Returns true when the key was handled. */
@@ -1078,6 +1169,8 @@ export class TermSession implements Host {
     this.term.write('\r\n');
     this.lastChar = '\n';
     let full = this.pending ? this.pending + '\n' + text : text;
+    const dash = this.dash;
+    if (dash) dash.countLine();
     try {
       this.sh.check(full);
     } catch (e) {
@@ -1098,6 +1191,7 @@ export class TermSession implements Host {
       return;
     }
     full = expanded;
+    if (dash) dash.lineBase = dash.linesRead - full.split('\n').length + 1;
     this.mode = 'running';
     (this.sh as any).demo = demo;
     try {
@@ -1107,7 +1201,7 @@ export class TermSession implements Host {
       if (e instanceof PsExit) return this.exited(e.code);
       if (e instanceof ExitSignal) {
         if (this.sh.name === 'bash') this.out('exit\n');
-        return this.exited();
+        return this.leaveOrExit();
       }
       throw e;
     } finally {

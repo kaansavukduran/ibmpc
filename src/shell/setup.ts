@@ -24,6 +24,8 @@ export interface SystemSpec {
   user: string;
   /** Windows shell: '7' (PowerShell 7), '5' (Windows PowerShell 5.1) or 'cmd' */
   ps?: WinShell;
+  /** Linux shell other than bash: 'sh' (dash) */
+  unix?: 'sh';
 }
 
 export function hostName(os: OsId) {
@@ -41,7 +43,7 @@ export function homeShown(spec: SystemSpec) {
 
 export function shellOptions(spec: SystemSpec): ShellOptions {
   return spec.os === 'linux'
-    ? { name: 'bash', flavor: 'gnu', user: spec.user, host: hostName('linux'), home: homeOf(spec), ubuntuCnf: true }
+    ? { name: spec.unix === 'sh' ? 'sh' : 'bash', flavor: 'gnu', user: spec.user, host: hostName('linux'), home: homeOf(spec), ubuntuCnf: true }
     : { name: 'zsh', flavor: 'bsd', user: spec.user, host: hostName('macos'), home: homeOf(spec) };
 }
 
@@ -119,7 +121,7 @@ export function createFs(spec: SystemSpec): VFS {
     file('/etc/shells', '# /etc/shells: valid login shells\n/bin/sh\n/usr/bin/sh\n/bin/bash\n/usr/bin/bash\n/bin/rbash\n/usr/bin/rbash\n/usr/bin/dash\n');
     file('/var/log/syslog', 'Dec  9 09:12:01 kadikoy systemd[1]: Started Daily apt download activities.\nDec  9 09:12:04 kadikoy kernel: [    0.000000] Linux version 6.8.0-88-generic\nDec  9 09:13:10 kadikoy NetworkManager[812]: <info>  device (wlp2s0): state change: activated\n', 0o640);
     for (const [name, d] of registry) {
-      if (d.builtin || d.only === 'bsd' || name in PACKAGES) continue;
+      if (d.builtin || d.only === 'bsd' || name in PACKAGES || ['sh', 'dash', 'bash'].includes(name)) continue;
       bin(`/usr/bin/${name}`);
     }
     for (const n of EXTRA_BINARIES) bin(`/usr/bin/${n}`);
@@ -137,7 +139,7 @@ export function createFs(spec: SystemSpec): VFS {
     file('/etc/sudoers', '#\n# Sudoers file.\n#\nroot ALL = (ALL) ALL\n%admin  ALL = (ALL) ALL\n', 0o440);
     file('/etc/shells', '# List of acceptable shells for chpass(1).\n/bin/bash\n/bin/csh\n/bin/dash\n/bin/ksh\n/bin/sh\n/bin/tcsh\n/bin/zsh\n');
     for (const [name, d] of registry) {
-      if (d.builtin || d.only === 'gnu' || name in PACKAGES) continue;
+      if (d.builtin || d.only === 'gnu' || name in PACKAGES || ['sh', 'dash', 'bash'].includes(name)) continue;
       if (d.dir === '/opt/homebrew/bin') bin(`/opt/homebrew/bin/${name}`);
       else bin(`${MAC_BIN.includes(name) ? '/bin' : '/usr/bin'}/${name}`);
     }
@@ -241,7 +243,7 @@ export function createShell(spec: SystemSpec, host: Host, fs?: VFS): AnyShell {
     return new PwshShell(theFs, { user: spec.user, host: hostName('windows'), home: homeOf(spec), ps: spec.ps ?? '7' }, host);
   }
   const sh = new Shell(theFs, shellOptions(spec), host);
-  if (spec.os === 'linux') {
+  if (spec.os === 'linux' && spec.unix !== 'sh') {
     // aliases from ~/.bashrc (sourced the simple way to keep startup fast)
     for (const [k, v] of Object.entries({ ls: 'ls --color=auto', grep: 'grep --color=auto', fgrep: 'fgrep --color=auto', egrep: 'egrep --color=auto', ll: 'ls -alF', la: 'ls -A', l: 'ls -CF' })) sh.aliases.set(k, v);
     sh.cnfHook = (name) => (name in PACKAGES ? `Command '${name}' not found, but can be installed with:\nsudo apt install ${name}\n` : null);
