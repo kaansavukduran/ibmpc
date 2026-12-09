@@ -630,6 +630,37 @@ function run(dev) {
   });
   $("#dev-about").innerHTML = `<p class="dim">${simNote()}</p>`;
 
+  // ---------- O8: export / import this device's saves (disks, tapes, records, BIOS, part choices, progress) ----------
+  const PFX = `muze-${id}-`;
+  $("#btn-export").addEventListener("click", () => {
+    const data = {};
+    for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k.startsWith(PFX)) data[k.slice(PFX.length)] = localStorage.getItem(k); }
+    const blob = new Blob([JSON.stringify({ muze: 1, device: id, date: new Date().toISOString(), data }, null, 1)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob); a.download = `muze-${id}-kayit.json`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    toast(t("Kayıt dosyası indirildi") + ` (${Object.keys(data).length})`);
+  });
+  $("#btn-import").addEventListener("click", () => {
+    const inp = document.createElement("input");
+    inp.type = "file"; inp.accept = ".json,application/json";
+    inp.onchange = async () => {
+      const f = inp.files?.[0];
+      if (!f) return;
+      try {
+        if (f.size > 4e6) throw new Error("big");
+        const j = JSON.parse(await f.text());
+        if (j.muze !== 1 || typeof j.data !== "object") throw new Error("format");
+        if (j.device !== id) { toast(t("Bu dosya başka bir cihazın kaydı") + `: ${j.device}`, 4500); return; }
+        for (const [k, v] of Object.entries(j.data)) if (typeof v === "string" && /^[\p{L}\p{N}_./-]+$/u.test(k)) localStorage.setItem(PFX + k, v);
+        toast(t("Kayıtlar yüklendi, sayfa yenileniyor…"));
+        setTimeout(() => location.reload(), 900);
+      } catch { toast(t("Dosya okunamadı: müzenin kayıt dosyası değil.")); }
+    };
+    inp.click();
+  });
+
   // ---------- pointer label ----------
   const pointer = $("#pointer");
   let showUntil = 0;
