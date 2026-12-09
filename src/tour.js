@@ -15,3 +15,15 @@ export const TOUR = [
   { part: "driveA", name: "Disket sürücüsü", t: "Disketi döndürür, okuma kafasıyla üstündeki bilgiyi okur ve yazar.", like: "Pikap: plak döner, iğne okur." },
   { part: "speaker", name: "Hoparlör", t: "Tek küçük hoparlör. Açılıştaki bip sesi ve basit melodiler buradan çıkar.", like: "Kapı zili kadar basit." },
 ];
+
+// Parts that can come out, where they rest on the desk (world x, z) and what happens without them.
+export const REMOVABLE = {
+  psu: { spot: [-84, 30], out: "Güç kaynağı yok: şaltere basınca hiçbir şey olmaz, çünkü içeri elektrik gelmez." },
+  cpu: { spot: [-34, 58], out: "İşlemci yok: fan döner ama hiçbir şey çalışmaz. Ekran karanlık kalır, çünkü komutları yürütecek kimse yok." },
+  ram: { spot: [-38, 44], out: "Bellek yok: açılış testi (POST) daha başta durur. Gerçek 5150 bip sesleriyle uyarır, ekrana bir şey gelmez." },
+  rom: { spot: [-38, 32], out: "BIOS yok: işlemci açılınca çalıştıracak ilk programı bulamaz. Ekran karanlık kalır." },
+  cga: { spot: [-58, 42], out: "Ekran kartı yok: bilgisayar çalışır ama monitöre görüntü gitmez. Gerçek 5150 bir uzun, iki kısa bip verir." },
+  fdc: { spot: [-48, 42], out: "Disket kartı yok: sürücüler okunamaz, DOS yüklenmez. Gerçek 5150 disket yerine ROM'daki Cassette BASIC'i açardı." },
+  driveA: { spot: [-82, 56], out: "A: sürücüsü yok: sistem disketi okunamaz, DOS yüklenmez." },
+  speaker: { spot: [-96, 60], out: "Hoparlör yok: bilgisayar çalışır, sadece bip sesleri çıkmaz." },
+};

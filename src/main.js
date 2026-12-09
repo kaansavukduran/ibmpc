@@ -7,7 +7,7 @@ import { Beam } from "./crt.js";
 import { Machine } from "./emulator.js";
 import { PART_INFO } from "./lessons.js";
 import { initTutor } from "./tutor.js";
-import { TOUR } from "./tour.js";
+import { TOUR, REMOVABLE } from "./tour.js";
 import { installKeyboard, installLiveInput } from "./input.js";
 import { MODIFIER_SC } from "./keyboard-layout.js";
 
@@ -124,7 +124,11 @@ machine.diskB = null;
 
 function setStatus(t) { $("#status").textContent = t; }
 
-function updateBeam() { beam.set(state.on && state.monitorOn); }
+function updateBeam() {
+  beam.set(state.on && state.monitorOn && !deadBoot && !partOut("cga"));
+  // no display card: the sharp 2D picture goes dark too
+  document.body.classList.toggle("nosignal", state.on && (deadBoot || partOut("cga")));
+}
 function setMonitor(on) {
   state.monitorOn = on;
   $("#btn-monitor").setAttribute("aria-pressed", on);
@@ -134,6 +138,37 @@ function setMonitor(on) {
 }
 async function setPower(on) {
   if (on === state.on) return;
+  if (on && partOut("psu")) {
+    setStatus("Güç kaynağı takılı değil");
+    toast(REMOVABLE.psu.out);
+    return;
+  }
+  // no CPU, no BIOS or no memory: the fan turns, nothing else happens
+  const dead = on && ["cpu", "rom", "ram"].find(partOut);
+  if (dead) {
+    state.on = true; deadBoot = true;
+    document.body.classList.add("on");
+    $("#btn-power").setAttribute("aria-pressed", true);
+    $("#btn-power").textContent = "Kapat";
+    updateBeam();
+    setStatus("Açık ama çalışmıyor: bir parça eksik");
+    toast(REMOVABLE[dead].out);
+    return;
+  }
+  if (!on && deadBoot) {
+    state.on = false; deadBoot = false;
+    document.body.classList.remove("on");
+    $("#btn-power").setAttribute("aria-pressed", false);
+    $("#btn-power").textContent = "Aç";
+    setStatus("Kapalı");
+    return;
+  }
+  // drive or controller missing: the system disk cannot be read
+  if (on) {
+    const noDrive = partOut("fdc") || partOut("driveA");
+    if (noDrive && machine.diskA) machine.ejectA();
+    else if (!noDrive && state.diskA && !machine.diskA) await machine.insertA("sistem");
+  }
   state.on = on;
   document.body.classList.toggle("on", on);
   $("#btn-power").setAttribute("aria-pressed", on);
@@ -144,7 +179,12 @@ async function setPower(on) {
     try {
       await machine.powerOn();
       updateBeam();
-      setStatus(!state.monitorOn ? "Açık · ama monitör kapalı: monitörün sağ alttaki düğmesine bas"
+      const miss = ["cga", "fdc", "driveA", "speaker"].find(partOut);
+      if (miss) {
+        toast(REMOVABLE[miss].out);
+        setStatus({ cga: "Açık · görüntü yok: ekran kartı eksik", fdc: "Açık · disket okunamıyor: disket kartı eksik",
+          driveA: "Açık · disket okunamıyor: A: sürücüsü eksik", speaker: "Açık · ses yok: hoparlör eksik" }[miss]);
+      } else setStatus(!state.monitorOn ? "Açık · ama monitör kapalı: monitörün sağ alttaki düğmesine bas"
         : state.diskA ? "Açık · A: diskinden yükleniyor" : "Açık · A: boş, disket yok");
       focusKeyboard();
     } catch (e) {
@@ -427,7 +467,59 @@ function targetObject(name) {
 // first (outermost) object tagged with a part name
 const partObjects = new Map();
 root.traverse((o) => { const p = o.userData.part; if (p && !partObjects.has(p)) partObjects.set(p, o); });
+{
+  // for the drive, the mechanism inside (not the front face) is the part that comes out
+  let best = null, vol = 0;
+  root.traverse((o) => {
+    if (o.userData.part !== "driveA" || o.parent?.userData.part === "driveA") return;
+    const s = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
+    if (s.x * s.y * s.z > vol) { vol = s.x * s.y * s.z; best = o; }
+  });
+  if (best) partObjects.set("driveA", best);
+}
 const partObject = (p) => partObjects.get(p) || null;
+
+// ---------- taking parts out and putting them back ----------
+const removed = new Map(); // part -> { obj, home, desk, t, out }
+function partOut(name) { return removed.get(name)?.out === true; }
+function setPartOut(name, out) {
+  if (state.on) { toast("Önce bilgisayarı kapat: açıkken parça sökülmez."); return; }
+  const obj = partObject(name);
+  if (!obj) return;
+  let r = removed.get(name);
+  if (!r) {
+    obj.updateWorldMatrix(true, true);
+    const b = new THREE.Box3().setFromObject(obj);
+    const wp = obj.getWorldPosition(new THREE.Vector3());
+    const [x, z] = REMOVABLE[name].spot;
+    const deskWorld = new THREE.Vector3(x, wp.y - b.min.y + 0.3, z);
+    r = { obj, home: obj.position.clone(), desk: obj.parent.worldToLocal(deskWorld), t: 0, out };
+    removed.set(name, r);
+  }
+  r.out = out;
+  toast(out ? `${TOUR.find((x) => x.part === name)?.name || name} söküldü` : "Yerine takıldı");
+  if (name === "fdc" || name === "driveA") drivesChanged = true;
+}
+function updateParts(dt, rate) {
+  for (const [, r] of removed) {
+    r.t = follow(r.t, r.out ? 1 : 0, 1.8 * rate, dt);
+    const lift = 22;
+    const p1 = Math.min(r.t / 0.3, 1), p2 = Math.min(Math.max((r.t - 0.3) / 0.5, 0), 1), p3 = Math.max((r.t - 0.8) / 0.2, 0);
+    const top = r.home.y + lift;
+    r.obj.position.set(
+      r.home.x + (r.desk.x - r.home.x) * p2,
+      p3 > 0 ? top + (r.desk.y - top) * p3 : r.home.y + lift * p1,
+      r.home.z + (r.desk.z - r.home.z) * p2,
+    );
+  }
+}
+let drivesChanged = false;
+let deadBoot = false;
+$("#btn-putback").addEventListener("click", () => {
+  if (state.on) { toast("Önce bilgisayarı kapat"); return; }
+  for (const [n, r] of removed) if (r.out) setPartOut(n, false);
+  if (tourOn) renderTour();
+});
 // bounds of a part; falls back to a small box around its position if three.js finds none
 function fitBox(obj) {
   obj.updateWorldMatrix(true, true);
@@ -550,12 +642,19 @@ function renderTour() {
     <div class="g-text">${st.t}</div>
     <p class="t-like">💡 ${st.like}</p>
     <details class="g-why"><summary>Daha fazla</summary><p>${info ? info[1] : ""}</p></details>
+    ${REMOVABLE[st.part] ? `<div class="t-swap">${partOut(st.part)
+      ? `<p>🧩 Masada duruyor. ${REMOVABLE[st.part].out} İstersen kasayı kapatıp bilgisayarı açmayı dene.</p><button class="big" data-part-in>Yerine tak</button>`
+      : `<button class="big" data-part-out ${state.on ? "disabled" : ""}>🔧 Sök</button>${state.on ? `<span class="dim">Önce bilgisayarı kapat.</span>` : ""}`}</div>` : ""}
+    ${[...removed.values()].some((r) => r.out) ? `<button class="link" id="tour-putback">Sökülen tüm parçaları geri tak</button>` : ""}
     <div class="tools-row">
       <button data-tour-go="-1" ${tourI === 0 ? "disabled" : ""}>← Önceki</button>
       ${tourI < TOUR.length - 1 ? `<button class="big primary-next" data-tour-go="1">Sonraki parça →</button>` : `<button class="big primary-next" data-tour-end>Turu bitir ✓</button>`}
     </div>`;
   $("#tour").querySelectorAll("[data-tour-go]").forEach((b) => b.addEventListener("click", () => tourGo(tourI + Number(b.dataset.tourGo))));
   $("#tour").querySelectorAll("[data-tour-end]").forEach((b) => b.addEventListener("click", () => endTour(true)));
+  $("#tour [data-part-out]")?.addEventListener("click", () => { setPartOut(st.part, true); renderTour(); });
+  $("#tour [data-part-in]")?.addEventListener("click", () => { setPartOut(st.part, false); renderTour(); });
+  $("#tour-putback")?.addEventListener("click", () => $("#btn-putback").click());
 }
 function tourGo(i) {
   tourI = Math.max(0, Math.min(TOUR.length - 1, i));
@@ -643,6 +742,8 @@ function frame() {
   parts.cover.position.set(coverHome.x + 76 * carry, coverHome.y + 24 * lift - (24 + parts.unit.position.y) * carry * carry, coverHome.z + 4 * carry);
   parts.monCables.visible = caseT < 0.02;
 
+  updateParts(dt, r);
+
   // power rocker
   parts.powerRocker.rotation.z = follow(parts.powerRocker.rotation.z, state.on ? 0.22 : -0.22, 14, dt);
 
@@ -725,4 +826,4 @@ goView("genel");
 
 // expose for tests
 window.__cam = () => [camera.position.toArray(), controls.target.toArray(), camGoal && camGoal.pos.toArray()];
-window.__pc = { machine, state, setPower, setMonitor, toggleDisk, setCase, tutor, enterUse, setSharp };
+window.__pc = { setPartOut, machine, state, setPower, setMonitor, toggleDisk, setCase, tutor, enterUse, setSharp };

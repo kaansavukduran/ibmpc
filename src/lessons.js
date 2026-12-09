@@ -434,6 +434,7 @@ export const CHAPTERS = [
         steps: [
           { t: "Üstte <b>İçini aç</b>'a bas. Kapak kalkar, donanım turu başlar.", check: ({ state }) => state.caseOpen },
           { t: "Turda <b>Sonraki parça</b> ile en az 4 parçayı gez: güç kaynağı, işlemci, RAM, ROM…", check: ({ state }) => state.partsSeen.size >= 4 },
+          { t: "Bir parçayı <b>Sök</b> ile çıkar, sonra <b>Yerine tak</b>. (İstersen eksikken bilgisayarı açıp ne olduğunu gör.)", ack: "Denedim" },
           { t: "Bitince <b>Kasayı kapat</b>.", check: ({ state }) => !state.caseOpen },
         ],
       },

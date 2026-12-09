@@ -188,6 +188,8 @@ body.tour #guide { display: none; }
 .tour-card .g-steps i.n { background: #9cc8ff; }
 .t-name { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
 .t-like { margin: 8px 0 0; color: #d9d3c3; font-size: 14px; }
+.t-swap { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.t-swap p { margin: 0; font-size: 13px; color: #f3dca0; width: 100%; }
 body.tour #pointer span { background: #9cc8ff; color: #0b1a2b; }
 body.tour #pointer b { color: #9cc8ff; }
 body.tour .card { display: none; }
@@ -243,3 +245,5 @@ body.sharp #v86 canvas { display: block; width: min(86vw, calc((100dvh - 250px) 
   .g-text { font-size: 15px; }
   .typebar label { display: none; }
 }
+
+body.nosignal #v86 canvas { visibility: hidden; }
