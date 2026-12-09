@@ -19,14 +19,14 @@ const CONTACTS = [["Ayşe Yılmaz", "0532 111 22 33"], ["Mehmet Kaya", "0505 444
  *        wall: css, names, stylus, title, extraApps }
  */
 export function handheldOS(ctx, cfg) {
-  const LW = cfg.lw, LH = cfg.lh, SC = ctx.W / LW, g = ctx.g;
+  const PAD = cfg.pad || null, LW = cfg.lw, LH = cfg.lh - (PAD ? PAD.h : 0), SC = ctx.W / LW, g = ctx.g;
   const names = { ...H_NAMES, ...(cfg.names || {}) };
   const mono = !!cfg.mono;
   const FG = cfg.fg || (mono ? "#1d2a1d" : "#fff"), BG = cfg.bg || (mono ? "#9fb08f" : "#000");
   const font = cfg.font || "-apple-system, 'Helvetica Neue', Arial, sans-serif";
   const fs = cfg.fs || Math.round(LW / 22);
   const state = { started: false, unlocked: false, opened: [], saved: false, called: null, drew: false, calc: null, typed: "", home: 0, score: 0, wall: false, msgs: 0 };
-  let phase = "off", t0 = 0, app = null, appName = null, drag = null, kbShift = false, lockX = 0;
+  let padDown = false, phase = "off", t0 = 0, app = null, appName = null, drag = null, kbShift = false, lockX = 0;
   let wall = ctx.store.get("wall", 0);
   const top = cfg.status === false ? 0 : Math.round(fs * 1.6);
   const kbH = cfg.keyboard === "screen" ? Math.round(LH * (LW > LH ? 0.42 : 0.33)) : 0;
@@ -485,7 +485,7 @@ export function handheldOS(ctx, cfg) {
   // ---------- open/close ----------
   function open(a) {
     if (!APPS[a]) return;
-    app = APPS[a](); appName = a;
+    app = APPS[a](); appName = a; app.os = api;
     if (!state.opened.includes(a)) state.opened.push(a);
     tone(1100, 0.02, { vol: 0.02 });
   }
@@ -495,6 +495,12 @@ export function handheldOS(ctx, cfg) {
   // ---------- input ----------
   function pointer(type, px, py) {
     const x = px / SC, y = py / SC;
+    if (PAD && (y >= LH || padDown) && phase !== "off") {
+      if (type === "down") padDown = true;
+      if (type === "up") padDown = false;
+      PAD.pointer(type, x, y - LH, api);
+      return;
+    }
     if (phase === "lock") {
       if (cfg.lock === "slide") {
         if (type === "down") drag = { x, y, lx: lockX };
@@ -536,6 +542,7 @@ export function handheldOS(ctx, cfg) {
     boot() { phase = "boot"; t0 = performance.now(); app = null; state.started = false; cfg.onBoot?.(api); },
     off() { phase = "off"; app = null; },
     frame(now) {
+      if (PAD) { g.setTransform(SC, 0, 0, SC, 0, LH * SC); PAD.draw(g, LW, PAD.h, api, phase); }
       g.setTransform(SC, 0, 0, SC, 0, 0);
       if (phase === "off") { R(0, 0, LW, LH, "#000"); return true; }
       if (phase === "boot") {
@@ -560,6 +567,7 @@ export function handheldOS(ctx, cfg) {
     },
     open, home, unlock,
     get app() { return app; }, get appName() { return appName; }, get phase() { return phase; },
+    get T() { return T; }, get R() { return R; }, get fs() { return fs; }, get top() { return top; }, LW, LH, FG, BG, mono,
     typeText(t) { for (const ch of t) app?.key?.({ key: ch }); },
   };
   return api;

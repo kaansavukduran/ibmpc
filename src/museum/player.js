@@ -623,7 +623,7 @@ function run(dev) {
   saveProg();
   startStep();
   setStatus("Kapalı");
-  window.__dev = { P, os, setPower, setCase, setPartOut, startTour, setSharp, tourGo, S, prog, built, camera, controls };
+  window.__dev = { P, os, LESSONS, setPower, setCase, setPartOut, startTour, setSharp, tourGo, S, prog, built, camera, controls };
 }
 
 start();

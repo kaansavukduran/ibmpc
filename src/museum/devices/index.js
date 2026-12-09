@@ -29,5 +29,11 @@ export const LOADERS = {
   copilotpc: () => import("./copilotpc.js"),
   pantherlake: () => import("./pantherlake.js"),
   iphone18: () => import("./iphone18.js"),
+  palm: () => import("./palm.js"),
+  simon: () => import("./simon.js"),
+  newton: () => import("./newton.js"),
+  gridpad: () => import("./gridpad.js"),
+  nokia9000: () => import("./nokia9000.js"),
+  dynatac: () => import("./dynatac.js"),
 };
 export const READY = Object.keys(LOADERS);

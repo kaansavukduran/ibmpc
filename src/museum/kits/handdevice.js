@@ -22,13 +22,13 @@ export function slab(scr, o) {
   const b = board(W * 0.8, H * 0.35, { m: M.pcb });
   b.rotation.x = Math.PI / 2; b.position.set(0, H * 0.72, 0);
   inner.add(b);
-  const put = (name, obj, x, y) => { obj.position.set(x, y, -0.1); obj.rotation.x = Math.PI / 2; tag(obj, { part: name }); parts[name] = obj; inner.add(obj); };
+  const put = (name, obj, x, y, flat = true) => { obj.position.set(x, y, -0.1); if (flat) obj.rotation.x = Math.PI / 2; tag(obj, { part: name }); parts[name] = obj; inner.add(obj); };
   put("soc", squareChip(Math.min(W * 0.22, 2.2), o.soc || "SoC", M.chip, 0.12), -W * 0.15, H * 0.75);
   put("ram", squareChip(Math.min(W * 0.16, 1.4), "RAM", M.chip, 0.1), W * 0.18, H * 0.78);
   put("storage", squareChip(Math.min(W * 0.18, 1.6), o.storageLabel || "BELLEK", mat(0x222222, 0.4), 0.1), W * 0.18, H * 0.66);
-  put("battery", box(W * 0.78, H * 0.45, 0.4, mat(o.batColor ?? 0x3a3f4a, 0.6), 0, 0, 0, 0.1), 0, H * 0.3);
+  put("battery", box(W * 0.78, H * 0.45, Math.min(0.4, D * 0.3), mat(o.batColor ?? 0x3a3f4a, 0.6), 0, 0, 0, 0.1), 0, H * 0.3, false);
   if (o.camera !== false) put("camera", cyl(Math.min(W * 0.08, 0.6), 0.3, mat(0x111111, 0.2), 20, 0, 0, 0), -W * 0.3, H * 0.92);
-  put("radio", box(W * 0.25, H * 0.06, 0.15, M.steel, 0, 0, 0, 0.02), 0, H * 0.94);
+  put("radio", box(W * 0.25, H * 0.04, 0.15, M.steel, 0, 0, 0, 0.02), 0, H * 0.94, false);
   body.add(inner);
   const back = box(W, H, D * 0.5, mat(o.back ?? o.color ?? 0x1c1c1e, o.rough ?? 0.4, o.metal ?? 0.3), 0, H / 2, -D * 0.2, Math.min(o.r ?? 0.6, D * 0.2));
   tag(back, { action: "lid" });
