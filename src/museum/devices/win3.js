@@ -1,0 +1,42 @@
+// 1990: a 386 desktop PC. MS-DOS boots to C:\>, and typing WIN starts Windows 3.0 with its Program Manager.
+import { pcDevice, dosInit } from "../kits/pcdevice.js";
+import { BOOT_OLD } from "../kits/bios.js";
+
+export function winSplash(ver, bg = "#fff") {
+  return (g, W, H, p) => {
+    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    g.fillStyle = "#000080"; g.font = "bold 44px Arial"; g.textAlign = "center";
+    g.fillText("Windows", W / 2, H * 0.42);
+    g.font = "20px Arial"; g.fillStyle = "#000";
+    g.fillText(`Sürüm ${ver}`, W / 2, H * 0.52);
+    g.font = "13px Arial"; g.fillStyle = "#555";
+    g.fillText("Telif (c) Microsoft Corp.  (müze canlandırması)", W / 2, H * 0.88);
+    g.textAlign = "left";
+  };
+}
+
+export default pcDevice({
+  form: "desktop",
+  pc: { era: "386", color: 0xd8d2c0, monitor: "crt", sw: 29, sh: 22, cpu: "80386DX", ram: "1MB", gpu: "VGA", drives: ["fd525", "fd35", "hdd"], label: "386/25", noWin: true },
+  screen: { lw: 640, lh: 480, scale: 2, size: [29, 22] },
+  os: {
+    theme: "win3",
+    post: { style: "text", header: ["Müze BIOS (C) 1990", "80386 Kurulum Yardımcısı"], cpu: "80386DX-25 işlemci", memKB: 4096, setupKey: "Delete", setupKeyName: "Del",
+      lines: ["Sabit disk C: 40 MB", "Disket A: 1.2M 5.25 in.   Disket B: 1.44M 3.5 in.", "", "MS-DOS başlatılıyor..."], boot: BOOT_OLD },
+    text: { shell: "cmd", cwd: "/", launch: "win", msgs: ["", "Starting MS-DOS...", "", "HIMEM: DOS XMS Sürücüsü yüklendi", ""], motd: "", lessonTitle: "MS-DOS komut istemi", intro: "Bilgisayar önce <b>MS-DOS</b> ile açılır: <b>C:\\&gt;</b> istemi gelir. Windows 3.0 bir işletim sistemi değil, DOS'un üstünde çalışan bir programdır.", launchWhy: "WIN.COM'u çalıştırır: DOS ekranı kaybolur, Program Yöneticisi açılır." },
+    fsInit: dosInit({ win: "3.0" }), termCwd: "/", docsDir: "/BELGELER", home: "/",
+    splash: winSplash("3.0"), splashMs: 2500,
+    shell: "cmd", termName: "MS-DOS İstemi", host: "PC386",
+    apps: ["files", "notes", "paint", "calc", "term", "settings", "about"],
+    names: { files: "Dosya Yöneticisi", notes: "Not Defteri", paint: "Paintbrush", calc: "Hesap Makinesi", settings: "Denetim Masası", about: "Windows Hakkında" },
+    about: ["Microsoft Windows", "Sürüm 3.0", "", "386 Gelişmiş Kip", "Boş bellek: 3.112 KB", "", "(Müze canlandırması)"],
+    shutdownLabel: "Windows'tan çık",
+  },
+  tour: {
+    cpu: { name: "İşlemci: Intel 80386", t: "32 bit'lik ilk x86. 'Korumalı kip' sayesinde Windows 3.0 birden fazla DOS programını aynı anda çalıştırabildi.", like: "Birden çok tencereyi idare eden aşçı." },
+    ram: { name: "Bellek: 30 pinli SIMM", t: "4 MB. DOS sadece 640 KB'ı doğrudan görebiliyordu; HIMEM.SYS ile fazlası kullanılırdı.", like: "Çalışma masası, ama yarısına uzanmak için merdiven gerekiyor." },
+    gpu: { name: "VGA ekran kartı", t: "640×480 çözünürlük, 16 renk. Windows 3.0'ı güzel gösteren buydu.", like: "Ressam." },
+    hdd: { name: "Sabit disk: 40 MB", t: "O yıllar için büyük. Bugünkü tek bir fotoğraf 5-10 MB tutar.", like: "Kitaplık." },
+  },
+  simNote: "Görsel simülasyon: BIOS açılışı, MS-DOS komut istemi (Terminal Kadıköy cmd motoru), WIN komutuyla gelen Windows 3.0 Program Yöneticisi aslına göre yeniden çizildi. Özgün logo ve görseller kullanılmadı.",
+});
