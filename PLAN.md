@@ -1,0 +1,455 @@
+# Terminal Kadıköy · Proje Planı
+
+Sürüm: 0.1 · Tarih: 2026-12-09 · Durum: PLANLANDI (henüz kod yok)
+
+Bu belge, terminal kullanmayı sıfırdan öğreten tarayıcı uygulamasının planıdır.
+Uygulama GitHub Pages üzerinde çalışır. Kurulum gerektirmez.
+
+---
+
+## 1. Hedef
+
+**Sonuç cümlesi:** Terminal bilmeyen bir kişi, bu uygulamada gerçek terminale benzeyen bir ekranda komut yazarak çalışır. Sonunda Linux, macOS ve Windows terminallerini yardımsız kullanır.
+
+**Gözlenebilir başarı:** Kullanıcı bir modülü bitirince, hiç ipucu almadan o modülün "bağımsız görev" bölümünü çözer.
+
+### 1.1 Mevcut durum
+
+| Bilgi | Etiket |
+|---|---|
+| Depo `kaansavukduran/terminalkadikoy` boş, herkese açık. | GÖZLENDİ |
+| GitHub Pages depoda açık (`has_pages: true`). | GÖZLENDİ |
+| Hedef kullanıcı: terminal bilmeyen kişiler, Kaan dahil. | BİLDİRİLDİ |
+| Ekip: Kaan (karar ve test) + Claude oturumları (geliştirme). | VARSAYILDI |
+| Kaan'ın haftalık ayırabileceği süre. | BİLİNMİYOR |
+
+### 1.2 Bir düzeltme: sağ tık ve tamamlama
+
+İstekte "Linux terminalde sağ tıkla yazı tamamlanır" yazıyor. Gerçek davranış farklıdır. Uygulama gerçek davranışı öğretmelidir.
+
+| İşlem | Linux (GNOME Terminal) | macOS (Terminal.app) | Windows Terminal | Klasik cmd penceresi (conhost) |
+|---|---|---|---|---|
+| Komut / dosya adı tamamlama | **Tab** | **Tab** | **Tab** | **Tab** |
+| Sağ tık | Menü açar (Kopyala, Yapıştır) | Menü açar | Seçim varsa kopyalar, yoksa yapıştırır | Seçim varsa kopyalar, yoksa yapıştırır |
+| Kopyala | Ctrl+Shift+C | Cmd+C | Ctrl+C (seçim varsa) veya Ctrl+Shift+C | Enter (seçim varsa) |
+| Yapıştır | Ctrl+Shift+V | Cmd+V | Ctrl+V veya Ctrl+Shift+V | Ctrl+V veya sağ tık |
+| Orta tık | Fareyle seçili metni yapıştırır (PRIMARY seçim) | Yok | Yok | Yok |
+
+Kaynak: GNOME Terminal yardımı, Microsoft Windows Terminal seçim belgesi (bölüm 13).
+Uygulama her terminal profilinde o terminalin fare ve klavye davranışını taklit eder.
+
+---
+
+## 2. Kapsam
+
+### 2.1 Kapsam içi
+
+1. **Başlangıç seçimi:** Kullanıcı ilk açılışta ne öğrenmek istediğini seçer.
+2. **Gerçek görünümlü terminal penceresi:** her terminal için ayrı görünüm profili.
+3. **Kabuk motorları (simülasyon):** bash, zsh, sh, fish, PowerShell, cmd.
+4. **Sanal dosya sistemi:** her kabuğa uygun klasör yapısı (`/home/kaan`, `C:\Users\Kaan`).
+5. **Ders sistemi:** açıklama, gösterim, yönlendirmeli yazma, serbest görev, sınav, tekrar.
+6. **İlerleme kaydı:** tarayıcıda saklanır. Sunucu yoktur.
+7. **Serbest mod (sandbox):** ders olmadan, istediğin komutu dene.
+8. **Gerçek Linux laboratuvarı (isteğe bağlı, sonraki faz):** tarayıcıda gerçek Linux çalıştırma.
+9. **Dil:** önce Türkçe. Yapı, İngilizce eklemeye hazır olur.
+10. **Yayın:** GitHub Actions ile GitHub Pages'e otomatik yayın.
+
+### 2.2 Kapsam dışı
+
+1. Gerçek Windows veya macOS çalıştırmak. Lisansları buna izin vermez. Bu iki sistem simülasyonla öğretilir.
+2. Kullanıcı hesabı, sunucu, veritabanı.
+3. Ödeme veya reklam.
+4. Gerçek internet bağlantısı kuran komutlar (`curl`, `ssh`, `git push`). Bunlar sahte sunucuya bağlanan simülasyonlar olur.
+
+### 2.3 "Tüm komutlar" sınırı
+
+Her işletim sisteminde binlerce program vardır. Hepsini öğretmek mümkün değildir. Bu yüzden kapsam **katmanlara** ayrılır.
+
+| Katman | İçerik | Hedef sayı (ÖNERİ) |
+|---|---|---|
+| Çekirdek | Her kullanıcının bilmesi gereken komutlar | bash ~60, PowerShell ~40, cmd ~35 |
+| Orta | Metin işleme, süreç, izin, paket, ağ | bash ~60, PowerShell ~40, cmd ~25 |
+| İleri | Betik yazma, `sed`/`awk`/`jq`, `git`, `tmux`, `vim`, `ssh` | ~40 araç ve kabuk özelliği |
+| Başvuru | Ders olmadan, sadece `man` / `Get-Help` sayfası olan komutlar | sınırsız, zamanla eklenir |
+
+Sayılar ÖNERİ'dir. F1 sonunda gerçek emeğe göre düzeltilir.
+
+### 2.4 Zorunlu koşullar
+
+1. Statik site olmalı. GitHub Pages sunucu kodu çalıştırmaz.
+2. Yayınlanan site 1 GB'tan küçük olmalı. Aylık trafik sınırı 100 GB'tır (esnek sınır).
+3. Gerçek markaların logosu ve resmî simgeleri kullanılmaz. Pencere görünümü özgün çizimle benzetilir.
+4. Yazı tipleri açık lisanslı olmalı: Ubuntu Mono (UFL), Cascadia Mono (OFL), JetBrains Mono (OFL), DejaVu Sans Mono. Apple'ın SF Mono ve Menlo yazı tipleri dağıtılmaz.
+5. Simülasyon yanlış davranış öğretmemeli. Her komut çıktısı gerçek kabukla karşılaştırılarak test edilir (bölüm 8).
+
+---
+
+## 3. Kullanıcı yolculuğu
+
+### 3.1 İlk açılış (başlangıç seçimi)
+
+1. Karşılama ekranı açılır. Kısa açıklama: "Terminal nedir?"
+2. **Soru 1 · Hangi sistemi kullanıyorsun?** Linux · macOS · Windows · Bilmiyorum / hepsi.
+3. **Soru 2 · Ne öğrenmek istiyorsun?** (birden çok seçilebilir)
+   - Linux terminali (bash)
+   - macOS terminali (zsh)
+   - Windows PowerShell
+   - Windows Komut İstemi (cmd)
+   - fish kabuğu
+   - Belirli bir araç: git, vim, tmux, ssh
+4. **Soru 3 · Seviyen nedir?** Hiç bilmiyorum · Biraz biliyorum · Seviye testine gir.
+5. Uygulama bir öğrenme yolu önerir. Kullanıcı yolu değiştirebilir.
+6. Terminal penceresi açılır. İlk ders başlar.
+
+### 3.2 Bir dersin akışı
+
+Her ders aynı 6 adımı izler.
+
+| Adım | Ne olur | Örnek (`ls` dersi) |
+|---|---|---|
+| 1. Açıkla | Kısa metin, 3–5 cümle | "`ls` klasördeki dosyaları listeler." |
+| 2. Göster | Terminal komutu kendisi yazar, çıktı görünür | `ls` yazılır, dosyalar listelenir |
+| 3. Birlikte yaz | Kullanıcı yazar. Yanlış harfte ipucu çıkar | "Şimdi sen `ls` yaz ve Enter'a bas." |
+| 4. Dene | Görev verilir, çözüm yazılmaz | "Gizli dosyaları da göster." |
+| 5. Kontrol | Sonuç kontrol edilir. Birden çok doğru çözüm kabul edilir | `ls -a` veya `ls -la` kabul |
+| 6. Tekrar | Ders sonraki günlerde kısa soru olarak geri gelir | Aralıklı tekrar |
+
+**Kontrol kuralı:** Uygulama yazılan metni değil, **sonucu** kontrol eder. Örnek: "notlar klasörünü oluştur" görevinde `mkdir notlar` ve `mkdir -p notlar` ikisi de doğrudur. Kontrol, sanal dosya sisteminde klasörün varlığına bakar.
+
+### 3.3 Ekran durumları
+
+| Durum | Davranış |
+|---|---|
+| Normal | Terminal + ders paneli yan yana. Mobilde alt alta. |
+| Yükleniyor | Terminal penceresi içinde yanıp sönen imleç. |
+| Hata (kullanıcı) | Gerçek kabuğun hata mesajı + ders panelinde Türkçe açıklama. |
+| Hata (uygulama) | "Bu komut henüz desteklenmiyor" + desteklenen komut listesine bağlantı. Sahte çıktı üretilmez. |
+| Kurtarma | "Dersi sıfırla" düğmesi sanal dosya sistemini dersin başına döndürür. |
+
+---
+
+## 4. Terminal ve kabuk kataloğu
+
+Terminal (pencere) ile kabuk (komutu çalıştıran program) ayrıdır. Uygulama ikisini ayrı seçtirir.
+
+### 4.1 Görünüm profilleri (terminal pencereleri)
+
+| Profil | Sistem | Varsayılan kabuk | Faz |
+|---|---|---|---|
+| GNOME Terminal (Ubuntu teması) | Linux | bash | F0 |
+| macOS Terminal.app (Basic, Pro temaları) | macOS | zsh | F3 |
+| Windows Terminal | Windows | PowerShell 7 | F4 |
+| Klasik konsol (conhost) | Windows | cmd / Windows PowerShell 5.1 | F5 |
+| Konsole | Linux (KDE) | bash | F6 |
+| iTerm2 benzeri | macOS | zsh | F6 |
+| xterm | Linux | sh / bash | F6 |
+| Alacritty / Kitty / WezTerm benzeri (sade GPU terminalleri) | Hepsi | seçilebilir | F6 |
+
+Her profil şunları taklit eder: pencere çerçevesi, başlık çubuğu, renk paleti, yazı tipi, imleç biçimi, sağ tık davranışı, kopyala/yapıştır kısayolları, kaydırma.
+
+### 4.2 Kabuk motorları
+
+| Kabuk | Ana özellik | Öğretim önceliği | Faz |
+|---|---|---|---|
+| bash | Linux standardı | 1 | F1 |
+| sh (POSIX) | Betik uyumluluğu | bash ile birlikte | F1 |
+| zsh | macOS varsayılanı (Catalina, 2019'dan beri) | 2 | F3 |
+| PowerShell 7 (`pwsh`) | Nesne tabanlı. Güncel LTS: 7.6 | 3 | F4 |
+| Windows PowerShell 5.1 | Windows ile gelen eski sürüm | PowerShell 7 farkları olarak | F4 |
+| cmd | Eski Windows kabuğu | 4 | F5 |
+| fish | Kolay, otomatik öneri | 5 | F6 |
+| Nushell | Yapılı veri | İsteğe bağlı | sonra |
+
+---
+
+## 5. Müfredat
+
+Her yol modüllere, her modül derslere ayrılır. Ders içeriği kod içinde değil, ayrı içerik dosyalarında durur (bölüm 6.4).
+
+### 5.1 Linux yolu (bash)
+
+| Modül | Konular | Örnek komutlar |
+|---|---|---|
+| L0 Terminale giriş | Terminal, kabuk, istem (prompt), komut yapısı | `echo`, `clear`, `whoami`, `date` |
+| L1 Gezinme | Klasör ağacı, mutlak/göreli yol, `~`, `.` ve `..` | `pwd`, `ls`, `cd`, `tree` |
+| L2 Dosya işlemleri | Oluştur, kopyala, taşı, sil | `touch`, `mkdir`, `cp`, `mv`, `rm`, `rmdir` |
+| L3 Dosya okuma | İçerik görme, sayfalama | `cat`, `less`, `head`, `tail`, `wc` |
+| L4 Klavye ustalığı | Tab tamamlama, geçmiş, satır düzenleme | Tab, ↑/↓, Ctrl+R, Ctrl+A/E/U/K/W, Ctrl+C, Ctrl+D, Ctrl+L |
+| L5 Yardım alma | Kılavuz okuma | `man`, `--help`, `type`, `which`, `apropos` |
+| L6 Arama | Dosya ve metin arama | `find`, `grep`, `locate` |
+| L7 Yönlendirme ve boru | `>`, `>>`, `<`, `2>`, `|`, `tee` | `sort`, `uniq`, `cut`, `tr` |
+| L8 Joker ve genişletme | `*`, `?`, `[]`, `{}`, `$()` | `echo *.txt`, `mkdir {a,b,c}` |
+| L9 İzinler ve kullanıcılar | rwx, sahiplik, root | `chmod`, `chown`, `sudo`, `id`, `umask` |
+| L10 Süreçler | Çalışan programlar, iş kontrolü | `ps`, `top`, `kill`, `jobs`, `fg`, `bg`, `&` |
+| L11 Ortam | Değişkenler, `PATH`, ayar dosyası | `export`, `env`, `alias`, `source`, `~/.bashrc` |
+| L12 Paketler | Program kurma | `apt` (simülasyon) |
+| L13 Arşiv | Sıkıştırma | `tar`, `gzip`, `zip`, `unzip` |
+| L14 Metin işleme | Akış düzenleme | `sed`, `awk`, `diff`, `xargs` |
+| L15 Betik yazma | Değişken, koşul, döngü, fonksiyon | `#!/bin/bash`, `if`, `for`, `while`, `case`, `$?` |
+| L16 Ağ (simülasyon) | Sahte sunucuya bağlanma | `ping`, `curl`, `ssh`, `scp` |
+| L17 Araçlar | Ayrı alt yollar | `git`, `nano`, `vim`, `tmux`, `jq`, `cron` |
+
+### 5.2 macOS yolu (zsh)
+
+Linux yolunun L0–L11 modüllerini kullanır. Ek olarak:
+
+| Modül | Konular |
+|---|---|
+| M1 zsh farkları | İstem biçimi (`%`), `~/.zshrc`, gelişmiş tamamlama, `setopt` |
+| M2 macOS komutları | `open`, `pbcopy`, `pbpaste`, `say`, `defaults`, `mdfind`, `caffeinate` |
+| M3 macOS dosya sistemi | `/Users`, `/Applications`, `~/Library` |
+| M4 Homebrew (simülasyon) | `brew install`, `brew list`, `brew update` |
+| M5 BSD ve GNU farkı | `sed -i ''`, `ls -G` gibi farklar |
+
+### 5.3 Windows PowerShell yolu
+
+| Modül | Konular | Örnek |
+|---|---|---|
+| P0 Giriş | Cmdlet (fiil-isim komut) yapısı, PowerShell 5.1 ve 7 farkı | `Get-Date`, `Write-Output` |
+| P1 Gezinme | Sürücü, yol, takma ad | `Get-Location`, `Set-Location`, `Get-ChildItem` |
+| P2 Dosya işlemleri | | `New-Item`, `Copy-Item`, `Move-Item`, `Remove-Item`, `Rename-Item` |
+| P3 Yardım ve keşif | | `Get-Help`, `Get-Command`, `Get-Member`, `Get-Alias` |
+| P4 Nesne borusu | Nesne, özellik, yöntem | `Where-Object`, `Select-Object`, `Sort-Object`, `ForEach-Object`, `Measure-Object` |
+| P5 Biçimlendirme ve dışa aktarma | | `Format-Table`, `Format-List`, `Export-Csv`, `ConvertTo-Json` |
+| P6 Metin ve içerik | | `Get-Content`, `Set-Content`, `Select-String` |
+| P7 Değişken ve tür | `$değişken`, dizi, hashtable | `$x = 5`, `@()`, `@{}` |
+| P8 Süreç ve servis | | `Get-Process`, `Stop-Process`, `Get-Service` |
+| P9 Betik | `.ps1`, koşul, döngü, fonksiyon, yürütme ilkesi | `if`, `foreach`, `function`, `Set-ExecutionPolicy` |
+| P10 Klavye | PSReadLine: Tab, Ctrl+Space, F7 geçmiş, Ctrl+R | |
+| P11 Paket | `winget` (simülasyon) | `winget search`, `winget install` |
+
+### 5.4 Windows cmd yolu
+
+| Modül | Konular | Örnek |
+|---|---|---|
+| C0 Giriş | İstem `C:\>`, büyük/küçük harf farkı yok | `ver`, `echo`, `cls`, `help` |
+| C1 Gezinme | Sürücü değiştirme | `cd`, `dir`, `tree`, `D:` |
+| C2 Dosya | | `copy`, `xcopy`, `robocopy`, `move`, `del`, `ren`, `md`, `rd`, `type` |
+| C3 Arama | | `findstr`, `where`, `dir /s` |
+| C4 Yönlendirme | `>`, `>>`, `|`, `2>&1`, `&&`, `||` | `sort`, `more` |
+| C5 Değişken | `%PATH%`, `set` | `set`, `setx` |
+| C6 Sistem | | `tasklist`, `taskkill`, `systeminfo`, `ipconfig`, `ping` |
+| C7 Toplu iş dosyası | `.bat` betiği | `@echo off`, `if`, `for`, `goto`, `call` |
+
+### 5.5 Ortak ve karşılaştırma modülleri
+
+1. **Üç kabukta aynı iş:** bir görevi bash, PowerShell ve cmd'de çöz. Fark tablosu göster.
+2. **Güvenlik:** `rm -rf`, `sudo`, `curl | bash`, `Remove-Item -Recurse -Force` tehlikesi. Simülasyonda güvenli dene.
+3. **Seviye testleri:** her yolun başında ve sonunda.
+
+---
+
+## 6. Teknik mimari
+
+### 6.1 Temel karar: simülasyon mu, gerçek sistem mi?
+
+| Seçenek | Artı | Eksi | Karar |
+|---|---|---|---|
+| A. JavaScript ile kabuk simülasyonu | Hızlı açılır, küçük boyut, her kabuk mümkün, ders kontrolü kolay | Her komutu elle yazmak gerekir, yanlış davranış riski | **Ana motor** |
+| B. Tarayıcıda gerçek Linux (v86, WebAssembly) | Gerçek bash, gerçek komutlar | Büyük dosya (onlarca MB), yavaş açılış, sadece Linux, ders kontrolü zor | **F7'de isteğe bağlı laboratuvar** |
+| C. WebVM (CheerpX) | Hızlı gerçek Linux | Kurumsal kullanım lisans ister | Kullanılmaz |
+| D. Sunucuda gerçek kabuk | Tam gerçek | GitHub Pages sunucu çalıştırmaz, güvenlik ve maliyet | Kullanılmaz |
+
+v86: BSD lisanslı, tarayıcıda çalışan x86 emülatörü. 32 bit Linux çalıştırır.
+
+### 6.2 Teknoloji seçimi (ÖNERİ)
+
+| Katman | Seçim | Neden |
+|---|---|---|
+| Dil | TypeScript | Tür denetimi, büyük kod tabanında güvenli değişiklik |
+| Derleme | Vite | Statik çıktı üretir, GitHub Pages'e uygun |
+| Terminal çizimi | xterm.js (MIT lisans) + `@xterm/addon-fit`, `@xterm/addon-web-links`, `@xterm/addon-unicode11` | VS Code'un kullandığı terminal bileşeni. Gerçek terminal kaçış kodlarını işler |
+| Arayüz | Hafif çerçeve (Preact veya Svelte) | Ders paneli, menüler. Küçük boyut |
+| Kayıt | IndexedDB (dosya sistemi), localStorage (ayarlar) | Sunucusuz kalıcılık |
+| Çevrimdışı | PWA (Service Worker) | İnternetsiz kullanım |
+| Test | Vitest (birim), Playwright (tarayıcı) | |
+| Yayın | GitHub Actions → GitHub Pages | Her `main` güncellemesinde otomatik |
+
+### 6.3 Modüller
+
+```
+src/
+  terminal/        xterm.js sarmalayıcı, satır düzenleyici, geçmiş, tamamlama
+  profiles/        görünüm profilleri: gnome, macos, wt, conhost, ...
+  shells/
+    posix/         ayrıştırıcı (tokenizer + parser), genişletme, yönlendirme, iş kontrolü
+      bash/ zsh/ sh/ fish/
+    powershell/    nesne borusu, cmdlet çağırma, biçimlendirme
+    cmd/           cmd ayrıştırıcısı, %değişken% genişletme, .bat yorumlayıcı
+  commands/
+    unix/          ls, cd, grep, ... (her komut ayrı dosya)
+    powershell/    Get-ChildItem, ... 
+    cmd/           dir, copy, ...
+  vfs/             sanal dosya sistemi: Unix ve Windows yol kuralları, izinler, zaman
+  sim/             sahte ağ, sahte paket yöneticisi, sahte süreçler, sahte git
+  lessons/         ders motoru: adım, kontrol kuralları, ipucu, tekrar zamanlayıcı
+  ui/              başlangıç seçimi, ders paneli, ilerleme, ayarlar
+content/
+  tr/ en/          ders içerik dosyaları (YAML)
+  man/             kılavuz sayfaları (özgün Türkçe özet + resmî kaynağa bağlantı)
+tests/
+  parity/          gerçek kabuk çıktısıyla karşılaştırma testleri
+```
+
+### 6.4 Arayüz sözleşmeleri
+
+**Komut sözleşmesi (ÖNERİ):**
+
+```ts
+interface Command {
+  name: string;               // "ls"
+  shells: ShellId[];          // ["bash","zsh","sh","fish"]
+  run(ctx: CommandContext, args: string[]): Promise<number>; // çıkış kodu
+  complete?(ctx: CompletionContext): string[];                // Tab tamamlama
+  manPage: string;            // content/man içindeki kimlik
+}
+```
+
+**Ders içerik dosyası (ÖNERİ):**
+
+```yaml
+id: linux.L2.mkdir
+shell: bash
+profile: gnome
+title: Klasör oluşturma
+setup:            # dersin başlangıç dosya sistemi
+  cwd: /home/kaan
+  files: { notlar.txt: "alışveriş" }
+steps:
+  - explain: "mkdir yeni klasör oluşturur."
+  - demo: "mkdir proje"
+  - guided: { type: "mkdir okul" }
+  - task:
+      prompt: "belgeler adında bir klasör oluştur."
+      check: { dirExists: /home/kaan/belgeler }
+      hints: ["mkdir komutunu kullan.", "mkdir belgeler"]
+review: { after: [1, 3, 7] }   # gün
+```
+
+**Kontrol türleri:** `dirExists`, `fileExists`, `fileContains`, `outputContains`, `exitCode`, `cwdIs`, `envVar`, `commandUsed`. Bir görev birden çok kontrolü birleştirebilir.
+
+### 6.5 Gerçeklik (aynı görünüm ve davranış) listesi
+
+Her profil için kabul ölçütü:
+
+1. Pencere çerçevesi, başlık, sekme çubuğu gerçek terminale benzer.
+2. Renk paleti ve yazı tipi boyutu gerçek varsayılana eşittir.
+3. İstem (prompt) gerçek varsayılana eşittir. Örnek: `kaan@kadikoy:~$`, `kaan@MacBook ~ %`, `PS C:\Users\Kaan>`, `C:\Users\Kaan>`.
+4. Hata mesajları gerçek metinle aynıdır. Örnek: `bash: foo: command not found`.
+5. Klavye: Tab, ↑/↓, Ctrl+C, Ctrl+L, Ctrl+R, Ctrl+A/E, Ctrl+D, Home/End çalışır.
+6. Fare: o terminalin sağ tık, seçim ve yapıştırma davranışı çalışır.
+7. Tab tamamlama gerçek kabuğa benzer: bash'te çift Tab liste gösterir, zsh'de menü açar, PowerShell'de sırayla döner.
+8. Tarayıcının kendi kısayolları (Ctrl+W, Ctrl+T) sınırlıdır. Bu durum ekranda açıklanır. Gerekirse "tam ekran" önerilir.
+
+---
+
+## 7. İş paketleri ve fazlar
+
+Emek tahminleri VARSAYIMDIR. Dayanak: tek geliştirici (Claude oturumları) + Kaan'ın inceleme ve testi. F0 bitince gerçek hıza göre güncellenir.
+
+| ID | Faz | Çıktı | Önkoşul | Emek (aralık) | Bitiş kontrolü |
+|---|---|---|---|---|---|
+| F0 | Uçtan uca kesit | Vite + xterm.js iskeleti, GNOME profili, bash'in 10 komutu, 3 ders, başlangıç seçimi ekranı, GitHub Pages yayını | yok | 3–6 oturum | Canlı adreste L1 dersi baştan sona çözülür |
+| F1 | Bash çekirdeği | POSIX ayrıştırıcı, sanal dosya sistemi, ~60 çekirdek komut, L0–L8 dersleri | F0 | 10–20 oturum | Uyum testleri (bölüm 8) geçer |
+| F2 | Gerçeklik katmanı | Tab tamamlama, geçmiş, Ctrl+R, fare davranışları, `man` sayfaları | F1 | 5–10 oturum | 6.5 listesi GNOME için tam |
+| F3 | macOS yolu | zsh motoru, Terminal.app profili, M1–M5 | F2 | 5–10 oturum | M yolu baştan sona çözülür |
+| F4 | PowerShell | Nesne borusu motoru, ~40 cmdlet, Windows Terminal profili, P0–P11 | F2 | 12–25 oturum | PowerShell uyum testleri geçer |
+| F5 | cmd | cmd ayrıştırıcı, ~35 komut, `.bat`, conhost profili, C0–C7 | F2 | 6–12 oturum | cmd uyum testleri geçer |
+| F6 | İleri içerik | L9–L17, fish, ek profiller, git/vim/tmux simülasyonları | F1–F5 | 15–30 oturum | Her araç yolunun bağımsız görevi çözülür |
+| F7 | Gerçek Linux laboratuvarı | v86 + küçük Alpine imajı, isteğe bağlı yükleme | F0 | 4–8 oturum | Tarayıcıda gerçek `bash` açılır; site 1 GB altında |
+| F8 | Cila | Erişilebilirlik, mobil klavye, İngilizce, PWA, seviye testleri | F1 | 5–10 oturum | Bölüm 9 kontrolleri geçer |
+
+**Sıra ve paralellik:** F3, F4 ve F5 mantıksal olarak bağımsızdır. Tek geliştirici olduğu için sırayla yapılır. Kritik yol: F0 → F1 → F2 → F4. PowerShell motoru en büyük iştir. F7, F0'dan sonra her zaman eklenebilir.
+
+**Önerilen ilk yayın (v1.0):** F0 + F1 + F2 + F3. Linux ve macOS yolları tam olur. Windows yolları v1.1 ve v1.2 olarak gelir.
+
+---
+
+## 8. Doğrulama: simülasyon gerçekle aynı mı?
+
+Bu projenin en büyük riski, yanlış davranış öğretmektir. Çözüm: **uyum testleri (parity tests)**.
+
+1. Her test bir komut dizisi ve başlangıç dosya sistemi içerir.
+2. GitHub Actions bu diziyi gerçek kabuklarda çalıştırır:
+   - `ubuntu-latest` üzerinde bash, sh (dash), zsh, fish, pwsh
+   - `macos-latest` üzerinde zsh ve BSD araçları
+   - `windows-latest` üzerinde cmd, Windows PowerShell 5.1, pwsh
+3. Gerçek çıktılar `tests/parity/golden/` klasörüne kaydedilir.
+4. Simülasyon aynı diziyi çalıştırır. Çıktı ve çıkış kodu karşılaştırılır.
+5. Zaman, kullanıcı adı gibi değişken alanlar karşılaştırmadan önce sabitlenir.
+6. Fark varsa test başarısız olur. Yayın durur.
+
+Bu yöntem, "her şey aynı" isteğini ölçülebilir yapar.
+
+---
+
+## 9. Kalite ve erişilebilirlik kabul ölçütleri
+
+1. İlk açılış, orta hızlı mobil bağlantıda 3 saniyenin altında yüklenir (v86 hariç). ÖNERİ hedeftir.
+2. Klavye ile tüm arayüz kullanılır. Ekran okuyucu ders panelini okur.
+3. Renk karşıtlığı WCAG 2.2 AA düzeyini geçer.
+4. Mobilde sanal klavye üzerinde Tab, Ctrl, Esc ve ok tuşları için ek tuş çubuğu vardır.
+5. Uygulama internet olmadan açılır (PWA).
+6. Desteklenmeyen komut sahte çıktı üretmez. "Desteklenmiyor" mesajı verir.
+
+---
+
+## 10. Riskler
+
+| Risk | Etki | Erken işaret | Önlem |
+|---|---|---|---|
+| Kapsam şişmesi ("tüm komutlar") | Proje bitmez | F1 süresi tahmini 2 kat aşar | Katmanlı kapsam (2.3); v1.0 sadece Linux + macOS |
+| Yanlış davranış öğretme | Kullanıcı gerçek terminalde şaşırır | Kullanıcı hata bildirimi | Uyum testleri (bölüm 8) |
+| PowerShell nesne modeli karmaşık | F4 uzar | P4 dersi motoru zorlar | Önce sık kullanılan 40 cmdlet; `Format-Table` çıktısını uyum testiyle sabitle |
+| Tarayıcı kısayolları çakışır | Ctrl+W sekmeyi kapatır | Test sırasında | Ekranda uyarı, tam ekran modu, uygulama içi alternatif |
+| Marka ve görünüm hakları | Kaldırma talebi | | Resmî logo ve yazı tipi yok; özgün çizim; "benzer görünüm" ifadesi |
+| v86 imajı büyük | Yavaş açılış, Pages boyut sınırı | İmaj > 100 MB | Küçük Alpine/Buildroot imajı; isteğe bağlı yükleme |
+| Kaan'ın test süresi az | Hatalar geç bulunur | | Her fazın sonunda 15 dakikalık kontrol listesi |
+
+---
+
+## 11. Kararlar
+
+| Karar | Seçenek | Gerekçe | Durum |
+|---|---|---|---|
+| Ana motor | JavaScript simülasyonu | Her kabuk mümkün, ders kontrolü kolay, Pages uyumlu | ÖNERİ |
+| Gerçek Linux | v86, F7'de, isteğe bağlı | Lisans uygun, boyut riski sınırlı | ÖNERİ |
+| İlk yayın kapsamı | Linux + macOS | Kritik yolun en kısa parçası | ÖNERİ |
+| İlk dil | Türkçe | Hedef kitle | ÖNERİ |
+| Uygulama adı | "Terminal Kadıköy" (depo adı) | | Kaan onayı bekliyor |
+
+Kaan bu önerilerden birini değiştirirse, etkilenen fazlar yeniden planlanır.
+
+---
+
+## 12. İlk uygulanabilir adım
+
+**F0 başlangıcı:**
+1. Vite + TypeScript projesini oluştur.
+2. xterm.js'i GNOME profiliyle ekrana koy.
+3. `echo`, `pwd`, `ls`, `cd`, `mkdir`, `touch`, `cat`, `rm`, `clear`, `help` komutlarını yaz.
+4. Başlangıç seçimi ekranını ve 3 dersi ekle.
+5. GitHub Actions ile GitHub Pages'e yayınla.
+6. Kaan canlı adreste ilk dersi çözer ve geri bildirim verir.
+
+---
+
+## 13. Kaynaklar
+
+| Konu | Kaynak | Tür | Erişim |
+|---|---|---|---|
+| Terminal bileşeni | xterm.js, MIT lisans, `@xterm/*` eklentileri · https://github.com/xtermjs/xterm.js | Resmî | 2026-12-09 |
+| GitHub Pages sınırları | https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits | Resmî | 2026-12-09 |
+| Windows Terminal seçim ve sağ tık | https://learn.microsoft.com/en-us/windows/terminal/selection · https://learn.microsoft.com/windows/terminal/customize-settings/interaction | Resmî | 2026-12-09 |
+| GNOME Terminal kopyala/yapıştır | https://help.gnome.org/gnome-terminal/txt-copy-paste.html | Resmî | 2026-12-09 |
+| v86 emülatör | https://github.com/copy/v86 (BSD lisans) | Resmî depo | 2026-12-09 |
+| WebVM lisansı | https://github.com/leaningtech/webvm | Resmî depo | 2026-12-09 |
+| PowerShell 7.6 LTS | https://devblogs.microsoft.com/powershell/announcing-powershell-7-6/ · https://learn.microsoft.com/en-us/powershell/scripting/install/powershell-support-lifecycle | Resmî | 2026-12-09 |
+| cmd komut başvurusu | https://learn.microsoft.com/windows-server/administration/windows-commands/windows-commands | Resmî | 2026-12-09 |
+| GNU Bash 5.3 | https://lists.gnu.org/archive/html/bug-bash/2025-07/msg00005.html · https://www.gnu.org/software/bash/manual/ | Resmî | 2026-12-09 |
+| zsh kılavuzu | https://zsh.sourceforge.io/Doc/ | Resmî | ders yazımında okunacak |
+| fish kılavuzu | https://fishshell.com/docs/current/ | Resmî | ders yazımında okunacak |
+| macOS Terminal kullanıcı kılavuzu | https://support.apple.com/guide/terminal/welcome/mac | Resmî | ders yazımında okunacak |
+
+"Ders yazımında okunacak" satırları bu planda okunmadı. İlgili faz başlamadan önce okunur.
