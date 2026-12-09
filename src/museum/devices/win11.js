@@ -7,6 +7,69 @@ export default pcDevice({
   form: "tower",
   pc: { era: "modern", color: 0xf2f2f2, monitor: "lcd", sw: 52, sh: 29, monColor: 0x1a1a1a, cpu: "Ryzen 5", ram: "DDR4", gpu: "RTX", drives: ["hdd"], label: "", kbColor: 0xe8e8e8, keyColor: 0xf5f5f5, keyFg: "#333" },
   screen: { lw: 1024, lh: 576, scale: 1.25, size: [52, 29] },
+  swaps: {
+    "ram": [
+      {
+        "id": "16",
+        "name": "16 GB",
+        "t": "Windows 11 için rahat bellek."
+      },
+      {
+        "id": "8",
+        "name": "8 GB",
+        "t": "Windows 11 çalışır, ağır işlerde zorlanır.",
+        "memKB": 8388608,
+        "speed": 0.9
+      },
+      {
+        "id": "32",
+        "name": "32 GB",
+        "t": "Oyun ve video için bol bellek.",
+        "memKB": 33554432,
+        "speed": 1.05
+      }
+    ],
+    "cpu": [
+      {
+        "id": "5600x",
+        "name": "Ryzen 5 5600X",
+        "t": "6 çekirdek."
+      },
+      {
+        "id": "5800x",
+        "name": "Ryzen 7 5800X",
+        "t": "8 çekirdek.",
+        "cpu": "AMD Ryzen 7 5800X 8 çekirdek",
+        "speed": 1.1
+      },
+      {
+        "id": "5950x",
+        "name": "Ryzen 9 5950X",
+        "t": "16 çekirdek.",
+        "cpu": "AMD Ryzen 9 5950X 16 çekirdek",
+        "speed": 1.2
+      }
+    ],
+    "hdd": [
+      {
+        "id": "nvme",
+        "name": "NVMe SSD",
+        "t": "Fabrika: çok hızlı."
+      },
+      {
+        "id": "sata",
+        "name": "SATA SSD",
+        "t": "Eski arayüzlü SSD: biraz daha yavaş.",
+        "speed": 0.8
+      },
+      {
+        "id": "hdd",
+        "name": "Sabit disk (HDD)",
+        "t": "Windows 11'i dönen diske kurmak mümkün ama açılış çok uzar.",
+        "speed": 0.3
+      }
+    ]
+  },
   os: {
     theme: "win11",
     post: { style: "uefi", modern: true, badge: "MÜZE PC", cpu: "AMD Ryzen 5 5600X 6 çekirdek", memKB: 16777216, setupKey: "Delete", setupKeyName: "Del", boot: BOOT_UEFI, vendorSetup: "UEFI Kurulumu (TPM 2.0 açık)" },

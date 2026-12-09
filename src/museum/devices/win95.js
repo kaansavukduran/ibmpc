@@ -26,6 +26,66 @@ export default pcDevice({
   form: "tower",
   pc: { era: "p5", color: 0xdcd7c8, monitor: "crt", sw: 29, sh: 22, cpu: "Pentium 75", ram: "SIMM", gpu: "S3 Trio", drives: ["cd", "fd35", "hdd"], label: "Pentium" },
   screen: { lw: 640, lh: 480, scale: 2, size: [29, 22] },
+  swaps: {
+    "ram": [
+      {
+        "id": "16",
+        "name": "16 MB",
+        "t": "Windows 95 için rahat bellek."
+      },
+      {
+        "id": "8",
+        "name": "8 MB",
+        "t": "Windows 95'in önerdiği en az bellek: açılır ama diske çok yazar.",
+        "memKB": 8192,
+        "speed": 0.7
+      },
+      {
+        "id": "32",
+        "name": "32 MB",
+        "t": "Bol bellek: programlar hızlı açılır.",
+        "memKB": 32768,
+        "speed": 1.15
+      }
+    ],
+    "cpu": [
+      {
+        "id": "75",
+        "name": "Pentium 75 MHz",
+        "t": "1995'te yaygın bir Pentium."
+      },
+      {
+        "id": "486",
+        "name": "486DX4-100",
+        "t": "Eski anakarta takılan son 486'lardan: Pentium 75'ten biraz yavaş.",
+        "cpu": "486DX4 CPU 100MHz",
+        "speed": 0.8
+      },
+      {
+        "id": "133",
+        "name": "Pentium 133 MHz",
+        "t": "1995 sonunun hızlı Pentium'u.",
+        "cpu": "PENTIUM-S CPU 133MHz",
+        "speed": 1.7
+      }
+    ],
+    "hdd": [
+      {
+        "id": "850",
+        "name": "850 MB",
+        "t": "Sabit disk."
+      },
+      {
+        "id": "1600",
+        "name": "1,6 GB",
+        "t": "Gigabayt sınıfına geçen diskler: 1996.",
+        "disk": [
+          "850MB",
+          "1.6GB"
+        ]
+      }
+    ]
+  },
   os: {
     theme: "win95",
     post: { style: "text", header: ["Müze Modüler BIOS v4.51PG", "Telif (C) 1984-95"], cpu: "PENTIUM-S CPU 75MHz", memKB: 16384, setupKey: "Delete", setupKeyName: "Del",

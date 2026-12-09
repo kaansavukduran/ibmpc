@@ -6,6 +6,56 @@ export default pcDevice({
   form: "desktop",
   pc: { era: "386", color: 0xd9d4c5, monitor: "crt", sw: 27, sh: 20, cpu: "80286", ram: "512K", gpu: "EGA", drives: ["fd525", "hdd"], label: "AT", noWin: true },
   screen: { lw: 640, lh: 400, scale: 2, size: [27, 20], aspect: 4 / 3 },
+  swaps: {
+    "ram": [
+      {
+        "id": "512",
+        "name": "512 KB",
+        "t": "Bu AT'nin belleği. POST ekranı açılışta belleği sayar."
+      },
+      {
+        "id": "256",
+        "name": "256 KB",
+        "t": "İlk AT'ler 256 KB ile satıldı. POST daha az sayar, daha çabuk biter.",
+        "memKB": 256
+      },
+      {
+        "id": "640",
+        "name": "640 KB",
+        "t": "DOS'un doğrudan kullanabildiği en büyük 'geleneksel' bellek.",
+        "memKB": 640
+      }
+    ],
+    "cpu": [
+      {
+        "id": "6",
+        "name": "80286, 6 MHz",
+        "t": "1984'teki ilk AT."
+      },
+      {
+        "id": "8",
+        "name": "80286, 8 MHz",
+        "t": "1986'daki AT modelleri 8 MHz ile geldi: aynı yonga, daha hızlı saat.",
+        "cpu": "80286 işlemci, 8 MHz"
+      }
+    ],
+    "hdd": [
+      {
+        "id": "20",
+        "name": "20 MB",
+        "t": "AT'nin sabit diski. Disketsiz açılmanın keyfi."
+      },
+      {
+        "id": "30",
+        "name": "30 MB",
+        "t": "Sonraki AT modellerindeki daha büyük disk.",
+        "disk": [
+          "20 MB",
+          "30 MB"
+        ]
+      }
+    ]
+  },
   os: {
     theme: "win95", textOnly: true,
     post: { style: "text", header: ["Müze AT BIOS (C) 1984"], cpu: "80286 işlemci, 6 MHz", memKB: 512,

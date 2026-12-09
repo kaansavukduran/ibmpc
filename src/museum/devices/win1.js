@@ -7,6 +7,64 @@ export default pcDevice({
   form: "desktop",
   pc: { era: "386", color: 0xd6d0bf, monitor: "crt", sw: 27, sh: 20, cpu: "80286", ram: "512K", gpu: "EGA", drives: ["fd525", "fd525", "hdd"], label: "AT", noWin: true },
   screen: { lw: 640, lh: 350, scale: 2, size: [27, 20], aspect: 4 / 3 },
+  swaps: {
+    "ram": [
+      {
+        "id": "640",
+        "name": "640 KB",
+        "t": "DOS'un en fazla doğrudan kullanabildiği bellek."
+      },
+      {
+        "id": "256",
+        "name": "256 KB",
+        "t": "Windows 1.0'ın en az istediği bellek. POST daha az sayar.",
+        "memKB": 256
+      },
+      {
+        "id": "512",
+        "name": "512 KB",
+        "t": "Ara yapılandırma.",
+        "memKB": 512
+      }
+    ],
+    "cpu": [
+      {
+        "id": "286",
+        "name": "80286, 6 MHz",
+        "t": "AT uyumlu bilgisayar."
+      },
+      {
+        "id": "8088",
+        "name": "8088, 4,77 MHz",
+        "t": "Windows 1.0 eski IBM PC'lerde de çalışırdı, ama çok yavaş açılırdı.",
+        "cpu": "8088 işlemci, 4.77 MHz",
+        "speed": 0.4
+      },
+      {
+        "id": "286-12",
+        "name": "80286, 12 MHz",
+        "t": "Hızlı bir AT klonu: Windows daha çabuk açılır.",
+        "cpu": "80286 işlemci, 12 MHz",
+        "speed": 1.8
+      }
+    ],
+    "hdd": [
+      {
+        "id": "20",
+        "name": "20 MB",
+        "t": "Sabit disk."
+      },
+      {
+        "id": "10",
+        "name": "10 MB",
+        "t": "IBM XT'nin diski kadar: Windows ve birkaç program zor sığar.",
+        "disk": [
+          "20 MB",
+          "10 MB"
+        ]
+      }
+    ]
+  },
   os: {
     theme: "win1",
     post: { style: "text", header: ["Müze BIOS (C) 1985", "AT uyumlu"], cpu: "80286 işlemci, 6 MHz", memKB: 640, setupKey: "F1", setupKeyName: "F1",

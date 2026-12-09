@@ -7,6 +7,63 @@ export default pcDevice({
   form: "tower",
   pc: { era: "modern", color: 0x1e1f22, monitor: "lcd", sw: 48, sh: 27, cpu: "Core i5", ram: "DDR4", gpu: "GTX", drives: ["hdd"], label: "", kbColor: 0x1d1d1f, keyColor: 0x222222, keyFg: "#ddd" },
   screen: { lw: 1024, lh: 576, scale: 1.25, size: [48, 27] },
+  swaps: {
+    "ram": [
+      {
+        "id": "8",
+        "name": "8 GB",
+        "t": "Windows 10 için rahat bellek."
+      },
+      {
+        "id": "4",
+        "name": "4 GB",
+        "t": "Windows 10 açılır, çok sekmede yavaşlar.",
+        "memKB": 4194304,
+        "speed": 0.85
+      },
+      {
+        "id": "16",
+        "name": "16 GB",
+        "t": "Bol bellek.",
+        "memKB": 16777216,
+        "speed": 1.05
+      }
+    ],
+    "cpu": [
+      {
+        "id": "i5",
+        "name": "Core i5-6500",
+        "t": "4 çekirdek."
+      },
+      {
+        "id": "i3",
+        "name": "Core i3-6100",
+        "t": "2 çekirdek: daha ucuz, daha yavaş.",
+        "cpu": "Intel Core i3-6100 @ 3.70GHz",
+        "speed": 0.8
+      },
+      {
+        "id": "i7",
+        "name": "Core i7-6700",
+        "t": "4 çekirdek, 8 iş parçacığı.",
+        "cpu": "Intel Core i7-6700 @ 3.40GHz",
+        "speed": 1.2
+      }
+    ],
+    "hdd": [
+      {
+        "id": "ssd",
+        "name": "SSD (M.2)",
+        "t": "Fabrika: hızlı SSD."
+      },
+      {
+        "id": "hdd",
+        "name": "Sabit disk (HDD)",
+        "t": "Dönen plakalı eski disk: Windows 10 çok yavaş açılır.",
+        "speed": 0.35
+      }
+    ]
+  },
   os: {
     theme: "win10",
     post: { style: "uefi", modern: true, badge: "MÜZE PC", cpu: "Intel Core i5-6500 @ 3.20GHz", memKB: 8388608, setupKey: "Delete", setupKeyName: "Del", boot: BOOT_UEFI, vendorSetup: "UEFI Kurulumu" },

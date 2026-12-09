@@ -7,6 +7,59 @@ export default pcDevice({
   form: "tower",
   pc: { era: "p4", color: 0x222428, monitor: "lcd", sw: 36, sh: 29, monColor: 0x2a2a2a, cpu: "Athlon 64", ram: "DDR", gpu: "AGP", drives: ["cd", "hdd"], label: "", kbColor: 0x2a2a2a, keyColor: 0x222222, keyFg: "#ddd" },
   screen: { lw: 1024, lh: 768, scale: 1, size: [36, 29], aspect: 4 / 3 },
+  swaps: {
+    "ram": [
+      {
+        "id": "1024",
+        "name": "1 GB",
+        "t": "Bu sistemin belleği."
+      },
+      {
+        "id": "512",
+        "name": "512 MB",
+        "t": "Daha az bellek.",
+        "memKB": 524288,
+        "speed": 0.85
+      },
+      {
+        "id": "2048",
+        "name": "2 GB",
+        "t": "Çift kanal 2 × 1 GB.",
+        "memKB": 2097152,
+        "speed": 1.1
+      }
+    ],
+    "cpu": [
+      {
+        "id": "3200",
+        "name": "Athlon 64 3200+",
+        "t": "Tek çekirdek, 64 bit."
+      },
+      {
+        "id": "x2",
+        "name": "Athlon 64 X2 4400+",
+        "t": "Aynı yuvaya takılan çift çekirdek (2005): iki iş aynı anda.",
+        "cpu": "AMD Athlon(tm) 64 X2 Çift Çekirdekli İşlemci 4400+",
+        "speed": 1.5
+      }
+    ],
+    "hdd": [
+      {
+        "id": "160",
+        "name": "160 GB",
+        "t": "Sabit disk."
+      },
+      {
+        "id": "250",
+        "name": "250 GB",
+        "t": "Daha büyük disk.",
+        "disk": [
+          "160 GB",
+          "250 GB"
+        ]
+      }
+    ]
+  },
   os: {
     theme: "kde",
     post: { style: "text", header: ["Müze Ödüllü BIOS v6.00PG", "Telif (C) 1984-2003"], cpu: "AMD Athlon(tm) 64 İşlemci 3200+", memKB: 1048576, setupKey: "Delete", setupKeyName: "Del", lines: ["Birincil ana disk ..... 160 GB SATA", "İkincil ana disk ...... DVD-RW", "", "GRUB yükleniyor..."], boot: BOOT_CD },

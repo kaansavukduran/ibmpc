@@ -103,9 +103,18 @@ export function pcDevice(spec) {
   const W = spec.screen.lw * scale, H = spec.screen.lh * scale;
   const laptop = spec.form === "laptop";
   const order = spec.tourOrder || (laptop ? ["cpu", "ram", "ssd", "battery", "fan", "kbd"] : ["cpu", "ram", "gpu", "hdd", "psu", "battery", "kbd"]);
-  const tour = order.map((p) => ({ part: p, ...TOUR_TEXT[p], ...(spec.tour?.[p] || {}) }));
+  const tour = order.map((p) => ({ part: p, ...TOUR_TEXT[p], ...(spec.tour?.[p] || {}), ...(spec.swaps?.[p] ? { swap: spec.swaps[p] } : {}) }));
   const osCfg = { ...spec.os, lw: spec.screen.lw, lh: spec.screen.lh };
-  if (osCfg.post) osCfg.post = { ram: "ram", video: laptop ? null : "gpu", disk: laptop ? "ssd" : "hdd", kbd: "kbd", ...osCfg.post };
+  if (osCfg.post) osCfg.post = { ram: "ram", video: laptop ? null : "gpu", disk: laptop ? "ssd" : "hdd", kbd: "kbd", ...osCfg.post, swapOpts: spec.swaps || {} };
+  // part lab: a faster processor or an SSD shortens the operating system's start-up
+  if (spec.swaps && osCfg.splashMs) {
+    const base = osCfg.splashMs;
+    Object.defineProperty(osCfg, "splashMs", { get: () => {
+      let k = 1;
+      for (const [p, opts] of Object.entries(spec.swaps)) { const o = opts.find((x) => x.id === spec._ctx?.swap?.(p)); if (o?.speed) k *= o.speed; }
+      return base / k;
+    } });
+  }
   if (spec.build && !spec.firstSteps) spec.firstSteps = [
     { t: spec.powerHint || "Açma düğmesine ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },
     { t: spec.bootHint || "Açılışı izle.", target: "screen", check: (S) => S.started || S.desktop },

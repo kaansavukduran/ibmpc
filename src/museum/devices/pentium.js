@@ -7,6 +7,66 @@ export default pcDevice({
   form: "desktop",
   pc: { era: "p5", color: 0xd8d3c4, monitor: "crt", sw: 29, sh: 22, cpu: "Pentium 60", ram: "8MB", gpu: "VLB/PCI", drives: ["fd35", "cd", "hdd"], label: "Pentium 60", noWin: true },
   screen: { lw: 640, lh: 480, scale: 2, size: [29, 22] },
+  swaps: {
+    "ram": [
+      {
+        "id": "8",
+        "name": "8 MB",
+        "t": "1993'te iyi bir bellek miktarı."
+      },
+      {
+        "id": "4",
+        "name": "4 MB",
+        "t": "Windows 3.1 için yeterli ama dar.",
+        "memKB": 4096,
+        "speed": 0.85
+      },
+      {
+        "id": "16",
+        "name": "16 MB",
+        "t": "Büyük resimler ve çok program için.",
+        "memKB": 16384,
+        "speed": 1.1
+      }
+    ],
+    "cpu": [
+      {
+        "id": "60",
+        "name": "Pentium 60 MHz",
+        "t": "İlk Pentium."
+      },
+      {
+        "id": "66",
+        "name": "Pentium 66 MHz",
+        "t": "Aynı yıl çıkan biraz daha hızlı sürüm.",
+        "cpu": "Pentium(TM) İşlemci 66 MHz",
+        "speed": 1.1
+      },
+      {
+        "id": "90",
+        "name": "Pentium 90 MHz",
+        "t": "1994'teki ikinci nesil: daha az ısınır, daha hızlı.",
+        "cpu": "Pentium(TM) İşlemci 90 MHz",
+        "speed": 1.5
+      }
+    ],
+    "hdd": [
+      {
+        "id": "340",
+        "name": "340 MB",
+        "t": "Sabit disk."
+      },
+      {
+        "id": "540",
+        "name": "540 MB",
+        "t": "O yıllarda büyük bir disk.",
+        "disk": [
+          "340 MB",
+          "540 MB"
+        ]
+      }
+    ]
+  },
   os: {
     theme: "win3",
     post: { style: "text", header: ["Müze BIOS (C) 1993", "Pentium İşlemcili Anakart"], cpu: "Pentium(TM) İşlemci 60 MHz", memKB: 8192, setupKey: "Delete", setupKeyName: "Del",

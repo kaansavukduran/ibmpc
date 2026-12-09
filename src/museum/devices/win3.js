@@ -19,6 +19,66 @@ export default pcDevice({
   form: "desktop",
   pc: { era: "386", color: 0xd8d2c0, monitor: "crt", sw: 29, sh: 22, cpu: "80386DX", ram: "1MB", gpu: "VGA", drives: ["fd525", "fd35", "hdd"], label: "386/25", noWin: true },
   screen: { lw: 640, lh: 480, scale: 2, size: [29, 22] },
+  swaps: {
+    "ram": [
+      {
+        "id": "4",
+        "name": "4 MB",
+        "t": "Windows 3.0'ın 386 kipinde rahat çalıştığı bellek."
+      },
+      {
+        "id": "2",
+        "name": "2 MB",
+        "t": "Windows açılır ama sık sık diske yazar, yavaşlar.",
+        "memKB": 2048,
+        "speed": 0.7
+      },
+      {
+        "id": "8",
+        "name": "8 MB",
+        "t": "Çok program açık kalır, disk az çalışır.",
+        "memKB": 8192,
+        "speed": 1.1
+      }
+    ],
+    "cpu": [
+      {
+        "id": "386",
+        "name": "80386DX-25",
+        "t": "Windows 3.0 'gelişmiş 386 kipi' bu işlemcinin özelliklerini kullanır."
+      },
+      {
+        "id": "386sx",
+        "name": "80386SX-16",
+        "t": "Ucuz 386: dış yolu 16 bit. Daha yavaş.",
+        "cpu": "80386SX-16 işlemci",
+        "speed": 0.55
+      },
+      {
+        "id": "486",
+        "name": "80486DX-33",
+        "t": "Matematik işlemcisi içinde: daha hızlı.",
+        "cpu": "80486DX-33 işlemci",
+        "speed": 1.7
+      }
+    ],
+    "hdd": [
+      {
+        "id": "40",
+        "name": "40 MB",
+        "t": "Sabit disk."
+      },
+      {
+        "id": "120",
+        "name": "120 MB",
+        "t": "Daha büyük disk.",
+        "disk": [
+          "40 MB",
+          "120 MB"
+        ]
+      }
+    ]
+  },
   os: {
     theme: "win3",
     post: { style: "text", header: ["Müze BIOS (C) 1990", "80386 Kurulum Yardımcısı"], cpu: "80386DX-25 işlemci", memKB: 4096, setupKey: "Delete", setupKeyName: "Del",

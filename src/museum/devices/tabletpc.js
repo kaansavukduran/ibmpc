@@ -7,6 +7,55 @@ export default pcDevice({
   form: "laptop",
   pc: { color: 0x9aa0a8, rough: 0.5, metal: 0.4, cpu: "Pentium III-M", w: 29, d: 23, h: 3, pen: true, lidAngle: 0.15 },
   screen: { lw: 800, lh: 600, scale: 1.25, size: [26.6, 20], aspect: 4 / 3 },
+  swaps: {
+    "ram": [
+      {
+        "id": "256",
+        "name": "256 MB",
+        "t": "Tablet PC için olağan bellek."
+      },
+      {
+        "id": "512",
+        "name": "512 MB",
+        "t": "Yükseltme yuvasına ikinci modül takılınca.",
+        "memKB": 524288,
+        "speed": 1.1
+      },
+      {
+        "id": "128",
+        "name": "128 MB",
+        "t": "Az bellek: el yazısı tanıma yavaşlar.",
+        "memKB": 131072,
+        "speed": 0.75
+      }
+    ],
+    "ssd": [
+      {
+        "id": "30",
+        "name": "Sabit disk 30 GB",
+        "t": "Fabrika diski."
+      },
+      {
+        "id": "60",
+        "name": "Sabit disk 60 GB",
+        "t": "Aynı boyda daha büyük disk.",
+        "disk": [
+          "30 GB",
+          "60 GB"
+        ]
+      },
+      {
+        "id": "ssd",
+        "name": "SSD (sonradan)",
+        "t": "Yıllar sonra eski dizüstülere SSD takmak popüler oldu: açılış çok kısalır.",
+        "disk": [
+          "Sabit disk: 30 GB",
+          "SSD: 32 GB"
+        ],
+        "speed": 1.8
+      }
+    ]
+  },
   os: {
     theme: "xp",
     post: { style: "text", header: ["Müze Tablet BIOS", "Telif (C) 2002"], cpu: "Mobile Pentium III-M 866MHz", memKB: 262144, setupKey: "F2", setupKeyName: "F2", lines: ["Sabit disk: 30 GB", "Sayısallaştırıcı (kalem): hazır", "", "Önyükleme..."], boot: BOOT_CD },

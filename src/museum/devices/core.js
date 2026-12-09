@@ -7,6 +7,46 @@ export default pcDevice({
   form: "laptop",
   pc: { color: 0x1c1c1e, rough: 0.7, metal: 0, cpu: "Core 2 Duo", w: 33, d: 24, h: 2.6 },
   screen: { lw: 800, lh: 600, scale: 1.25, size: [28, 21], aspect: 4 / 3 },
+  swaps: {
+    "ram": [
+      {
+        "id": "1024",
+        "name": "1 GB",
+        "t": "Windows XP için bol bellek."
+      },
+      {
+        "id": "512",
+        "name": "512 MB",
+        "t": "Ucuz yapılandırma.",
+        "memKB": 524288,
+        "speed": 0.85
+      },
+      {
+        "id": "2048",
+        "name": "2 GB",
+        "t": "İki 1 GB modül: XP için fazlasıyla yeterli.",
+        "memKB": 2097152,
+        "speed": 1.1
+      }
+    ],
+    "ssd": [
+      {
+        "id": "100",
+        "name": "Sabit disk 100 GB",
+        "t": "Fabrika diski."
+      },
+      {
+        "id": "ssd",
+        "name": "SSD 128 GB",
+        "t": "2010'larda eski dizüstülere en çok yapılan yükseltme: açılış yarıya iner.",
+        "disk": [
+          "Sabit disk: 100 GB SATA",
+          "SSD: 128 GB SATA"
+        ],
+        "speed": 2
+      }
+    ]
+  },
   os: {
     theme: "xp",
     post: { style: "text", header: ["Müze Dizüstü BIOS", "Telif (C) 2006"], cpu: "Intel Core 2 Duo T7200 @ 2.00GHz", memKB: 1048576, setupKey: "F2", setupKeyName: "F2", lines: ["Sabit disk: 100 GB SATA", "Optik: DVD±RW", "", "Önyükleme..."], boot: BOOT_CD },

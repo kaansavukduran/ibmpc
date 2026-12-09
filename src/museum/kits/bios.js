@@ -48,17 +48,30 @@ export class Bios {
     it.push({ k: "quit", label: "Kaydetmeden çık (Esc)", act: "quit" });
     return it;
   }
+  /** The config with the part lab's swaps applied: { memKB, cpu, disk: [from, to] } per chosen option. */
+  get eff() {
+    const c = { ...this.cfg, lines: [...(this.cfg.lines || [])] };
+    for (const [part, opts] of Object.entries(this.cfg.swapOpts || {})) {
+      const o = opts.find((x) => x.id === this.ctx.swap?.(part));
+      if (!o || o === opts[0]) continue;
+      if (o.memKB) c.memKB = o.memKB;
+      if (o.cpu) c.cpu = o.cpu;
+      if (o.disk) c.lines = c.lines.map((l) => (l.includes(o.disk[0]) ? l.replace(o.disk[0], o.disk[1]) : l));
+    }
+    return c;
+  }
   /** Lines of the POST screen at time t (ms since power on). Returns { lines, done, wait } */
   post(t) {
-    const c = this.cfg, miss = this.ctx.missing;
+    const c = this.eff, miss = this.ctx.missing;
     const L = [];
     const step = c.style === "uefi" ? 0 : 1;
     L.push(...(c.header || []));
     L.push("");
     if (c.cpu) L.push(c.cpu);
     const fast = this.set.fast;
-    const memMs = fast ? 0 : 1500;
     const kb = c.memKB || 640;
+    // counting more memory takes longer (as on real machines), less memory is quicker
+    const memMs = fast ? 0 : 1500 * Math.min(2.2, Math.max(0.5, Math.sqrt(kb / (this.cfg.memKB || kb))));
     const shown = Math.min(kb, Math.floor((t / Math.max(1, memMs)) * kb));
     L.push(`Bellek testi : ${fast ? kb : shown}K ${fast || t >= memMs ? "Tamam" : ""}`);
     if (t < memMs) return { lines: L, done: false };
@@ -151,8 +164,9 @@ export class Bios {
     g.fillStyle = "#e9f0ff"; g.font = `600 ${fs * 1.2}px Arial`;
     g.fillText(`${this.cfg.vendorSetup || "UEFI Kurulumu"}`, fs * 1.5, fs);
     g.font = `${fs * 0.8}px Arial`; g.fillStyle = "#9fb4d8";
-    g.fillText(this.cfg.cpu || "", fs * 1.5, fs * 2.6);
-    g.fillText(`Bellek: ${(this.cfg.memKB / 1048576).toFixed(0)} GB`, fs * 1.5, fs * 3.6);
+    const e = this.eff;
+    g.fillText(e.cpu || "", fs * 1.5, fs * 2.6);
+    g.fillText(`Bellek: ${(e.memKB / 1048576).toFixed(0)} GB`, fs * 1.5, fs * 3.6);
     const its = this.items;
     its.forEach((it, i) => {
       const y = fs * (6 + i * 2.2);

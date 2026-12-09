@@ -8,6 +8,66 @@ export default pcDevice({
   form: "tower",
   pc: { era: "p4", color: 0xe6e6e6, monitor: "lcd", sw: 34, sh: 27, monColor: 0x2a2a2a, cpu: "Pentium 4", ram: "DDR", gpu: "AGP", drives: ["cd", "fd35", "hdd"], label: "Pentium 4", kbColor: 0x2a2a2a, keyColor: 0x222222, keyFg: "#ddd" },
   screen: { lw: 800, lh: 600, scale: 1.25, size: [34, 27] },
+  swaps: {
+    "ram": [
+      {
+        "id": "256",
+        "name": "256 MB",
+        "t": "Windows XP için iyi bellek."
+      },
+      {
+        "id": "128",
+        "name": "128 MB",
+        "t": "XP'nin önerdiği en az bellek: açılır ama yavaş.",
+        "memKB": 131072,
+        "speed": 0.75
+      },
+      {
+        "id": "1024",
+        "name": "1 GB",
+        "t": "Bol bellek.",
+        "memKB": 1048576,
+        "speed": 1.15
+      }
+    ],
+    "cpu": [
+      {
+        "id": "p4",
+        "name": "Pentium 4 1.8 GHz",
+        "t": "2001-2002'nin işlemcisi."
+      },
+      {
+        "id": "cel",
+        "name": "Celeron 1.7 GHz",
+        "t": "Ucuz sürüm: önbelleği küçük, daha yavaş.",
+        "cpu": "Intel Celeron 1.70GHz",
+        "speed": 0.75
+      },
+      {
+        "id": "p4ht",
+        "name": "Pentium 4 3.0 GHz (HT)",
+        "t": "2003: Hyper-Threading ile Windows iki işlemci görür.",
+        "cpu": "Intel Pentium 4 3.00GHz (HT)",
+        "speed": 1.5
+      }
+    ],
+    "hdd": [
+      {
+        "id": "40",
+        "name": "40 GB",
+        "t": "Sabit disk."
+      },
+      {
+        "id": "120",
+        "name": "120 GB",
+        "t": "Daha büyük disk.",
+        "disk": [
+          "40 GB",
+          "120 GB"
+        ]
+      }
+    ]
+  },
   os: {
     theme: "xp",
     post: { style: "text", header: ["Müze Ödüllü BIOS v6.00PG", "Telif (C) 1984-2001"], cpu: "Intel Pentium 4 1.80GHz", memKB: 262144, setupKey: "Delete", setupKeyName: "Del",
