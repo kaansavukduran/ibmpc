@@ -62,7 +62,7 @@ export const DEVICES = [
   { id: "win1", year: 1985, name: "Windows 1.0", kind: "yazilim",
     specs: ["MS-DOS üstünde çalışır", "Döşeme (yan yana) pencereler", "Fare ile kullanım"],
     story: "Microsoft'un ilk Windows'u. Pencereler üst üste binemezdi." },
-  { id: "gameboy", year: 1989, name: "Game Boy", kind: "konsol",
+  { id: "gameboy", year: 1989, name: "Game Boy", kind: "konsol", rom: true,
     specs: ["Sharp SM83 (8 bit), 4,19 MHz", "8 KB RAM", "4 tonlu yeşil ekran, 4 kalem pil"],
     story: "Dayanıklı, pili uzun giden el konsolu." },
   { id: "gridpad", year: 1989, name: "GRiDPad", kind: "tablet",

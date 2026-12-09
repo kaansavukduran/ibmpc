@@ -289,7 +289,7 @@ export function consoleDevice(spec) {
     spotBase: spec.spotBase || [30, 14],
     runsOpen: spec.runsOpen,
     special: (spec.special || [["◀", "ArrowLeft"], ["▲", "ArrowUp"], ["▼", "ArrowDown"], ["▶", "ArrowRight"], ["A", " "], ["Start", "Enter"], ["Menü", "Escape"]])
-      .concat(spec.os.emu ? [["B", "x"], ["Demo ROM", "RomDemo"], ["ROM yükle…", "RomYukle"]] : []),
+      .concat(spec.os.emu ? [...((spec.special || []).some((x) => x[1] === "x") ? [] : [["B", "x"]]), ["Demo ROM", "RomDemo"], ["ROM yükle…", "RomYukle"]] : []),
     tour: order.map((p) => ({ part: p, ...PART_TEXT[p], ...(spec.tour?.[p] || {}) })),
     firstSteps: spec.firstSteps || [
       { t: spec.powerHint || "Konsolun güç düğmesine ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },

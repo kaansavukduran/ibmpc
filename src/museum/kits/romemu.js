@@ -18,6 +18,36 @@ const ADAPTERS = {
       blit(px) { if (!fb) return; for (let i = 0; i < fb.length; i++) { const c = fb[i]; px[i] = 0xff000000 | (c & 0xffffff); } },
     };
   },
+  async gb() {
+    // Without cross-origin isolation the library's audio worklet setup fails in a promise; sound stays off anyway.
+    addEventListener("unhandledrejection", (e) => { if (String(e.reason).includes("SharedArrayBuffer")) e.preventDefault(); });
+    const mod = await import("gameboy-emulator");
+    const Gameboy = mod.Gameboy || mod.default?.Gameboy;
+    const gb = (ADAPTERS._gb ||= new Gameboy());   // the library keeps its memory in module globals: one instance only
+    const km = gb.keyboardManager;                 // its own keyboard listener is switched off; the museum sends the buttons
+    for (const k of ["up", "down", "left", "right", "a", "b", "start", "select"]) km[k] = "-";
+    const inp = gb.input, name = { a: "A", b: "B", select: "Select", start: "Start", up: "Up", down: "Down", left: "Left", right: "Right" };
+    const per = gb.gpu.constructor.CyclesPerFrame;
+    if (Array.isArray(gb.gpu.colors)) [[155, 188, 15], [139, 172, 15], [48, 98, 48], [15, 56, 15]].forEach(([r, g, b], i) => { if (gb.gpu.colors[i]) Object.assign(gb.gpu.colors[i], { red: r, green: g, blue: b }); });
+    let cycles = 0;
+    const boot = () => { gb.cpu.initialize(); gb.memory.reset(); gb.memory.writeByte(0xff40, 0x83); cycles = 0; };
+    return {
+      w: 160, h: 144, crop: 0, fps: 59.7,
+      load(bytes) {
+        const type = bytes[0x147];
+        if (![0x00, 0x01, 0x02, 0x03, 0x0f, 0x10, 0x11, 0x12, 0x13].includes(type)) throw new Error("Desteklenmeyen kartuş türü");
+        gb.loadGame(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)); boot();
+      },
+      frame() {
+        while (cycles <= per) { const c = gb.cpu.tick(); gb.gpu.tick(c); cycles += c; }
+        cycles %= per;
+      },
+      down(b) { inp["isPressing" + name[b]] = true; },
+      up(b) { inp["isPressing" + name[b]] = false; },
+      reset() { boot(); },
+      blit(px) { const d = gb.gpu.screen.data; for (let i = 0, j = 0; i < px.length; i++, j += 4) px[i] = 0xff000000 | (d[j + 2] << 16) | (d[j + 1] << 8) | d[j]; },
+    };
+  },
 };
 
 export function canEmulate(kind) { return !!ADAPTERS[kind]; }

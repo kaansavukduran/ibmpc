@@ -10,6 +10,7 @@ export default consoleDevice({
     look: { bg: "#9bbc0f", sky: "#9bbc0f", fg: "#0f380f", a: "#0f380f", b: "#306230", c: "#306230", ground: "#8bac0f", road: "#306230", sound: true },
     boot: (g, W, H, p) => { g.fillStyle = "#9bbc0f"; g.fillRect(0, 0, W, H); g.fillStyle = "#0f380f"; g.font = "bold 14px Arial"; g.textAlign = "center"; g.fillText("MÜZE", W / 2, -10 + Math.min(1, p * 1.4) * H * 0.5); g.textAlign = "left"; if (p > 0.85) { g.fillStyle = "#0f380f"; } },
     bootMs: 2200,
+    emu: { kind: "gb", system: "Game Boy", accept: ".gb", demo: "roms/muze-demo.gb", demoName: "Müze demo (Game Boy)" },
   },
   body: {
     w: 9, h: 14.8, d: 3.2, color: 0xc4c2bb, back: 0xb8b6af, sw: 4.8, sh: 4.3, sy: 10.6, bezel: 2.2, bezelColor: 0x55575e, offColor: 0x8a9a3a, r: 0.6, u: 0.75, lean: 0.35,
@@ -37,5 +38,5 @@ export default consoleDevice({
       { t: "Bir oyun aç ve ekrana bak: sadece 4 ton var.", check: (S) => S.played.length > 0, doIt: (os) => os.play("labirent"), why: "Renkli ekran o gün pahalıydı ve pili hızla bitirirdi. Game Boy dört tonla yetindi; karşılığında ucuz, sağlam ve uzun pil ömürlü oldu. Bazen 'daha az teknoloji' daha iyi üründür." },
     ] },
   ],
-  simNote: "Görsel simülasyon: dört tonlu yeşil ekranla özgün mini oyunlar. Nintendo logosu, karakterleri ve gerçek oyunlar kullanılmadı.",
+  simNote: "İki katman: menüdeki mini oyunlar görsel simülasyon (özgün oyunlar; Nintendo logosu ve karakterleri yok). <b>Demo ROM</b> ve <b>ROM yükle</b> gerçek emülasyon: gameboy-emulator (ISC) gerçek Game Boy işlemcisini ve görüntü devresini çalıştırır. Desteklenen kartuşlar: MBC yok, MBC1, MBC3. Ses kapalı. Yüklediğin dosya cihazından dışarı çıkmaz.",
 });

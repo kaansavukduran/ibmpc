@@ -12,6 +12,7 @@
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.1",
     "@fontsource/vt323": "^5.3.1",
+    "gameboy-emulator": "^1.1.2",
     "jsnes": "^3.1.0",
     "three": "^0.187.0",
     "v86": "^0.5.494"
