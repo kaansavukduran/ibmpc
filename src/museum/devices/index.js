@@ -35,5 +35,17 @@ export const LOADERS = {
   gridpad: () => import("./gridpad.js"),
   nokia9000: () => import("./nokia9000.js"),
   dynatac: () => import("./dynatac.js"),
+  atari2600: () => import("./atari2600.js"),
+  ps1: () => import("./ps1.js"),
+  odyssey: () => import("./odyssey.js"),
+  nes: () => import("./nes.js"),
+  ps2: () => import("./ps2.js"),
+  xbox: () => import("./xbox.js"),
+  ps4: () => import("./ps4.js"),
+  ps5: () => import("./ps5.js"),
+  gameboy: () => import("./gameboy.js"),
+  switch: () => import("./switch.js"),
+  switch2: () => import("./switch2.js"),
+  steamdeck: () => import("./steamdeck.js"),
 };
 export const READY = Object.keys(LOADERS);

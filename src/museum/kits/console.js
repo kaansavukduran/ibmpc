@@ -1,0 +1,404 @@
+// Game consoles: boot screen, cartridge title or a system menu (dashboard), original mini-games, saves and load times.
+// consoleOS draws everything on a small logical canvas; consoleDevice wraps it with a 3D TV + console + controller.
+import { THREE, M, mat, box, cyl, group, label, tag, keyRows, squareChip, board, screenSurface } from "../kit3d.js";
+import { crtMonitor } from "./retro3d.js";
+import { lcdMonitor } from "./pc3d.js";
+import { makeGame, GAME_INFO } from "./games.js";
+import { tone } from "./sound.js";
+
+const KEYMAP = { ArrowLeft: "left", a: "left", ArrowRight: "right", d: "right", ArrowUp: "up", w: "up", ArrowDown: "down", s: "down", " ": "a", z: "a", x: "b", A: "a", B: "b", Enter: "start", Escape: "menu", Tab: "select", Home: "menu", Menü: "menu", Seç: "select" };
+
+/**
+ * cfg: { lw, lh, look, games, media: "cart"|"disc"|"card"|"digital", dash: {...}|null, boot(g,W,H,p), bootMs, noScore,
+ *        loadMs, save: "memcard"|"internal"|null, font, title }
+ */
+export function consoleOS(ctx, cfg) {
+  const LW = cfg.lw, LH = cfg.lh, SC = ctx.W / LW, g = ctx.g;
+  const font = cfg.font || "'Press Start 2P', monospace";
+  const fs = cfg.fs || Math.max(6, Math.round(LH / 22));
+  const look = cfg.look || {};
+  const games = cfg.games || ["raket"];
+  const state = { started: false, played: [], best: ctx.store.get("rekor", {}), score: 0, over: false, saved: false, saveFailed: false, loaded: null, menu: 0, sel: 0, overlay: false, lastLoad: null, dashOpened: [] };
+  let phase = "off", t0 = 0, game = null, gid = null, sel = 0, last = 0, loadEnd = 0, pane = null;
+  const held = {}, pressed = {};
+  const T = (s, x, y, o = {}) => { g.font = `${o.b ? "bold " : ""}${o.size || fs}px ${o.font || font}`; g.fillStyle = o.c || look.fg || "#fff"; g.textAlign = o.a || "left"; g.textBaseline = "middle"; g.fillText(s, x, y); g.textAlign = "left"; };
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const media = () => (cfg.media && cfg.media !== "digital" ? !ctx.missing(cfg.media) : true);
+  const items = () => [...games.map((id) => ({ id, name: GAME_INFO[id].name, game: true })), ...(cfg.dash?.apps || [])];
+
+  function start(id) {
+    gid = id; state.loaded = id;
+    if (cfg.loadMs) { phase = "load"; loadEnd = performance.now() + cfg.loadMs; state.lastLoad = cfg.loadMs; }
+    else begin();
+  }
+  function begin() {
+    game = makeGame(gid, LW, LH, look); phase = "game"; state.inGame = true; state.over = false; state.score = 0;
+    if (!state.played.includes(gid)) state.played.push(gid);
+  }
+  function gameOver() {
+    state.over = true;
+    const b = state.best[gid] || 0;
+    if (game.score > b) {
+      if (cfg.save === "memcard" && ctx.missing("memcard")) { state.saveFailed = true; ctx.toast("Hafıza kartı takılı değil: rekor kaydedilemedi."); }
+      else { state.best[gid] = game.score; ctx.store.set("rekor", state.best); state.saved = true; }
+    }
+  }
+  function toMenu() { state.inGame = false; game = null; pane = null; phase = cfg.dash ? "dash" : "title"; }
+
+  function drawDash(now) {
+    const d = cfg.dash;
+    const gr = g.createLinearGradient(0, 0, LW, LH); (d.bg || ["#0b1a3a", "#1f4aa8"]).forEach((c, i, a) => gr.addColorStop(i / (a.length - 1), c)); g.fillStyle = gr; g.fillRect(0, 0, LW, LH);
+    if (d.waves) { g.strokeStyle = "rgba(255,255,255,0.18)"; g.lineWidth = 2; for (let k = 0; k < 3; k++) { g.beginPath(); for (let x = 0; x <= LW; x += 8) g.lineTo(x, LH * 0.62 + Math.sin(x / 70 + now / 1400 + k) * LH * 0.04 + k * 6); g.stroke(); } g.lineWidth = 1; }
+    const tm = new Date(); T(`${String(tm.getHours()).padStart(2, "0")}:${String(tm.getMinutes()).padStart(2, "0")}`, LW - 14, fs * 1.4, { a: "right", c: d.ink || "#fff", font: d.font });
+    T(d.user || "dunya", 14, fs * 1.4, { c: d.ink || "#fff", font: d.font });
+    const list = items();
+    if (pane) return drawPane(pane);
+    const tw = LW * (d.tile || 0.16), gap = tw * 0.12, y = LH * 0.36;
+    const x0 = LW * 0.08 - Math.max(0, sel - 3) * (tw + gap);
+    list.forEach((it, i) => {
+      const x = x0 + i * (tw + gap), on = i === sel, w = on ? tw * 1.12 : tw;
+      const cx = x - (w - tw) / 2, cy = y - (w - tw) / 2;
+      g.fillStyle = it.game ? `hsl(${(i * 67 + (d.hue || 200)) % 360},55%,${on ? 52 : 38}%)` : "rgba(255,255,255,0.18)";
+      if (d.round) { g.beginPath(); g.roundRect(cx, cy, w, w, w * 0.12); g.fill(); } else g.fillRect(cx, cy, w, w);
+      if (on) { g.strokeStyle = d.accent || "#fff"; g.lineWidth = 3; if (d.round) { g.beginPath(); g.roundRect(cx - 3, cy - 3, w + 6, w + 6, w * 0.14); g.stroke(); } else g.strokeRect(cx - 3, cy - 3, w + 6, w + 6); g.lineWidth = 1; }
+      T(it.game ? it.name.slice(0, 1) : it.icon || "⚙", cx + w / 2, cy + w / 2, { a: "center", size: w * 0.4, c: "#fff", b: true, font: d.font });
+    });
+    const cur = list[sel];
+    T(cur.name, LW * 0.08, y + tw * 1.45, { size: fs * 1.4, b: true, c: d.ink || "#fff", font: d.font });
+    T(cur.game ? GAME_INFO[cur.id].how + (state.best[cur.id] ? `  ·  Rekor: ${state.best[cur.id]}` : "") : cur.desc || "", LW * 0.08, y + tw * 1.45 + fs * 1.8, { size: fs * 0.85, c: d.ink2 || "rgba(255,255,255,0.8)", font: d.font });
+    T(d.hint || "◀ ▶ seç · A / Enter aç", LW * 0.08, LH - fs * 1.6, { size: fs * 0.8, c: d.ink2 || "rgba(255,255,255,0.7)", font: d.font });
+  }
+  function drawPane(it) {
+    const d = cfg.dash;
+    R(LW * 0.06, LH * 0.14, LW * 0.88, LH * 0.74, "rgba(0,0,0,0.55)");
+    T(it.name, LW * 0.09, LH * 0.21, { size: fs * 1.3, b: true, c: "#fff", font: d.font });
+    const lines = it.id === "saves" ? (Object.keys(state.best).length ? Object.entries(state.best).map(([k, v]) => `${GAME_INFO[k].name}: rekor ${v}`) : ["Henüz kayıt yok. Bir oyunda rekor yap."]) : it.lines || [];
+    (cfg.save === "memcard" && it.id === "saves" ? [ctx.missing("memcard") ? "Hafıza kartı: takılı değil" : "Hafıza kartı: 1. yuvada", ""].concat(lines) : lines).forEach((l, i) => T(l, LW * 0.09, LH * 0.3 + i * fs * 1.6, { size: fs * 0.9, c: "#fff", font: d.font }));
+    T("B / Esc: geri", LW * 0.09, LH * 0.84, { size: fs * 0.8, c: "rgba(255,255,255,0.7)", font: d.font });
+  }
+  function drawTitle(now) {
+    R(0, 0, LW, LH, look.bg || "#000");
+    if (!media()) { T(cfg.noMediaText || "Kartuş takılı değil", LW / 2, LH / 2, { a: "center", c: look.fg }); return; }
+    const id = games[sel % games.length];
+    T(GAME_INFO[id].name.toLocaleUpperCase("tr"), LW / 2, LH * 0.3, { a: "center", size: fs * 1.6, c: look.a, b: true });
+    if (Math.floor(now / 500) % 2) T("START'a bas", LW / 2, LH * 0.55, { a: "center", c: look.fg });
+    const hs = Math.max(5, fs * 0.6);
+    g.font = `${hs}px ${font}`;
+    const words = GAME_INFO[id].how.split(" "), lines = [""];
+    words.forEach((w) => { const t = lines[lines.length - 1] ? lines[lines.length - 1] + " " + w : w; if (g.measureText(t).width > LW * 0.9 && lines[lines.length - 1]) lines.push(w); else lines[lines.length - 1] = t; });
+    lines.forEach((l, i) => T(l, LW / 2, LH * 0.66 + i * hs * 1.4, { a: "center", size: hs, c: look.fg }));
+    if (games.length > 1) T("SELECT: oyun değiştir", LW / 2, LH * 0.84, { a: "center", size: Math.max(5, fs * 0.6), c: look.b });
+    if (state.best[id]) T(`REKOR ${state.best[id]}`, LW / 2, LH * 0.94, { a: "center", size: Math.max(5, fs * 0.7), c: look.fg });
+  }
+
+  const api = {
+    state,
+    boot() { phase = "boot"; t0 = performance.now(); state.started = false; game = null; sel = 0; },
+    off() { phase = "off"; game = null; },
+    frame(now) {
+      g.setTransform(SC, 0, 0, SC, 0, 0);
+      const dt = Math.min(0.05, (now - (last || now)) / 1000); last = now;
+      if (phase === "off") { R(0, 0, LW, LH, "#000"); return true; }
+      if (phase === "boot") {
+        const p = Math.max(0, Math.min(1, (now - t0) / (cfg.bootMs || 2000)));
+        if (cfg.boot) cfg.boot(g, LW, LH, p, now); else R(0, 0, LW, LH, "#000");
+        if (p >= 1) {
+          state.started = true;
+          if (cfg.direct) { if (media()) { gid = games[0]; begin(); } else phase = "title"; }
+          else if (cfg.dash) phase = media() || cfg.media === "digital" ? "dash" : "dash";
+          else phase = "title";
+        }
+        return true;
+      }
+      if (phase === "title") drawTitle(now);
+      else if (phase === "dash") drawDash(now);
+      else if (phase === "load") {
+        R(0, 0, LW, LH, cfg.dash?.loadBg || "#000");
+        const p = 1 - (loadEnd - now) / cfg.loadMs;
+        T(cfg.loadText || "Yükleniyor...", LW / 2, LH / 2, { a: "center", c: "#fff", font: cfg.dash?.font });
+        R(LW * 0.3, LH * 0.6, LW * 0.4 * Math.min(1, p), 4, "#fff");
+        if (now >= loadEnd) begin();
+      } else if (phase === "game") {
+        const I = {}; for (const k in held) I[k] = held[k] > now;
+        if (!state.over) { game.update(dt, I, pressed); state.score = game.score; if (game.over) gameOver(); }
+        for (const k in pressed) delete pressed[k];
+        game.draw(g);
+        g.shadowBlur = 0;
+        if (!cfg.noScore) T(`${game.score}`, LW / 2, fs * 1.2, { a: "center", c: look.fg, b: true });
+        if (state.over) {
+          R(LW * 0.15, LH * 0.35, LW * 0.7, LH * 0.3, "rgba(0,0,0,0.75)");
+          T("OYUN BİTTİ", LW / 2, LH * 0.44, { a: "center", c: look.a || "#fff", b: true });
+          T(cfg.noScore ? "START: yeniden" : `Skor ${game.score} · START: yeniden`, LW / 2, LH * 0.56, { a: "center", size: Math.max(5, fs * 0.7), c: "#fff" });
+        }
+      }
+      if (state.overlay && cfg.overlayDraw) cfg.overlayDraw(g, LW, LH);
+      return true;
+    },
+    key(k) {
+      const b = KEYMAP[k.key] || KEYMAP[k.key?.toLowerCase?.()];
+      if (!b || phase === "off" || phase === "boot") return !!b;
+      const now = performance.now();
+      if (phase === "game") {
+        if (b === "menu") { toMenu(); tone(440, 0.04); return true; }
+        if (b === "start" && state.over) { begin(); return true; }
+        held[b] = now + 200; pressed[b] = true; return true;
+      }
+      if (phase === "title") {
+        if (b === "select") { sel = (sel + 1) % games.length; tone(880, 0.03); }
+        if ((b === "start" || b === "a") && media()) { start(games[sel % games.length]); tone(660, 0.06); }
+        return true;
+      }
+      if (phase === "dash") {
+        const list = items();
+        if (pane) { if (b === "b" || b === "menu") pane = null; return true; }
+        if (b === "right" || b === "down") sel = Math.min(list.length - 1, sel + 1);
+        if (b === "left" || b === "up") sel = Math.max(0, sel - 1);
+        state.sel = sel;
+        if (b === "left" || b === "right" || b === "up" || b === "down") tone(1200, 0.015, { vol: 0.02 });
+        if (b === "a" || b === "start") {
+          const it = list[sel];
+          if (it.game) { if (cfg.media && cfg.media !== "digital" && !media()) { ctx.toast(cfg.noMediaText || "Disk takılı değil."); return true; } start(it.id); }
+          else if (it.run) { if (!state.dashOpened.includes(it.id)) state.dashOpened.push(it.id); it.run(api); }
+          else { pane = it; if (!state.dashOpened.includes(it.id)) state.dashOpened.push(it.id); }
+          tone(990, 0.04, { vol: 0.03 });
+        }
+        return true;
+      }
+      return true;
+    },
+    pointer(type, px, py) {
+      const x = px / SC, y = py / SC, now = performance.now();
+      if (type !== "down") return;
+      if (phase === "game") {
+        if (state.over) { begin(); return; }
+        const b = x < LW / 3 ? (y < LH / 3 ? "up" : y > LH * 2 / 3 ? "down" : "left") : x > LW * 2 / 3 ? (y < LH / 3 ? "up" : y > LH * 2 / 3 ? "down" : "right") : "a";
+        held[b] = now + 250; pressed[b] = true;
+      } else if (phase === "title") api.key({ key: "Enter" });
+      else if (phase === "dash") {
+        if (pane) { pane = null; return; }
+        const d = cfg.dash, tw = LW * (d.tile || 0.16), gap = tw * 0.12, x0 = LW * 0.08 - Math.max(0, sel - 3) * (tw + gap);
+        const i = Math.floor((x - x0) / (tw + gap));
+        if (y > LH * 0.3 && y < LH * 0.36 + tw * 1.2 && i >= 0 && i < items().length) { if (i === sel) api.key({ key: "Enter" }); else { sel = i; state.sel = i; } }
+      }
+    },
+    action(a) {
+      if (a === "overlay") { state.overlay = !state.overlay; ctx.toast(state.overlay ? "Renkli plastik kaplama ekrana yapıştırıldı." : "Kaplama çıkarıldı."); }
+      else if (a === "reset") { if (phase !== "off") { toMenu(); if (cfg.direct) { gid = games[0]; begin(); } } }
+      else cfg.onAction?.(a, api);
+    },
+    start, toMenu,
+    get phase() { return phase; }, get game() { return game; },
+    play(id) { start(id || games[0]); if (phase === "load") { loadEnd = performance.now(); } },
+    cheat(n) { if (game) { game.score = n; state.score = n; } },
+    end() { if (game) { game.over = true; state.score = game.score; gameOver(); } },
+  };
+  return api;
+}
+
+/** A gamepad with clickable buttons. style: "stick" | "pad" | "modern" */
+export function controller(style = "pad", color = 0x2b2b2b) {
+  const c = group();
+  const m = mat(color, 0.5);
+  const btn = (k, x, z, col = 0xbb2a2a, r = 0.55) => { const b = cyl(r, 0.4, mat(col, 0.4), 16, x, 0.9, z); tag(b, { key: k }); c.add(b); return b; };
+  const dpad = (x, z) => {
+    [["ArrowUp", 0, -0.8], ["ArrowDown", 0, 0.8], ["ArrowLeft", -0.8, 0], ["ArrowRight", 0.8, 0]].forEach(([k, dx, dz]) => { const b = box(0.75, 0.4, 0.75, mat(0x151515, 0.5), x + dx, 0.85, z + dz, 0.08); tag(b, { key: k }); c.add(b); });
+    c.add(box(0.75, 0.38, 0.75, mat(0x151515, 0.5), x, 0.84, z, 0.05));
+  };
+  if (style === "stick") {
+    c.add(box(4.6, 1.6, 4.6, m, 0, 0.8, 0, 0.3));
+    const s = cyl(0.35, 3.4, mat(0x111111, 0.5), 12, 0, 3.2, 0); tag(s, { key: "ArrowUp" }); c.add(s);
+    const top = cyl(0.6, 0.6, mat(0x111111, 0.5), 12, 0, 4.9, 0); tag(top, { key: "ArrowUp" }); c.add(top);
+    btn(" ", -1.6, -1.6, 0xc0392b, 0.6);
+    [["ArrowLeft", -1.9, 0.6], ["ArrowRight", 1.9, 0.6], ["ArrowDown", 0, 1.9]].forEach(([k, x, z]) => { const b = box(0.6, 0.3, 0.6, mat(0x333333, 0.5), x, 1.7, z, 0.1); tag(b, { key: k }); c.add(b); });
+  } else if (style === "pad") {
+    c.add(box(10, 1.0, 4.4, m, 0, 0.5, 0, 0.4));
+    dpad(-3, 0.2); btn("x", 2.4, 0.6); btn(" ", 3.8, 0.2);
+    const sel = box(0.9, 0.3, 0.35, mat(0x555555, 0.5), -0.6, 0.95, 0.6, 0.12); tag(sel, { key: "Tab" }); c.add(sel);
+    const st = box(0.9, 0.3, 0.35, mat(0x555555, 0.5), 0.6, 0.95, 0.6, 0.12); tag(st, { key: "Enter" }); c.add(st);
+  } else {
+    c.add(box(11, 1.6, 5, m, 0, 0.8, 0, 1.2));
+    c.add(box(3, 1.4, 4, m, -4.4, 0.7, 2.2, 1.2)); c.add(box(3, 1.4, 4, m, 4.4, 0.7, 2.2, 1.2));
+    dpad(-3.6, -0.4);
+    [[" ", 3.6, 0.6, 0x2e7d32], ["x", 4.6, -0.4, 0xc62828], ["Enter", 3.6, -1.4, 0x1565c0]].forEach(([k, x, z, col]) => btn(k, x, z, col, 0.42));
+    [-1.4, 1.4].forEach((x) => { c.add(cyl(0.6, 0.5, mat(0x111111, 0.5), 16, x, 1.7, 1.2)); });
+    const h = cyl(0.4, 0.3, mat(0x777777, 0.4), 16, 0, 1.7, -0.9); tag(h, { key: "Escape" }); c.add(h);
+  }
+  return c;
+}
+
+const PART_TEXT = {
+  cpu: { name: "İşlemci", like: "Beyin.", out: "İşlemci yok: konsol açılmaz.", effect: "dead" },
+  gpu: { name: "Grafik yongası", like: "Ressam.", out: "Grafik yongası yok: ekran boş kalır.", effect: "noScreen" },
+  ram: { name: "Bellek", like: "Masa.", out: "Bellek yok: konsol açılmaz.", effect: "dead" },
+  cart: { name: "Oyun kartuşu", like: "Takılan kitap.", out: "Kartuş yok: oyun yüklenemez." },
+  disc: { name: "Oyun diski", like: "Okunan plak.", out: "Disk yok: menü açılır ama oyun başlamaz." },
+  memcard: { name: "Hafıza kartı", like: "Kayıt defteri.", out: "Hafıza kartı yok: rekorlar kaydedilemez." },
+  storage: { name: "Depolama (disk/SSD)", like: "Çekmece." },
+  psu: { name: "Güç kaynağı", like: "Enerji santrali.", out: "Güç kaynağı yok: konsol hiç açılmaz.", effect: "dead" },
+  fan: { name: "Fan ve soğutucu", like: "Klima." },
+};
+
+/**
+ * spec: { screen: {lw, lh, scale, size}, os: consoleOS cfg, body: { w, h, d, color, top, media, parts:[{id,label,x,z,s,kind}] },
+ *         tv: "crt"|"flat", pad: "stick"|"pad"|"modern", padColor, tour, tourOrder, lessons, simNote, build, views }
+ */
+export function consoleDevice(spec) {
+  const sc = spec.screen.scale || 1;
+  const W = Math.round(spec.screen.lw * sc), H = Math.round(spec.screen.lh * sc);
+  const order = spec.tourOrder || spec.body?.parts.map((p) => p.id) || [];
+  return {
+    screen: { w: W, h: H, size: spec.screen.size, aspect: spec.screen.lw / spec.screen.lh },
+    build({ scr }) { return spec.build ? spec.build(scr, spec) : buildConsole(scr, spec); },
+    createOS(ctx) { return consoleOS(ctx, { ...spec.os, lw: spec.screen.lw, lh: spec.screen.lh }); },
+    simNote: spec.simNote,
+    views: spec.views || { genel: { pos: [40, 42, 70], target: [0, 14, 0] }, ekran: { pos: [0, 24, 40], target: [0, 22, -10] } },
+    minDistance: spec.minDistance ?? 12,
+    spotBase: spec.spotBase || [30, 14],
+    runsOpen: spec.runsOpen,
+    special: spec.special || [["◀", "ArrowLeft"], ["▲", "ArrowUp"], ["▼", "ArrowDown"], ["▶", "ArrowRight"], ["A", " "], ["Start", "Enter"], ["Menü", "Escape"]],
+    tour: order.map((p) => ({ part: p, ...PART_TEXT[p], ...(spec.tour?.[p] || {}) })),
+    firstSteps: spec.firstSteps || [
+      { t: spec.powerHint || "Konsolun güç düğmesine ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },
+      { t: spec.bootHint || "Açılışı izle.", target: "screen", check: (S) => S.started },
+    ],
+    lessons: consoleLessons(spec),
+  };
+}
+
+export function consoleLessons(spec) {
+  const o = spec.os;
+  const g0 = (o.games || ["raket"])[0];
+  const L = [{ title: "İlk oyun", steps: [
+    o.direct ? { t: "Oyun hemen başladı: bu konsolda menü yok.", check: (S) => S.played.length > 0 } :
+      o.dash ? { t: "Menüde ◀ ▶ ile bir oyun seç, <b>A</b> (boşluk) ya da Enter ile başlat.", check: (S) => S.played.length > 0, doIt: (os) => os.play(g0) } :
+        { t: "Başlık ekranında <b>START</b>'a (Enter) bas.", check: (S) => S.played.length > 0, doIt: (os) => os.play(g0) },
+    { t: `${GAME_INFO[g0].how} ${o.noScore ? "Biraz oyna." : "3 puan topla."}`, check: (S) => (o.noScore ? S.played.length > 0 : S.score >= 3), doIt: (os) => os.cheat(3) },
+    { t: o.dash ? "<b>Menü</b> (Esc) ile ana menüye dön." : "<b>Menü</b> (Esc) ya da konsoldaki Reset ile başa dön.", check: (S) => S.played.length > 0 && !S.inGame, doIt: (os) => os.toMenu() },
+  ] }];
+  if ((o.games || []).length > 1) L.push({ title: "Başka bir oyun", steps: [
+    { t: o.dash ? "Menüden ikinci bir oyunu aç." : "Başlık ekranında <b>SELECT</b> (Tab) ile oyunu değiştir, START'a bas.", check: (S) => S.played.length > 1, doIt: (os) => os.play(o.games[1]) },
+  ] });
+  return L.concat(spec.lessons || []);
+}
+
+/** Living-room scene: TV at the back, console in front, controller on the floor. */
+export function buildConsole(scr, spec) {
+  const root = new THREE.Group();
+  const parts = {};
+  const b = spec.body;
+  // TV
+  let tv;
+  if (spec.tv === "flat") { tv = lcdMonitor(scr, { sw: spec.screen.size[0], sh: spec.screen.size[1], color: 0x151515, stand: 0x222222 }); tv.obj.position.set(0, 0, -26); root.add(tv.obj); }
+  else { tv = crtMonitor(scr, { w: spec.screen.size[0] + 14, h: spec.screen.size[1] + 14, d: 36, color: spec.tvColor ?? 0x5a3d26, bezel: 0x1a1a1a, sw: spec.screen.size[0], sh: spec.screen.size[1] }); tv.obj.position.set(0, 0, -30); root.add(tv.obj); }
+  // console body
+  const con = group();
+  const shell = mat(b.color, b.rough ?? 0.5, b.metal ?? 0.05);
+  con.add(box(b.w, b.h * 0.45, b.d, shell, 0, b.h * 0.225, 0, b.r ?? 0.6));
+  const inner = group();
+  const pcb = board(b.w * 0.85, b.d * 0.8, { m: M.pcb }); pcb.position.y = b.h * 0.3; inner.add(pcb);
+  (b.parts || []).forEach((p) => {
+    let o;
+    if (p.kind === "box") o = box(p.s, p.h || p.s * 0.6, p.d || p.s, mat(p.color ?? 0x8a8f96, 0.5, 0.3), 0, (p.h || p.s * 0.6) / 2, 0, 0.1);
+    else if (p.kind === "disc") { o = cyl(p.s, 0.15, mat(0xd8dde3, 0.15, 0.9), 40, 0, 0.1, 0); }
+    else if (p.kind === "cart") { o = group(box(p.s, p.h || 6, 1.4, mat(p.color ?? 0x333333, 0.6), 0, (p.h || 6) / 2, 0, 0.2)); const l = label(p.label || "OYUN", p.s * 0.8, 1.2, { fg: "#eee", bg: "#7a2a2a" }); l.position.set(0, (p.h || 6) * 0.65, 0.72); o.add(l); }
+    else o = squareChip(p.s, p.label || p.id.toUpperCase(), M.chip, 0.25);
+    o.position.set(p.x, p.kind === "cart" ? b.h * 0.45 - 1 : b.h * 0.3 + 0.2, p.z);
+    tag(o, { part: p.id }); parts[p.id] = o;
+    (p.kind === "cart" ? con : inner).add(o);
+  });
+  con.add(inner);
+  const lidO = box(b.w, b.h * 0.55, b.d, mat(b.top ?? b.color, b.rough ?? 0.5, b.metal ?? 0.05), 0, b.h * 0.45 + b.h * 0.275, 0, b.r ?? 0.6);
+  tag(lidO, { action: "lid" });
+  con.add(lidO);
+  if (b.stripe) con.add(box(b.w + 0.05, b.h * 0.12, b.d + 0.05, mat(b.stripe, 0.5), 0, b.h * 0.5, 0, 0.1));
+  const pw = box(b.pw?.[2] ?? 2, 0.8, 1.2, mat(b.pwColor ?? 0x9a2a2a, 0.5), b.pw?.[0] ?? -b.w / 2 + 3, b.h + 0.2, b.pw?.[1] ?? b.d / 2 - 1.5, 0.2);
+  tag(pw, { action: "power" });
+  con.add(pw);
+  if (b.reset) { const rs = box(2, 0.8, 1.2, mat(0x444444, 0.5), -b.w / 2 + 6, b.h + 0.2, b.d / 2 - 1.5, 0.2); tag(rs, { act: "reset" }); con.add(rs); }
+  b.extra?.(con, parts);
+  con.position.set(b.x ?? 0, 0, b.z ?? 2);
+  con.rotation.y = b.ry ?? 0;
+  root.add(con);
+  const pad = controller(spec.pad, spec.padColor);
+  pad.position.set(spec.padPos?.[0] ?? 14, 0, spec.padPos?.[1] ?? 18);
+  pad.rotation.y = -0.2;
+  root.add(pad);
+  spec.extra?.(root, parts);
+  return {
+    root, parts, screen: tv.screen, power: pw,
+    lid: (p) => { lidO.position.set(0, b.h * 0.725 + p * b.h * 1.6, -p * b.d * 0.9); lidO.rotation.x = -p * 0.5; },
+    onPower: () => {},
+  };
+}
+
+/**
+ * Handheld console standing on a small stand: body with a screen, d-pad and buttons. o: { w, h, d, color, sw, sh, sy, sx,
+ *  layout: "portrait" | "wide", grips: color (detachable side controllers), parts: [...], lean, dock: bool }
+ */
+export function buildHandConsole(scr, spec) {
+  const o = spec.body;
+  const root = new THREE.Group();
+  const parts = {};
+  const body = group();
+  const shell = mat(o.color, o.rough ?? 0.5, o.metal ?? 0.05);
+  body.add(box(o.w, o.h, o.d * 0.5, shell, 0, o.h / 2, o.d * 0.25, o.r ?? 0.8));
+  body.add(box(o.sw + (o.bezel ?? 1.2), o.sh + (o.bezel ?? 1.2), 0.08, mat(o.bezelColor ?? 0x222222, 0.3), o.sx ?? 0, o.sy, o.d * 0.5 + 0.02, 0.2));
+  const screen = screenSurface(o.sw, o.sh, scr, { kind: "lcd", offColor: o.offColor ?? 0x111111 });
+  screen.mesh.position.set(o.sx ?? 0, o.sy, o.d * 0.5 + 0.08);
+  body.add(screen.mesh);
+  const z = o.d * 0.5 + 0.1;
+  const key = (k, obj) => { tag(obj, { key: k }); body.add(obj); return obj; };
+  const dp = (x, y, u) => {
+    [["ArrowUp", 0, u], ["ArrowDown", 0, -u], ["ArrowLeft", -u, 0], ["ArrowRight", u, 0]].forEach(([k, dx, dy]) => key(k, box(u, u, 0.4, mat(0x1b1b1b, 0.5), x + dx, y + dy, z, 0.08)));
+    body.add(box(u, u, 0.38, mat(0x1b1b1b, 0.5), x, y, z, 0.05));
+  };
+  const btn = (k, x, y, r, col) => { const b = cyl(r, 0.4, mat(col, 0.4), 18, x, y, z); b.rotation.x = Math.PI / 2; key(k, b); };
+  const u = o.u ?? 0.8;
+  if (o.layout === "wide") {
+    // detachable side controllers
+    const gw = o.gw ?? 3.2;
+    [-1, 1].forEach((sd) => body.add(box(gw, o.h, o.d * 0.6, mat(sd < 0 ? o.grips?.[0] ?? 0x00a2e8 : o.grips?.[1] ?? 0xff3c28, 0.45), sd * (o.w / 2 + gw / 2), o.h / 2, o.d * 0.25, o.r ?? 0.8)));
+    const lx = -(o.w / 2 + gw / 2), rx = o.w / 2 + gw / 2;
+    body.add(cyl(0.7, 0.6, mat(0x222222, 0.5), 18, lx, o.h * 0.68, z).rotateX(Math.PI / 2));
+    dp(lx, o.h * 0.35, u);
+    btn(" ", rx + u, o.h * 0.68, u * 0.5, 0x2a2a2a); btn("x", rx, o.h * 0.68 - u, u * 0.5, 0x2a2a2a); btn("Enter", rx, o.h * 0.68 + u, u * 0.5, 0x2a2a2a);
+    body.add(cyl(0.7, 0.6, mat(0x222222, 0.5), 18, rx, o.h * 0.35, z).rotateX(Math.PI / 2));
+    key("Escape", box(0.6, 0.6, 0.3, mat(0x555555, 0.4), rx - 0.8, o.h * 0.15, z, 0.2));
+    key("Tab", box(0.6, 0.6, 0.3, mat(0x555555, 0.4), lx + 0.8, o.h * 0.15, z, 0.2));
+  } else {
+    dp(-o.w * 0.25, o.h * 0.3, u);
+    btn(" ", o.w * 0.33, o.h * 0.33, u * 0.6, o.ab ?? 0x8a1a4a); btn("x", o.w * 0.16, o.h * 0.27, u * 0.6, o.ab ?? 0x8a1a4a);
+    key("Tab", box(1.4, 0.4, 0.3, mat(0x666666, 0.5), -o.w * 0.1, o.h * 0.12, z, 0.15));
+    key("Enter", box(1.4, 0.4, 0.3, mat(0x666666, 0.5), o.w * 0.1, o.h * 0.12, z, 0.15));
+  }
+  const inner = group();
+  const pcb = board(o.w * 0.8, o.h * 0.5, { m: M.pcb }); pcb.rotation.x = Math.PI / 2; pcb.position.set(0, o.h * 0.5, -0.05); inner.add(pcb);
+  (o.parts || []).forEach((p) => {
+    let ob;
+    if (p.kind === "cart") ob = group(box(p.s, p.h || 5, 0.8, mat(p.color ?? 0x666666, 0.6), 0, 0, 0, 0.2));
+    else if (p.kind === "box") { ob = box(p.s, p.h || p.s, 0.4, mat(p.color ?? 0x3a3f4a, 0.6), 0, 0, 0, 0.1); }
+    else { ob = squareChip(p.s, p.label || p.id.toUpperCase(), M.chip, 0.12); ob.rotation.x = Math.PI / 2; }
+    ob.position.set(p.x, p.y, p.kind === "cart" ? -o.d * 0.2 : -0.2);
+    tag(ob, { part: p.id }); parts[p.id] = ob;
+    (p.kind === "cart" ? body : inner).add(ob);
+  });
+  body.add(inner);
+  const back = box(o.w, o.h, o.d * 0.5, mat(o.back ?? o.color, o.rough ?? 0.5, o.metal ?? 0.05), 0, o.h / 2, -o.d * 0.2, o.r ?? 0.8);
+  tag(back, { action: "lid" });
+  body.add(back);
+  const pw = box(1.2, 0.4, 0.5, mat(0x444444, 0.5), -o.w / 2 + 1.4, o.h + 0.15, 0, 0.1);
+  tag(pw, { action: "power" });
+  body.add(pw);
+  body.rotation.x = -(o.lean ?? 0.3);
+  body.position.set(0, 1.2, 0);
+  root.add(box(Math.min(o.w * 0.8, 12), 1.2, 5, mat(0x3b3b3b, 0.6), 0, 0.6, -1, 0.3));
+  root.add(body);
+  spec.extra?.(root, parts, body);
+  return {
+    root, parts, screen, power: pw, body,
+    lid: (p) => { back.position.set(0, o.h / 2 + p * o.h * 0.2, -o.d * 0.2 - p * Math.max(10, o.w)); back.rotation.y = p * 0.4; },
+    onPower: () => {},
+  };
+}
+
+export { THREE, M, mat, box, cyl, group, label, tag, keyRows, squareChip, board, screenSurface };
