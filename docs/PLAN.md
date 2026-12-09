@@ -1,0 +1,390 @@
+# PC Topla · Plan v0.1
+
+Tarih: 2026-12-09 · Durum: PLAN (hiçbir madde henüz uygulanmadı)
+Örnek depolar (yalnız okundu): `kaansavukduran/gearsgears`, `kaansavukduran/ibmpc`.
+
+Etiketler: CONFIRMED (kodda var ve test edildi) · PLANNED · PROPOSED · ASSUMED · UNKNOWN · OPEN.
+
+---
+
+## 0. Karar özeti
+
+1. **Kapsam: 20 yıl (2006–2026), iki derinlik katmanında.** Önce son 10 yıl (2016–2026) tam derinlikte yayınlanır. Sonra 2006–2015 aynı şemaya eklenir.
+2. **Platform: tarayıcı, GitHub Pages.** Vite + TypeScript + Three.js. Kurulum gerekmez. Telefonda da açılır.
+3. **3D model: kodla üretilir.** Marka logosu ve telifli model kullanılmaz. ibmpc `kit3d.js` yöntemi temel alınır.
+4. **Benchmark: dürüst bir performans modeli.** Sanal parçalar gerçekten çalışmaz. Skorlar, yayımlanmış ölçümlerle kalibre edilmiş bir modelden gelir. Her skor "model tahmini" etiketi taşır.
+5. **BIOS: markasız, öğretici bir UEFI.** Gerçek anakart BIOS'larının düzenini öğretir, ama hiçbir üreticinin arayüzünü kopyalamaz.
+6. **Öğretim: adım adım.** Her adımda 3D işaretçi, kontrol, hata açıklaması ve "gerçekte" notu vardır. Sökme de takma kadar öğretilir.
+
+### 0.1 Neden 20 yıl, neden 10 yılla başla
+
+| Seçenek | Artı | Eksi |
+|---|---|---|
+| Yalnız 10 yıl (2016–2026) | Veri az, hızlı yayın. Bugün satılan parçaların çoğu burada. | İkinci el ve eski PC yükseltme öğretilemez. DDR3/DDR4 farkı gibi önemli dersler eksik kalır. |
+| Yalnız 20 yıl, hepsi birden | Tam tarih. | İlk yayın çok gecikir. Veri doğrulama yükü yaklaşık 2 katı. |
+| **20 yıl, katmanlı (öneri)** | 10 yıl ile hızlı yayın. Şema baştan 20 yılı taşır. 2006 sonrası kurulum yöntemi bugünkü ile aynıdır: ATX, 24 pin, PCIe, SATA. | İki katmanlı veri disiplini gerekir. |
+
+Neden 2006 sınırı: 2006 öncesi AGP, IDE ve AT dönemidir. O dönem ibmpc deposundaki müzede zaten var (`src/museum/lab.js`, 1981 ve 1993 dönemleri). 2006'dan sonra kurulum adımları değişmez, yalnız parçalar değişir.
+
+| Katman | Yıllar | Derinlik |
+|---|---|---|
+| A | 2016–2026 | Tam: tüm masaüstü CPU ve GPU modelleri, ayrıntılı 3D, kalibre benchmark, BIOS sürüm uyumu |
+| B | 2006–2015 | Katalog + uyumluluk + model benchmark. 3D, sınıf modellerinden üretilir. |
+
+---
+
+## 1. Amaç ve başarı cümlesi
+
+Sıfır bilgiyle gelen biri parçaları seçer. Uyumsuzluğun nedenini öğrenir. PC'yi 3D olarak adım adım toplar. Monitörü, klavyeyi ve fareyi bağlar. PC'yi açar ve BIOS'a girer. Doğru ayarları yapar. Benchmark çalıştırır ve darboğazı görür. Kursun sonunda gerçek bir PC'yi tek başına toplar ve söker.
+
+---
+
+## 2. Örnek depolardan alınacaklar
+
+| Kaynak | Ne alınır | Nasıl |
+|---|---|---|
+| ibmpc `src/museum/kit3d.js` | Kodla 3D parça kiti: `box`, `cyl`, `dip`, `squareChip`, `board`, `label`, `textTexture` | TypeScript'e taşınır ve PC parçalarıyla genişletilir |
+| ibmpc `src/museum/kits/pc3d.js` | `pcBoard`, `buildPC`, `hddObj`, `lcdMonitor`, `pcKeyboard`, `mouse` | Parametrik parça üreticilerinin başlangıcı |
+| ibmpc `src/museum/kits/bios.js` | POST ekranı, önyükleme sırası, Secure Boot, sanallaştırma, kaydet/çık | UEFI motorunun çekirdeği |
+| ibmpc `src/museum/lab.js` | Dönem bazlı uyumluluk kuralları ve "neden olmaz" açıklamaları (`why`) | Uyumluluk motorunun ilk kural kümesi |
+| ibmpc `src/tutor.js`, `src/lessons.js` | Adım takibi, koç, 3D işaretçi, hatırlama soruları | Kurs motoru |
+| ibmpc `src/crt.js`, `screenSurface` | Ekranı 3D monitöre doku olarak basmak | BIOS ve benchmark ekranı monitörde görünür |
+| gearsgears `src/data/sources.json` | Her kaydın kaynak listesi ve durum etiketi (`SOURCED`, `DISPUTED`, `ASSUMED`) | Her parça verisi aynı biçimde kaynak taşır |
+| gearsgears `src/i18n/` | TR + EN JSON, i18n testi | Aynı yapı |
+| gearsgears `tests/` + Vitest | Motor, içerik ve i18n testleri | Aynı yapı |
+| gearsgears `#/print/...` | A4 yazdırma sayfaları | Kurulum kontrol listesi PDF'i |
+| İki depo `.github/workflows/pages.yml` | `main` push → test → build → Pages | Aynı iş akışı |
+
+---
+
+## 3. Mimari
+
+```
+index.html (Vite, TypeScript, GitHub Pages)
+├─ data/                 parça veritabanı (JSON, şema ile doğrulanır)
+│   ├─ cpu, gpu, chipset, motherboard, ram, storage, psu, case, cooler, fan
+│   ├─ peripherals: monitör, klavye, fare, kulaklık, hoparlör, kablo
+│   └─ sources.json     her kayıt: kaynak, yıl, bağlantı, durum etiketi
+├─ engine/
+│   ├─ compat.ts         uyumluluk motoru (hata / uyarı / bilgi + neden)
+│   ├─ assembly.ts       kurulum durum makinesi (hangi adım, hangi sırada)
+│   ├─ power.ts          güç bütçesi, PSU yükü, kablo/konnektör sayımı
+│   ├─ thermal.ts        ısı modeli: TDP, soğutucu kapasitesi, hava akışı, kısma
+│   ├─ perf.ts           performans modeli (CPU, GPU, RAM, depolama, oyun FPS)
+│   └─ bios.ts           UEFI durum modeli ve ayarların performansa etkisi
+├─ scene/ (Three.js)
+│   ├─ kit/              kodla parça üreticileri (ibmpc kit3d tabanı)
+│   ├─ parts/            parametrik modeller: anakart, kart, RAM, kasa, soğutucu...
+│   ├─ snap.ts           sürükle-bırak, yuva yakalama, yön kontrolü
+│   ├─ cables.ts         kablo çizimi (tüp eğrisi), fiş-soket eşleşmesi
+│   └─ camera.ts         adıma göre kamera odağı, patlatılmış görünüm
+├─ screens/              monitöre basılan tuvaller: POST, UEFI, OS kurulum, benchmark
+├─ course/               dersler, adımlar, sorular (TR + EN)
+├─ ui/                   parça seçici, karşılaştırma, rapor, ayarlar
+└─ tests/                Vitest + Playwright ekran görüntüsü
+```
+
+Kalıcılık: `localStorage` ile toplanan PC'ler, BIOS ayarları ve kurs ilerlemesi saklanır. Paylaşım bağlantısı: kurulum URL'de kodlanır (gearsgears Atölye yöntemi).
+
+---
+
+## 4. Parça kataloğu
+
+### 4.1 Parça sınıfları
+
+"Tüm parçalar" sözünün gerçek karşılığı: her **çip modeli** tek tek girer. Her marka varyantı (ör. aynı GPU'nun 30 farklı kartı) girmez. Varyant farkı (boy, fan sayısı, güç konnektörü) parametre ile verilir.
+
+| Sınıf | Kapsam | Tahmini kayıt (ASSUMED) |
+|---|---|---|
+| CPU | Intel ve AMD masaüstü işlemcileri, tüm modeller | A: ~450 · B: ~500 |
+| Anakart yonga seti | Her masaüstü yonga seti | ~120 |
+| Anakart | Her yonga seti × form faktör (ATX, mATX, ITX, E-ATX) için temsilci model | ~400 |
+| GPU | NVIDIA, AMD, Intel masaüstü çipleri + entegre grafik | A: ~200 · B: ~250 |
+| RAM | DDR2, DDR3, DDR4, DDR5; hız × kapasite × kit sınıfı | parametrik |
+| Depolama | HDD, SATA SSD, M.2 SATA, NVMe PCIe 3/4/5 | sınıf + temsilci ~80 |
+| PSU | 300–1600 W; verim sınıfı; ATX 2.x / 3.x; 12VHPWR / 12V-2x6 | parametrik |
+| Kasa | ITX, mATX, Mid tower, Full tower; GPU boyu, soğutucu yüksekliği, radyatör yeri | sınıf ~30 |
+| Soğutucu | Stok, kule hava, çift kule, AIO 120–420 mm, düşük profil | sınıf ~40 |
+| Kasa fanı | 80/92/120/140/200 mm, 3 pin / 4 pin PWM, ARGB | parametrik |
+| Termal macun / ped | Macun türleri, uygulama yöntemi | ~5 |
+| Çevre birimi | Monitör (çözünürlük, Hz, panel, giriş), klavye, fare, kulaklık, hoparlör, web kamerası | sınıf |
+| Kablo | HDMI, DisplayPort, DVI, VGA, USB-A/C, SATA veri/güç, PCIe 6+2, EPS 4+4, 24 pin, ön panel, ses, fan, ARGB | tam liste |
+| Genişleme kartı | Wi-Fi, ses kartı, ağ kartı, yakalama kartı, M.2 adaptörü | sınıf |
+| İşletim sistemi | Windows 10/11, Linux; TPM 2.0 ve Secure Boot şartı | ~5 |
+
+### 4.2 Her kaydın alanları
+
+Örnek (CPU): ad, üretici, çıkış tarihi, soket, mimari, çekirdek/iş parçacığı, taban/turbo saat, önbellek, TDP/PL1/PL2, entegre grafik, desteklenen bellek türü ve hızı, PCIe sürümü ve hat sayısı, kutuda soğutucu var mı, çıkış fiyatı (USD, tarih etiketli), kaynaklar, durum.
+
+Örnek (anakart): yonga seti, soket, form faktör, bellek yuvası sayısı ve türü, en yüksek bellek, M.2 yuvaları (hangi hattan beslenir, hangi SATA bağlantısını kapatır), PCIe yuvaları, arka panel G/Ç, fan başlıkları, ARGB başlıkları, ön panel başlıkları, BIOS sürüm listesi (hangi sürüm hangi CPU'yu ekledi), BIOS Flashback var mı.
+
+### 4.3 Veri kaynağı kuralı
+
+1. Öncelik: üretici özellik sayfaları (Intel ARK, AMD ürün sayfaları, NVIDIA ve kart üreticisi sayfaları, JEDEC, PCI-SIG, ATX belirtimi).
+2. İkincil: bağımsız inceleme siteleri. Yalnız benchmark kalibrasyonu için.
+3. Her kayıt `sources.json` içinde kaynak, kurum, yıl, bağlantı ve durum taşır (gearsgears biçimi).
+4. Toplu veri sitelerinden kopyalama yok. Kullanım koşulu ve lisans önce okunur. Durum: UNKNOWN, Faz 0'da kontrol edilir.
+5. Canlı fiyat yok. Yalnız çıkış fiyatı ve tarihi gösterilir. Kullanıcı kendi bütçesini girer.
+
+---
+
+## 5. Uyumluluk motoru
+
+Her kural üç düzeyden birini verir: **HATA** (çalışmaz), **UYARI** (çalışır ama sorun var), **BİLGİ** (öğretici not). Her sonuç bir "neden" cümlesi ve ilgili 3D parçayı vurgulama taşır.
+
+| # | Kural | Örnek açıklama |
+|---|---|---|
+| 1 | CPU soketi = anakart soketi | "Ryzen 7 7800X3D AM5 soketi ister. Bu anakart AM4." |
+| 2 | Yonga seti CPU nesli destekliyor mu | "B450 Ryzen 5000'i destekler, ama BIOS güncellemesi gerekir." |
+| 3 | BIOS sürümü yeni CPU'yu tanıyor mu | Kutudan çıkan BIOS sürümü ASSUMED en eski sürüm. Güncelleme dersi açılır. |
+| 4 | Bellek türü (DDR4/DDR5) ve çentik | "DDR5 çentiği farklı yerde. DDR4 yuvasına girmez." |
+| 5 | Bellek hızı ve kapasite sınırı | Desteklenenin üstü: UYARI, BIOS'ta XMP/EXPO gerekir. |
+| 6 | Çift kanal yuva seçimi | Tek modül veya yanlış yuva: UYARI, performans cezası. |
+| 7 | GPU boyu ≤ kasa sınırı | "Kart 336 mm. Kasa en çok 320 mm alır." |
+| 8 | Soğutucu yüksekliği ≤ kasa sınırı; RAM yüksekliği çakışması | |
+| 9 | Radyatör boyu ve yeri kasada var mı | |
+| 10 | Form faktör: anakart kasaya sığar mı | ITX kasaya ATX anakart: HATA. |
+| 11 | PSU gücü ≥ tepe yük × pay | Önerilen pay: %30 (ASSUMED, kaynakla doğrulanacak). |
+| 12 | PSU konnektörleri yeter mi | 8 pin EPS sayısı, PCIe 6+2 sayısı, 12V-2x6. |
+| 13 | Soğutucu TDP kapasitesi ≥ CPU güç limiti | Yetersiz: kısma (throttle) uyarısı. |
+| 14 | Soğutucu soket montaj kiti uyumu | |
+| 15 | M.2 hat paylaşımı | "M2_2 kullanılırsa SATA5-6 kapanır." |
+| 16 | PCIe hat paylaşımı | İkinci M.2 bazı kartlarda x16'yı x8'e düşürür. |
+| 17 | Entegre grafik yoksa ve GPU yoksa görüntü yok | "F" serisi Intel ve çoğu eski Ryzen: HATA. |
+| 18 | Monitör girişi ↔ kart çıkışı ↔ kablo | DVI-D kartı + VGA monitör: adaptör gerekir. |
+| 19 | Monitör Hz ve çözünürlük ↔ kablo bant genişliği | HDMI 1.4 ile 1440p 144 Hz: UYARI. |
+| 20 | İşletim sistemi şartı | Windows 11: TPM 2.0 ve Secure Boot; BIOS'ta açılmalı. |
+| 21 | Fan başlığı sayısı ↔ fan sayısı | Yetmezse çoklayıcı (hub) önerisi. |
+| 22 | ARGB 5 V ↔ RGB 12 V | Yanlış başlık: parça hasarı uyarısı. |
+
+Kural kümesi ibmpc `lab.js` içindeki `why` alanı ile başlar. Her kural için en az bir Vitest testi vardır.
+
+---
+
+## 6. 3D toplama ve sökme
+
+### 6.1 Sahne
+
+- Masa, antistatik mat, açık kasa, parça kutuları, tornavida, termal macun, kablo bağı.
+- Kasa yan kapağı açılır. Patlatılmış görünüm vardır.
+- Her parça kodla üretilir. Boyutlar verideki mm değerlerinden gelir. Bu yüzden "sığar mı" kontrolü gözle de görülür.
+- Yuvalar ve fişler yönlüdür. Yanlış yön: parça oturmaz ve koç nedenini söyler.
+
+### 6.2 Etkileşim
+
+1. Parçayı tutup sürükle. Uygun yuva yeşil, uygunsuz yuva kırmızı yanar.
+2. Yakalama (snap) sadece doğru yön ve doğru sırayla olur.
+3. Kilit ve mandal animasyonu vardır: RAM mandalı, PCIe mandalı, CPU kolu, M.2 vidası.
+4. Kablolar fişten tutulup sokete taşınır. Kablo tüp eğrisi ile çizilir.
+5. Telefonda: dokun-seç, dokun-yerleştir.
+
+### 6.3 Kurulum adımları (rehberli mod)
+
+| # | Adım | Kontrol | Sık hata (koç açıklar) |
+|---|---|---|---|
+| 1 | Hazırlık: statik boşaltma, alet, alan | Kullanıcı antistatik adımı onaylar | Halı üstünde çalışmak |
+| 2 | Anakartı kutu üstünde hazırla | | |
+| 3 | CPU'yu tak | Üçgen işaret ↔ soket işareti | Pimleri bükmek, kolu kapatmadan bırakmak |
+| 4 | RAM'i tak | Doğru yuva (ör. A2 + B2), çentik | Tek kanal, yarım oturma |
+| 5 | M.2 SSD'yi tak | Doğru yuva, ped filmi çıkarıldı | Isı pedi plastiğini bırakmak |
+| 6 | Termal macun + soğutucu | Miktar, yöntem, montaj kiti | Fazla macun, koruma filmini bırakmak |
+| 7 | CPU fan kablosu → CPU_FAN | | SYS_FAN'a takmak (BIOS uyarısı) |
+| 8 | Kasa hazırlığı: G/Ç kalkanı, ayakçıklar (standoff) | Ayakçık sayısı = anakart deliği | Fazla ayakçık: kısa devre |
+| 9 | Anakartı kasaya yerleştir ve vidala | | |
+| 10 | PSU'yu tak, fan yönü | | Fan yönü yanlış |
+| 11 | 24 pin ve EPS 8 pin | | EPS'i takmamak: açılmaz |
+| 12 | GPU: yuva kapağı, PCIe x16, güç kabloları | Tam oturma | Papatya zinciri (daisy chain) uyarısı |
+| 13 | Depolama: SATA veri + güç | | |
+| 14 | Kasa fanları: hava akış yönü | Önden giriş, arkadan çıkış | Hepsi içeri veya hepsi dışarı |
+| 15 | Ön panel: güç düğmesi, reset, LED, USB, ses | Pin haritası | En sık hata; ayrı mini ders |
+| 16 | ARGB/RGB bağlantısı | 5 V ↔ 12 V | |
+| 17 | Kablo düzeni | Hava akışı skoru | |
+| 18 | Monitör kablosu | **GPU'ya** takılı mı, anakarta mı | Kabloyu anakarta takmak |
+| 19 | Klavye, fare, ses, ağ | Arka panel | |
+| 20 | Güç kablosu, PSU şalteri | | Şalter kapalı |
+| 21 | İlk açılış ve POST | | Debug LED: CPU, DRAM, VGA, BOOT |
+| 22 | BIOS ilk ayar | Bölüm 7 | |
+| 23 | İşletim sistemi kurulumu (simülasyon) | USB önyükleme | |
+| 24 | Sürücü ve güncelleme | | |
+| 25 | Benchmark ve sıcaklık testi | Bölüm 8 | |
+
+### 6.4 Sökme modu
+
+Aynı adımlar ters sırayla çalışır. Ek kurallar:
+
+1. Önce güç kablosu çıkar, şalter kapanır, düğmeye basılıp kalan enerji boşaltılır.
+2. GPU mandalı açılmadan kart çekilemez.
+3. Soğutucu çıkarmadan önce kısa ısınma notu: macun yapışır, CPU sokete yapışık çıkabilir.
+4. Parça değiştirme görevleri: "GPU'yu yükselt", "RAM'i 32 GB'a çıkar", "HDD'den SSD'ye geç".
+
+### 6.5 Serbest mod
+
+Tüm parçalar açık. Kural motoru çalışır, ama koç yalnız sorulunca konuşur. Hatalı PC de toplanabilir ve açılmaya çalışılabilir. Sonuç gerçekçi olur: POST yok, bip kodu, debug LED, kısma.
+
+---
+
+## 7. BIOS / UEFI
+
+### 7.1 Ekranlar
+
+ibmpc `bios.js` temel alınır ve şu ekranlarla genişletilir. Görüntü 3D monitöre basılır. Tam ekran da açılabilir.
+
+| Ekran | İçerik |
+|---|---|
+| POST | Logo yerine markasız açılış, CPU adı, bellek, "Del/F2 ile Setup" |
+| Kolay mod (EZ) | CPU/RAM sıcaklığı, voltaj, bellek hızı, XMP/EXPO düğmesi, önyükleme sırası, fan durumu |
+| Gelişmiş: Ai/OC | Bellek profili, CPU oranı, güç limiti, PBO / Turbo |
+| Gelişmiş: CPU | Sanallaştırma (VT-x / SVM), çekirdek ayarları, C-states |
+| Gelişmiş: Yonga seti | PCIe hızı, Resizable BAR, Above 4G Decoding, M.2 modu |
+| Gelişmiş: Depolama | SATA modu (AHCI / RAID), sürücü listesi |
+| Güvenlik | TPM (fTPM / PTT), Secure Boot, yönetici parolası |
+| Önyükleme | Sıra, CSM aç/kapa, hızlı açılış |
+| Donanım izleme | Sıcaklık, fan devri, voltaj; canlı değer (termal modelden) |
+| Fan eğrisi | Sürüklenebilir eğri; ses seviyesi ve sıcaklık sonucu |
+| Araç: BIOS güncelleme | USB'den güncelleme ve BIOS Flashback simülasyonu; "güç kesilmesin" uyarısı |
+| Kaydet ve çık | Değişiklik listesi (F10 onay penceresi) |
+
+### 7.2 Görünüm
+
+- Üç tema: "metin BIOS" (2006–2010 dönemi), "erken UEFI", "modern UEFI". Seçim anakartın yılından gelir.
+- Hiçbir üreticinin logosu, renk düzeni veya ekran yerleşimi kopyalanmaz. Menü adları genel terimlerdir.
+
+### 7.3 Ayarların etkisi (BIOS → model bağlantısı)
+
+| Ayar | Etki |
+|---|---|
+| XMP/EXPO kapalı (varsayılan) | Bellek JEDEC hızında; benchmark düşer. Ders: "XMP'yi aç" |
+| XMP/EXPO açık, kararsız hız | Model kararlılık riski; rastgele çökme simülasyonu (UYARI) |
+| Resizable BAR | Destekleyen GPU'da küçük FPS artışı |
+| CSM açık | Windows 11 kurulumu engellenir |
+| TPM / Secure Boot kapalı | Windows 11 kurulumu engellenir |
+| Güç limiti / PBO | Çok çekirdek skoru ↑, sıcaklık ↑, güç ↑ |
+| Fan eğrisi | Sıcaklık ve ses değişir; sınırda kısma |
+| Önyükleme sırası | Yanlış sıra: "işletim sistemi bulunamadı" |
+| SATA modu RAID | Kurulumda disk görünmez (sürücü dersi) |
+
+---
+
+## 8. Benchmark ve performans
+
+### 8.1 Dürüstlük kuralı
+
+1. Sanal PC gerçekten çalışmaz. Tüm sonuçlar **model tahminidir**.
+2. Model, yayımlanmış ölçümlerle kalibre edilir. Her kalibrasyon noktası kaynak taşır.
+3. Ticari benchmark adları (ör. Cinebench, 3DMark) skor adı olarak kullanılmaz. Uygulamanın kendi ölçekleri vardır. Gerçek benchmarklar yalnız kalibrasyon kaynağı olarak anılır.
+4. Model hatası ölçülür ve gösterilir: "Bu modelin kalibrasyon verisine ortalama sapması: %X".
+
+### 8.2 Model katmanları
+
+| Katman | Girdi | Çıktı |
+|---|---|---|
+| CPU tek çekirdek | Mimari IPC katsayısı × efektif saat | Tek çekirdek skoru |
+| CPU çok çekirdek | Çekirdek türleri (P/E), SMT, güç limiti, sıcaklık kısması, bellek bant genişliği | Çok çekirdek skoru |
+| GPU | Mimari katsayısı × gölgelendirici sayısı × saat; bellek bant genişliği; VRAM sınırı; PCIe hattı | Rasterizasyon skoru, ışın izleme skoru |
+| Bellek | Tür, hız, zamanlama, kanal sayısı | Bant genişliği, gecikme |
+| Depolama | Arayüz, tür | Sıralı/rastgele hız, açılış ve yükleme süresi |
+| Oyun FPS | Oyun profili (CPU ağırlığı, GPU ağırlığı, VRAM ihtiyacı) × çözünürlük × ayar | Ortalama FPS, %1 alt FPS tahmini |
+| Darboğaz | min(CPU FPS, GPU FPS) | "Darboğaz: CPU / GPU" ve oranı |
+| Güç | Bileşen yükleri | Duvar gücü, PSU yük yüzdesi, verim |
+| Isı | Güç, soğutucu, kasa hava akışı, fan eğrisi | Sıcaklık eğrisi, kısma süresi |
+| Gürültü | Fan devri | dB(A) tahmini (ASSUMED) |
+
+Oyun profilleri gerçek oyun adı yerine türe göre de olabilir: "rekabetçi e-spor", "açık dünya", "simülasyon". Gerçek oyun adı kullanılırsa kaynaklı ölçümle kalibre edilir.
+
+### 8.3 Benchmark ekranları
+
+1. **İşlemci testi:** Monitörde render ilerlemesi (kodla üretilmiş sahne), çekirdek kullanımı ve sıcaklık grafiği.
+2. **Grafik testi:** Three.js ile çizilen bir demo sahnesi. FPS sayacı modelden gelir, sahnenin gerçek FPS'inden değil.
+3. **Oyun FPS tablosu:** 1080p / 1440p / 4K × düşük / yüksek / ultra.
+4. **Stres testi (10 dk simüle):** Sıcaklık, saat, güç eğrisi; kısma anı işaretli.
+5. **Depolama testi:** Sıralı ve rastgele okuma/yazma.
+6. **Bellek testi:** Bant genişliği ve gecikme; tek kanal / çift kanal karşılaştırması.
+7. **Karşılaştırma:** İki veya üç kurulum yan yana. "Bu yükseltme FPS'i ne kadar artırır?"
+
+Grafikler `dataviz` kuralına göre çizilir.
+
+---
+
+## 9. Öğretim (kurs)
+
+| Bölüm | Konu | Ders sayısı (PROPOSED) |
+|---|---|---|
+| 1 | PC neden bu parçalardan oluşur: CPU, RAM, depolama, GPU, PSU | 5 |
+| 2 | Parça seçimi: soket, yonga seti, form faktör, bütçe dengesi | 6 |
+| 3 | Rehberli kurulum (Bölüm 6.3) | 8 |
+| 4 | Kablolar ve bağlantılar: ön panel, fan, ARGB, monitör, çevre birimleri | 5 |
+| 5 | İlk açılış ve BIOS | 6 |
+| 6 | İşletim sistemi ve sürücü | 3 |
+| 7 | Benchmark, darboğaz ve sıcaklık okuma | 4 |
+| 8 | Arıza bulma: açılmıyor, görüntü yok, bip, debug LED, çökme | 6 |
+| 9 | Yükseltme ve sökme | 4 |
+| 10 | Dönemler: DDR2'den DDR5'e, 20 yılda ne değişti | 4 |
+
+Her derste: hedef, adımlar, 3D işaretçi, otomatik kontrol, "gerçekte" notu, bir hatırlama sorusu. Her bölüm sonunda görev vardır. Örnek görev: "Bütçe 1000 USD. 1440p'de açık dünya profilinde 60 FPS hedefle."
+
+Arıza laboratuvarı: sistem gizli bir hata ile gelir (gevşek RAM, takılmamış EPS, yanlış monitör girişi, ters fan). Kullanıcı belirtilerden hatayı bulur.
+
+Ek: A4 kurulum kontrol listesi ve ön panel pin haritası PDF'i (gearsgears yazdırma yöntemi).
+
+---
+
+## 10. Yasal ve etik sınırlar
+
+1. Marka logoları, kutu tasarımları ve üretici BIOS arayüzleri kopyalanmaz.
+2. Ürün adları ve teknik özellikler olgu olarak kullanılır, kaynak gösterilir.
+3. Sitede not: "Bu proje Intel, AMD, NVIDIA veya herhangi bir anakart üreticisi ile bağlantılı değildir."
+4. Benchmark sonuçları "model tahmini" etiketi taşır. Satın alma tavsiyesi olarak sunulmaz.
+5. Lisans: MIT (iki örnek depo ile aynı). Kopyalanan kit dosyaları kendi lisanslarını korur.
+
+---
+
+## 11. Fazlar ve kabul ölçütleri
+
+| Faz | İş | Kabul ölçütü | Tahmini süre (ASSUMED) |
+|---|---|---|---|
+| 0 | Veri kaynakları ve lisans kontrolü; şema (JSON Schema + TS türleri) | Şema testi geçer; her kaynak türü için kullanım koşulu okunmuş | 6–10 sa |
+| 1 | Proje iskeleti: Vite + TS + Three.js + Vitest + Pages iş akışı; i18n | `npm test` ve `npm run build` geçer; Pages'te boş sahne açılır | 3–5 sa |
+| 2 | 3D kit: anakart, CPU, RAM, GPU, M.2, PSU, kasa, soğutucu, fan; parametrik boyut | Her parça ölçüden üretilir; ekran görüntüsü kontrolü | 20–30 sa |
+| 3 | Katman A verisinin ilk dilimi: AM4, AM5, LGA1200, LGA1700, LGA1851; güncel GPU'lar | ≥ 150 CPU, ≥ 80 GPU, kaynaklı; şema testleri geçer | 20–30 sa |
+| 4 | Uyumluluk motoru (22 kural) | Her kural için ≥ 1 test; `why` metni TR + EN | 10–15 sa |
+| 5 | Sürükle-bırak, yakalama, kablolar, rehberli 25 adım, sökme modu | Tam kurulum ve tam sökme uçtan uca Playwright testi geçer | 30–45 sa |
+| 6 | POST, debug LED, bip kodu, UEFI ekranları, ayar → model bağlantısı | XMP, TPM, CSM, önyükleme sırası testleri | 20–30 sa |
+| 7 | Performans modeli + kalibrasyon + benchmark ekranları | Kalibrasyon setinde ortalama sapma hedefi ≤ %10 (PROPOSED); sapma sitede gösterilir | 30–45 sa |
+| 8 | Kurs (51 ders), arıza laboratuvarı, görevler | Her ders adımı otomatik kontrolle tamamlanır | 30–40 sa |
+| 9 | Katman A tamamlama (2016–2026 tüm masaüstü modelleri) | Kapsam listesine göre eksik model sayısı 0 | 20–30 sa |
+| 10 | Katman B (2006–2015): DDR2/DDR3, LGA775–LGA1151, AM2–AM3+, FM1/FM2 | Aynı testler; metin BIOS teması | 30–40 sa |
+| 11 | Telefon uyumu, erişilebilirlik, A4 PDF, performans optimizasyonu | Playwright denetimi: adsız düğme 0, etiketsiz giriş 0; orta telefonda ≥ 30 FPS sahne | 10–15 sa |
+
+Toplam tahmin: 230–335 saat (ASSUMED). Her faz kendi başına yayınlanabilir.
+
+İlk yayınlanabilir sürüm (MVP): Faz 0–6 + Faz 7'nin CPU/GPU kısmı + Faz 8'in Bölüm 3–5 dersleri.
+
+---
+
+## 12. Riskler
+
+| Risk | Etki | Önlem |
+|---|---|---|
+| Veri hacmi ve doğrulama yükü | Gecikme | Katmanlı kapsam; önce soket ailesi dilimleri |
+| Toplu veri sitelerinin lisansı | Yasal | Faz 0'da okunur; elle girilen kaynaklı veri |
+| Performans modelinin yanlış güven vermesi | Yanlış karar | "Model tahmini" etiketi, sapma gösterimi |
+| Telefonda 3D performans | Kötü deneyim | Düşük detay modu, örnekleme sayısı ayarı |
+| Bu oturumun ağının üretici sitelerine kapalı olması | Faz 0 bloklanır | gearsgears'ta yaşandı (OPEN). Önce ağ izni kontrol edilir. |
+| Kapsam şişmesi (dizüstü, sunucu, Mac) | Gecikme | Kapsam dışı (Bölüm 13) |
+
+---
+
+## 13. Kapsam dışı (v1)
+
+- Dizüstü bilgisayar, sunucu (Xeon/EPYC çoklu soket), Mac.
+- Canlı fiyat ve mağaza bağlantısı.
+- Gerçek işletim sistemi emülasyonu. İşletim sistemi kurulumu simülasyondur. (ibmpc'deki v86 yaklaşımı modern sistemleri taşımaz.)
+- Gerçek hız aşırtma kararlılık testi.
+
+---
+
+## 14. Açık sorular
+
+1. Uygulama adı: `pctopla` deposu adı ile aynı mı kalsın? (ASSUMED: "PC Topla")
+2. Katman B'nin 2006 yerine 2010'dan başlaması kabul edilir mi? Bu, DDR2 ve LGA775 dönemini çıkarır ve ~%25 veri azaltır.
+3. Gerçek oyun adları ile FPS tablosu mu, tür profilleri mi? Gerçek oyun adı daha öğretici, ama her biri kaynaklı ölçüm ister.
