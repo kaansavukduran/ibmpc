@@ -60,3 +60,14 @@ describe('vim', () => {
     expect(last()).toContain('E492: Not an editor command: foo');
   });
 });
+
+describe('vim keys', () => {
+  it('a typed chunk acts key by key; Ctrl+C shows the hint', async () => {
+    const { v, type, last } = make('1\n2\n');
+    v.key('jdd');
+    v.key('\x03');
+    expect(last()).toContain('Type  :qa!  and press <Enter> to abandon all changes and exit Vim');
+    type(':wq', '\r');
+    expect(await v.done).toBe('1\n');
+  });
+});

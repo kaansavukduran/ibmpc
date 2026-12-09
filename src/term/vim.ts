@@ -98,6 +98,11 @@ export class Vim {
   }
 
   key(k: string) {
+    // a pasted or fast-typed chunk: one key at a time
+    if (k.length > 1 && !k.startsWith('\x1b')) {
+      for (const c of k) if (!this.closed) this.key(c);
+      return;
+    }
     if (this.mode === 'insert') this.insertKey(k);
     else if (this.mode === 'cmd' || this.mode === 'search') this.cmdKey(k);
     else this.normalKey(k);
@@ -280,6 +285,9 @@ export class Vim {
         return;
       case '\x1b':
         return;
+      case '\x03':
+        this.msg = 'Type  :qa!  and press <Enter> to abandon all changes and exit Vim';
+        return;
       default:
         return;
     }
@@ -352,9 +360,11 @@ export class Vim {
         this.write();
         return;
       case 'q':
+      case 'qa':
         if (this.modified) return this.error('E37: No write since last change (add ! to override)');
         return this.close(this.written);
       case 'q!':
+      case 'qa!':
         return this.close(this.written);
       case 'wq':
       case 'wq!':
