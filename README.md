@@ -16,7 +16,7 @@ Plan: [docs/PLAN.md](docs/PLAN.md) · Veri kaynakları / data sources: [docs/res
 - BIOS: POST ekranı, hata ayıklama LED'leri, BIOS Flashback, 5 sekmeli genel UEFI kurulumu (XMP/EXPO, TPM, Secure Boot, CSM, ReBAR, önyükleme sırası), F10 onayı ve açılış sonucu.
 - Benchmark (model tahmini, kalibre edilmedi): işlemci tek/çok çekirdek, bellek, ekran kartı FP32, bellek, VRAM, PCIe; A kurulumu ile karşılaştırma; BIOS ayarları sonuca yansır.
 - Arıza laboratuvarı: 10 gizli arıza; belirtileri oku, kontrol yap, tanı ver.
-- Kurs: 8 ders, her derste soru ve uygulamada deneme; ilerleme tarayıcıda saklanır. Sürüm / version: 0.11.0.
+- Kurs: 8 ders, her derste soru ve uygulamada deneme; ilerleme tarayıcıda saklanır. Sürüm / version: 0.11.1.
 
 ## Geliştirme / Development
 
