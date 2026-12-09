@@ -42,6 +42,10 @@ const S = {
     tr: 'Serbest pratik modundasın. Bu pencerede **fish** çalışıyor. Gri öneriyi kabul etmek için → tuşuna bas.\n\nYardım için `help` yaz. Komutların listesi için `functions` yaz.',
     en: 'You are in free practice mode. This window runs **fish**. To accept the grey suggestion, press →.\n\nFor help, type `help`. For a list of functions, type `functions`.',
   },
+  sandboxIntroNu: {
+    tr: 'Serbest pratik modundasın. Bu pencerede **Nushell** çalışıyor. Komutlar metin değil, tablo ve kayıt verir.\n\nYardım için `help commands` yaz. Gri öneriyi kabul etmek için → tuşuna bas.',
+    en: 'You are in free practice mode. This window runs **Nushell**. Commands give tables and records, not text.\n\nFor help, type `help commands`. To accept the grey suggestion, press →.',
+  },
   sandboxIntroWin: {
     tr: 'Serbest pratik modundasın. İstediğin komutu dene. Dosyaların bu tarayıcıda saklanır.\n\nKomut listesi için `Get-Command` yaz. Bir komutun yardımı için `Get-Help Get-ChildItem` yaz.',
     en: 'You are in free practice mode. Try any command. Your files are saved in this browser.\n\nFor a list of commands, type `Get-Command`. For help on a command, type `Get-Help Get-ChildItem`.',
@@ -112,6 +116,7 @@ const S = {
   pathLinux: { tr: 'Linux (bash)', en: 'Linux (bash)' },
   pathSh: { tr: 'Linux (sh, dash)', en: 'Linux (sh, dash)' },
   pathFish: { tr: 'Linux (fish)', en: 'Linux (fish)' },
+  pathNu: { tr: 'Linux (Nushell)', en: 'Linux (Nushell)' },
   pathCmd: { tr: 'Windows (cmd)', en: 'Windows (cmd)' },
   pathMac: { tr: 'macOS (zsh)', en: 'macOS (zsh)' },
   pathWin: { tr: 'Windows (PowerShell)', en: 'Windows (PowerShell)' },

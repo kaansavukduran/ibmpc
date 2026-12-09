@@ -6,6 +6,7 @@ An interactive web app that teaches the terminal step by step, in a real-looking
 - **Sürüm 1 / Release 1:** Linux (bash, Ubuntu 24.04) ve macOS (zsh).
 - **Sürüm 1.1 / Release 1.1:** Windows: PowerShell 7.6 (Windows Terminal) ve Windows PowerShell 5.1 (Windows Terminal veya mavi konsol).
 - **Sürüm 1.2 / Release 1.2:** Windows Komut İstemi / Command Prompt (cmd), Windows Terminal veya klasik siyah konsol (conhost) içinde: 9 modül, 20 ders.
+- **Sürüm 1.4 / Release 1.4:** Nushell 0.117, GNOME Terminal içinde: tablolar, boru hattı, JSON ve CSV, değişkenler; 5 modül ve 11 ders.
 - **Sürüm 1.3 / Release 1.3:** sh (POSIX, dash) ve fish 3.7, GNOME Terminal içinde: sh için 5 modül ve 11 ders, fish için 5 modül ve 12 ders.
 - **Diller / Languages:** Türkçe, English.
 - **Çalışma yeri / Runs on:** GitHub Pages (statik site, sunucu yok / static site, no server).
@@ -31,6 +32,8 @@ PowerShell için ayrı bir motor vardır (`src/pwsh/`): komutlar arasında metin
 cmd için de ayrı bir motor vardır (`src/cmd/`): `%DEĞİŞKEN%` genişletme, `if`, `for`, `.bat` dosyaları, gerçek yardım metinleri.
 sh kipi dash'in hata biçimini ve satır numaralarını kullanır (`tests/sh-parity.test.ts`, gerçek dash ile karşılaştırma).
 fish için ayrı bir motor vardır (`src/fish/`): liste değişkenleri, `set`, `string`, `math`, `switch`, kısaltmalar; terminal tarafında renklendirme, gri öneri ve Tab listesi (`tests/fish-parity.test.ts`, gerçek fish 3.7 ile karşılaştırma).
+
+Nushell için ayrı bir motor vardır (`src/nu/`): yapılı değerler, tablo çizimi, boru hattı komutları, hata kutuları. Çıktılar Nushell kitabı ve belgeleriyle karşılaştırıldı (`tests/nu.test.ts`); gerçek `nu` programıyla eşlik testi henüz yoktur.
 PowerShell ve cmd çıktıları `windows-latest` üzerinde gerçek Windows çıktısıyla karşılaştırılır (`tests/win-parity/`) / compared with real Windows output.
 
 ## Geliştirme / Development
@@ -51,7 +54,7 @@ npm run build      # dist/
 
 ## Yol haritası / Roadmap
 
-Yaygınlık sırası / in order of popularity: ~~v1.1 PowerShell + Windows Terminal~~ · ~~v1.2 cmd + Windows Console~~ · ~~v1.3 sh (dash), fish~~ (yapıldı / done) · v1.4 Nushell.
+Yaygınlık sırası / in order of popularity: ~~v1.1 PowerShell + Windows Terminal~~ · ~~v1.2 cmd + Windows Console~~ · ~~v1.3 sh (dash), fish~~ · ~~v1.4 Nushell~~ (yapıldı / done) · v1.5 WSL, Git Bash.
 Ayrıntı / details: [PLAN.md](PLAN.md).
 
 ## Lisanslar / Licenses

@@ -3,7 +3,7 @@ import { parse, Node, Redir, IncompleteInput, ShellSyntaxError } from './parser'
 import { arith } from './arith';
 import { MANPAGES } from './manpages';
 
-export type ShellName = 'bash' | 'zsh' | 'sh' | 'fish';
+export type ShellName = 'bash' | 'zsh' | 'sh' | 'fish' | 'nu';
 export type Flavor = 'gnu' | 'bsd';
 
 export interface Host {

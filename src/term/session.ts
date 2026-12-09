@@ -11,6 +11,8 @@ import { Profile } from './profiles';
 import { Pager } from './pager';
 import { Editor } from './editor';
 import { FishShell } from '../fish/shell';
+import { NuShell } from '../nu/shell';
+import { highlight as nuHighlight, suggest as nuSuggest, completions as nuCompletions, nuEscape } from '../nu/interactive';
 import { highlight as fishHighlight, suggest as fishSuggest, completions as fishCompletions, fishEscape, abbrAt, blockDepth } from '../fish/interactive';
 
 type Mode = 'prompt' | 'running' | 'read' | 'pager' | 'editor' | 'exited' | 'search';
@@ -56,6 +58,8 @@ export class TermSession implements Host {
   /** fish: the completion pager below the line, and the command that runs now (window title) */
   private fishMenu: { items: string[]; shows: string[]; idx: number; start: number; end: number; prefix: number } | null = null;
   private running = '';
+  /** true while the finished line is drawn a last time (no grey hint on it) */
+  private noHint = false;
   /** fish: history search with the text typed before Up was pressed */
   private histQuery = '';
   spec: SystemSpec;
@@ -133,6 +137,7 @@ export class TermSession implements Host {
     if (this.fish) {
       this.out('Welcome to fish, the friendly interactive shell\nType \x1b[32mhelp\x1b[m for instructions on how to use fish\n');
     }
+    if (this.nu) this.out(this.nu.banner());
     if (this.spec.os === 'macos') {
       const d = new Date(Date.now() - 3600 * 1000 * 2);
       this.out(`Last login: ${strftime('%a %b %e %T', d)} on ttys000\n`);
@@ -163,6 +168,10 @@ export class TermSession implements Host {
     return this.sh instanceof FishShell ? this.sh : null;
   }
 
+  get nu(): NuShell | null {
+    return this.sh instanceof NuShell ? this.sh : null;
+  }
+
   /** sh (dash): no line editor, the terminal driver's plain line input */
   get dash(): Shell | null {
     return this.sh instanceof Shell && this.sh.posix ? this.sh : null;
@@ -173,6 +182,7 @@ export class TermSession implements Host {
     this.term.options.theme = p.theme;
     this.term.options.fontFamily = p.fontFamily;
     this.term.options.fontSize = p.fontSize;
+    this.term.options.lineHeight = p.lineHeight ?? 1.15;
     this.term.options.cursorStyle = p.cursorStyle;
     this.term.options.cursorBlink = p.cursorBlink;
     this.fitNow();
@@ -211,6 +221,7 @@ export class TermSession implements Host {
     const { sh } = this;
     if (sh instanceof PwshShell) return this.pending ? '>> ' : `PS ${sh.winCwd}> `;
     if (sh instanceof CmdShell) return this.pending ? 'More? ' : sh.promptText();
+    if (sh instanceof NuShell) return this.pending ? '::: ' : sh.promptText();
     if (sh instanceof FishShell) return this.pending ? '    '.repeat(Math.max(1, blockDepth(this.pending))) : sh.promptText();
     if (this.pending) return '> ';
     if (sh.posix) return sh.root ? '# ' : '$ ';
@@ -230,6 +241,7 @@ export class TermSession implements Host {
     this.drawnCursorRow = 0;
     this.mode = 'prompt';
     this.out(this.promptText());
+    if (this.nu && !this.pending) this.redraw();
     this.updateTitle();
     if (this.typeahead) {
       const ta = this.typeahead;
@@ -262,6 +274,7 @@ export class TermSession implements Host {
       case 'ptyxis':
         // dash does not set the window title
         if (sh instanceof FishShell) t = sh.titleText(this.mode === 'running' ? this.running : undefined);
+        else if (sh instanceof NuShell) t = sh.titleText();
         else t = sh instanceof Shell && sh.posix && !sh.nest.length ? 'Terminal' : `${sh.opt.user}@${sh.opt.host}: ${dir}`;
         break;
       case 'mac':
@@ -289,10 +302,17 @@ export class TermSession implements Host {
     const text = this.line.join('');
     const ps = this.ps;
     const fish = this.fish;
-    s += this.promptText() + (ps ? ps.highlight(text) : fish ? fishHighlight(fish, text) : text) + '\x1b[J';
+    const nu = this.nu;
+    s += this.promptText() + (ps ? ps.highlight(text) : fish ? fishHighlight(fish, text) : nu ? nuHighlight(nu, text) : text) + '\x1b[J';
     const total = p + this.line.length;
     const hint = this.prediction();
-    if (hint) s += (fish ? '\x1b[90m' : '\x1b[97;2;3m') + hint.slice(0, Math.max(0, cols - (total % cols) - 1)) + '\x1b[0m';
+    if (hint) s += (fish || nu ? '\x1b[90m' : '\x1b[97;2;3m') + hint.slice(0, Math.max(0, cols - (total % cols) - 1)) + '\x1b[0m';
+    if (nu && !this.pending && this.mode === 'prompt') {
+      // reedline draws the right prompt on the first row while the input does not reach it
+      const rp = nu.rightPrompt();
+      const w = stripAnsi(rp).length;
+      if (total + hint.length + 1 < cols - w) s += `\x1b7\x1b[${cols - w + 1}G${rp}\x1b8`;
+    }
     if (total > 0 && total % cols === 0) s += ' \b';
     const endRow = Math.floor(total / cols);
     const curPos = p + this.cur;
@@ -306,9 +326,10 @@ export class TermSession implements Host {
 
   /** PSReadLine (PowerShell 7) shows a grey guess from history after the cursor */
   private prediction(): string {
-    if (this.fish) {
+    if (this.noHint) return '';
+    if (this.fish || this.nu) {
       if (this.mode !== 'prompt' || this.typing || this.fishMenu || this.cur !== this.line.length) return '';
-      return fishSuggest(this.fish, this.line.join(''));
+      return this.nu ? nuSuggest(this.nu, this.line.join('')) : fishSuggest(this.fish!, this.line.join(''));
     }
     if (!this.ps || this.ps.ps !== '7' || this.mode !== 'prompt' || this.pending || this.typing) return '';
     if (this.cur !== this.line.length || !this.line.length) return '';
@@ -586,7 +607,7 @@ export class TermSession implements Host {
     if (this.ps && this.psKey(k)) return;
     if (this.cmd && this.cmdKey(k)) return;
     if (this.dash) return this.dashKey(k);
-    if (this.fish && this.fishKey(k)) return;
+    if ((this.fish || this.nu) && this.fishKey(k)) return;
     if (k !== '\t') {
       this.tabCount = 0;
       if (this.zshMenu && k !== '\t') this.zshMenu = null;
@@ -945,7 +966,7 @@ export class TermSession implements Host {
   // ------------------------------------------------------------------ fish line editor
   /** keys that fish handles in its own way; false lets the common editor handle the key */
   private fishKey(k: string): boolean {
-    const fish = this.fish!;
+    const nu = this.nu;
     const atEnd = this.cur === this.line.length;
     if (this.fishMenu) {
       if (k === '\t' || k === '\x1b[Z') {
@@ -999,7 +1020,7 @@ export class TermSession implements Host {
         this.fishHistory(k === '\x1b[A' || k === '\x10' ? -1 : 1);
         return true;
       case ' ': {
-        this.expandAbbr();
+        if (!nu) this.expandAbbr();
         return false;
       }
       case '\t':
@@ -1007,6 +1028,18 @@ export class TermSession implements Host {
         this.fishComplete();
         return true;
       case '\x03':
+        if (nu) {
+          // reedline leaves the text on its row and starts a new prompt
+          this.emit('ctrl-c');
+          this.cur = this.line.length;
+          this.noHint = true;
+          this.redraw();
+          this.noHint = false;
+          this.term.write('\r\n');
+          this.pending = '';
+          this.prompt();
+          return true;
+        }
         // fish shows an inverse ^C after the text and starts a new line
         this.emit('ctrl-c');
         this.cur = this.line.length;
@@ -1017,6 +1050,13 @@ export class TermSession implements Host {
         return true;
       case '\x12':
         // fish 3.7 opens a history pager here; not simulated
+        return true;
+      case '\x04':
+        if (!nu || this.line.length) return false;
+        // reedline: Ctrl+D on an empty line ends the shell
+        this.emit('ctrl-d');
+        this.out('\n');
+        this.leaveOrExit();
         return true;
     }
     return false;
@@ -1047,7 +1087,8 @@ export class TermSession implements Host {
     let n = this.histIdx + dir;
     const seen = new Set<string>();
     for (let i = this.histIdx + 1; i < h.length; i++) seen.add(h[i]);
-    while (n >= 0 && n < h.length && (!h[n].includes(this.histQuery) || h[n] === this.saved || (dir < 0 && seen.has(h[n])))) n += dir;
+    const match = (x: string) => (this.nu ? x.startsWith(this.histQuery) : x.includes(this.histQuery));
+    while (n >= 0 && n < h.length && (!match(h[n]) || h[n] === this.saved || (dir < 0 && seen.has(h[n])))) n += dir;
     if (n < 0) return this.bell();
     if (n >= h.length) {
       this.histIdx = -1;
@@ -1061,9 +1102,10 @@ export class TermSession implements Host {
   }
 
   private fishComplete() {
-    const fish = this.fish!;
+    const nu = this.nu;
     const before = this.line.slice(0, this.cur).join('');
-    const { start, word, cands } = fishCompletions(fish, before);
+    const { start, word, cands } = nu ? nuCompletions(nu, before) : fishCompletions(this.fish!, before);
+    const esc = nu ? nuEscape : fishEscape;
     if (!cands.length) return this.bell();
     const put = (s: string) => {
       this.line.splice(start, this.cur - start, ...s);
@@ -1071,23 +1113,29 @@ export class TermSession implements Host {
     };
     if (cands.length === 1) {
       const c = cands[0];
-      put(fishEscape(c.insert) + (c.dir ? '/' : ' '));
+      // nushell adds a space after a command name, not after a path or a variable
+      put(esc(c.insert) + (c.dir ? '/' : nu ? (start === 0 || /^\s*$/.test(before.slice(0, start).split(/[|;({]/).pop()!) ? ' ' : '') : ' '));
       this.redraw();
       return;
     }
     let lcp = cands[0].insert;
     for (const c of cands) while (!c.insert.startsWith(lcp)) lcp = lcp.slice(0, -1);
-    const unesc = word.replace(/\\(.)/g, '$1');
-    if (lcp.length > unesc.length) put(fishEscape(lcp));
+    const unesc = nu ? word.replace(/^`|`$/g, '') : word.replace(/\\(.)/g, '$1');
+    if (lcp.length > unesc.length) put(esc(lcp));
     const base = lcp.includes('/') ? lcp.slice(lcp.lastIndexOf('/') + 1) : lcp;
     this.fishMenu = {
-      items: cands.map((c) => fishEscape(c.insert) + (c.dir ? '/' : '')),
+      items: cands.map((c) => esc(c.insert) + (c.dir ? '/' : '')),
       shows: cands.map((c) => c.show),
       idx: -1,
       start,
       end: this.cur,
       prefix: base.length,
     };
+    if (nu) {
+      // nushell's columnar menu opens with the first item chosen
+      this.fishCycle(1);
+      return;
+    }
     this.redraw();
     this.drawFishMenu();
   }
@@ -1106,7 +1154,10 @@ export class TermSession implements Host {
   private drawFishMenu() {
     const m = this.fishMenu;
     if (!m) return;
+    const nu = this.nu;
     const styled = m.shows.map((s, i) => {
+      // nushell: green items, the chosen one in reverse green
+      if (nu) return i === m.idx ? `\x1b[7;32m${s}\x1b[0m` : `\x1b[32m${s}\x1b[0m`;
       const body = `\x1b[1;4m${s.slice(0, m.prefix)}\x1b[22;24m${s.slice(m.prefix)}`;
       return i === m.idx ? `\x1b[7m${body}\x1b[27m` : body;
     });
@@ -1375,7 +1426,9 @@ export class TermSession implements Host {
     const text = this.line.join('');
     // move the cursor to the end of the input before the newline
     this.cur = this.line.length;
+    this.noHint = true;
     this.redraw();
+    this.noHint = false;
     this.term.write('\r\n');
     this.lastChar = '\n';
     let full = this.pending ? this.pending + '\n' + text : text;
@@ -1403,7 +1456,7 @@ export class TermSession implements Host {
     full = expanded;
     if (dash) dash.lineBase = dash.linesRead - full.split('\n').length + 1;
     this.mode = 'running';
-    if (this.fish) {
+    if (this.fish || this.nu) {
       this.running = full;
       this.updateTitle();
     }
