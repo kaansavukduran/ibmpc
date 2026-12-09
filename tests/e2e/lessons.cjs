@@ -8,23 +8,27 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const browser = await chromium.launch();
   const failures = [];
   const errors = [];
-  for (const os of ['linux', 'macos']) {
+  const RUNS = (process.env.PATHS || 'linux,macos,windows,winps').split(',');
+  for (const run of RUNS) {
+    const os = run === 'winps' ? 'windows' : run;
+    const win = os === 'windows';
     const ctx = await browser.newContext({ viewport: { width: 1400, height: 860 }, permissions: ['clipboard-read', 'clipboard-write'] });
     const page = await ctx.newPage();
-    page.on('pageerror', (e) => errors.push(`${os}: ${e.message}`));
-    page.on('console', (m) => m.type() === 'error' && errors.push(`${os} console: ${m.text()}`));
+    page.on('pageerror', (e) => errors.push(`${run}: ${e.message}`));
+    page.on('console', (m) => m.type() === 'error' && errors.push(`${run} console: ${m.text()}`));
     await page.goto(BASE);
     // onboarding through the UI
     await page.getByRole('button', { name: 'Türkçe' }).click();
-    await page.getByRole('button', { name: os === 'linux' ? /^Linux/ : /^macOS/ }).click();
+    await page.getByRole('button', { name: os === 'linux' ? /^Linux/ : os === 'windows' ? /^Windows/ : /^macOS/ }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
+    if (run === 'winps') await page.getByRole('button', { name: /^Windows PowerShell 5\.1/ }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
     await page.locator('.ob-input').fill('kaan');
     await page.getByRole('button', { name: 'Öğrenmeye başla' }).click();
     await page.waitForFunction(() => window.__tk && window.__tk.runner);
     await sleep(500);
-    await page.screenshot({ path: `${SP}/${os}-start.png` });
+    await page.screenshot({ path: `${SP}/${run}-start.png` });
     const ids = await page.evaluate(() => window.__tk.modules.flatMap((m) => m.lessons.map((l) => l.id)));
     const mod = os === 'macos' ? 'Meta' : 'Control';
     for (const id of ids) {
@@ -65,7 +69,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         } else if (st.kind === 'key') {
           const k = Array.isArray(st.key) ? st.key[0] : st.key;
           const map = {
-            tab: async () => { await page.keyboard.type('cd D'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); },
+            tab: async () => { await page.keyboard.type(win ? 'Get-Chi' : 'cd D'); await page.keyboard.press('Tab'); if (!win) await page.keyboard.press('Tab'); },
+            escape: async () => { await page.keyboard.type('Get-Date'); await page.keyboard.press('Escape'); },
+            'right-click': () => page.locator('.term-host').click({ button: 'right' }),
             up: () => page.keyboard.press('ArrowUp'),
             'ctrl-c': () => page.keyboard.press('Control+c'),
             'ctrl-d': () => page.keyboard.press('Control+d'),
@@ -76,10 +82,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
             'pager-next': () => page.keyboard.press(' '),
             'editor-exit': () => page.keyboard.press('Control+x'),
             'editor-save': async () => { await page.keyboard.type('ekmek'); await page.keyboard.press('Control+o'); await page.keyboard.press('Enter'); },
-            copy: async () => { await page.evaluate(() => window.__tk.session.term.selectAll()); await page.keyboard.press(os === 'macos' ? 'Meta+c' : 'Control+Shift+C'); },
-            paste: async () => { await page.keyboard.type('echo '); await page.keyboard.press(os === 'macos' ? 'Meta+v' : 'Control+Shift+V'); },
+            copy: async () => { await page.evaluate(() => window.__tk.session.term.selectAll()); await page.keyboard.press(os === 'macos' ? 'Meta+c' : win ? 'Control+c' : 'Control+Shift+C'); },
+            paste: async () => { await page.keyboard.type('echo '); await page.keyboard.press(os === 'macos' ? 'Meta+v' : win ? 'Control+v' : 'Control+Shift+V'); },
           };
-          if (map[k]) await map[k](); else failures.push(`${os} ${id} step ${st.idx}: no key driver for ${k}`);
+          if (map[k]) await map[k](); else failures.push(`${run} ${id} step ${st.idx}: no key driver for ${k}`);
         }
         const ok = await waitDone(st.kind === 'demo' ? 12000 : 5000);
         if (!ok) {
@@ -89,8 +95,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
             for (let i = Math.max(0, b.cursorY + b.baseY - 6); i <= b.cursorY + b.baseY; i++) out.push(b.getLine(i)?.translateToString(true));
             return out.join('\n');
           });
-          failures.push(`${os} ${id} step ${st.idx} (${st.kind} ${st.cmd ?? st.key ?? ''}):\n${tail}`);
-          await page.screenshot({ path: `${SP}/fail-${os}-${id}-${st.idx}.png` });
+          failures.push(`${run} ${id} step ${st.idx} (${st.kind} ${st.cmd ?? st.key ?? ''}):\n${tail}`);
+          await page.screenshot({ path: `${SP}/fail-${run}-${id}-${st.idx}.png` });
           await page.evaluate(() => window.__tk.runner.skip());
         } else {
           await page.evaluate((i) => { const r = window.__tk.runner; if (!r.finished && r.stepIdx === i) r.next(); }, st.idx);
@@ -103,13 +109,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         if (mode === 'exited') await page.keyboard.press('Enter');
         if (mode === 'running') { await page.keyboard.press('Control+c'); }
         if (mode === 'search') { await page.keyboard.press('Escape'); }
-        if (mode === 'prompt' && st.kind === 'key') { await page.keyboard.press('Control+e'); await page.keyboard.press('Control+u'); }
+        if (mode === 'prompt' && st.kind === 'key') {
+          if (win) await page.keyboard.press('Escape');
+          else { await page.keyboard.press('Control+e'); await page.keyboard.press('Control+u'); }
+        }
         await sleep(30);
       }
     }
     await page.evaluate(() => window.__tk.openLesson(window.__tk.modules[1].lessons[0].id));
     await sleep(400);
-    await page.screenshot({ path: `${SP}/${os}-lesson.png` });
+    await page.screenshot({ path: `${SP}/${run}-lesson.png` });
     await ctx.close();
   }
   console.log('FAILURES', failures.length);

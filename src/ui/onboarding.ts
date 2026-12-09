@@ -7,11 +7,12 @@ import { h } from './dom';
 const USER_RE = /^[a-z_][a-z0-9_-]{0,15}$/;
 
 /** First-run questions. Resolves with the chosen settings. */
-export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pick<Settings, 'lang' | 'os' | 'level' | 'user'>> {
+export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pick<Settings, 'lang' | 'os' | 'level' | 'user'> & { profile?: string }> {
   return new Promise((resolve) => {
     let step = 0;
-    let computer: OsId | 'windows' | 'unknown' = prev?.os ?? detectOs() ?? 'unknown';
-    let path: OsId = prev?.os ?? (computer === 'macos' ? 'macos' : 'linux');
+    let computer: OsId | 'unknown' = prev?.os ?? detectOs() ?? 'unknown';
+    let path: OsId = prev?.os ?? (computer === 'unknown' ? 'linux' : computer);
+    let shell: string = prev?.profile && ['winps', 'wt-winps'].includes(prev.profile) ? 'winps' : path === 'linux' ? 'bash' : path === 'macos' ? 'zsh' : 'pwsh';
     let level: 0 | 1 | 2 = prev?.level ?? 0;
     let user = prev?.user ?? '';
     const box = h('div', { class: 'ob' });
@@ -50,8 +51,8 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
       } else if (step === 1) {
         const pick = (c: typeof computer) => {
           computer = c;
-          if (c === 'macos') path = 'macos';
-          else path = 'linux';
+          path = c === 'unknown' ? 'linux' : c;
+          shell = path === 'linux' ? 'bash' : path === 'macos' ? 'zsh' : 'pwsh';
           render();
         };
         body = [
@@ -77,14 +78,15 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
             { class: 'ob-grid' },
             ...SHELLS.map((s) => {
               const ready = s.status === 'ready';
-              const os: OsId | null = s.id === 'bash' ? 'linux' : s.id === 'zsh' ? 'macos' : null;
+              const os: OsId | null = s.id === 'bash' ? 'linux' : s.id === 'zsh' ? 'macos' : s.id === 'pwsh' || s.id === 'winps' ? 'windows' : null;
               return card(
                 s.name,
                 s.os,
-                !!os && os === path,
+                !!os && os === path && shell === s.id,
                 () => {
-                  if (os) {
+                  if (os && ready) {
                     path = os;
+                    shell = s.id;
                     render();
                   }
                 },
@@ -123,12 +125,12 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
           err.textContent = okName || !user ? '' : t('invalidUser');
           finish.disabled = !okName;
           const host = path === 'linux' ? 'kadikoy' : 'MacBook-Air';
-          preview.textContent = path === 'linux' ? `${user || '?'}@${host}:~$ ` : `${user || '?'}@${host} ~ % `;
+          preview.textContent = path === 'windows' ? `PS C:\\Users\\${user || '?'}> ` : path === 'linux' ? `${user || '?'}@${host}:~$ ` : `${user || '?'}@${host} ~ % `;
         };
         input.addEventListener('input', upd);
         const done = () => {
           if (!USER_RE.test(user)) return;
-          resolve({ lang: lang(), os: path, level, user });
+          resolve({ lang: lang(), os: path, level, user, profile: path === 'windows' ? (shell === 'winps' ? 'winps' : 'wt') : undefined });
         };
         input.addEventListener('keydown', (e) => e.key === 'Enter' && done());
         finish.onclick = done;

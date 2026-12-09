@@ -1,10 +1,10 @@
 import type { T } from '../i18n';
-import type { Shell, ExecRecord } from '../shell/shell';
+import type { ExecRecord } from '../shell/shell';
 import type { VFS } from '../shell/vfs';
-import type { OsId } from '../shell/setup';
+import type { OsId, AnyShell } from '../shell/setup';
 
 export interface CheckCtx {
-  sh: Shell;
+  sh: AnyShell;
   last: ExecRecord | null;
   home: string;
   os: OsId;

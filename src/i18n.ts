@@ -4,7 +4,7 @@ export type T = { tr: string; en: string };
 let current: Lang = 'tr';
 export function setLang(l: Lang) {
   current = l;
-  document.documentElement.lang = l;
+  if (typeof document !== 'undefined') document.documentElement.lang = l;
 }
 export function lang(): Lang {
   return current;
@@ -29,6 +29,10 @@ const S = {
   sandboxIntro: {
     tr: 'Serbest pratik modundasın. İstediğin komutu dene. Dosyaların bu tarayıcıda saklanır.\n\nKomut listesi için `help` (Linux) veya `ls /usr/bin` yaz.',
     en: 'You are in free practice mode. Try any command. Your files are saved in this browser.\n\nFor a list of commands, type `help` (Linux) or `ls /usr/bin`.',
+  },
+  sandboxIntroWin: {
+    tr: 'Serbest pratik modundasın. İstediğin komutu dene. Dosyaların bu tarayıcıda saklanır.\n\nKomut listesi için `Get-Command` yaz. Bir komutun yardımı için `Get-Help Get-ChildItem` yaz.',
+    en: 'You are in free practice mode. Try any command. Your files are saved in this browser.\n\nFor a list of commands, type `Get-Command`. For help on a command, type `Get-Help Get-ChildItem`.',
   },
   sandboxReset: { tr: 'Dosyaları sıfırla', en: 'Reset files' },
   terminal: { tr: 'Terminal görünümü', en: 'Terminal look' },
@@ -77,8 +81,8 @@ const S = {
   osWin: { tr: 'Windows', en: 'Windows' },
   osUnknown: { tr: 'Bilmiyorum', en: 'I don\'t know' },
   winNote: {
-    tr: 'Windows yolu (PowerShell ve cmd) sonraki sürümde gelir. Şimdilik Linux yolu ile başla. Windows 10 ve 11\'de WSL (Linux için Windows Alt Sistemi) ile aynı Linux komutlarını kullanırsın.',
-    en: 'The Windows path (PowerShell and cmd) comes in the next release. Start with the Linux path for now. On Windows 10 and 11, WSL (Windows Subsystem for Linux) runs the same Linux commands.',
+    tr: 'Windows yolu PowerShell ve Windows Terminal ile başlar. Komut İstemi (cmd) sonraki sürümde gelir. İstersen Linux yolunu da seçebilirsin: Windows 10 ve 11\'de WSL (Linux için Windows Alt Sistemi) aynı Linux komutlarını çalıştırır.',
+    en: 'The Windows path starts with PowerShell and Windows Terminal. The Command Prompt (cmd) comes in the next release. You can also choose the Linux path: on Windows 10 and 11, WSL (Windows Subsystem for Linux) runs the same Linux commands.',
   },
   ready: { tr: 'Hazır', en: 'Ready' },
   soon: { tr: 'Yakında', en: 'Coming soon' },
@@ -95,6 +99,7 @@ const S = {
   path: { tr: 'Öğrenme yolu', en: 'Learning path' },
   pathLinux: { tr: 'Linux (bash)', en: 'Linux (bash)' },
   pathMac: { tr: 'macOS (zsh)', en: 'macOS (zsh)' },
+  pathWin: { tr: 'Windows (PowerShell)', en: 'Windows (PowerShell)' },
   roadmapIntro: {
     tr: 'Terminal Kadıköy yaygınlık sırasıyla büyür. Önce en çok kullanılan kabuklar ve terminaller gelir.',
     en: 'Terminal Kadıköy grows in order of popularity. The most used shells and terminals come first.',

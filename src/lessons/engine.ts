@@ -53,7 +53,9 @@ const norm = (s: string) => s.trim().replace(/\s+/g, ' ');
 /** Commands that take over the screen or never end by themselves.
  *  A type step accepts these when they start, not when they end. */
 function longRunning(line: string) {
-  const w = norm(line).split(' ');
+  const w = norm(line).toLowerCase().split(' ');
+  if (['help', 'get-help'].includes(w[0]) && w[0] === 'help') return true;
+  if (w[0] === 'ping' && w.includes('-t')) return true;
   if (['less', 'more', 'man', 'nano', 'pico', 'vi', 'vim', 'ping', 'top', 'yes', 'watch'].includes(w[0])) return true;
   if (w[0] === 'cat' && w.length === 1) return true;
   if (w[0] === 'tail' && w.includes('-f')) return true;
@@ -102,7 +104,7 @@ export class LessonRunner {
   }
 
   begin() {
-    const spec = { os: this.vars.os, user: this.vars.user };
+    const spec = { os: this.vars.os, user: this.vars.user, ps: this.session.spec.ps };
     const fs = createFs(spec);
     addSampleFiles(fs, spec);
     const home = homeOf(spec);
@@ -177,6 +179,7 @@ export class LessonRunner {
     const s = this.step;
     if (s?.kind !== 'type') return false;
     const want = [this.cmd(s.cmd), ...(s.accept ?? []).map((a) => this.cmd(a))].map(norm);
+    if (this.vars.os === 'windows') return want.map((w) => w.toLowerCase()).includes(norm(line).toLowerCase());
     return want.includes(norm(line));
   }
 

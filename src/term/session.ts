@@ -2,7 +2,8 @@ import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
 import { Shell, Host, ExitSignal, registry } from '../shell/shell';
 import { IncompleteInput } from '../shell/parser';
-import { createShell, SystemSpec, OsId } from '../shell/setup';
+import { createShell, SystemSpec, OsId, AnyShell } from '../shell/setup';
+import { PwshShell, PsExit } from '../pwsh/shell';
 import { VFS, join } from '../shell/vfs';
 import { stripAnsi, columns, strftime } from '../shell/util';
 import { Profile } from './profiles';
@@ -26,7 +27,9 @@ const KEY_RE = /^(\x1b\[[0-9;]*[A-Za-z~]|\x1bO[A-Za-z]|\x1b[\x20-\x7f]|[\s\S])/;
 export class TermSession implements Host {
   term: Terminal;
   fit = new FitAddon();
-  sh!: Shell;
+  sh!: AnyShell;
+  /** PSReadLine Tab cycling state */
+  private psMenu: { items: string[]; idx: number; start: number; end: number; line: string } | null = null;
   mode: Mode = 'prompt';
   private line: string[] = [];
   private cur = 0;
@@ -56,7 +59,7 @@ export class TermSession implements Host {
     private ev: SessionEvents = {},
     fs?: VFS,
   ) {
-    this.spec = spec;
+    this.spec = { ...spec, ps: profile.ps ?? spec.ps };
     this.term = new Terminal({
       fontFamily: profile.fontFamily,
       fontSize: profile.fontSize,
@@ -84,6 +87,14 @@ export class TermSession implements Host {
     container.addEventListener('contextmenu', (e) => {
       e.preventDefault();
       this.emit('right-click');
+      if (this.profile.rightClick === 'copyPaste') {
+        // Windows Terminal / console: right click copies the selection, or pastes when nothing is selected
+        if (this.term.hasSelection()) {
+          this.copy();
+          this.term.clearSelection();
+        } else this.paste();
+        return;
+      }
       this.ev.onMenu?.(e.clientX, e.clientY, this.term.hasSelection());
     });
     container.addEventListener('mousedown', (e) => {
@@ -106,6 +117,9 @@ export class TermSession implements Host {
     this.sh.write = (s) => this.out(s);
     this.mode = 'prompt';
     this.term.write('\x1bc'); // full reset through the write queue, after pending output
+    if (this.spec.os === 'windows') {
+      this.out(this.spec.ps === '5' ? 'Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\nInstall the latest PowerShell for new features and improvements! https://aka.ms/PSWindows\n\n' : 'PowerShell 7.6.4\n');
+    }
     if (this.spec.os === 'macos') {
       const d = new Date(Date.now() - 3600 * 1000 * 2);
       this.out(`Last login: ${strftime('%a %b %e %T', d)} on ttys000\n`);
@@ -122,6 +136,10 @@ export class TermSession implements Host {
     this.cur = 0;
     this.pending = '';
     this.start(fs, cwd);
+  }
+
+  get ps(): PwshShell | null {
+    return this.sh instanceof PwshShell ? this.sh : null;
   }
 
   setProfile(p: Profile) {
@@ -165,6 +183,7 @@ export class TermSession implements Host {
 
   promptText(): string {
     const { sh } = this;
+    if (sh instanceof PwshShell) return this.pending ? '>> ' : `PS ${sh.winCwd}> `;
     if (this.pending) return '> ';
     if (sh.opt.name === 'zsh') {
       const cwd = sh.tildify(sh.cwd);
@@ -184,10 +203,17 @@ export class TermSession implements Host {
     this.out(this.promptText());
     this.updateTitle();
     if (this.typeahead) {
-      this.line = [...this.typeahead];
-      this.cur = this.line.length;
+      const ta = this.typeahead;
       this.typeahead = '';
+      const nl = ta.indexOf('\r');
+      this.line = [...(nl >= 0 ? ta.slice(0, nl) : ta)];
+      this.cur = this.line.length;
       this.redraw();
+      if (nl >= 0) {
+        // Enter was pressed too: run the line, keep the rest for the next prompt
+        this.typeahead = ta.slice(nl + 1);
+        queueMicrotask(() => this.mode === 'prompt' && this.enter());
+      }
     }
   }
 
@@ -199,6 +225,12 @@ export class TermSession implements Host {
     const dir = sh.tildify(sh.cwd);
     let t: string;
     switch (this.profile.chrome) {
+      case 'wt':
+        t = this.spec.ps === '5' ? 'Windows PowerShell' : 'PowerShell';
+        break;
+      case 'conhost':
+        t = this.spec.ps === '5' ? 'Windows PowerShell' : 'Command Prompt';
+        break;
       case 'gnome':
       case 'ptyxis':
         t = `${sh.opt.user}@${sh.opt.host}: ${dir}`;
@@ -226,8 +258,11 @@ export class TermSession implements Host {
     if (this.drawnCursorRow > 0) s += `\x1b[${this.drawnCursorRow}A`;
     s += '\r';
     const text = this.line.join('');
-    s += this.promptText() + text + '\x1b[J';
+    const ps = this.ps;
+    s += this.promptText() + (ps ? ps.highlight(text) : text) + '\x1b[J';
     const total = p + this.line.length;
+    const hint = this.prediction();
+    if (hint) s += '\x1b[97;2;3m' + hint.slice(0, Math.max(0, cols - (total % cols) - 1)) + '\x1b[0m';
     if (total > 0 && total % cols === 0) s += ' \b';
     const endRow = Math.floor(total / cols);
     const curPos = p + this.cur;
@@ -239,11 +274,41 @@ export class TermSession implements Host {
     this.term.write(s);
   }
 
+  /** PSReadLine (PowerShell 7) shows a grey guess from history after the cursor */
+  private prediction(): string {
+    if (!this.ps || this.ps.ps !== '7' || this.mode !== 'prompt' || this.pending || this.typing) return '';
+    if (this.cur !== this.line.length || !this.line.length) return '';
+    const text = this.line.join('');
+    const h = this.sh.history;
+    for (let i = h.length - 1; i >= 0; i--) if (h[i].length > text.length && h[i].toLowerCase().startsWith(text.toLowerCase())) return h[i].slice(text.length);
+    return '';
+  }
+
   // ------------------------------------------------------------------ keyboard filter (copy/paste)
   private keyFilter(e: KeyboardEvent): boolean {
     if (e.type !== 'keydown') return true;
     const mac = this.profile.os === 'macos';
     const k = e.key.toLowerCase();
+    if (this.profile.os === 'windows') {
+      // Windows Terminal and the console: Ctrl+C copies a selection (else it is an interrupt), Ctrl+V pastes
+      if (e.ctrlKey && !e.altKey && k === 'c' && (e.shiftKey || this.term.hasSelection())) {
+        e.preventDefault();
+        this.copy();
+        this.term.clearSelection();
+        return false;
+      }
+      if (e.ctrlKey && !e.altKey && k === 'v') {
+        e.preventDefault();
+        this.paste();
+        return false;
+      }
+      if (e.shiftKey && k === 'tab' && !e.ctrlKey) {
+        e.preventDefault();
+        this.input('\x1b[Z');
+        return false;
+      }
+      return true;
+    }
     if (mac && e.metaKey) {
       if (k === 'c') {
         this.copy();
@@ -429,6 +494,9 @@ export class TermSession implements Host {
           this.out('^C');
           this.typeahead = '';
           this.sh.interrupt();
+        } else if (k === '\r' && !this.typing) {
+          this.typeahead += k;
+          this.out('\n');
         } else if (k.length === 1 && k >= ' ' && k !== '\x7f' && !this.typing) {
           // the tty echoes keys typed while a command runs; the shell reads them later
           this.typeahead += k;
@@ -481,6 +549,7 @@ export class TermSession implements Host {
   }
 
   private promptKey(k: string) {
+    if (this.ps && this.psKey(k)) return;
     if (k !== '\t') {
       this.tabCount = 0;
       if (this.zshMenu && k !== '\t') this.zshMenu = null;
@@ -627,6 +696,87 @@ export class TermSession implements Host {
     }
   }
 
+  /** PSReadLine keys (Windows edit mode). Returns true when the key was handled. */
+  private psKey(k: string): boolean {
+    if (k !== '\t' && k !== '\x1b[Z') this.psMenu = null;
+    switch (k) {
+      case '\t':
+      case '\x1b[Z':
+        this.emit(k === '\t' ? 'tab' : 'shift-tab');
+        this.psComplete(k === '\t' ? 1 : -1);
+        return true;
+      case '\x1b':
+        this.emit('escape');
+        this.line = [];
+        this.cur = 0;
+        this.redraw();
+        return true;
+      case '\x03':
+        // PSReadLine leaves the line on screen and starts a new prompt
+        this.emit('ctrl-c');
+        this.cur = this.line.length;
+        this.redraw();
+        this.term.write('\x1b[0m\r\n');
+        this.pending = '';
+        this.prompt();
+        return true;
+      case '\x04':
+        if (this.cur < this.line.length) {
+          this.line.splice(this.cur, 1);
+          this.redraw();
+        }
+        return true;
+      case '\x1b[C':
+      case '\x06': {
+        const hint = this.prediction();
+        if (hint && this.cur === this.line.length) {
+          this.emit('accept-prediction');
+          this.insert(hint);
+          this.redraw();
+          return true;
+        }
+        return false;
+      }
+      case '\x1b[1;5C':
+      case '\x1b[1;5D':
+        return false;
+      case '\x15':
+      case '\x0b':
+      case '\x17':
+      case '\x19':
+      case '\x01':
+      case '\x05':
+      case '\x02':
+      case '\x10':
+      case '\x0e':
+        // these are emacs keys; Windows mode ignores them
+        return true;
+      default:
+        return false;
+    }
+  }
+
+  private psComplete(dir: number) {
+    const ps = this.ps!;
+    const text = this.line.join('');
+    let m = this.psMenu;
+    if (!m || m.line !== text) {
+      const r = ps.complete(text, this.cur);
+      if (!r.items.length) {
+        this.psMenu = null;
+        return;
+      }
+      m = this.psMenu = { items: r.items, idx: dir > 0 ? -1 : 0, start: r.start, end: r.end, line: text };
+    }
+    m.idx = (m.idx + dir + m.items.length) % m.items.length;
+    const ins = m.items[m.idx];
+    this.line.splice(m.start, m.end - m.start, ...ins);
+    m.end = m.start + [...ins].length;
+    this.cur = m.end;
+    m.line = this.line.join('');
+    this.redraw();
+  }
+
   private bell() {
     this.term.write('\x07');
   }
@@ -656,11 +806,11 @@ export class TermSession implements Host {
   private drawSearch() {
     const s = this.search!;
     const match = s.idx < this.sh.history.length ? this.sh.history[s.idx] : '';
-    const label = this.sh.name === 'zsh' ? '' : `(${s.failed ? 'failed ' : ''}reverse-i-search)\`${s.q}': `;
+    const label = this.sh.name === 'zsh' || this.ps ? '' : `(${s.failed ? 'failed ' : ''}reverse-i-search)\`${s.q}': `;
     let out = '';
     if (this.drawnCursorRow > 0) out += `\x1b[${this.drawnCursorRow}A`;
     out += '\r\x1b[J';
-    if (this.sh.name === 'zsh') {
+    if (this.sh.name === 'zsh' || this.ps) {
       out += this.promptText() + match + `\r\n${s.failed ? 'failing ' : ''}bck-i-search: ${s.q}_\x1b[1A\r\x1b[${stripAnsi(this.promptText()).length + match.length + 1}G`;
       this.drawnCursorRow = 0;
     } else {
@@ -703,13 +853,13 @@ export class TermSession implements Host {
     this.search = null;
     this.mode = 'prompt';
     if (k === '\x07' || k === '\x03') {
-      if (this.sh.name === 'zsh') this.term.write('\x1b[1B\r\x1b[K\x1b[1A');
+      if (this.sh.name === 'zsh' || this.ps) this.term.write('\x1b[1B\r\x1b[K\x1b[1A');
       this.line = [];
       this.cur = 0;
       this.redraw();
       return;
     }
-    if (this.sh.name === 'zsh') this.term.write('\x1b[1B\r\x1b[K\x1b[1A');
+    if (this.sh.name === 'zsh' || this.ps) this.term.write('\x1b[1B\r\x1b[K\x1b[1A');
     this.line = [...match];
     this.cur = this.line.length;
     this.redraw();
@@ -719,7 +869,8 @@ export class TermSession implements Host {
 
   // ------------------------------------------------------------------ tab completion
   private complete() {
-    const { sh } = this;
+    if (!(this.sh instanceof Shell)) return;
+    const sh = this.sh;
     const before = this.line.slice(0, this.cur).join('');
     // word start: last unescaped space or shell operator
     let ws = before.length;
@@ -902,6 +1053,7 @@ export class TermSession implements Host {
       const code = await this.sh.run(full);
       if (code === 130 && this.lastChar !== '\n') this.out('\n');
     } catch (e) {
+      if (e instanceof PsExit) return this.exited(e.code);
       if (e instanceof ExitSignal) {
         if (this.sh.name === 'bash') this.out('exit\n');
         return this.exited();
@@ -918,8 +1070,12 @@ export class TermSession implements Host {
     this.prompt();
   }
 
-  private exited() {
+  private exited(code = 0) {
     this.mode = 'exited';
+    if (this.profile.chrome === 'wt') {
+      const hex = (code >>> 0).toString(16).padStart(8, '0');
+      this.out(`\n[process exited with code ${code >>> 0} (0x${hex})]\nYou can now close this terminal with Ctrl+D, or press Enter to restart.\n`);
+    }
     if (this.spec.os === 'macos') {
       this.out('\nSaving session...\n...copying shared history...\n...saving history...truncating history files...\n...completed.\n\n[Process completed]\n');
     }

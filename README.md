@@ -4,6 +4,7 @@ Terminali gerçek görünümlü, etkileşimli bir terminalde adım adım öğret
 An interactive web app that teaches the terminal step by step, in a real-looking terminal.
 
 - **Sürüm 1 / Release 1:** Linux (bash, Ubuntu 24.04) ve macOS (zsh).
+- **Sürüm 1.1 / Release 1.1:** Windows: PowerShell 7.6 (Windows Terminal) ve Windows PowerShell 5.1 (Windows Terminal veya mavi konsol).
 - **Diller / Languages:** Türkçe, English.
 - **Çalışma yeri / Runs on:** GitHub Pages (statik site, sunucu yok / static site, no server).
 
@@ -12,8 +13,8 @@ An interactive web app that teaches the terminal step by step, in a real-looking
 1. Başlangıçta dil, bilgisayar, öğrenilecek kabuk, seviye ve kullanıcı adı sorulur.
 2. Dersler terminalin içinde yapılır: komutu sen yazarsın, uygulama sonucu denetler.
 3. Adım türleri: açıklama, gösterim (komut kendisi yazılır), komut yazma, görev (ipucu ve çözüm ile), tuş (Tab, Ctrl+C, ↑ …), soru.
-4. Terminal görünümleri: GNOME Terminal, macOS Terminal (Basic, Pro), Ptyxis, iTerm2, Konsole, Ghostty, Alacritty, kitty, WezTerm, xterm.
-5. Fare davranışı terminale göre değişir: Linux'ta sağ tık menü açar, orta tık seçimi yapıştırır; kopyalama Ctrl+Shift+C, yapıştırma Ctrl+Shift+V. macOS'ta Cmd+C ve Cmd+V.
+4. Terminal görünümleri: Windows Terminal, GNOME Terminal, macOS Terminal (Basic, Pro), Ptyxis, iTerm2, Konsole, Ghostty, Alacritty, kitty, WezTerm, xterm, Windows PowerShell konsolu.
+5. Fare davranışı terminale göre değişir: Linux'ta sağ tık menü açar, orta tık seçimi yapıştırır; kopyalama Ctrl+Shift+C, yapıştırma Ctrl+Shift+V. macOS'ta Cmd+C ve Cmd+V. Windows'ta seçim varken Ctrl+C kopyalar, Ctrl+V yapıştırır, sağ tık seçimi kopyalar veya yapıştırır.
 6. Serbest pratik modunda dosyalar tarayıcıda saklanır.
 
 ## Nasıl çalışır / How it works
@@ -24,12 +25,16 @@ Hata mesajları GNU (Ubuntu) ve BSD (macOS) metinleriyle aynıdır.
 
 `tests/parity.test.ts` aynı komutları gerçek `/bin/bash` ve simülatörde çalıştırır ve çıktıları karşılaştırır.
 
+PowerShell için ayrı bir motor vardır (`src/pwsh/`): komutlar arasında metin değil nesne taşır, Windows yollarını (`C:\Users\...`) aynı bellek içi dosya sistemine eşler, PowerShell 7 ve Windows PowerShell 5.1 hata biçimlerini ayrı yazar.
+PowerShell çıktıları henüz gerçek pwsh ile otomatik karşılaştırılmadı / not yet compared automatically with a real pwsh.
+
 ## Geliştirme / Development
 
 ```bash
 npm ci
 npm run dev        # http://localhost:5173
-npm test           # parity tests (needs bash + GNU coreutils)
+npm test           # parity tests (needs bash + GNU coreutils), PowerShell engine and lesson tests
+npm run e2e        # every lesson in a real browser (needs: npm run build && npx vite preview --port 4173)
 npm run build      # dist/
 ```
 
@@ -41,13 +46,13 @@ npm run build      # dist/
 
 ## Yol haritası / Roadmap
 
-Yaygınlık sırası / in order of popularity: v1.1 PowerShell + Windows Terminal · v1.2 cmd + Windows Console · v1.3 sh, fish · v1.4 Nushell.
+Yaygınlık sırası / in order of popularity: ~~v1.1 PowerShell + Windows Terminal~~ (yapıldı / done) · v1.2 cmd + Windows Console · v1.3 sh, fish · v1.4 Nushell.
 Ayrıntı / details: [PLAN.md](PLAN.md).
 
 ## Lisanslar / Licenses
 
 - Kod / code: [MIT](LICENSE).
 - [xterm.js](https://github.com/xtermjs/xterm.js) (MIT).
-- Ubuntu Mono yazı tipi / font: Ubuntu Font Licence 1.0. DejaVu Mono: Bitstream Vera / DejaVu licence.
+- Ubuntu Mono yazı tipi / font: Ubuntu Font Licence 1.0. DejaVu Mono: Bitstream Vera / DejaVu licence. Cascadia Mono: SIL Open Font License 1.1.
 - Kılavuz sayfaları bu proje için yeniden yazıldı; asıl kılavuzlardan kopyalanmadı.
   The manual pages were written for this project; they are not copies of the upstream manuals.

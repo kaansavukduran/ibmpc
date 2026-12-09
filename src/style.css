@@ -122,7 +122,6 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 1
 .desk { flex: 1; min-height: 0; padding: 26px; display: flex; }
 .wp-ubuntu { background: radial-gradient(900px 500px at 75% 20%, #e95420 0%, transparent 60%), radial-gradient(800px 600px at 10% 100%, #77216f 0%, transparent 65%), linear-gradient(135deg, #2c001e, #4b1535); }
 .wp-mac { background: radial-gradient(900px 600px at 20% 10%, #5f8fd8 0%, transparent 60%), radial-gradient(900px 600px at 90% 90%, #b05fd8 0%, transparent 60%), linear-gradient(160deg, #24345e, #3d2260); }
-.wp-windows { background: linear-gradient(135deg, #0a2a5c, #0f5fb3); }
 .win { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; border-radius: 12px; overflow: hidden; box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(0,0,0,.4); background: var(--term-bg); }
 .win.flash { animation: flash .25s; }
 @keyframes flash { 50% { filter: brightness(1.8); } }
@@ -195,6 +194,36 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 1
 .wz-tab { background: #1e1e1e; color: #fff; padding: 6px 14px; }
 .wz-plus { padding: 0 10px; color: #aaa; }
 .chrome-wezterm .win-title { text-align: right; font: 12px var(--mono); color: #999; flex: 0 1 auto; }
+
+/* Windows 11: Windows Terminal and the classic console host */
+.wp-windows { background: radial-gradient(700px 420px at 50% 115%, #2a8ff0 0%, transparent 70%), radial-gradient(900px 520px at 30% 40%, #1a5fc2 0%, transparent 70%), linear-gradient(160deg, #071b3f, #0b3a82); }
+.chrome-wt, .chrome-conhost { border-radius: 8px; box-shadow: 0 18px 50px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.08); }
+.chrome-wt .bar { height: 40px; background: #202020; color: #fff; padding: 0 0 0 8px; align-items: flex-end; }
+.wt-tab { display: flex; align-items: center; gap: 8px; height: 32px; min-width: 200px; max-width: 240px; padding: 0 8px 0 12px; background: var(--term-bg); border-radius: 8px 8px 0 0; }
+.chrome-wt .win-title { flex: 1; text-align: left; font: 400 12px 'Segoe UI', var(--ui); padding: 0; }
+.wt-x { font-size: 10px; color: #bbb; width: 20px; text-align: center; }
+.wt-new, .wt-drop { height: 32px; display: grid; place-items: center; width: 32px; color: #ddd; font: 400 18px 'Segoe UI', var(--ui); }
+.wt-drop { font-size: 14px; width: 24px; }
+.wt-ico { width: 16px; height: 16px; border-radius: 3px; flex: none; background: #2a2a2a; position: relative; box-shadow: inset 0 0 0 1px #4c4c4c; }
+.wt-ico::after { content: '>_'; position: absolute; inset: 0; display: grid; place-items: center; font: 700 8px var(--mono); color: #fff; }
+.wt-ico.v5 { background: #012456; box-shadow: inset 0 0 0 1px #2c66c4; }
+.chrome-wt .bar-pad { flex: 1; width: auto; }
+.wctl.w11 { gap: 0; margin: 0; align-self: flex-start; height: 32px; }
+.wctl.w11 i { width: 46px; height: 32px; border-radius: 0; background: transparent; }
+.wctl.w11 i:hover { background: rgba(255,255,255,.1); }
+.wctl.w11 .close:hover { background: #c42b1c; }
+.wctl.w11 .min::before { left: 18px; right: 18px; bottom: 15px; height: 1px; }
+.wctl.w11 .max::before { inset: 11px 18px; border-width: 1px; border-radius: 1px; }
+.wctl.w11 .close::before, .wctl.w11 .close::after { left: 22.5px; top: 9px; width: 1px; height: 14px; }
+.chrome-conhost .bar { height: 32px; background: #fff; color: #000; padding: 0 0 0 10px; }
+.chrome-conhost .win-title { text-align: left; font: 400 12px 'Segoe UI', var(--ui); }
+.chrome-conhost .bar-pad { display: none; }
+.chrome-conhost .wctl.w11 i::before, .chrome-conhost .wctl.w11 i::after { background: #000; }
+.chrome-conhost .wctl.w11 .max::before { background: none; border-color: #000; }
+.chrome-conhost .wctl.w11 i:hover { background: rgba(0,0,0,.08); }
+.chrome-conhost .wctl.w11 .close:hover { background: #c42b1c; }
+.chrome-conhost .wctl.w11 .close:hover::before, .chrome-conhost .wctl.w11 .close:hover::after { background: #fff; }
+.chrome-conhost .term-pad { padding: 2px 2px 2px 4px; }
 
 /* frameless terminals (Ghostty, Alacritty, kitty) */
 .chrome-plain .bar { height: 28px; background: rgba(0,0,0,.35); color: #bbb; padding: 0 10px; }

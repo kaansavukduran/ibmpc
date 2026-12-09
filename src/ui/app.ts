@@ -10,7 +10,8 @@ import { Settings, save, clearAll, loadFs, saveFs, dropFs } from './store';
 import { onboarding } from './onboarding';
 import { h } from './dom';
 
-const LEVEL_START = ['m0', 'm4', 'm7'];
+/** first module for each level (0 = beginner) */
+const levelStart = (os: OsId, level: number) => (os === 'windows' ? ['w0', 'w4', 'w6'] : ['m0', 'm4', 'm7'])[level];
 
 const HINTS: Record<string, Key> = {
   'paste-linux': 'hintPasteLinux',
@@ -51,8 +52,8 @@ export class App {
   static async boot(root: HTMLElement, s: Settings | null) {
     if (!s) {
       const r = await onboarding(root, null);
-      s = { ...r, profile: defaultProfile(r.os), mode: 'lessons', done: {}, current: {} };
-      const start = modulesFor(r.os).find((m) => m.id === LEVEL_START[r.level]) ?? modulesFor(r.os)[0];
+      s = { lang: r.lang, os: r.os, level: r.level, user: r.user, profile: r.profile ?? defaultProfile(r.os), mode: 'lessons', done: {}, current: {} };
+      const start = modulesFor(r.os).find((m) => m.id === levelStart(r.os, r.level)) ?? modulesFor(r.os)[0];
       s.current[r.os] = start.lessons[0].id;
       save(s);
     }
@@ -119,7 +120,7 @@ export class App {
     const sorted = [...PROFILES].sort((a, b) => a.rank - b.rank);
     for (const p of sorted) {
       const usable = p.status === 'ready' && p.os === this.os;
-      const label = p.status === 'soon' ? `${p.name} — ${t('soon')} (${p.release})` : p.os !== this.os ? `${p.name} (${p.os === 'linux' ? 'Linux' : 'macOS'})` : p.name;
+      const label = p.status === 'soon' ? `${p.name} — ${t('soon')} (${p.release})` : p.os !== this.os ? `${p.name} (${p.os === 'linux' ? 'Linux' : p.os === 'windows' ? 'Windows' : 'macOS'})` : p.name;
       const o = h('option', { value: p.id, disabled: !usable && p.status === 'soon' }, label) as HTMLOptionElement;
       if (p.id === this.profile.id) o.selected = true;
       profSel.append(o);
@@ -130,17 +131,23 @@ export class App {
         this.switchOs(p.os as OsId, p.id);
         return;
       }
+      // PowerShell 7 and Windows PowerShell 5.1 are different programs: start the new one
+      const restart = p.os === 'windows' && p.ps !== this.session.spec.ps;
+      if (restart) this.flushSandbox();
       this.s.profile = p.id;
       this.persist();
       this.renderChrome();
+      this.session.spec = { ...this.session.spec, ps: p.ps };
       this.session.setProfile(p);
       this.renderKeys();
+      if (restart) this.enterMode();
     };
     const pathSel = h(
       'select',
       { class: 'sel', 'aria-label': t('path') },
       h('option', { value: 'linux' }, t('pathLinux')),
       h('option', { value: 'macos' }, t('pathMac')),
+      h('option', { value: 'windows' }, t('pathWin')),
     ) as HTMLSelectElement;
     pathSel.value = this.os;
     pathSel.onchange = () => this.switchOs(pathSel.value as OsId);
@@ -197,6 +204,21 @@ export class App {
       case 'xterm':
         bar = h('div', { class: 'bar' }, title, h('span', { class: 'wctl x' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' })));
         break;
+      case 'wt':
+        // Windows Terminal: tabs in the title bar, + and the dropdown, then the window buttons
+        bar = h(
+          'div',
+          { class: 'bar' },
+          h('div', { class: 'wt-tab' }, h('span', { class: `wt-ico${p.ps === '5' ? ' v5' : ''}`, 'aria-hidden': 'true' }), title, h('span', { class: 'wt-x', 'aria-hidden': 'true' }, '✕')),
+          h('span', { class: 'wt-new', 'aria-hidden': 'true' }, '+'),
+          h('span', { class: 'wt-drop', 'aria-hidden': 'true' }, '⌄'),
+          h('span', { class: 'bar-pad' }),
+          h('span', { class: 'wctl w11' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' })),
+        );
+        break;
+      case 'conhost':
+        bar = h('div', { class: 'bar' }, h('span', { class: 'wt-ico v5', 'aria-hidden': 'true' }), title, h('span', { class: 'bar-pad' }), h('span', { class: 'wctl w11' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' })));
+        break;
       default:
         bar = h('div', { class: 'bar' }, p.os === 'macos' ? h('div', { class: 'lights' }, h('i', { class: 'r' }), h('i', { class: 'y' }), h('i', { class: 'g' })) : null, title, h('span', { class: 'bar-pad' }));
     }
@@ -222,7 +244,7 @@ export class App {
       k('Tab', '\t'),
       k('Esc', '\x1b'),
       k('Ctrl+C', '\x03'),
-      k('Ctrl+D', '\x04'),
+      this.os === 'windows' ? k('Shift+Tab', '\x1b[Z') : k('Ctrl+D', '\x04'),
       k('Ctrl+L', '\x0c'),
       k('Ctrl+R', '\x12'),
       k('←', '\x1b[D'),
@@ -255,7 +277,7 @@ export class App {
     this.persist();
     this.runner?.dispose();
     this.runner = null;
-    this.session.spec = { os, user: this.s.user };
+    this.session.spec = { os, user: this.s.user, ps: this.profile.ps };
     this.renderChrome();
     this.session.setProfile(this.profile);
     this.renderTop();
@@ -380,7 +402,7 @@ export class App {
     if (this.s.mode === 'sandbox') {
       panel.replaceChildren(
         h('div', { class: 'p-head' }, h('h2', {}, t('sandbox'))),
-        h('div', { class: 'p-body md', html: md(t('sandboxIntro')) }),
+        h('div', { class: 'p-body md', html: md(t(this.os === 'windows' ? 'sandboxIntroWin' : 'sandboxIntro')) }),
         h('p', { class: 'p-note' }, t('simNote')),
         h('p', { class: 'p-note' }, t('browserKeys')),
         h(
@@ -610,9 +632,9 @@ export class App {
               this.runner?.dispose();
               this.session.dispose();
               const r = await onboarding(this.root, this.s);
-              Object.assign(this.s, r);
-              this.s.profile = defaultProfile(r.os);
-              if (!this.s.current[r.os]) this.s.current[r.os] = (modulesFor(r.os).find((m) => m.id === LEVEL_START[r.level]) ?? modulesFor(r.os)[0]).lessons[0].id;
+              Object.assign(this.s, { lang: r.lang, os: r.os, level: r.level, user: r.user });
+              this.s.profile = r.profile ?? defaultProfile(r.os);
+              if (!this.s.current[r.os]) this.s.current[r.os] = (modulesFor(r.os).find((m) => m.id === levelStart(r.os, r.level)) ?? modulesFor(r.os)[0]).lessons[0].id;
               this.persist();
               const app = new App(this.root, this.s);
               app.mount();

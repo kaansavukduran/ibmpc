@@ -5,8 +5,13 @@ import './commands/files';
 import './commands/text';
 import './commands/system';
 import { PACKAGES } from './commands/system';
+import { PwshShell } from '../pwsh/shell';
+import type { PsFlavor } from '../pwsh/values';
 
-export type OsId = 'linux' | 'macos';
+/** what TermSession and the lessons need from any shell */
+export type AnyShell = Shell | PwshShell;
+
+export type OsId = 'linux' | 'macos' | 'windows';
 
 const MAC_BIN = ['ls', 'cat', 'cp', 'mv', 'rm', 'mkdir', 'rmdir', 'pwd', 'echo', 'date', 'chmod', 'ps', 'sleep', 'kill', 'ln', 'df', 'hostname', 'test', '[', 'sh', 'bash', 'zsh'];
 const EXTRA_BINARIES = ['echo', 'pwd', 'kill', 'test', '[', 'true', 'false'];
@@ -14,14 +19,21 @@ const EXTRA_BINARIES = ['echo', 'pwd', 'kill', 'test', '[', 'true', 'false'];
 export interface SystemSpec {
   os: OsId;
   user: string;
+  /** PowerShell flavor on Windows: '7' (PowerShell 7) or '5' (Windows PowerShell 5.1) */
+  ps?: PsFlavor;
 }
 
 export function hostName(os: OsId) {
-  return os === 'linux' ? 'kadikoy' : 'MacBook-Air';
+  return os === 'linux' ? 'kadikoy' : os === 'windows' ? 'DESKTOP-KADIKOY' : 'MacBook-Air';
 }
 
 export function homeOf(spec: SystemSpec) {
   return spec.os === 'linux' ? `/home/${spec.user}` : `/Users/${spec.user}`;
+}
+
+/** what the user sees as the home path (C:\Users\kaan on Windows) */
+export function homeShown(spec: SystemSpec) {
+  return spec.os === 'windows' ? `C:\\Users\\${spec.user}` : homeOf(spec);
 }
 
 export function shellOptions(spec: SystemSpec): ShellOptions {
@@ -74,6 +86,7 @@ fi
 
 /** Build a fresh file system for the chosen OS. Files are owned by root unless created as the user. */
 export function createFs(spec: SystemSpec): VFS {
+  if (spec.os === 'windows') return createWinFs(spec);
   const fs = new VFS();
   fs.now = () => Date.now();
   const home = homeOf(spec);
@@ -161,6 +174,16 @@ export function createFs(spec: SystemSpec): VFS {
 /** Sample files for free practice (sandbox). */
 export function addSampleFiles(fs: VFS, spec: SystemSpec) {
   const home = homeOf(spec);
+  if (spec.os === 'windows') {
+    const w = (p: string, c: string) => fs.writeFile(`${home}/${p}`, c);
+    w('Documents/notes.txt', 'Terminal Kadıköy\r\nBuy bread\r\nCall Ayşe\r\nLearn the terminal\r\n');
+    w('Documents/todo.txt', 'Get-ChildItem\r\nSet-Location\r\nNew-Item\r\nCopy-Item\r\nMove-Item\r\nRemove-Item\r\n');
+    fs.mkdir(`${home}/Documents/projects`);
+    w('Documents/projects/README.md', '# My project\r\n\r\nThis is a sample project.\r\n');
+    w('Downloads/photo.jpg', 'JFIF-binary-data');
+    w('Music/playlist.txt', 'Barış Manço - Dönence\r\nSezen Aksu - Gidiyorum\r\nMFÖ - Ele Güne Karşı\r\n');
+    return;
+  }
   const w = (p: string, c: string) => fs.writeFile(`${home}/${p}`, c);
   w('Documents/notes.txt', 'Terminal Kadıköy\nBuy bread\nCall Ayşe\nLearn the terminal\n');
   w('Documents/todo.txt', 'ls\ncd\nmkdir\ncp\nmv\nrm\n');
@@ -170,8 +193,47 @@ export function addSampleFiles(fs: VFS, spec: SystemSpec) {
   w('Music/playlist.txt', 'Barış Manço - Dönence\nSezen Aksu - Gidiyorum\nMFÖ - Ele Güne Karşı\n');
 }
 
-export function createShell(spec: SystemSpec, host: Host, fs?: VFS): Shell {
+/** A Windows 11 file system. Internal paths use '/', PowerShell shows them as C:\\... */
+function createWinFs(spec: SystemSpec): VFS {
+  const fs = new VFS();
+  fs.now = () => Date.now();
+  const home = homeOf(spec);
+  fs.asRoot = true;
+  const dir = (p: string) => {
+    fs.mkdir(p, true);
+    fs.lookup(p)!.mode = 0o755;
+  };
+  const file = (p: string, content: string, mode = 0o644) => {
+    fs.writeFile(p, content);
+    fs.lookup(p)!.mode = mode;
+  };
+  for (const d of ['PerfLogs', 'Program Files/PowerShell/7', 'Program Files/WindowsApps', 'Program Files/Common Files', 'Program Files (x86)/Microsoft/Edge/Application', 'ProgramData/Microsoft', 'Users/Public/Documents', 'Users/Public/Desktop', 'Windows/System32/drivers/etc', 'Windows/System32/WindowsPowerShell/v1.0', 'Windows/Temp', 'Windows/Fonts', 'Windows/Logs']) dir('/' + d);
+  for (const exe of ['cmd.exe', 'PING.EXE', 'whoami.exe', 'HOSTNAME.EXE', 'ipconfig.exe', 'notepad.exe', 'calc.exe', 'where.exe', 'tree.com', 'winver.exe', 'systeminfo.exe', 'findstr.exe', 'tasklist.exe']) file('/Windows/System32/' + exe, 'MZ-binary', 0o755);
+  file('/Windows/System32/WindowsPowerShell/v1.0/powershell.exe', 'MZ-binary', 0o755);
+  file('/Program Files/PowerShell/7/pwsh.exe', 'MZ-binary', 0o755);
+  file('/Windows/explorer.exe', 'MZ-binary', 0o755);
+  file('/Windows/notepad.exe', 'MZ-binary', 0o755);
+  file('/Windows/System32/drivers/etc/hosts', '# Copyright (c) 1993-2009 Microsoft Corp.\r\n#\r\n# This is a sample HOSTS file used by Microsoft TCP/IP for Windows.\r\n#\r\n# localhost name resolution is handled within DNS itself.\r\n#\t127.0.0.1       localhost\r\n#\t::1             localhost\r\n');
+  file('/Windows/win.ini', '; for 16-bit app support\r\n[fonts]\r\n[extensions]\r\n[mci extensions]\r\n[files]\r\n[Mail]\r\nMAPI=1\r\n');
+  file('/pagefile.sys', '', 0o600);
+  // the protected system folders: only administrators may write
+  for (const d of ['/Windows', '/Program Files', '/Program Files (x86)', '/Windows/System32']) fs.lookup(d)!.mode = 0o755;
+  dir(home);
+  const h = fs.lookup(home)!;
+  h.owner = spec.user;
+  h.group = spec.user;
+  fs.asRoot = false;
+  fs.user = spec.user;
+  fs.group = spec.user;
+  for (const f of ['Contacts', 'Desktop', 'Documents', 'Downloads', 'Favorites', 'Links', 'Music', 'OneDrive', 'Pictures', 'Saved Games', 'Searches', 'Videos', 'AppData/Local/Temp', 'AppData/Local/Microsoft/WindowsApps', 'AppData/Roaming/Microsoft/Windows/PowerShell/PSReadLine']) fs.mkdir(`${home}/${f}`, true);
+  fs.writeFile(`${home}/NTUSER.DAT`, '');
+  fs.writeFile(`${home}/AppData/Roaming/Microsoft/Windows/PowerShell/PSReadLine/ConsoleHost_history.txt`, '');
+  return fs;
+}
+
+export function createShell(spec: SystemSpec, host: Host, fs?: VFS): AnyShell {
   const theFs = fs ?? createFs(spec);
+  if (spec.os === 'windows') return new PwshShell(theFs, { user: spec.user, host: hostName('windows'), home: homeOf(spec), ps: spec.ps ?? '7' }, host);
   const sh = new Shell(theFs, shellOptions(spec), host);
   if (spec.os === 'linux') {
     // aliases from ~/.bashrc (sourced the simple way to keep startup fast)
