@@ -5,11 +5,14 @@ import './commands/files';
 import './commands/text';
 import './commands/system';
 import { PACKAGES } from './commands/system';
+import { CmdShell } from '../cmd/shell';
 import { PwshShell } from '../pwsh/shell';
 import type { PsFlavor } from '../pwsh/values';
 
 /** what TermSession and the lessons need from any shell */
-export type AnyShell = Shell | PwshShell;
+export type AnyShell = Shell | PwshShell | CmdShell;
+/** the Windows shell: PowerShell 7, Windows PowerShell 5.1 or cmd.exe */
+export type WinShell = PsFlavor | 'cmd';
 
 export type OsId = 'linux' | 'macos' | 'windows';
 
@@ -19,8 +22,8 @@ const EXTRA_BINARIES = ['echo', 'pwd', 'kill', 'test', '[', 'true', 'false'];
 export interface SystemSpec {
   os: OsId;
   user: string;
-  /** PowerShell flavor on Windows: '7' (PowerShell 7) or '5' (Windows PowerShell 5.1) */
-  ps?: PsFlavor;
+  /** Windows shell: '7' (PowerShell 7), '5' (Windows PowerShell 5.1) or 'cmd' */
+  ps?: WinShell;
 }
 
 export function hostName(os: OsId) {
@@ -233,7 +236,10 @@ function createWinFs(spec: SystemSpec): VFS {
 
 export function createShell(spec: SystemSpec, host: Host, fs?: VFS): AnyShell {
   const theFs = fs ?? createFs(spec);
-  if (spec.os === 'windows') return new PwshShell(theFs, { user: spec.user, host: hostName('windows'), home: homeOf(spec), ps: spec.ps ?? '7' }, host);
+  if (spec.os === 'windows') {
+    if (spec.ps === 'cmd') return new CmdShell(theFs, { user: spec.user, host: hostName('windows'), home: homeOf(spec) }, host);
+    return new PwshShell(theFs, { user: spec.user, host: hostName('windows'), home: homeOf(spec), ps: spec.ps ?? '7' }, host);
+  }
   const sh = new Shell(theFs, shellOptions(spec), host);
   if (spec.os === 'linux') {
     // aliases from ~/.bashrc (sourced the simple way to keep startup fast)

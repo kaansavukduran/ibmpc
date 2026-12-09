@@ -1,5 +1,6 @@
 // PowerShell cmdlets and the Windows programs that the lessons use.
 import type { PwshShell, RunCtx } from './shell';
+import { treeLines } from '../cmd/tree';
 import { PsError, PsExit, truthy, toNum, cmp, stripAnsi, at } from './shell';
 import { PSObj, Hashtable, ScriptBlock, FileItem, ProcessItem, FormatText, PsFlavor, getProp, str, formatTable, formatList, propNames, typeNameOf, netDate } from './values';
 import { toWin, isHidden, wild, hasWild, DriveError } from './paths';
@@ -1683,22 +1684,7 @@ ext('tree', {
     const p = args.find((a) => !a.startsWith('/')) ?? '.';
     const root = sh.resolveItems(p)[0];
     if (!root || !root.isDir) return ['Invalid path - ' + p.toUpperCase(), 'No subfolders exist ', ''];
-    const out = ['Folder PATH listing', 'Volume serial number is 7A3E-1F2C', root.win === sh.winCwd ? 'C:.' : root.win.toUpperCase()];
-    const walk = (dir: FileItem, prefix: string) => {
-      const kids = [...dir.node.children!.values()].filter((k) => !isHidden(k.name)).sort((a, x) => sortNames(a.name, x.name));
-      const dirs = kids.filter((k) => k.type === 'dir');
-      if (files)
-        for (const f of kids.filter((k) => k.type !== 'dir')) out.push(`${prefix}${dirs.length ? '│   ' : '    '}${f.name}`);
-      if (files && kids.some((k) => k.type !== 'dir')) out.push(`${prefix}${dirs.length ? '│' : ''}`);
-      dirs.forEach((d, i) => {
-        const last = i === dirs.length - 1;
-        out.push(`${prefix}${last ? '└───' : '├───'}${d.name}`);
-        walk(sh.item((dir.path === '/' ? '' : dir.path) + '/' + d.name)!, prefix + (last ? '    ' : '│   '));
-      });
-    };
-    walk(root, '');
-    if (out.length === 3) out.push('No subfolders exist ', '');
-    return out;
+    return treeLines(sh.fs, root.path, root.win === sh.winCwd ? 'C:.' : root.win.toUpperCase(), files);
   },
 });
 ext('winver', { path: SYS + 'winver.exe', synopsis: 'Shows the Windows version.', run: (_b, c) => (startApp(c, 'winver'), []) });

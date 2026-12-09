@@ -9,7 +9,7 @@ export interface Profile {
   /** which OS the window belongs to (decides shell and file system) */
   os: OsId;
   /** PowerShell flavor for Windows windows */
-  ps?: '7' | '5';
+  ps?: '7' | '5' | 'cmd';
   /** ready now, or planned for a later release */
   status: 'ready' | 'soon';
   release?: string;
@@ -166,7 +166,18 @@ export const PROFILES: Profile[] = [
     fontFamily: '"Cascadia Mono", Consolas, ' + DEJAVU, fontSize: 15, cursorStyle: 'underline', cursorBlink: true, rightClick: 'copyPaste', middlePaste: false,
     copyKeys: 'Ctrl+C', pasteKeys: 'Ctrl+V', wallpaper: 'windows',
   },
-  { id: 'conhost', name: 'Windows Console (cmd.exe)', os: 'windows', status: 'soon', release: 'v1.2', rank: 16, chrome: 'conhost', dark: true, theme: { background: '#0C0C0C', foreground: '#CCCCCC' }, fontFamily: 'Consolas, ' + DEJAVU, fontSize: 14, cursorStyle: 'underline', cursorBlink: true, rightClick: 'copyPaste', middlePaste: false, copyKeys: 'Enter', pasteKeys: 'Ctrl+V', wallpaper: 'windows' },
+  {
+    id: 'wt-cmd', name: 'Windows Terminal + Command Prompt (cmd)', os: 'windows', ps: 'cmd', status: 'ready', rank: 13, chrome: 'wt', dark: true,
+    theme: { background: '#0C0C0C', foreground: '#CCCCCC', cursor: '#FFFFFF', selectionBackground: '#FFFFFF', selectionForeground: '#0C0C0C', ...CAMPBELL },
+    fontFamily: CASCADIA, fontSize: 15, cursorStyle: 'bar', cursorBlink: true, rightClick: 'copyPaste', middlePaste: false,
+    copyKeys: 'Ctrl+C', pasteKeys: 'Ctrl+V', wallpaper: 'windows',
+  },
+  {
+    id: 'conhost', name: 'Windows Console + Command Prompt (cmd)', os: 'windows', ps: 'cmd', status: 'ready', rank: 16, chrome: 'conhost', dark: true,
+    theme: { background: '#0C0C0C', foreground: '#CCCCCC', cursor: '#CCCCCC', selectionBackground: '#CCCCCC', selectionForeground: '#0C0C0C', ...CAMPBELL },
+    fontFamily: '"Cascadia Mono", Consolas, ' + DEJAVU, fontSize: 15, cursorStyle: 'underline', cursorBlink: true, rightClick: 'copyPaste', middlePaste: false,
+    copyKeys: 'Ctrl+C', pasteKeys: 'Ctrl+V', wallpaper: 'windows',
+  },
 ];
 
 export function profileById(id: string): Profile {
@@ -187,7 +198,7 @@ export const SHELLS = [
   { id: 'zsh', name: 'Zsh', os: 'macOS', status: 'ready' as const },
   { id: 'pwsh', name: 'PowerShell 7', os: 'Windows, macOS, Linux', status: 'ready' as const },
   { id: 'winps', name: 'Windows PowerShell 5.1', os: 'Windows', status: 'ready' as const },
-  { id: 'cmd', name: 'Komut İstemi / Command Prompt (cmd)', os: 'Windows', status: 'soon' as const, release: 'v1.2' },
+  { id: 'cmd', name: 'Komut İstemi / Command Prompt (cmd)', os: 'Windows', status: 'ready' as const },
   { id: 'sh', name: 'sh (POSIX, dash)', os: 'Linux, macOS', status: 'soon' as const, release: 'v1.3' },
   { id: 'fish', name: 'fish', os: 'Linux, macOS', status: 'soon' as const, release: 'v1.3' },
   { id: 'nu', name: 'Nushell', os: 'Linux, macOS, Windows', status: 'soon' as const, release: 'v1.4' },

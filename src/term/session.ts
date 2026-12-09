@@ -4,6 +4,7 @@ import { Shell, Host, ExitSignal, registry } from '../shell/shell';
 import { IncompleteInput } from '../shell/parser';
 import { createShell, SystemSpec, OsId, AnyShell } from '../shell/setup';
 import { PwshShell, PsExit } from '../pwsh/shell';
+import { CmdShell, WIN_VERSION } from '../cmd/shell';
 import { VFS, join } from '../shell/vfs';
 import { stripAnsi, columns, strftime } from '../shell/util';
 import { Profile } from './profiles';
@@ -117,7 +118,9 @@ export class TermSession implements Host {
     this.sh.write = (s) => this.out(s);
     this.mode = 'prompt';
     this.term.write('\x1bc'); // full reset through the write queue, after pending output
-    if (this.spec.os === 'windows') {
+    if (this.spec.os === 'windows' && this.spec.ps === 'cmd') {
+      this.out(`Microsoft Windows [Version ${WIN_VERSION}]\n(c) Microsoft Corporation. All rights reserved.\n\n`);
+    } else if (this.spec.os === 'windows') {
       this.out(this.spec.ps === '5' ? 'Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\nInstall the latest PowerShell for new features and improvements! https://aka.ms/PSWindows\n\n' : 'PowerShell 7.6.10\n');
     }
     if (this.spec.os === 'macos') {
@@ -140,6 +143,10 @@ export class TermSession implements Host {
 
   get ps(): PwshShell | null {
     return this.sh instanceof PwshShell ? this.sh : null;
+  }
+
+  get cmd(): CmdShell | null {
+    return this.sh instanceof CmdShell ? this.sh : null;
   }
 
   setProfile(p: Profile) {
@@ -184,6 +191,7 @@ export class TermSession implements Host {
   promptText(): string {
     const { sh } = this;
     if (sh instanceof PwshShell) return this.pending ? '>> ' : `PS ${sh.winCwd}> `;
+    if (sh instanceof CmdShell) return this.pending ? 'More? ' : sh.promptText();
     if (this.pending) return '> ';
     if (sh.opt.name === 'zsh') {
       const cwd = sh.tildify(sh.cwd);
@@ -226,10 +234,8 @@ export class TermSession implements Host {
     let t: string;
     switch (this.profile.chrome) {
       case 'wt':
-        t = this.spec.ps === '5' ? 'Windows PowerShell' : 'PowerShell';
-        break;
       case 'conhost':
-        t = this.spec.ps === '5' ? 'Windows PowerShell' : 'Command Prompt';
+        t = sh instanceof CmdShell ? sh.title : this.spec.ps === '5' ? 'Windows PowerShell' : 'PowerShell';
         break;
       case 'gnome':
       case 'ptyxis':
@@ -550,6 +556,7 @@ export class TermSession implements Host {
 
   private promptKey(k: string) {
     if (this.ps && this.psKey(k)) return;
+    if (this.cmd && this.cmdKey(k)) return;
     if (k !== '\t') {
       this.tabCount = 0;
       if (this.zshMenu && k !== '\t') this.zshMenu = null;
@@ -756,8 +763,52 @@ export class TermSession implements Host {
     }
   }
 
+  /** keys of the cmd.exe line editor (the console's own). Returns true when the key was handled. */
+  private cmdKey(k: string): boolean {
+    if (k !== '\t' && k !== '\x1b[Z') this.psMenu = null;
+    switch (k) {
+      case '\t':
+      case '\x1b[Z':
+        this.emit(k === '\t' ? 'tab' : 'shift-tab');
+        this.psComplete(k === '\t' ? 1 : -1);
+        return true;
+      case '\x1b':
+        this.emit('escape');
+        this.line = [];
+        this.cur = 0;
+        this.redraw();
+        return true;
+      case '\x03':
+        this.emit('ctrl-c');
+        this.cur = this.line.length;
+        this.redraw();
+        this.out('^C\n');
+        this.pending = '';
+        this.prompt();
+        return true;
+      case '\x1b[A':
+      case '\x1b[B':
+      case '\x1b[D':
+      case '\x1b[C':
+      case '\x1b[H':
+      case '\x1b[F':
+      case '\x1bOH':
+      case '\x1bOF':
+      case '\x1b[3~':
+      case '\x1b[1;5C':
+      case '\x1b[1;5D':
+      case '\r':
+      case '\x7f':
+      case '\b':
+        return false;
+      default:
+        // emacs keys (Ctrl+A, Ctrl+R ...) do nothing in the console
+        return k.length === 1 ? k < ' ' : k.startsWith('\x1b');
+    }
+  }
+
   private psComplete(dir: number) {
-    const ps = this.ps!;
+    const ps = (this.ps ?? this.cmd)!;
     const text = this.line.join('');
     let m = this.psMenu;
     if (!m || m.line !== text) {
@@ -1062,6 +1113,12 @@ export class TermSession implements Host {
     } finally {
       (this.sh as any).demo = false;
     }
+    const cmd = this.cmd;
+    if (cmd && cmd.echoOn && !cmd.cleared) {
+      // cmd.exe starts a new line before each prompt
+      this.out('\n');
+    }
+    if (cmd) this.updateTitle();
     if (this.sh.name === 'zsh' && this.lastChar !== '\n') {
       // zsh marks output without a final newline with an inverse %
       this.term.write('\x1b[7m%\x1b[27m' + ' '.repeat(Math.max(0, this.term.cols - 1)) + '\r\x1b[K');
