@@ -189,6 +189,7 @@ export const PROFILES: Profile[] = [
   const g = PROFILES.find((p) => p.id === 'gnome')!;
   PROFILES.push({ ...g, id: 'gnome-sh', name: 'GNOME Terminal + sh (dash)', unix: 'sh', rank: 20 });
   PROFILES.push({ ...g, id: 'gnome-fish', name: 'GNOME Terminal + fish', unix: 'fish', rank: 21 });
+  PROFILES.push({ ...g, id: 'gnome-alpine', name: 'GNOME Terminal + docker run alpine', unix: 'alpine', rank: 28 });
   PROFILES.push({ ...g, id: 'gnome-nu', name: 'GNOME Terminal + Nushell', unix: 'nu', rank: 22, lineHeight: 1 });
 }
 
@@ -235,6 +236,8 @@ export const PROFILES: Profile[] = [
     copyKeys: '—', pasteKeys: '—', wallpaper: 'vt',
   };
   PROFILES.push(vt, { ...vt, id: 'vt-tcsh', name: 'FreeBSD vt console (tcsh)', unix: 'tcsh', rank: 26 });
+  // OpenBSD's wscons console: the same VGA colours, the Spleen font since 6.6
+  PROFILES.push({ ...vt, id: 'wscons-openbsd', name: 'OpenBSD wscons console (ksh)', unix: 'openbsd', rank: 27, fontFamily: '"Spleen", "Terminus", "DejaVu Sans Mono", monospace' });
 }
 
 export function profileById(id: string): Profile {
@@ -264,5 +267,7 @@ export const SHELLS = [
   { id: 'fedora', name: 'Fedora (bash, dnf)', os: 'Linux', status: 'ready' as const, release: 'v1.6' },
   { id: 'freebsd', name: 'FreeBSD (sh)', os: 'FreeBSD', status: 'ready' as const, release: 'v1.7' },
   { id: 'tcsh', name: 'tcsh', os: 'FreeBSD', status: 'ready' as const, release: 'v1.7' },
+  { id: 'openbsd', name: 'OpenBSD (ksh, doas)', os: 'OpenBSD', status: 'ready' as const, release: 'v1.8' },
+  { id: 'alpine', name: 'Alpine (BusyBox ash, Docker)', os: 'Linux (container)', status: 'ready' as const, release: 'v1.8' },
   { id: 'nu', name: 'Nushell', os: 'Linux, macOS, Windows', status: 'ready' as const, release: 'v1.4' },
 ];

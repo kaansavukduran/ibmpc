@@ -13,6 +13,14 @@ def('whoami', (ctx) => {
 def('id', (ctx) => {
   const u = ctx.sh.root ? 'root' : ctx.sh.opt.user;
   const env = ctx.sh.opt.env;
+  if (env === 'alpine') {
+    ctx.out('uid=0(root) gid=0(root) groups=0(root),1(bin),2(daemon),3(sys),4(adm),6(disk),10(wheel),11(floppy),20(dialout),26(tape),27(video)\n');
+    return 0;
+  }
+  if (env === 'openbsd') {
+    ctx.out(ctx.sh.root ? 'uid=0(root) gid=0(wheel) groups=0(wheel), 2(kmem), 3(sys), 4(tty), 5(operator), 20(staff), 31(guest)\n' : `uid=1000(${u}) gid=1000(${u}) groups=1000(${u}), 0(wheel)\n`);
+    return 0;
+  }
   if (env === 'freebsd') {
     ctx.out(ctx.sh.root ? 'uid=0(root) gid=0(wheel) groups=0(wheel),5(operator)\n' : `uid=1001(${u}) gid=1001(${u}) groups=1001(${u}),0(wheel)\n`);
     return 0;
@@ -30,8 +38,16 @@ def('id', (ctx) => {
 def('groups', (ctx) => {
   const u = ctx.sh.opt.user;
   const env = ctx.sh.opt.env;
-  if (env === 'freebsd' || env === 'arch' || env === 'fedora') {
-    ctx.out(env === 'freebsd' ? `${u} wheel\n` : `${u} wheel\n`);
+  if (ctx.sh.root && (env === 'openbsd' || env === 'freebsd')) {
+    ctx.out(env === 'openbsd' ? 'wheel kmem sys tty operator staff guest\n' : 'wheel operator\n');
+    return 0;
+  }
+  if (env === 'alpine') {
+    ctx.out('root bin daemon sys adm disk wheel floppy dialout tape video\n');
+    return 0;
+  }
+  if (env === 'freebsd' || env === 'arch' || env === 'fedora' || env === 'openbsd') {
+    ctx.out(`${u} wheel\n`);
     return 0;
   }
   ctx.out(gnu(ctx) ? `${u} adm cdrom sudo dip plugdev users lpadmin\n` : 'staff everyone localaccounts _appserverusr admin _appserveradm _lpadmin _appstore _lpoperator _developer _analyticsusers com.apple.access_ftp com.apple.access_screensharing com.apple.access_ssh com.apple.access_remote_ae\n');
@@ -39,11 +55,24 @@ def('groups', (ctx) => {
 });
 
 def('hostname', (ctx) => {
-  ctx.out(ctx.sh.opt.host + (gnu(ctx) || ctx.sh.opt.env === 'freebsd' ? '' : '.local') + '\n');
+  const env = ctx.sh.opt.env;
+  ctx.out((env === 'openbsd' ? 'openbsd.my.domain' : ctx.sh.opt.host + (gnu(ctx) || env === 'freebsd' ? '' : '.local')) + '\n');
   return 0;
 });
 
 def('uname', (ctx) => {
+  // several fields (uname -sr): each one in the order s n r v m p o, joined by spaces
+  const flags = ctx.args.join('').replace(/-/g, '');
+  if (flags.length > 1 && !flags.includes('a')) {
+    const parts: string[] = [];
+    for (const f of 'snrvmpo') if (flags.includes(f)) unameOne({ ...ctx, args: ['-' + f], out: (x: string) => void parts.push(x.replace(/\n$/, '')) });
+    ctx.out(parts.join(' ') + '\n');
+    return 0;
+  }
+  return unameOne(ctx);
+});
+
+function unameOne(ctx: Ctx): number {
   const a = ctx.args.join('');
   const env = ctx.sh.opt.env;
   if (env === 'gitbash') {
@@ -55,6 +84,24 @@ def('uname', (ctx) => {
     else if (a.includes('m')) ctx.out('x86_64\n');
     else if (a.includes('n')) ctx.out(ctx.sh.opt.host + '\n');
     else ctx.out(sys + '\n');
+    return 0;
+  }
+  if (env === 'openbsd') {
+    if (a.includes('a')) ctx.out(`OpenBSD openbsd.my.domain 8.0 GENERIC.MP#41 amd64\n`);
+    else if (a.includes('r')) ctx.out('8.0\n');
+    else if (a.includes('v')) ctx.out('GENERIC.MP#41\n');
+    else if (a.includes('m') || a.includes('p')) ctx.out('amd64\n');
+    else if (a.includes('n')) ctx.out('openbsd.my.domain\n');
+    else ctx.out('OpenBSD\n');
+    return 0;
+  }
+  if (env === 'alpine') {
+    // a container has no kernel of its own: uname shows the kernel of the host (Ubuntu here)
+    if (a.includes('a')) ctx.out(`Linux ${ctx.sh.opt.host} 6.8.0-88-generic #89-Ubuntu SMP PREEMPT_DYNAMIC Sat Oct 11 01:02:46 UTC 2025 x86_64 Linux\n`);
+    else if (a.includes('r')) ctx.out('6.8.0-88-generic\n');
+    else if (a.includes('m')) ctx.out('x86_64\n');
+    else if (a.includes('n')) ctx.out(ctx.sh.opt.host + '\n');
+    else ctx.out('Linux\n');
     return 0;
   }
   if (env === 'freebsd') {
@@ -92,7 +139,7 @@ def('uname', (ctx) => {
     else ctx.out('Darwin\n');
   }
   return 0;
-});
+}
 
 def('sw_vers', { fn: (ctx) => {
   ctx.out('ProductName:\t\tmacOS\nProductVersion:\t\t26.1\nBuildVersion:\t\t25B78\n');

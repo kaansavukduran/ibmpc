@@ -7,6 +7,7 @@ import './commands/system';
 import './commands/windows';
 import './commands/git';
 import './commands/bsd';
+import './commands/obsd';
 import { fedoraCnf } from './commands/distro';
 import { PACKAGES } from './commands/system';
 import { CmdShell } from '../cmd/shell';
@@ -39,7 +40,7 @@ export interface SystemSpec {
   unix?: Unix;
 }
 
-export type Unix = 'sh' | 'fish' | 'nu' | 'wsl' | 'gitbash' | 'arch' | 'fedora' | 'freebsd' | 'tcsh';
+export type Unix = 'sh' | 'fish' | 'nu' | 'wsl' | 'gitbash' | 'arch' | 'fedora' | 'freebsd' | 'tcsh' | 'openbsd' | 'alpine';
 
 /** FreeBSD: the user's shell is sh ('freebsd') or tcsh ('tcsh') */
 export function isBsd(u?: Unix): u is 'freebsd' | 'tcsh' {
@@ -57,12 +58,16 @@ export function hostName(os: OsId, unix?: Unix) {
   if (unix === 'wsl' || unix === 'gitbash') return 'DESKTOP-KADIKOY';
   if (unix === 'arch') return 'archlinux';
   if (isBsd(unix)) return 'freebsd';
+  if (unix === 'openbsd') return 'openbsd';
+  // docker run gives the container a short id as its host name
+  if (unix === 'alpine') return ALPINE_ID;
   if (unix === 'fedora') return 'fedora';
   return os === 'linux' ? 'kadikoy' : os === 'windows' ? 'DESKTOP-KADIKOY' : 'MacBook-Air';
 }
 
 export function homeOf(spec: SystemSpec) {
   if (spec.unix === 'gitbash') return `/c/Users/${spec.user}`;
+  if (spec.unix === 'alpine') return '/root';
   return spec.os === 'linux' ? `/home/${spec.user}` : `/Users/${spec.user}`;
 }
 
@@ -72,6 +77,8 @@ export function homeShown(spec: SystemSpec) {
 }
 
 export function shellOptions(spec: SystemSpec): ShellOptions {
+  if (spec.unix === 'openbsd') return { name: 'sh', flavor: 'bsd', user: spec.user, host: 'openbsd', home: homeOf(spec), env: 'openbsd' };
+  if (spec.unix === 'alpine') return { name: 'sh', flavor: 'gnu', user: 'root', host: ALPINE_ID, home: '/root', env: 'alpine' };
   if (isBsd(spec.unix)) return { name: spec.unix === 'tcsh' ? 'tcsh' : 'sh', flavor: 'bsd', user: spec.user, host: 'freebsd', home: homeOf(spec), env: 'freebsd' };
   const env = spec.unix === 'wsl' || spec.unix === 'gitbash' || isDistro(spec.unix) ? spec.unix : undefined;
   return spec.os === 'linux'
@@ -207,6 +214,8 @@ export function createFs(spec: SystemSpec): VFS {
   if (spec.os === 'windows') return createWinFs(spec);
   if (spec.unix === 'gitbash') return createGitBashFs(spec);
   if (isBsd(spec.unix)) return createFreeBsdFs(spec);
+  if (spec.unix === 'openbsd') return createOpenBsdFs(spec);
+  if (spec.unix === 'alpine') return createAlpineFs();
   const fs = new VFS();
   fs.now = () => Date.now();
   const home = homeOf(spec);
@@ -392,7 +401,18 @@ export function createShell(spec: SystemSpec, host: Host, fs?: VFS): AnyShell {
     for (const [k, v] of Object.entries({ h: 'history 25', j: 'jobs -l', la: 'ls -aF', lf: 'ls -FA', ll: 'ls -lAF' })) t.aliases.set(k, v);
     return t;
   }
-  if (spec.unix === 'freebsd') return new Shell(theFs, shellOptions(spec), host);
+  if (spec.unix === 'freebsd' || spec.unix === 'openbsd') return new Shell(theFs, shellOptions(spec), host);
+  if (spec.unix === 'alpine') {
+    const a = new Shell(theFs, shellOptions(spec), host);
+    // the container runs as root
+    a.root = true;
+    theFs.asRoot = true;
+    theFs.user = 'root';
+    theFs.group = 'root';
+    a.cwd = '/';
+    a.setVar('PWD', '/');
+    return a;
+  }
   const sh = new Shell(theFs, shellOptions(spec), host);
   if (spec.unix === 'gitbash') {
     // /etc/profile.d/aliases.sh of Git for Windows
@@ -634,6 +654,116 @@ if ($?prompt) then
 	set mail = (/var/mail/$USER)
 endif
 `;
+
+// ---------------------------------------------------------------- OpenBSD
+export const OPENBSD_RELEASE = '8.0';
+const NOT_ON_OPENBSD = [...NOT_ON_FREEBSD, 'pkg', 'su', 'freebsd-version', 'sysctl'];
+
+function createOpenBsdFs(spec: SystemSpec): VFS {
+  const fs = new VFS();
+  fs.fileMode = 0o644;
+  fs.dirMode = 0o755;
+  fs.now = () => Date.now();
+  fs.asRoot = true;
+  const dir = (p: string, mode = 0o755) => {
+    fs.mkdir(p, true);
+    fs.lookup(p)!.mode = mode;
+  };
+  const file = (p: string, content: string, mode = 0o644) => {
+    fs.writeFile(p, content);
+    fs.lookup(p)!.mode = mode;
+  };
+  const bin = (p: string) => file(p, '#!binary\n', 0o555);
+  for (const d of ['bin', 'dev', 'etc/examples', 'home', 'mnt', 'sbin', 'usr/bin', 'usr/sbin', 'usr/lib', 'usr/libexec', 'usr/local/bin', 'usr/local/sbin', 'usr/X11R6/bin', 'usr/share', 'var/db/pkg', 'var/log', 'var/mail']) dir('/' + d);
+  dir('/root', 0o700);
+  dir('/tmp', 0o1777);
+  for (const [name, d] of registry) {
+    if (d.builtin || d.only === 'gnu' || (d.env && d.env !== 'openbsd') || name in PACKAGES || NOT_ON_OPENBSD.includes(name) || ['bash', 'dash', 'zsh'].includes(name)) continue;
+    bin(`${d.env === 'openbsd' ? d.dir ?? '/usr/bin' : BSD_BIN.includes(name) ? '/bin' : '/usr/bin'}/${name}`);
+  }
+  for (const n of EXTRA_BINARIES) bin(`${BSD_BIN.includes(n) ? '/bin' : '/usr/bin'}/${n}`);
+  for (const n of ['sh', 'ksh', 'csh']) bin(`/bin/${n}`);
+  for (const n of ['vi', 'mg', 'ftp']) if (!fs.lookup(`/usr/bin/${n}`)) bin(`/usr/bin/${n}`);
+  file('/etc/passwd', `root:*:0:0:Charlie &:/root:/bin/ksh\ndaemon:*:1:1:The devil himself:/root:/sbin/nologin\n${spec.user}:*:1000:1000:${spec.user}:/home/${spec.user}:/bin/ksh\n`);
+  file('/etc/group', `wheel:*:0:root,${spec.user}\ndaemon:*:1:daemon\nstaff:*:20:root\n${spec.user}:*:1000:\n`);
+  file('/etc/shells', '# $OpenBSD: shells,v 1.8 2009/02/14 17:06:40 sobrado Exp $\n#\n# list of acceptable shells for chpass(1).\n# Ftpd will not allow users to connect who are not using\n# one of these shells.\n/bin/sh\n/bin/csh\n/bin/ksh\n');
+  file('/etc/myname', 'openbsd.my.domain\n');
+  file('/etc/installurl', 'https://cdn.openbsd.org/pub/OpenBSD\n');
+  file('/etc/examples/doas.conf', '# $OpenBSD: doas.conf,v 1.1 2016/09/03 11:58:32 pirofti Exp $\n# Configuration sample file for doas(1).\n# See doas.conf(5) for syntax and examples.\n\n# Allow wheel by default\npermit keepenv :wheel\n');
+  // the lessons use doas: a wheel rule as in /etc/examples
+  file('/etc/doas.conf', 'permit persist :wheel\n', 0o600);
+  file('/etc/motd', OPENBSD_MOTD);
+  file('/etc/rc.conf.local', 'sshd_flags=\n');
+  const home = homeOf(spec);
+  dir(home);
+  fs.asRoot = false;
+  const h = fs.lookup(home)!;
+  h.owner = spec.user;
+  h.group = spec.user;
+  fs.user = spec.user;
+  fs.group = spec.user;
+  // /etc/skel of OpenBSD
+  fs.writeFile(`${home}/.profile`, '# $OpenBSD: dot.profile,v 1.8 2022/08/10 07:40:37 tb Exp $\n#\n# sh/ksh initialization\n\nPATH=$HOME/bin:/bin:/sbin:/usr/bin:/usr/sbin:/usr/X11R6/bin:/usr/local/bin:/usr/local/sbin\nexport PATH HOME TERM\n');
+  fs.writeFile(`${home}/.kshrc`, '');
+  fs.writeFile(`${home}/.cshrc`, '# $OpenBSD: dot.cshrc,v 1.10 2020/01/24 02:09:51 okan Exp $\n#\n# csh initialization\n\numask 022\nset path=(~/bin /bin /sbin /usr/{bin,sbin,X11R6/bin,local/bin,local/sbin})\n');
+  return fs;
+}
+
+export const OPENBSD_MOTD = `OpenBSD 8.0 (GENERIC.MP) #0: Mon Oct 12 09:41:06 MDT 2026
+
+Welcome to OpenBSD: The proactively secure Unix-like operating system.
+
+Please use the sendbug(1) utility to report bugs in the system.
+Before reporting a bug, please try to reproduce it with the latest
+version of the code.  With bug reports, please try to ensure that
+enough information to reproduce the problem is enclosed, and if a
+known fix for it exists, include that as well.
+
+`;
+
+// ---------------------------------------------------------------- Alpine in a container
+export const ALPINE_ID = '7f3c9a2b1d4e';
+export const ALPINE_RELEASE = '3.25.0';
+export const BUSYBOX = 'BusyBox v1.37.0 (2026-11-26 10:21:44 UTC) multi-call binary.';
+/** BusyBox applets: one binary, many names (links) */
+const APPLETS_BIN = ['ash', 'cat', 'chmod', 'cp', 'date', 'df', 'echo', 'grep', 'hostname', 'kill', 'ln', 'ls', 'mkdir', 'more', 'mv', 'ps', 'pwd', 'rm', 'rmdir', 'sed', 'sleep', 'touch', 'uname', 'vi'];
+const APPLETS_USR = ['awk', 'clear', 'cut', 'diff', 'du', 'env', 'find', 'head', 'id', 'less', 'printenv', 'printf', 'sort', 'tail', 'tee', 'test', 'tr', 'uniq', 'uptime', 'wc', 'wget', 'which', 'whoami', 'xargs', 'yes', 'tty', 'nproc', 'seq', 'realpath', 'readlink', 'basename', 'dirname'];
+
+function createAlpineFs(): VFS {
+  const fs = new VFS();
+  fs.now = () => Date.now();
+  fs.asRoot = true;
+  fs.user = 'root';
+  fs.group = 'root';
+  fs.fileMode = 0o644;
+  fs.dirMode = 0o755;
+  const dir = (p: string, mode = 0o755) => {
+    fs.mkdir(p, true);
+    fs.lookup(p)!.mode = mode;
+  };
+  const file = (p: string, content: string, mode = 0o644) => {
+    fs.writeFile(p, content);
+    fs.lookup(p)!.mode = mode;
+  };
+  for (const d of ['bin', 'dev', 'etc/apk', 'home', 'lib/apk/db', 'media', 'mnt', 'opt', 'proc', 'run', 'sbin', 'srv', 'sys', 'usr/bin', 'usr/sbin', 'usr/lib', 'usr/local/bin', 'usr/share', 'var/cache/apk', 'var/log']) dir('/' + d);
+  dir('/root', 0o700);
+  dir('/tmp', 0o1777);
+  file('/bin/busybox', '#!binary\n', 0o755);
+  for (const n of [...APPLETS_BIN, 'sh']) fs.symlink('/bin/busybox', `/bin/${n}`);
+  for (const n of APPLETS_USR) if (!fs.lookup(`/usr/bin/${n}`)) fs.symlink('/bin/busybox', `/usr/bin/${n}`);
+  file('/sbin/apk', '#!binary\n', 0o755);
+  file('/etc/alpine-release', ALPINE_RELEASE + '\n');
+  file('/etc/os-release', `NAME="Alpine Linux"\nID=alpine\nVERSION_ID=${ALPINE_RELEASE}\nPRETTY_NAME="Alpine Linux v3.25"\nHOME_URL="https://alpinelinux.org/"\nBUG_REPORT_URL="https://gitlab.alpinelinux.org/alpine/aports/-/issues"\n`);
+  file('/etc/hostname', ALPINE_ID + '\n');
+  file('/etc/hosts', `127.0.0.1\tlocalhost\n::1\tlocalhost ip6-localhost ip6-loopback\n172.17.0.2\t${ALPINE_ID}\n`);
+  file('/etc/apk/repositories', 'https://dl-cdn.alpinelinux.org/alpine/v3.25/main\nhttps://dl-cdn.alpinelinux.org/alpine/v3.25/community\n');
+  file('/etc/apk/world', 'alpine-baselayout\nalpine-keys\napk-tools\nbusybox\nca-certificates-bundle\nlibc-utils\n');
+  file('/etc/passwd', 'root:x:0:0:root:/root:/bin/sh\nbin:x:1:1:bin:/bin:/sbin/nologin\ndaemon:x:2:2:daemon:/sbin:/sbin/nologin\nnobody:x:65534:65534:nobody:/:/sbin/nologin\n');
+  file('/etc/group', 'root:x:0:root\nbin:x:1:root,bin,daemon\nwheel:x:10:root\nnobody:x:65534:\n');
+  file('/etc/profile', "export PATH=\"/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin\"\nexport PAGER=less\numask 022\n\n# use nicer PS1 for bash and busybox ash\nif [ -n \"$BASH_VERSION\" -o \"$BB_ASH_VERSION\" ]; then\n\tPS1='\\h:\\w\\$ '\nelse\n\tPS1='${HOSTNAME%%.*}:$PWD'\n\t[ \"$(id -u)\" -eq 0 ] && PS1=\"${PS1}# \" || PS1=\"${PS1}\\$ \"\nfi\n");
+  file('/.dockerenv', '');
+  return fs;
+}
 
 function createGitBashFs(spec: SystemSpec): VFS {
   const fs = new VFS();

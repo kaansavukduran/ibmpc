@@ -76,7 +76,7 @@ export interface ShellOptions {
   env?: Env;
 }
 
-export type Env = 'wsl' | 'gitbash' | 'arch' | 'fedora' | 'freebsd';
+export type Env = 'wsl' | 'gitbash' | 'arch' | 'fedora' | 'freebsd' | 'openbsd' | 'alpine';
 
 export interface ExecRecord {
   line: string;
@@ -163,6 +163,17 @@ export class Shell {
       env.PAGER = 'less';
       env.ENV = `${opt.home}/.shrc`;
       env.BLOCKSIZE = 'K';
+    } else if (opt.env === 'openbsd') {
+      env.PATH = `${opt.home}/bin:/bin:/sbin:/usr/bin:/usr/sbin:/usr/X11R6/bin:/usr/local/bin:/usr/local/sbin`;
+      env.SHELL = '/bin/ksh';
+      env.TERM = 'vt220';
+      env.ENV = `${opt.home}/.kshrc`;
+    } else if (opt.env === 'alpine') {
+      // docker run -it alpine: root, no login files read
+      env.PATH = '/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin';
+      env.HOME = '/root';
+      delete (env as Record<string, string>).LANG;
+      env.TERM = 'xterm';
     } else if (opt.env === 'arch') {
       // Arch merged /usr/sbin into /usr/bin (2025)
       env.PATH = '/usr/local/sbin:/usr/local/bin:/usr/bin';
@@ -202,6 +213,9 @@ export class Shell {
   dashPrefix(line = this.curLine) {
     // FreeBSD sh: no prefix at the prompt, the script name in a script
     if (this.opt.env === 'freebsd') return this.scripting && this.errName ? `${this.errName}: ` : '';
+    // OpenBSD ksh and BusyBox ash: the shell name, no line number
+    if (this.opt.env === 'openbsd') return 'ksh: ';
+    if (this.opt.env === 'alpine') return 'sh: ';
     return `${this.errName ?? 'sh'}: ${line}: `;
   }
 

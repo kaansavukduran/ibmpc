@@ -62,6 +62,14 @@ const S = {
     tr: 'Serbest pratik modundasın. Bu, **FreeBSD 15.1** metin konsoludur. Kabuk **sh**.\n\nYönetici olmak için `su` yaz, çıkmak için `exit` yaz. Paket kurmak için yönetici olarak `pkg install tree` yaz.',
     en: 'You are in free practice mode. This is the text console of **FreeBSD 15.1**. The shell is **sh**.\n\nTo become administrator, type `su`. To leave, type `exit`. To install a package, type `pkg install tree` as administrator.',
   },
+  sandboxIntroOpenBsd: {
+    tr: 'Serbest pratik modundasın. Bu, **OpenBSD 8.0** metin konsoludur. Kabuk **ksh**.\n\nBir komutu yönetici olarak çalıştırmak için önüne `doas` yaz. Paket kurmak için `doas pkg_add tree` yaz.',
+    en: 'You are in free practice mode. This is the text console of **OpenBSD 8.0**. The shell is **ksh**.\n\nTo run a command as administrator, put `doas` before it. To install a package, type `doas pkg_add tree`.',
+  },
+  sandboxIntroAlpine: {
+    tr: 'Serbest pratik modundasın. Bu, bir **Docker konteynerindeki Alpine Linux 3.25** sistemidir. Kabuk **BusyBox ash**. root olarak çalışıyorsun.\n\nPaket kurmak için `apk add tree` yaz.',
+    en: 'You are in free practice mode. This is **Alpine Linux 3.25 in a Docker container**. The shell is **BusyBox ash**. You work as root.\n\nTo install a package, type `apk add tree`.',
+  },
   sandboxIntroTcsh: {
     tr: 'Serbest pratik modundasın. Bu, **FreeBSD 15.1** metin konsoludur. Kabuk **tcsh**.\n\nDeğişken için `set x = 5`, ortam değişkeni için `setenv AD deger` yaz.',
     en: 'You are in free practice mode. This is the text console of **FreeBSD 15.1**. The shell is **tcsh**.\n\nFor a variable, type `set x = 5`. For an environment variable, type `setenv NAME value`.',
@@ -146,6 +154,8 @@ const S = {
   pathFedora: { tr: 'Fedora (dnf)', en: 'Fedora (dnf)' },
   pathFreeBsd: { tr: 'FreeBSD (sh)', en: 'FreeBSD (sh)' },
   pathTcsh: { tr: 'FreeBSD (tcsh)', en: 'FreeBSD (tcsh)' },
+  pathOpenBsd: { tr: 'OpenBSD (ksh)', en: 'OpenBSD (ksh)' },
+  pathAlpine: { tr: 'Alpine (Docker, BusyBox)', en: 'Alpine (Docker, BusyBox)' },
   pathWsl: { tr: 'Windows (WSL, Ubuntu)', en: 'Windows (WSL, Ubuntu)' },
   pathGitBash: { tr: 'Windows (Git Bash)', en: 'Windows (Git Bash)' },
   pathCmd: { tr: 'Windows (cmd)', en: 'Windows (cmd)' },

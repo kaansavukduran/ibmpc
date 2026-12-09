@@ -10,6 +10,8 @@ import { WSL, GITBASH } from './winbash';
 import { WINDOWS } from './windows';
 import { ARCH, FEDORA, ARCH_DIFF, FEDORA_DIFF } from './distro';
 import { FREEBSD, TCSH } from './bsd';
+import { OPENBSD, ALPINE } from './obsd';
+import type { Track } from '../ui/store';
 
 // ---------------------------------------------------------------- helpers
 const t = (tr: string, en: string): T => ({ tr, en });
@@ -768,7 +770,9 @@ function retext<X>(x: X, pairs: [string, string][]): X {
   return x;
 }
 
-export function modulesFor(os: OsId | 'cmd' | 'sh' | 'fish' | 'nu' | 'wsl' | 'gitbash' | 'arch' | 'fedora' | 'freebsd' | 'tcsh'): Module[] {
+export function modulesFor(os: Track): Module[] {
+  if (os === 'openbsd') return OPENBSD;
+  if (os === 'alpine') return ALPINE;
   if (os === 'freebsd') return FREEBSD;
   if (os === 'tcsh') return TCSH;
   if (os === 'arch' || os === 'fedora') {
