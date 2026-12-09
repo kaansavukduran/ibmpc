@@ -3,6 +3,14 @@ const KEY = "muze-dil";
 export let lang = localStorage.getItem(KEY) || ((navigator.language || "tr").toLowerCase().startsWith("tr") ? "tr" : "en");
 
 const EN = {
+  "Gerçek emülasyon": "Real emulation",
+  "Gerçek işlemci emülasyonu": "Real CPU emulation",
+  "gerçek işlemci emülasyonu": "real CPU emulation",
+  "Simülasyon + gerçek emülasyon (ROM)": "Simulation + real emulation (ROM)",
+  "Öğretici simülasyon": "Teaching simulation",
+  "Gerçek makine kodu çalışır.": "Real machine code runs.",
+  "Menü ve mini oyunlar simülasyon; Demo ROM ve senin ROM dosyan gerçek emülasyonla çalışır.": "The menu and mini games are simulated; the Demo ROM and your own ROM file run under real emulation.",
+  "Ekran ve davranış aslına göre canlandırıldı; içinde özgün yazılım çalışmaz. Terminaller ve BASIC'ler müzenin kendi motorlarıdır, yazdığın komutlar gerçekten çalışır.": "The screen and behavior are re-created after the original; no original software runs inside. The terminals and BASICs are the museum's own engines, so the commands you type really run.",
   "Bilgisayar Müzesi": "Computer Museum",
   "1972'den bugüne. Bir cihaz seç: aç, kullan, içini aç, parçalarını sök.": "From 1972 to today. Pick a device: turn it on, use it, open it up, take parts out.",
   "Atölye: PC topla, BIOS kurcala, zaman yolculuğu →": "Workshop: build a PC, tinker with the BIOS, time travel →",

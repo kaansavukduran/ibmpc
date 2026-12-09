@@ -1,5 +1,6 @@
 // Every device in the museum, oldest first.
-// level: "emu" = real emulation, "sim" = visual simulation (looks and behaves like the original, no real code runs).
+// level: "emu" = real emulation, "cpu" = the processor is really emulated (Altair 8080), otherwise visual simulation
+// (looks and behaves like the original, no original software runs). rom: true = real emulation of ROM files on top.
 // verified: false marks items the owner supplied that are not yet checked against an official source.
 export const KINDS = {
   pc: { name: "Bilgisayar", color: "#6fd58f" },
@@ -17,7 +18,7 @@ export const DEVICES = [
   { id: "alto", year: 1973, name: "Xerox Alto", kind: "pc",
     specs: ["Dikey (portre) 606×808 piksel bit eşlem ekran", "Üç düğmeli fare, Ethernet, lazer yazıcı", "Smalltalk ve Bravo: pencere, menü, WYSIWYG"],
     story: "Satılmadı, Xerox PARC'ta araştırma için yapıldı; ama pencereli arayüz, fare ve ağ fikri buradan dünyaya yayıldı." },
-  { id: "altair", year: 1975, name: "Altair 8800", kind: "pc",
+  { id: "altair", year: 1975, name: "Altair 8800", kind: "pc", level: "cpu",
     specs: ["Intel 8080, 2 MHz", "256 bayt RAM", "Ekran ve klavye yok: ön panelde anahtarlar ve ışıklar"],
     story: "Kit olarak satılan, evde lehimlenen bilgisayar. Programı ön paneldeki anahtarlarla, bit bit girerdin." },
   { id: "apple2", year: 1977, name: "Apple II", kind: "pc",

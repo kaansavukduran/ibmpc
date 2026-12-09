@@ -31,6 +31,13 @@ async function start() {
   if (lang === "en" && meta.nameEn) meta.name = meta.nameEn;
   document.title = `${meta.name} · ${t("Bilgisayar Müzesi")}`;
   $("#dev-name").textContent = meta.name;
+  // honesty label: what actually runs inside this device (plan section 5)
+  const lv = meta.level === "emu" ? ["Gerçek emülasyon", "lv-emu"] : meta.level === "cpu" ? ["Gerçek işlemci emülasyonu", "lv-emu"]
+    : meta.rom ? ["Simülasyon + gerçek emülasyon (ROM)", "lv-mix"] : ["Öğretici simülasyon", "lv-sim"];
+  const tip = { "lv-emu": "Gerçek makine kodu çalışır.", "lv-mix": "Menü ve mini oyunlar simülasyon; Demo ROM ve senin ROM dosyan gerçek emülasyonla çalışır.", "lv-sim": "Ekran ve davranış aslına göre canlandırıldı; içinde özgün yazılım çalışmaz. Terminaller ve BASIC'ler müzenin kendi motorlarıdır, yazdığın komutlar gerçekten çalışır." }[lv[1]];
+  const badge = document.createElement("span");
+  badge.className = "lvl " + lv[1]; badge.textContent = t(lv[0]); badge.title = t(tip);
+  $("#dev-name").after(badge);
   const dev = (await LOADERS[id]()).default;
   run(dev);
 }
@@ -518,7 +525,7 @@ function run(dev) {
     }
   }
   function simNote() {
-    if (lang === "en") return dev.simNoteEn || (dev.simNote && /gerçek emülasyon|Gerçek emülasyon/.test(dev.simNote) ? "Two layers: the mini games are a visual simulation; <b>Demo ROM</b> and <b>ROM yükle</b> (load ROM) are real emulation. The file you load never leaves your device. Sound is off." : "Visual simulation: the screen and behavior are recreated to match the original; no real software runs inside.");
+    if (lang === "en") return dev.simNoteEn || (dev.simNote && /gerçek emülasyon|Gerçek emülasyon/.test(dev.simNote) ? "Two layers: the mini games are a visual simulation; <b>Demo ROM</b> and <b>ROM yükle</b> (load ROM) are real emulation. The file you load never leaves your device." : "Visual simulation: the screen and behavior are recreated to match the original; no real software runs inside.");
     return dev.simNote || "Görsel simülasyon: ekran ve davranış aslının aynısı olacak şekilde canlandırıldı; içinde gerçek yazılım çalışmaz.";
   }
   const prog = store.get("ilerleme", { l: 0, s: 0, done: [] });
