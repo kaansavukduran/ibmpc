@@ -3,7 +3,7 @@ import { parse, Node, Redir, IncompleteInput, ShellSyntaxError } from './parser'
 import { arith } from './arith';
 import { MANPAGES } from './manpages';
 
-export type ShellName = 'bash' | 'zsh' | 'sh';
+export type ShellName = 'bash' | 'zsh' | 'sh' | 'fish';
 export type Flavor = 'gnu' | 'bsd';
 
 export interface Host {
@@ -47,6 +47,12 @@ export const registry = new Map<string, CommandDef>();
 export function def(name: string, d: CommandDef | CmdFn) {
   registry.set(name, typeof d === 'function' ? { fn: d, dir: '/usr/bin' } : d);
 }
+
+/** builtins that dash does not have */
+const NOT_IN_DASH = new Set(['source', '[[', 'history', 'logout', 'help']);
+
+/** dash: ${x//a/b} and other bash-only forms */
+export class BadSubstitution extends Error {}
 
 export class ExitSignal {
   constructor(public code: number) {}
@@ -100,6 +106,20 @@ export class Shell {
   sudoUntil = 0;
   /** extra message for an unknown command (Ubuntu command-not-found) */
   cnfHook?: (name: string) => string | null;
+  /** dash: line numbers in error messages */
+  lineBase = 1;
+  curLine = 1;
+  /** running a script or sh -c (not the prompt) */
+  scripting = false;
+  /** how many shell functions are running */
+  funcDepth = 0;
+  /** dash: lines read at the prompt so far */
+  linesRead = 0;
+  private skipCount = false;
+  /** dash: the name before the line number ("sh", or the script path) */
+  errName?: string;
+  /** shells started inside this one with `sh` or `bash` (exit returns to the outer one) */
+  nest: { name: ShellName; vars: Map<string, string>; aliases: Map<string, string>; funcs: Map<string, Node> }[] = [];
 
   constructor(fs: VFS, opt: ShellOptions, host: Host) {
     this.fs = fs;
@@ -129,6 +149,44 @@ export class Shell {
     return this.opt.name;
   }
 
+  /** true in sh (dash) */
+  get posix() {
+    return this.opt.name === 'sh';
+  }
+
+  /** dash error prefix: "sh: 3: " */
+  dashPrefix(line = this.curLine) {
+    return `${this.errName ?? 'sh'}: ${line}: `;
+  }
+
+  /** dash counts every line read at the prompt; the line after a syntax error does not count */
+  countLine() {
+    if (this.skipCount) this.skipCount = false;
+    else this.linesRead++;
+  }
+
+  /** start a nested shell (`sh` or `bash` without arguments) */
+  enter(name: ShellName) {
+    this.nest.push({ name: this.opt.name, vars: new Map(this.vars), aliases: this.aliases, funcs: this.funcs });
+    // a new shell keeps only exported variables; dash and a non-login bash do not get the aliases
+    for (const k of [...this.vars.keys()]) if (!this.exported.has(k)) this.vars.delete(k);
+    this.aliases = new Map();
+    this.funcs = new Map();
+    this.opt = { ...this.opt, name };
+    if (name === 'sh') this.skipCount = false;
+  }
+
+  /** leave a nested shell; false when this is the outermost one */
+  leave(): boolean {
+    const top = this.nest.pop();
+    if (!top) return false;
+    this.opt = { ...this.opt, name: top.name };
+    this.vars = top.vars;
+    this.aliases = top.aliases;
+    this.funcs = top.funcs;
+    return true;
+  }
+
   // ---------- path helpers ----------
   abs(p: string): string {
     if (p === '~' || p.startsWith('~/')) p = this.opt.home + p.slice(1);
@@ -155,7 +213,10 @@ export class Shell {
       case '*':
         return this.positional.join(' ');
       case '0':
-        return this.opt.name === 'zsh' ? 'zsh' : 'bash';
+        return this.posix ? this.errName ?? 'sh' : this.opt.name === 'zsh' ? 'zsh' : 'bash';
+    }
+    if (this.posix && ['RANDOM', 'SECONDS', 'UID'].includes(name)) return undefined;
+    switch (name) {
       case 'RANDOM':
         return String(Math.floor(Math.random() * 32768));
       case 'PWD':
@@ -179,6 +240,10 @@ export class Shell {
   /** shell-level error like "bash: x: No such file or directory" */
   shErr(arg: string, code: FsError['code'] | 'notfound' | 'perm'): string {
     const text = code === 'notfound' ? 'command not found' : code === 'perm' ? 'Permission denied' : ERRTEXT[code];
+    if (this.posix) {
+      const t = code === 'notfound' || code === 'ENOENT' ? 'not found' : code === 'EISDIR' ? 'Permission denied' : text;
+      return `${this.dashPrefix()}${arg}: ${t}\n`;
+    }
     if (this.opt.name === 'zsh') return `zsh: ${text.charAt(0).toLowerCase() + text.slice(1)}: ${arg}\n`;
     if (code === 'notfound' && this.opt.ubuntuCnf) return `${arg}: command not found\n`;
     return `${this.opt.name}: ${arg}: ${text}\n`;
@@ -186,6 +251,7 @@ export class Shell {
 
   /** builtin error, e.g. bash: cd: x: No such file or directory */
   builtinErr(builtin: string, msg: string): string {
+    if (this.posix) return `${this.dashPrefix()}${builtin}: ${msg}\n`;
     if (this.opt.name === 'zsh') return `${builtin}: ${msg}\n`;
     return `${this.opt.name}: ${builtin}: ${msg}\n`;
   }
@@ -217,7 +283,8 @@ export class Shell {
         tree = parse(src);
       } catch (e) {
         if (e instanceof ShellSyntaxError) {
-          const msg = this.opt.name === 'zsh' ? `zsh: parse error near \`${e.token === 'newline' ? '\\n' : e.token}'\n` : `${this.opt.name}: ${e.message}\n`;
+          const msg = this.posix ? this.dashSyntax(e) : this.opt.name === 'zsh' ? `zsh: parse error near \`${e.token === 'newline' ? '\\n' : e.token}'\n` : `${this.opt.name}: ${e.message}\n`;
+          if (this.posix) this.skipCount = true;
           errChunks.push(msg);
           this.write(msg);
           this.lastCode = 2;
@@ -235,6 +302,13 @@ export class Shell {
         return 130;
       }
       if (e instanceof IncompleteInput) throw e;
+      if (e instanceof BadSubstitution) {
+        const m = this.posix ? `${this.dashPrefix()}Bad substitution\n` : `${this.opt.name}: ${e.message}: bad substitution\n`;
+        errChunks.push(m);
+        this.write(m);
+        this.lastCode = 2;
+        return 2;
+      }
       if (e instanceof ZshNoMatch) {
         const m = `zsh: ${e.message}\n`;
         errChunks.push(m);
@@ -251,6 +325,66 @@ export class Shell {
       const rec = { line, code: this.lastCode, out: outChunks.join(''), err: errChunks.join('') };
       for (const f of this.onExec) f(rec);
     }
+  }
+
+  /** dash syntax error text */
+  dashSyntax(e: ShellSyntaxError | IncompleteInput, base = this.lineBase): string {
+    if (e instanceof IncompleteInput) return `${this.dashPrefix(base)}Syntax error: end of file unexpected${e.expecting ? ` (expecting "${e.expecting}")` : ''}\n`;
+    const tok = e.token === 'newline' ? 'newline' : `"${e.token}"`;
+    return `${this.dashPrefix(base + e.line)}Syntax error: ${tok} unexpected\n`;
+  }
+
+  /**
+   * Run a script the way dash does: read and run one complete command at a time.
+   * Returns the exit code when the shell ends (exit or a fatal error), else null.
+   */
+  async runPosix(src: string, io: IO): Promise<number | null> {
+    const wasScripting = this.scripting;
+    this.scripting = true;
+    try {
+      return await this.runPosixLines(src, io);
+    } finally {
+      this.scripting = wasScripting;
+    }
+  }
+
+  private async runPosixLines(src: string, io: IO): Promise<number | null> {
+    const lines = src.replace(/\n$/, '').split('\n');
+    let buf = '';
+    let start = 1;
+    for (let k = 0; k < lines.length; k++) {
+      buf = buf ? buf + '\n' + lines[k] : lines[k];
+      let tree: Node;
+      try {
+        tree = parse(buf);
+      } catch (e) {
+        if (e instanceof IncompleteInput && k < lines.length - 1) continue;
+        if (e instanceof IncompleteInput || e instanceof ShellSyntaxError) {
+          io.err(this.dashSyntax(e, e instanceof IncompleteInput ? k + 1 : start));
+          return 2;
+        }
+        throw e;
+      }
+      this.lineBase = start;
+      try {
+        this.lastCode = await this.exec(tree, io);
+      } catch (e) {
+        if (e instanceof ExitSignal) return e.code;
+        if (e instanceof BadSubstitution) {
+          io.err(`${this.dashPrefix()}Bad substitution\n`);
+          return 2;
+        }
+        throw e;
+      }
+      start = k + 2;
+      buf = '';
+    }
+    return null;
+  }
+
+  /** `sh -c 'text'` with stdout and stderr joined (tests) */
+  async runC(src: string, write: (s: string) => void): Promise<number | null> {
+    return this.runPosix(src, { stdin: '', out: write, err: write, isTTY: false, inTTY: false });
   }
 
   /** run and capture output (for $(...) and tests) */
@@ -367,6 +501,16 @@ export class Shell {
       case 'func':
         this.funcs.set(n.name, n.body);
         return 0;
+      case 'case': {
+        const word = (await this.expand(n.word, false)).join(' ');
+        for (const it of n.items) {
+          for (const pat of it.pats) {
+            const pp = (await this.expand(pat, false)).join(' ');
+            if (globToRegex(pp).test(word)) return this.exec(it.body, io);
+          }
+        }
+        return 0;
+      }
       case 'group': {
         if (n.subshell) {
           const saved = { cwd: this.cwd, vars: new Map(this.vars) };
@@ -383,6 +527,7 @@ export class Shell {
   }
 
   private async execSimple(n: Extract<Node, { t: 'simple' }>, io: IO): Promise<number> {
+    this.curLine = this.lineBase + (n.ln ?? 0);
     // alias expansion
     if (n.words.length && this.aliases.has(n.words[0]) && !this.aliasDepth.has(n.words[0])) {
       const name = n.words[0];
@@ -441,6 +586,10 @@ export class Shell {
           rio.stdin = this.fs.readFile(path);
           rio.inTTY = false;
         } catch (e) {
+          if (this.posix) {
+            io.err(`${this.dashPrefix()}cannot open ${target}: No such file\n`);
+            return 2;
+          }
           io.err(this.shErr(target, (e as FsError).code ?? 'ENOENT'));
           return 1;
         }
@@ -454,7 +603,13 @@ export class Shell {
           if (!node) this.fs.writeFile(path, '');
         } else this.fs.writeFile(path, '');
       } catch (e) {
-        io.err(this.shErr(target, (e as FsError).code ?? 'ENOENT'));
+        const code = (e as FsError).code ?? 'ENOENT';
+        if (this.posix) {
+          const t = code === 'ENOENT' || code === 'ENOTDIR' ? 'Directory nonexistent' : code === 'EISDIR' ? 'Is a directory' : 'Permission denied';
+          io.err(`${this.dashPrefix()}cannot create ${target}: ${t}\n`);
+          return 2;
+        }
+        io.err(this.shErr(target, code));
         return 1;
       }
       const f = { path, append: true, buf: [] as string[] };
@@ -478,6 +633,7 @@ export class Shell {
     if (fn) {
       const saved = this.positional;
       this.positional = args;
+      this.funcDepth++;
       try {
         return await this.exec(fn, io);
       } catch (e) {
@@ -485,6 +641,7 @@ export class Shell {
         throw e;
       } finally {
         this.positional = saved;
+        this.funcDepth--;
       }
     }
     const resolved = this.resolveCommand(name);
@@ -493,7 +650,7 @@ export class Shell {
         io.err(this.shErr(name, 'ENOENT'));
         return 127;
       }
-      const extra = this.cnfHook?.(name);
+      const extra = this.posix ? null : this.cnfHook?.(name);
       io.err(extra ?? this.shErr(name, 'notfound'));
       return 127;
     }
@@ -515,7 +672,7 @@ export class Shell {
         io.err(this.shErr(name, 'notfound'));
         return 127;
       }
-      return this.runScript(content, args, io);
+      return this.runScript(content, args, io, name);
     }
     return this.callDef(resolved.def, name, args, io);
   }
@@ -541,10 +698,29 @@ export class Shell {
     return d.fn(ctx);
   }
 
-  async runScript(content: string, args: string[], io: IO): Promise<number> {
+  async runScript(content: string, args: string[], io: IO, name?: string, as?: ShellName): Promise<number> {
     const saved = this.positional;
     const savedCwd = this.cwd;
     this.positional = args;
+    const shebang = /^#!\s*(\S+)/.exec(content)?.[1] ?? '';
+    const posix = as ? as === 'sh' : /\/(sh|dash)$/.test(shebang) || (!shebang && this.posix);
+    if (posix) {
+      const savedOpt = this.opt;
+      const savedLine = [this.lineBase, this.curLine, this.errName] as const;
+      this.opt = { ...this.opt, name: 'sh' };
+      this.errName = name ?? 'sh';
+      try {
+        const r = await this.runPosix(content, io);
+        return r ?? this.lastCode;
+      } finally {
+        this.opt = savedOpt;
+        [this.lineBase, this.curLine, this.errName] = savedLine;
+        this.positional = saved;
+        this.cwd = savedCwd;
+      }
+    }
+    const savedOpt = this.opt;
+    if (as === 'bash') this.opt = { ...this.opt, name: 'bash' };
     try {
       const tree = parse(content);
       return await this.exec(tree, io);
@@ -560,6 +736,7 @@ export class Shell {
       }
       throw e;
     } finally {
+      this.opt = savedOpt;
       this.positional = saved;
       this.cwd = savedCwd;
     }
@@ -582,7 +759,7 @@ export class Shell {
       return null;
     }
     const d = registry.get(name);
-    if (d?.builtin && (!d.only || d.only === this.opt.flavor)) return { kind: 'def', def: d };
+    if (d?.builtin && (!d.only || d.only === this.opt.flavor) && !(this.posix && NOT_IN_DASH.has(name))) return { kind: 'def', def: d };
     for (const dir of (this.getVar('PATH') ?? '').split(':')) {
       if (!dir) continue;
       const p = join(dir, name);
@@ -606,7 +783,7 @@ export class Shell {
   // ---------------- expansion ----------------
   async expand(raw: string, split = true): Promise<string[]> {
     const out: string[] = [];
-    for (const b of braceExpand(raw)) out.push(...(await this.expandOne(b, split)));
+    for (const b of this.posix ? [raw] : braceExpand(raw)) out.push(...(await this.expandOne(b, split)));
     return out;
   }
 
@@ -674,10 +851,45 @@ export class Shell {
         const inner = raw.slice(i + 2, end);
         i = end + 1;
         let m: RegExpExecArray | null;
-        if ((m = /^#(\w+)$/.exec(inner))) return pushExpanded(String((this.getVar(m[1]) ?? '').length), quoted);
-        if ((m = /^(\w+):?-(.*)$/.exec(inner))) {
+        if ((m = /^#(\w+|[?#$@*!-])$/.exec(inner))) return pushExpanded(String((this.getVar(m[1]) ?? '').length), quoted);
+        if ((m = /^(\w+|[?#$@*!-])(:?)([-=+?])([\s\S]*)$/.exec(inner))) {
           const v = this.getVar(m[1]);
-          return pushExpanded(v ? v : (await this.expand(m[2], false)).join(' '), quoted);
+          const unset = m[2] ? !v : v === undefined;
+          const word = async () => (await this.expand(m![4], false)).join(' ');
+          switch (m[3]) {
+            case '-':
+              return pushExpanded(unset ? await word() : v!, quoted);
+            case '=':
+              if (unset) this.setVar(m[1], await word());
+              return pushExpanded(this.getVar(m[1]) ?? '', quoted);
+            case '+':
+              return pushExpanded(unset ? '' : await word(), quoted);
+            case '?':
+              if (unset) throw new Error(`${m[1]}: ${m[4] || 'parameter not set'}`);
+              return pushExpanded(v!, quoted);
+          }
+        }
+        if ((m = /^(\w+|[?#$@*!-])(##?|%%?)([\s\S]*)$/.exec(inner))) {
+          const v = this.getVar(m[1]) ?? '';
+          const pat = (await this.expand(m[3], false)).join(' ');
+          const re = globToRegex(pat).source.slice(1, -1);
+          const greedy = m[2].length === 2;
+          let r = v;
+          if (m[2][0] === '#') {
+            const mm = new RegExp('^' + (greedy ? re : re.replace(/\.\*/g, '.*?'))).exec(v);
+            if (mm) r = v.slice(mm[0].length);
+          } else {
+            for (let k = greedy ? 0 : v.length; greedy ? k <= v.length : k >= 0; k += greedy ? 1 : -1) {
+              if (new RegExp('^' + re + '$').test(v.slice(k))) {
+                r = v.slice(0, k);
+                break;
+              }
+            }
+          }
+          return pushExpanded(r, quoted);
+        }
+        if (!/^(\w+|[?#$@*!-])$/.test(inner)) {
+          if (this.posix || this.opt.name === 'bash') throw new BadSubstitution('${' + inner + '}');
         }
         return pushExpanded(this.getVar(inner) ?? '', quoted);
       }
@@ -688,6 +900,17 @@ export class Shell {
         return;
       }
       i += 1 + m[1].length;
+      if (m[1] === '@' && quoted) {
+        // "$@": every argument stays one word
+        this.positional.forEach((arg, k) => {
+          if (k > 0) {
+            cur = [];
+            fields.push(cur);
+          }
+          pushLit(arg, true);
+        });
+        return;
+      }
       pushExpanded(this.getVar(m[1]) ?? '', quoted);
     };
 

@@ -1,21 +1,44 @@
 // POSIX-style shell lexer and parser (bash / zsh / sh subset).
 
-export class IncompleteInput extends Error {}
+export class IncompleteInput extends Error {
+  /** the keyword the parser waits for (dash: expecting "fi") */
+  constructor(public expecting?: string) {
+    super('incomplete input');
+  }
+}
 export class ShellSyntaxError extends Error {
+  /** 0-based line of the bad token inside the parsed text */
+  line = 0;
   constructor(public token: string) {
     super(`syntax error near unexpected token \`${token}'`);
   }
 }
 
-export type Tok = { t: 'w'; v: string } | { t: 'op'; v: string; fd?: number } | { t: 'nl' };
+/** l: 0-based line where the token starts */
+export type Tok = ({ t: 'w'; v: string } | { t: 'op'; v: string; fd?: number } | { t: 'nl' }) & { l?: number };
 
 const OPS = ['&&', '||', '>>', '&>', '>&', ';;', '|', '&', ';', '<', '>', '(', ')'];
 
 export function lex(src: string): Tok[] {
-  const out: Tok[] = [];
+  const raw: Tok[] = [];
+  const nls: number[] = [];
+  for (let k = 0; k < src.length; k++) if (src[k] === '\n') nls.push(k);
+  const lineOf = (pos: number) => {
+    let lo = 0;
+    let hi = nls.length;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (nls[mid] < pos) lo = mid + 1;
+      else hi = mid;
+    }
+    return lo;
+  };
+  const out = { push: (t: Tok) => raw.push({ ...t, l: lineOf(start) }) };
+  let start = 0;
   let i = 0;
   const n = src.length;
   while (i < n) {
+    start = i;
     const c = src[i];
     if (c === ' ' || c === '\t') {
       i++;
@@ -107,7 +130,7 @@ export function lex(src: string): Tok[] {
     }
     out.push({ t: 'w', v: w });
   }
-  return out;
+  return raw;
 }
 
 /** i points at '('. Returns index after the matching ')'. */
@@ -141,7 +164,7 @@ export interface Redir {
   target: string;
 }
 export type Node =
-  | { t: 'simple'; assigns: [string, string][]; words: string[]; redirs: Redir[] }
+  | { t: 'simple'; assigns: [string, string][]; words: string[]; redirs: Redir[]; ln?: number }
   | { t: 'pipe'; cmds: Node[]; neg: boolean }
   | { t: 'andor'; first: Node; rest: ['&&' | '||', Node][] }
   | { t: 'list'; items: { node: Node; bg: boolean }[] }
@@ -149,14 +172,29 @@ export type Node =
   | { t: 'for'; v: string; words: string[] | null; body: Node }
   | { t: 'while'; cond: Node; body: Node; until: boolean }
   | { t: 'func'; name: string; body: Node }
-  | { t: 'group'; body: Node; subshell: boolean };
+  | { t: 'group'; body: Node; subshell: boolean }
+  | { t: 'case'; word: string; items: { pats: string[]; body: Node }[] };
 
-const RESERVED = new Set(['then', 'elif', 'else', 'fi', 'do', 'done', '}', 'in']);
+const RESERVED = new Set(['then', 'elif', 'else', 'fi', 'do', 'done', '}', 'in', 'esac']);
 
 export function parse(src: string): Node {
   const toks = lex(src);
+  try {
+    return parseToks(toks);
+  } catch (e) {
+    if (e instanceof ShellSyntaxError) e.line = toks[Math.min(errAt, toks.length - 1)]?.l ?? 0;
+    throw e;
+  }
+}
+
+let errAt = 0;
+
+function parseToks(toks: Tok[]): Node {
   let p = 0;
-  const peek = () => toks[p];
+  const peek = () => {
+    errAt = p;
+    return toks[p];
+  };
   const isW = (v?: string) => peek()?.t === 'w' && (v === undefined || (peek() as any).v === v);
   const isOp = (v: string) => peek()?.t === 'op' && (peek() as any).v === v;
   const skipNl = () => {
@@ -166,7 +204,7 @@ export function parse(src: string): Node {
 
   function expectW(v: string) {
     skipNl();
-    if (!peek()) throw new IncompleteInput();
+    if (!peek()) throw new IncompleteInput(v);
     if (!isW(v)) throw new ShellSyntaxError(tokText(peek()));
     p++;
   }
@@ -179,6 +217,7 @@ export function parse(src: string): Node {
       if (!peek()) break;
       if (peek().t === 'w' && terms.includes((peek() as any).v)) break;
       if (isOp(')') && terms.includes(')')) break;
+      if (isOp(';;') && terms.includes(';;')) break;
       if (peek().t === 'op' && [';', '&', '&&', '||', '|', ')', ';;'].includes((peek() as any).v)) {
         throw new ShellSyntaxError(tokText(peek()));
       }
@@ -188,9 +227,10 @@ export function parse(src: string): Node {
         bg = true;
         p++;
       } else if (isOp(';')) p++;
+      else if (peek() && peek().t === 'op' && !(isOp(')') && terms.includes(')')) && !['>', '>>', '<', '>&', '&>', ';;'].includes((peek() as any).v)) throw new ShellSyntaxError(tokText(peek()));
       items.push({ node, bg });
     }
-    if (terms.length && !peek()) throw new IncompleteInput();
+    if (terms.length && !peek()) throw new IncompleteInput(terms[terms.length - 1]);
     return items.length === 1 && !items[0].bg ? items[0].node : { t: 'list', items };
   }
 
@@ -290,6 +330,46 @@ export function parse(src: string): Node {
           expectW('done');
           return { t: 'while', cond, body, until: t.v === 'until' };
         }
+        case 'case': {
+          p++;
+          if (!isW()) throw peek() ? new ShellSyntaxError(tokText(peek())) : new IncompleteInput('in');
+          const word = (peek() as any).v;
+          p++;
+          while (peek()?.t === 'nl') p++;
+          expectW('in');
+          const items: { pats: string[]; body: Node }[] = [];
+          while (true) {
+            while (peek() && (peek().t === 'nl')) p++;
+            if (!peek()) throw new IncompleteInput('esac');
+            if (isW('esac')) {
+              p++;
+              break;
+            }
+            if (isOp('(')) p++;
+            const pats: string[] = [];
+            if (!isW()) throw new ShellSyntaxError(tokText(peek()));
+            pats.push((peek() as any).v);
+            p++;
+            while (isOp('|')) {
+              p++;
+              if (!isW()) throw peek() ? new ShellSyntaxError(tokText(peek())) : new IncompleteInput('esac');
+              pats.push((peek() as any).v);
+              p++;
+            }
+            if (!peek()) throw new IncompleteInput('esac');
+            if (!isOp(')')) throw new ShellSyntaxError(tokText(peek()));
+            p++;
+            const body = list(['esac', ';;']);
+            items.push({ pats, body });
+            if (isOp(';;')) {
+              p++;
+              continue;
+            }
+            expectW('esac');
+            break;
+          }
+          return { t: 'case', word, items };
+        }
         case '{': {
           p++;
           const body = list(['}']);
@@ -311,6 +391,7 @@ export function parse(src: string): Node {
   }
 
   function simple(): Node {
+    const ln = peek()?.l ?? 0;
     const assigns: [string, string][] = [];
     const words: string[] = [];
     const redirs: Redir[] = [];
@@ -342,7 +423,7 @@ export function parse(src: string): Node {
       break;
     }
     if (!words.length && !assigns.length && !redirs.length) throw new ShellSyntaxError(tokText(peek()));
-    return { t: 'simple', assigns, words, redirs };
+    return { t: 'simple', assigns, words, redirs, ln };
   }
 
   const tree = list([]);

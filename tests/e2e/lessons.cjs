@@ -8,9 +8,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
   const browser = await chromium.launch();
   const failures = [];
   const errors = [];
-  const RUNS = (process.env.PATHS || 'linux,macos,windows,winps,cmd').split(',');
+  const RUNS = (process.env.PATHS || 'linux,macos,windows,winps,cmd,sh,fish').split(',');
   for (const run of RUNS) {
-    const os = run === 'winps' || run === 'cmd' ? 'windows' : run;
+    const os = run === 'winps' || run === 'cmd' ? 'windows' : run === 'sh' || run === 'fish' ? 'linux' : run;
     const isCmd = run === 'cmd';
     const win = os === 'windows';
     const ctx = await browser.newContext({ viewport: { width: 1400, height: 860 }, permissions: ['clipboard-read', 'clipboard-write'] });
@@ -24,6 +24,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     await page.getByRole('button', { name: 'Devam' }).click();
     if (run === 'winps') await page.getByRole('button', { name: /^Windows PowerShell 5\.1/ }).click();
     if (isCmd) await page.getByRole('button', { name: /^Komut İstemi/ }).click();
+    if (run === 'sh') await page.getByRole('button', { name: /^sh \(POSIX/ }).click();
+    if (run === 'fish') await page.getByRole('button', { name: /^fish/ }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
     await page.locator('.ob-input').fill('kaan');
@@ -57,6 +59,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
         } else if (st.kind === 'demo') {
           await page.evaluate(() => window.__tk.runner.playDemo());
         } else if (st.kind === 'type') {
+          // fish keeps a line with a syntax error on the command line: clear it first
+          if (run === 'fish') { await page.keyboard.press('Control+e'); await page.keyboard.press('Control+u'); }
           await page.keyboard.type(st.cmd, { delay: 2 });
           await page.keyboard.press('Enter');
           await sleep(100);
@@ -76,9 +80,11 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
             escape: async () => { await page.keyboard.type(isCmd ? 'dir' : 'Get-Date'); await page.keyboard.press('Escape'); },
             'right-click': () => page.locator('.term-host').click({ button: 'right' }),
             up: () => page.keyboard.press('ArrowUp'),
+            right: async () => { await page.keyboard.type('ec'); await page.keyboard.press('ArrowRight'); },
             'ctrl-c': () => page.keyboard.press('Control+c'),
             'ctrl-d': () => page.keyboard.press('Control+d'),
             'ctrl-l': () => page.keyboard.press('Control+l'),
+            'ctrl-u': async () => { await page.keyboard.type('abc'); await page.keyboard.press('Control+u'); },
             'ctrl-a': async () => { await page.keyboard.type('echo abc'); await page.keyboard.press('Control+a'); },
             'ctrl-r': () => page.keyboard.press('Control+r'),
             'pager-quit': () => page.keyboard.press('q'),

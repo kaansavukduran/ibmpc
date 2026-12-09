@@ -2,7 +2,7 @@ import type { Lang } from '../i18n';
 import type { OsId } from '../shell/setup';
 
 /** a lesson path: an OS, or cmd.exe on Windows */
-export type Track = OsId | 'cmd';
+export type Track = OsId | 'cmd' | 'sh' | 'fish';
 
 export interface Settings {
   lang: Lang;
