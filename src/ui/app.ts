@@ -1,5 +1,6 @@
 import { t, tx, setLang, lang, Key } from '../i18n';
 import { TermSession } from '../term/session';
+import { waitFonts } from './fonts';
 import { PROFILES, profileById, defaultProfile, SHELLS, Profile } from '../term/profiles';
 import { createFs, addSampleFiles, homeOf, hostName, OsId } from '../shell/setup';
 import { VFS } from '../shell/vfs';
@@ -66,6 +67,7 @@ export class App {
       s.current[tr] = start.lessons[0].id;
       save(s);
     }
+    await waitFonts(profileById(s.profile).fontFamily);
     const app = new App(root, s);
     app.mount();
     return app;
@@ -74,6 +76,8 @@ export class App {
   get os(): OsId {
     return this.s.os;
   }
+  /** the sticky Ctrl button of the key bar */
+  private ctrlKey: HTMLElement | null = null;
   /** the look of a text console while one is on the screen */
   private look: Profile | null = null;
 
@@ -121,6 +125,15 @@ export class App {
       onBell: () => this.bell(),
       onHint: (id) => HINTS[id] && this.toast(t(HINTS[id])),
       onMenu: (x, y, sel) => this.menu(x, y, sel),
+      onCtrl: (on) => {
+        this.ctrlKey?.classList.toggle('on', on);
+        this.ctrlKey?.setAttribute('aria-pressed', String(on));
+      },
+      onLeave: (back) => {
+        const zone = back ? this.els.top : this.els.panel;
+        const first = zone.querySelector<HTMLElement>('button:not([disabled]), select, a[href], input, [tabindex="0"]');
+        (first ?? zone).focus();
+      },
       onConsole: (look) => {
         this.look = look;
         this.renderChrome();
@@ -129,6 +142,10 @@ export class App {
       },
     });
     new ResizeObserver(() => this.session.fitNow()).observe(termHost);
+    // screen readers hear how to leave the terminal
+    const help = h('p', { id: 'term-help', class: 'sr-only' }, t('termLeave'));
+    this.els.desk.before(help);
+    termHost.querySelector('textarea')?.setAttribute('aria-describedby', 'term-help');
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') this.closeOverlays();
     });
@@ -204,7 +221,7 @@ export class App {
       h('button', { class: `tab${this.s.mode === mode ? ' on' : ''}`, type: 'button', onclick: () => this.setMode(mode) }, label);
 
     top.replaceChildren(
-      h('div', { class: 'brand' }, h('span', { class: 'logo-mark' }, '>_'), h('span', { class: 'brand-name' }, 'Terminal Kadıköy')),
+      h('div', { class: 'brand' }, h('span', { class: 'logo-mark' }, '>_'), h('h1', { class: 'brand-name' }, 'Terminal Kadıköy')),
       h('nav', { class: 'tabs' }, tab('lessons', t('lessons')), tab('sandbox', t('sandbox'))),
       h('div', { class: 'spacer' }),
       h('label', { class: 'field' }, h('span', {}, t('path')), pathSel),
@@ -235,9 +252,9 @@ export class App {
         bar = h(
           'div',
           { class: 'bar' },
-          h('div', { class: 'hb-left' }, h('button', { class: 'hb-btn', type: 'button', tabindex: -1 }, ico('newtab'))),
+          h('div', { class: 'hb-left' }, h('span', { class: 'hb-btn', 'aria-hidden': 'true' }, ico('newtab'))),
           title,
-          h('div', { class: 'hb-right' }, h('button', { class: 'hb-btn', type: 'button', tabindex: -1 }, ico('search')), h('button', { class: 'hb-btn', type: 'button', tabindex: -1 }, ico('menu')), h('span', { class: 'wctl' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' }))),
+          h('div', { class: 'hb-right' }, h('span', { class: 'hb-btn', 'aria-hidden': 'true' }, ico('search')), h('span', { class: 'hb-btn', 'aria-hidden': 'true' }, ico('menu')), h('span', { class: 'wctl' }, h('i', { class: 'min' }), h('i', { class: 'max' }), h('i', { class: 'close' }))),
         );
         break;
       case 'konsole':
@@ -314,7 +331,18 @@ export class App {
         },
         label,
       );
+    // a sticky Ctrl: tap it, then a letter (Ctrl+C, Ctrl+R, ...)
+    const ctrl = k('Ctrl', '');
+    ctrl.setAttribute('aria-pressed', 'false');
+    ctrl.onclick = () => {
+      this.session.ctrlArmed = !this.session.ctrlArmed;
+      ctrl.classList.toggle('on', this.session.ctrlArmed);
+      ctrl.setAttribute('aria-pressed', String(this.session.ctrlArmed));
+      this.session.focus();
+    };
+    this.ctrlKey = ctrl;
     this.els.keys.replaceChildren(
+      ctrl,
       k('Tab', '\t'),
       k('Esc', '\x1b'),
       k('Ctrl+C', '\x03'),

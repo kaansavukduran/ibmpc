@@ -8,6 +8,7 @@ import { CmdShell, WIN_VERSION } from '../cmd/shell';
 import { VFS, join } from '../shell/vfs';
 import { stripAnsi, columns, strftime } from '../shell/util';
 import { Profile, UBUNTU_VT } from './profiles';
+import { facesFor } from '../ui/fonts';
 import { Pager } from './pager';
 import { Editor } from './editor';
 import { Vim } from './vim';
@@ -29,6 +30,10 @@ export interface SessionEvents {
   onMenu?(x: number, y: number, hasSelection: boolean): void;
   /** a Linux text console is on the screen (its look), or the desktop again (null) */
   onConsole?(p: Profile | null): void;
+  /** the sticky Ctrl key of the key bar was used (it is off again) */
+  onCtrl?(on: boolean): void;
+  /** F6 / Shift+F6: the keyboard leaves the terminal (Tab stays in it) */
+  onLeave?(back: boolean): void;
 }
 
 const KEY_RE = /^(\x1b\[[0-9;]*[A-Za-z~]|\x1bO[A-Za-z]|\x1b[\x20-\x7f]|[\s\S])/;
@@ -295,6 +300,15 @@ export class TermSession implements Host {
     o.cursorStyle = p.cursorStyle;
     o.cursorBlink = p.cursorBlink;
     this.fitNow();
+    // a font that is not loaded yet: measure the cells again when it is there
+    const faces = typeof document !== 'undefined' && document.fonts ? facesFor(p.fontFamily) : [];
+    if (faces.some((f) => !document.fonts.check(f)))
+      void Promise.all(faces.map((f) => document.fonts.load(f))).then(() => {
+        if (o.fontFamily !== p.fontFamily) return;
+        o.fontFamily = 'monospace';
+        o.fontFamily = p.fontFamily;
+        this.fitNow();
+      }, () => null);
   }
 
   fitNow() {
@@ -507,6 +521,12 @@ export class TermSession implements Host {
     if (e.type !== 'keydown') return true;
     const mac = this.profile.os === 'macos';
     const k = e.key.toLowerCase();
+    // F6 takes the keyboard out of the terminal: no keyboard trap (WCAG 2.1.2)
+    if (k === 'f6' && !e.ctrlKey && !e.altKey && !e.metaKey && this.ev.onLeave) {
+      e.preventDefault();
+      this.ev.onLeave(e.shiftKey);
+      return false;
+    }
     // Ctrl+Alt+F1..F6 switch the virtual console (Alt+Fn is enough on a text console)
     if (/^f[1-6]$/.test(k) && e.altKey && (e.ctrlKey || this.vcCur !== 2) && this.consoleKey(+k.slice(1))) {
       e.preventDefault();
@@ -707,7 +727,15 @@ export class TermSession implements Host {
   }
 
   // ------------------------------------------------------------------ input dispatch
+  /** the key bar's Ctrl: the next letter becomes a control key (phones have no Ctrl key) */
+  ctrlArmed = false;
+
   input(data: string) {
+    if (this.ctrlArmed && data.length === 1 && /[a-z@[\\\]^_ ]/i.test(data)) {
+      data = String.fromCharCode(data.toUpperCase().charCodeAt(0) & 31);
+      this.ctrlArmed = false;
+      this.ev.onCtrl?.(false);
+    }
     if (this.mode === 'pager') {
       if (this.pagerView) for (const k of splitKeys(data)) this.pagerView.key(k);
       return;

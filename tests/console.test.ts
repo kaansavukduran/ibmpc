@@ -49,3 +49,14 @@ describe('tty', () => {
     expect(get()).toBe('/dev/tty3\n');
   });
 });
+
+describe('text console lesson', () => {
+  it('is only on the Ubuntu path', async () => {
+    const { modulesFor } = await import('../src/lessons/curriculum');
+    const has = (tr: Parameters<typeof modulesFor>[0]) => modulesFor(tr).some((m) => m.lessons.some((l) => l.id === 'm25.l1'));
+    expect(has('linux')).toBe(true);
+    for (const tr of ['wsl', 'arch', 'fedora', 'macos'] as const) expect(has(tr), tr).toBe(false);
+    // the package manager lesson stays on the other Linux paths
+    for (const tr of ['wsl', 'arch', 'fedora'] as const) expect(modulesFor(tr).some((m) => m.lessons.some((l) => l.id === 'm25.l2')), tr).toBe(true);
+  });
+});

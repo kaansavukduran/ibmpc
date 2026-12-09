@@ -1,8 +1,12 @@
-import { setLang, t, lang, Lang } from '../i18n';
+import { setLang, t, tx, lang, Lang } from '../i18n';
 import { SHELLS } from '../term/profiles';
 import { detectOs, Settings } from './store';
 import type { OsId } from '../shell/setup';
 import { h } from './dom';
+import { testFor, levelOf, type TestFamily } from './leveltest';
+
+/** text with `code` parts */
+const inl = (s: string) => s.split('`').map((x, i) => (i % 2 ? h('code', {}, x) : x));
 
 const USER_RE = /^[a-z_][a-z0-9_-]{0,15}$/;
 
@@ -19,8 +23,11 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
     let shell: string = prev?.profile && ['winps', 'wt-winps'].includes(prev.profile) ? 'winps' : prev?.profile && ['conhost', 'wt-cmd'].includes(prev.profile) ? 'cmd' : prev?.profile === 'gnome-sh' ? 'sh' : prev?.profile === 'gnome-fish' ? 'fish' : prev?.profile === 'gnome-nu' ? 'nu' : winBash ? winBash : distro ? distro : path === 'linux' ? 'bash' : path === 'macos' ? 'zsh' : 'pwsh';
     let level: 0 | 1 | 2 = prev?.level ?? 0;
     let user = prev?.user ?? '';
+    /** the level test: the question number and the right answers */
+    let test: { i: number; right: number } | null = null;
+    const family = (): TestFamily => (path === 'windows' ? (shell === 'cmd' ? 'cmd' : 'ps') : 'unix');
     const box = h('div', { class: 'ob' });
-    root.replaceChildren(h('div', { class: 'ob-wrap' }, box));
+    root.replaceChildren(h('main', { class: 'ob-wrap' }, box));
 
     const card = (label: string, desc: string | null, selected: boolean, onClick: () => void, disabled = false, badge?: string) =>
       h(
@@ -101,11 +108,35 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
           ),
           nav(true, () => ((step = 3), render())),
         ];
+      } else if (step === 3 && test && test.i < 6) {
+        // the level test: one question at a time
+        const qs = testFor(family());
+        const cur = qs[test.i];
+        const tt = test;
+        body = [
+          h('h2', {}, t('testTitle'), ' ', h('span', { class: 'ob-count' }, `${tt.i + 1}/6`)),
+          h('p', { class: 'ob-q' }, ...inl(tx(cur.q))),
+          h(
+            'div',
+            { class: 'ob-grid one', role: 'group', 'aria-label': tx(cur.q).replace(/`/g, '') },
+            ...cur.options.map((o, i) =>
+              h('button', { class: 'ob-card', type: 'button', onclick: () => {
+                if (i === cur.answer) tt.right += 1;
+                tt.i += 1;
+                if (tt.i === 6) level = levelOf(tt.right);
+                render();
+              } }, h('span', { class: 'ob-card-t' }, ...inl(tx(o)))),
+            ),
+          ),
+          h('div', { class: 'ob-nav' }, h('button', { class: 'btn ghost', type: 'button', onclick: () => ((test = null), render()) }, t('testStop')), h('span')),
+        ];
       } else if (step === 3) {
         const lv = (n: 0 | 1 | 2) => () => {
           level = n;
+          test = null;
           render();
         };
+        const result = test ? h('p', { class: 'ob-result', role: 'status' }, t('testResult').replace('{n}', String(test.right))) : null;
         body = [
           h('h2', {}, t('ob4Title')),
           h(
@@ -115,11 +146,13 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
             card(t('lvl1'), t('lvl1d'), level === 1, lv(1)),
             card(t('lvl2'), t('lvl2d'), level === 2, lv(2)),
           ),
+          result,
+          h('button', { class: 'btn ghost ob-test', type: 'button', onclick: () => ((test = { i: 0, right: 0 }), render()) }, t(test ? 'testAgain' : 'testStart')),
           nav(true, () => ((step = 4), render())),
         ];
       } else {
         if (!user) user = lang() === 'tr' ? 'ogrenci' : 'student';
-        const input = h('input', { class: 'ob-input', value: user, maxlength: 16, spellcheck: false, autocapitalize: 'off', autocomplete: 'off' }) as HTMLInputElement;
+        const input = h('input', { class: 'ob-input', 'aria-label': t('ob5Title'), value: user, maxlength: 16, spellcheck: false, autocapitalize: 'off', autocomplete: 'off' }) as HTMLInputElement;
         const err = h('p', { class: 'ob-err' });
         const preview = h('code', { class: 'ob-preview' });
         const finish = h('button', { class: 'btn primary', type: 'button' }, t('finish')) as HTMLButtonElement;
@@ -157,7 +190,9 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
         ];
         setTimeout(() => input.focus(), 0);
       }
-      box.replaceChildren(dots, ...body.filter(Boolean) as Node[]);
+      // every step has a level-one heading: the first shows it, the others keep it for screen readers
+      const h1 = step === 0 ? null : h('h1', { class: 'sr-only' }, 'Terminal Kadıköy');
+      box.replaceChildren(...[h1, dots, ...body].filter(Boolean) as Node[]);
     };
     render();
   });
