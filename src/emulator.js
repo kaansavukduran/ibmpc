@@ -133,9 +133,19 @@ export class Machine extends EventTarget {
 
   async typeText(text, delay = 45) {
     if (!this.on) return;
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     for (const ch of text) {
+      // The BIOS keyboard buffer (0x41E, 16 keys; head 0x41A, tail 0x41C) overflows if
+      // keys arrive faster than the program reads them: wait while it holds 4 or more.
+      for (let i = 0; i < 200 && this.on; i++) {
+        const m = this.emu.read_memory(0x41a, 4);
+        const used = (((m[2] | (m[3] << 8)) - (m[0] | (m[1] << 8)) + 32) % 32) / 2;
+        if (used < 4) break;
+        await sleep(20);
+      }
+      if (!this.on) return;
       this.emu.keyboard_send_text(ch);
-      await new Promise((r) => setTimeout(r, delay));
+      await sleep(delay);
     }
   }
 
