@@ -1,0 +1,120 @@
+// Plays every lesson of both paths in a real browser, with real key presses.
+// Usage: npm run build && npx vite preview --port 4173 & node tests/e2e/lessons.cjs
+const { chromium } = require('playwright');
+const SP = process.env.SHOTS || require('os').tmpdir();
+const BASE = process.env.BASE || BASE;
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+(async () => {
+  const browser = await chromium.launch();
+  const failures = [];
+  const errors = [];
+  for (const os of ['linux', 'macos']) {
+    const ctx = await browser.newContext({ viewport: { width: 1400, height: 860 }, permissions: ['clipboard-read', 'clipboard-write'] });
+    const page = await ctx.newPage();
+    page.on('pageerror', (e) => errors.push(`${os}: ${e.message}`));
+    page.on('console', (m) => m.type() === 'error' && errors.push(`${os} console: ${m.text()}`));
+    await page.goto(BASE);
+    // onboarding through the UI
+    await page.getByRole('button', { name: 'Türkçe' }).click();
+    await page.getByRole('button', { name: os === 'linux' ? /^Linux/ : /^macOS/ }).click();
+    await page.getByRole('button', { name: 'Devam' }).click();
+    await page.getByRole('button', { name: 'Devam' }).click();
+    await page.getByRole('button', { name: 'Devam' }).click();
+    await page.locator('.ob-input').fill('kaan');
+    await page.getByRole('button', { name: 'Öğrenmeye başla' }).click();
+    await page.waitForFunction(() => window.__tk && window.__tk.runner);
+    await sleep(500);
+    await page.screenshot({ path: `${SP}/${os}-start.png` });
+    const ids = await page.evaluate(() => window.__tk.modules.flatMap((m) => m.lessons.map((l) => l.id)));
+    const mod = os === 'macos' ? 'Meta' : 'Control';
+    for (const id of ids) {
+      await page.evaluate((id) => window.__tk.openLesson(id), id);
+      await sleep(150);
+      for (let guard = 0; guard < 40; guard++) {
+        const st = await page.evaluate(() => {
+          const r = window.__tk.runner;
+          return { finished: r.finished, idx: r.stepIdx, kind: r.step?.kind, done: r.stepDone, key: r.step?.key, cmd: r.step?.cmd ? r.cmd(r.step.cmd) : null, answer: r.step?.answer };
+        });
+        if (st.finished) break;
+        const waitDone = async (ms = 6000) => {
+          try {
+            await page.waitForFunction((i) => window.__tk.runner.stepDone || window.__tk.runner.finished || window.__tk.runner.stepIdx !== i, st.idx, { timeout: ms });
+            return true;
+          } catch {
+            return false;
+          }
+        };
+        await page.locator('.xterm-helper-textarea').focus();
+        if (st.kind === 'explain') {
+        } else if (st.kind === 'quiz') {
+          await page.evaluate((a) => window.__tk.runner.pick(a), st.answer);
+        } else if (st.kind === 'demo') {
+          await page.evaluate(() => window.__tk.runner.playDemo());
+        } else if (st.kind === 'type') {
+          await page.keyboard.type(st.cmd, { delay: 2 });
+          await page.keyboard.press('Enter');
+          await sleep(100);
+          // sudo password prompt
+          const txt = await page.evaluate(() => window.__tk.session.mode);
+          if (txt === 'read') { await page.keyboard.type('pw'); await page.keyboard.press('Enter'); }
+        } else if (st.kind === 'task') {
+          await page.evaluate(() => { window.__tk.runner.runSolution(); });
+          await sleep(1500);
+          await sleep(100);
+          if ((await page.evaluate(() => window.__tk.session.mode)) === 'read') { await page.keyboard.type('pw'); await page.keyboard.press('Enter'); }
+        } else if (st.kind === 'key') {
+          const k = Array.isArray(st.key) ? st.key[0] : st.key;
+          const map = {
+            tab: async () => { await page.keyboard.type('cd D'); await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); },
+            up: () => page.keyboard.press('ArrowUp'),
+            'ctrl-c': () => page.keyboard.press('Control+c'),
+            'ctrl-d': () => page.keyboard.press('Control+d'),
+            'ctrl-l': () => page.keyboard.press('Control+l'),
+            'ctrl-a': async () => { await page.keyboard.type('echo abc'); await page.keyboard.press('Control+a'); },
+            'ctrl-r': () => page.keyboard.press('Control+r'),
+            'pager-quit': () => page.keyboard.press('q'),
+            'pager-next': () => page.keyboard.press(' '),
+            'editor-exit': () => page.keyboard.press('Control+x'),
+            'editor-save': async () => { await page.keyboard.type('ekmek'); await page.keyboard.press('Control+o'); await page.keyboard.press('Enter'); },
+            copy: async () => { await page.evaluate(() => window.__tk.session.term.selectAll()); await page.keyboard.press(os === 'macos' ? 'Meta+c' : 'Control+Shift+C'); },
+            paste: async () => { await page.keyboard.type('echo '); await page.keyboard.press(os === 'macos' ? 'Meta+v' : 'Control+Shift+V'); },
+          };
+          if (map[k]) await map[k](); else failures.push(`${os} ${id} step ${st.idx}: no key driver for ${k}`);
+        }
+        const ok = await waitDone(st.kind === 'demo' ? 12000 : 5000);
+        if (!ok) {
+          const tail = await page.evaluate(() => {
+            const b = window.__tk.session.term.buffer.active;
+            const out = [];
+            for (let i = Math.max(0, b.cursorY + b.baseY - 6); i <= b.cursorY + b.baseY; i++) out.push(b.getLine(i)?.translateToString(true));
+            return out.join('\n');
+          });
+          failures.push(`${os} ${id} step ${st.idx} (${st.kind} ${st.cmd ?? st.key ?? ''}):\n${tail}`);
+          await page.screenshot({ path: `${SP}/fail-${os}-${id}-${st.idx}.png` });
+          await page.evaluate(() => window.__tk.runner.skip());
+        } else {
+          await page.evaluate((i) => { const r = window.__tk.runner; if (!r.finished && r.stepIdx === i) r.next(); }, st.idx);
+        }
+        // leave pager/editor/exited states only when the next step does not use them
+        const nextKind = await page.evaluate(() => { const r = window.__tk.runner; return r.finished ? null : r.step.kind; });
+        const mode = await page.evaluate(() => window.__tk.session.mode);
+        if (nextKind !== 'key' && mode === 'pager') await page.keyboard.press('q');
+        if (nextKind !== 'key' && mode === 'editor') { await page.keyboard.press('Control+x'); await sleep(50); if ((await page.evaluate(() => window.__tk.session.mode)) === 'editor') await page.keyboard.press('n'); }
+        if (mode === 'exited') await page.keyboard.press('Enter');
+        if (mode === 'running') { await page.keyboard.press('Control+c'); }
+        if (mode === 'search') { await page.keyboard.press('Escape'); }
+        if (mode === 'prompt' && st.kind === 'key') { await page.keyboard.press('Control+e'); await page.keyboard.press('Control+u'); }
+        await sleep(30);
+      }
+    }
+    await page.evaluate(() => window.__tk.openLesson(window.__tk.modules[1].lessons[0].id));
+    await sleep(400);
+    await page.screenshot({ path: `${SP}/${os}-lesson.png` });
+    await ctx.close();
+  }
+  console.log('FAILURES', failures.length);
+  for (const f of failures) console.log('---\n' + f);
+  console.log('ERRORS', errors.length);
+  for (const e of [...new Set(errors)]) console.log(e);
+  await browser.close();
+})();

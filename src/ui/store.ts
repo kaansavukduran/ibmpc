@@ -1,0 +1,83 @@
+import type { Lang } from '../i18n';
+import type { OsId } from '../shell/setup';
+
+export interface Settings {
+  lang: Lang;
+  os: OsId;
+  level: 0 | 1 | 2;
+  user: string;
+  profile: string;
+  mode: 'lessons' | 'sandbox';
+  /** completed lessons, key = `${os}:${lessonId}` */
+  done: Record<string, true>;
+  /** current lesson per OS path */
+  current: Partial<Record<OsId, string>>;
+}
+
+const KEY = 'terminal-kadikoy.v1';
+
+export function load(): Settings | null {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw) as Settings;
+    if (!s.user || !s.os) return null;
+    s.done ??= {};
+    s.current ??= {};
+    s.mode ??= 'lessons';
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+export function save(s: Settings) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(s));
+  } catch {
+    /* storage full or blocked */
+  }
+}
+
+export function clearAll() {
+  try {
+    for (const k of Object.keys(localStorage)) if (k.startsWith('terminal-kadikoy')) localStorage.removeItem(k);
+  } catch {
+    /* ignore */
+  }
+}
+
+const fsKey = (os: OsId, user: string) => `terminal-kadikoy.fs.${os}.${user}`;
+
+export function loadFs(os: OsId, user: string): unknown | null {
+  try {
+    const raw = localStorage.getItem(fsKey(os, user));
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveFs(os: OsId, user: string, data: unknown) {
+  try {
+    localStorage.setItem(fsKey(os, user), JSON.stringify(data));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function dropFs(os: OsId, user: string) {
+  try {
+    localStorage.removeItem(fsKey(os, user));
+  } catch {
+    /* ignore */
+  }
+}
+
+export function detectOs(): OsId | 'windows' | null {
+  const p = (navigator as any).userAgentData?.platform || navigator.platform || navigator.userAgent;
+  if (/mac|iphone|ipad/i.test(p)) return 'macos';
+  if (/win/i.test(p)) return 'windows';
+  if (/linux|x11|cros|android/i.test(p)) return 'linux';
+  return null;
+}

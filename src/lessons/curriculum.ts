@@ -1,0 +1,741 @@
+import type { Module, Step, CheckCtx } from './types';
+import type { T } from '../i18n';
+import type { VFS } from '../shell/vfs';
+
+// ---------------------------------------------------------------- helpers
+const t = (tr: string, en: string): T => ({ tr, en });
+const ex = (tr: string, en: string): Step => ({ kind: 'explain', text: t(tr, en) });
+const demo = (cmd: string, tr: string, en: string): Step => ({ kind: 'demo', cmd, text: t(tr, en) });
+const ty = (cmd: string, tr: string, en: string, accept?: string[]): Step => ({ kind: 'type', cmd, text: t(tr, en), accept });
+const task = (tr: string, en: string, check: (c: CheckCtx) => boolean, hints: [string, string][], solution: string): Step => ({
+  kind: 'task',
+  text: t(tr, en),
+  check,
+  hints: hints.map(([a, b]) => t(a, b)),
+  solution,
+});
+const key = (k: string | string[], label: string, tr: string, en: string): Step => ({ kind: 'key', key: k, label, text: t(tr, en) });
+const quiz = (tr: string, en: string, options: [string, string][], answer: number, exTr: string, exEn: string): Step => ({
+  kind: 'quiz',
+  text: t(tr, en),
+  options: options.map(([a, b]) => t(a, b)),
+  answer,
+  explain: t(exTr, exEn),
+});
+
+/** last command line, normalized */
+const line = (c: CheckCtx) => (c.last?.line ?? '').trim().replace(/\s+/g, ' ');
+const ok = (c: CheckCtx) => c.last?.code === 0;
+const ran = (c: CheckCtx, re: RegExp) => c.runs.some((r) => re.test(r.line.trim()));
+
+const files = (fs: VFS, home: string, map: Record<string, string>) => {
+  for (const [p, content] of Object.entries(map)) {
+    const full = `${home}/${p}`;
+    if (p.endsWith('/')) {
+      fs.mkdir(full.slice(0, -1), true);
+      continue;
+    }
+    fs.mkdir(full.slice(0, full.lastIndexOf('/')), true);
+    fs.writeFile(full, content);
+  }
+};
+
+const CITIES = 'Adana Adıyaman Afyonkarahisar Ağrı Amasya Ankara Antalya Artvin Aydın Balıkesir Bilecik Bingöl Bitlis Bolu Burdur Bursa Çanakkale Çankırı Çorum Denizli Diyarbakır Edirne Elazığ Erzincan Erzurum Eskişehir Gaziantep Giresun Gümüşhane Hakkari Hatay Isparta Mersin İstanbul İzmir Kars Kastamonu Kayseri Kırklareli Kırşehir Kocaeli Konya Kütahya Malatya Manisa Kahramanmaraş Mardin Muğla Muş Nevşehir Niğde Ordu Rize Sakarya Samsun Siirt Sinop Sivas Tekirdağ Tokat Trabzon Tunceli Şanlıurfa Uşak Van Yozgat Zonguldak Aksaray Bayburt Karaman Kırıkkale Batman Şırnak Bartın Ardahan Iğdır Yalova Karabük Kilis Osmaniye Düzce'.split(' ');
+
+const LOG = `2026-12-01 09:00:01 INFO  server started
+2026-12-01 09:00:02 INFO  listening on port 8080
+2026-12-01 09:05:13 WARN  disk usage 81%
+2026-12-01 09:07:44 ERROR database connection failed
+2026-12-01 09:07:45 INFO  retrying database connection
+2026-12-01 09:07:46 INFO  database connected
+2026-12-01 10:12:09 WARN  slow request: /api/users 2300ms
+2026-12-01 11:40:00 ERROR file not found: /var/www/logo.png
+2026-12-01 12:00:00 INFO  backup completed
+2026-12-01 12:30:31 warn  memory usage 75%
+`;
+
+const NAMES = 'Ayşe\nMehmet\nZeynep\nAyşe\nAli\nMehmet\nElif\nAyşe\nCan\nZeynep\n';
+
+// ================================================================ MODULES
+export const CURRICULUM: Module[] = [
+  // ------------------------------------------------------------ 0
+  {
+    id: 'm0',
+    title: t('Terminale giriş', 'Getting started'),
+    lessons: [
+      {
+        id: 'm0.l1',
+        title: t('İlk komutun', 'Your first command'),
+        steps: [
+          ex(
+            'Ekrandaki büyük pencere bir **terminal**. Terminalde bilgisayara yazıyla komut verirsin.\n\nBu pencere {{Ubuntu Linux\'taki GNOME Terminal|macOS\'taki Terminal uygulaması}} gibi görünür ve çalışır. Burada yaptığın hiçbir şey kendi bilgisayarına zarar vermez.',
+            'The big window on the screen is a **terminal**. In a terminal you give commands to the computer by typing.\n\nThis window looks and works like {{GNOME Terminal on Ubuntu Linux|the Terminal app on macOS}}. Nothing you do here can harm your own computer.',
+          ),
+          ex(
+            'Terminaldeki ilk satırın sonunda yanıp sönen bir **imleç** var. İmlecin solundaki yazıya **istem** (prompt) denir.\n\nİstem, terminalin senden komut beklediğini gösterir. Sen bir komut yazarsın ve **Enter** tuşuna basarsın.',
+            'At the end of the first line there is a blinking **cursor**. The text left of the cursor is the **prompt**.\n\nThe prompt shows that the terminal waits for a command. You type a command and press **Enter**.',
+          ),
+          ty('echo Merhaba', '`echo` komutu ekrana yazı yazar.\n\nTerminale tıkla. Sonra şunu yaz ve Enter tuşuna bas:', 'The `echo` command prints text on the screen.\n\nClick the terminal. Then type this and press Enter:', ['echo merhaba', 'echo Hello', 'echo hello']),
+          task(
+            'Şimdi kendi adını ekrana yazdır. `echo` yaz, bir boşluk bırak, sonra adını yaz.',
+            'Now print your own name. Type `echo`, a space, and then your name.',
+            (c) => /^echo \S+/.test(line(c)) && ok(c),
+            [['Komut `echo` ile başlar.', 'The command starts with `echo`.'], ['Örnek: `echo Kaan`', 'Example: `echo Kaan`']],
+            'echo Kaan',
+          ),
+          ty('whoami', '`whoami` (İngilizce "who am I": ben kimim) senin kullanıcı adını yazar.', '`whoami` ("who am I") prints your user name.'),
+          ty('date', '`date` bugünün tarihini ve saatini gösterir.', '`date` shows today\'s date and time.'),
+          ty('clear', 'Ekran doluyor. `clear` ekranı temizler.', 'The screen fills up. `clear` cleans the screen.'),
+          ex(
+            'İlk komutlarını çalıştırdın:\n- `echo` yazı yazar\n- `whoami` kullanıcı adını gösterir\n- `date` tarih ve saati gösterir\n- `clear` ekranı temizler',
+            'You ran your first commands:\n- `echo` prints text\n- `whoami` shows your user name\n- `date` shows the date and time\n- `clear` cleans the screen',
+          ),
+        ],
+      },
+      {
+        id: 'm0.l2',
+        title: t('İstemi okumak', 'Reading the prompt'),
+        steps: [
+          ex(
+            'İstemin parçalarına bak:\n\n{{`{user}@{host}:~$`|`{user}@{host} ~ %`}}\n\n- `{user}`: kullanıcı adın\n- `{host}`: bilgisayarın adı\n- `~`: bulunduğun klasör. `~` ev klasörün demek.\n- {{`$`|`%`}}: normal kullanıcı işareti. Yönetici (root) için `#` görünür.',
+            'Look at the parts of the prompt:\n\n{{`{user}@{host}:~$`|`{user}@{host} ~ %`}}\n\n- `{user}`: your user name\n- `{host}`: the computer name\n- `~`: the folder you are in. `~` means your home folder.\n- {{`$`|`%`}}: normal user sign. For the administrator (root) you see `#`.',
+          ),
+          ty('hostname', '`hostname` bilgisayarın adını yazar. İstemdeki adla karşılaştır.', '`hostname` prints the computer name. Compare it with the name in the prompt.'),
+          quiz('İstemdeki `~` işareti ne demek?', 'What does `~` in the prompt mean?', [['Ev klasörü', 'The home folder'], ['Bir hata oldu', 'An error happened'], ['Bilgisayarın adı', 'The computer name']], 0, '`~` her zaman senin ev klasörün demek: `{home}`', '`~` always means your home folder: `{home}`'),
+          ex('Bir komut çalışırken istem görünmez. Komut bitince istem geri gelir.\n\nSonraki adımda `sleep 3` komutu 3 saniye bekler. İstemin ne zaman geri geldiğine bak.', 'While a command runs, the prompt is not shown. When the command ends, the prompt comes back.\n\nIn the next step `sleep 3` waits 3 seconds. Watch when the prompt comes back.'),
+          ty('sleep 3', 'Yaz ve Enter tuşuna bas. 3 saniye bekle.', 'Type it, press Enter and wait 3 seconds.'),
+        ],
+      },
+      {
+        id: 'm0.l3',
+        title: t('Komutun yapısı ve hata mesajları', 'Command structure and error messages'),
+        setup: (fs, home) => files(fs, home, { 'Documents/ders.txt': 'ders\n', 'Documents/odev.txt': 'odev\n' }),
+        steps: [
+          ex(
+            'Bir komut satırının üç parçası olabilir:\n\n`ls -l Documents`\n\n- `ls`: **komut** (ne yapılacak)\n- `-l`: **seçenek** (option). Komutun nasıl çalışacağını değiştirir. Genelde `-` ile başlar.\n- `Documents`: **argüman**. Komutun üzerinde çalışacağı şey.\n\nParçaların arasında boşluk vardır.',
+            'A command line can have three parts:\n\n`ls -l Documents`\n\n- `ls`: the **command** (what to do)\n- `-l`: an **option**. It changes how the command works. It usually starts with `-`.\n- `Documents`: an **argument**. The thing the command works on.\n\nSpaces separate the parts.',
+          ),
+          ty('ls', '`ls` (list: listele) bulunduğun klasördeki dosya ve klasörleri gösterir.', '`ls` (list) shows the files and folders in the current folder.'),
+          ty('ls Documents', 'Şimdi bir argüman ekle. `ls Documents` sadece Documents klasörünün içini gösterir.', 'Now add an argument. `ls Documents` shows only the content of the Documents folder.'),
+          ty('ls -l Documents', 'Şimdi bir seçenek ekle. `-l` (long: uzun) her dosyayı ayrıntılı bir satırda gösterir.', 'Now add an option. `-l` (long) shows each file on a detailed line.'),
+          task(
+            'Hata yapmak normaldir. Bilerek yanlış yaz: `lss` yaz ve Enter tuşuna bas.',
+            'Making mistakes is normal. Type a wrong command on purpose: type `lss` and press Enter.',
+            (c) => line(c) === 'lss',
+            [['Tam olarak `lss` yaz.', 'Type exactly `lss`.']],
+            'lss',
+          ),
+          ex(
+            'Terminal {{`lss: command not found`|`zsh: command not found: lss`}} yazdı. Bu, "komut bulunamadı" demektir.\n\nBu mesajı görünce harfleri kontrol et. Hata mesajlarını her zaman oku. Mesaj, sorunu genelde söyler.',
+            'The terminal printed {{`lss: command not found`|`zsh: command not found: lss`}}. This means "this command does not exist".\n\nWhen you see this message, check the letters. Always read error messages. They usually tell you the problem.',
+          ),
+          task(
+            'Büyük ve küçük harf farklıdır. `LS` yaz ve sonucu gör.',
+            'Upper and lower case are different. Type `LS` and see the result.',
+            (c) => line(c) === 'LS',
+            [['Büyük harflerle `LS` yaz.', 'Type `LS` in capitals.']],
+            'LS',
+          ),
+          ex('`LS` çalışmadı, çünkü komutun adı küçük harfle `ls`. Linux ve macOS terminalleri büyük ve küçük harfi ayırır.', '`LS` did not work, because the command name is `ls` in lowercase. Linux and macOS terminals treat upper and lower case as different.'),
+        ],
+      },
+    ],
+  },
+  // ------------------------------------------------------------ 1
+  {
+    id: 'm1',
+    title: t('Klasörler arasında gezinme', 'Moving between folders'),
+    lessons: [
+      {
+        id: 'm1.l1',
+        title: t('Neredeyim? pwd ve ls', 'Where am I? pwd and ls'),
+        setup: (fs, home) => files(fs, home, { 'Documents/cv.txt': 'CV\n', 'Documents/projects/README.md': '# project\n', 'Music/playlist.txt': 'songs\n' }),
+        steps: [
+          ex(
+            'Bilgisayardaki dosyalar bir **ağaç** gibi düzenlenir. En üstte **kök** klasör `/` vardır. Diğer bütün klasörler onun içindedir.\n\nSenin kişisel klasörüne **ev klasörü** denir: `{home}`',
+            'Files on a computer are arranged like a **tree**. At the top is the **root** folder `/`. All other folders are inside it.\n\nYour personal folder is the **home folder**: `{home}`',
+          ),
+          ty('pwd', '`pwd` (print working directory: çalışma klasörünü yaz) şu an hangi klasörde olduğunu gösterir.', '`pwd` (print working directory) shows the folder you are in now.'),
+          ex('Çıktı `{home}`. Terminal her zaman bir klasörün **içinde** çalışır. Buna **çalışma klasörü** denir.', 'The output is `{home}`. The terminal always works **inside** a folder. This is the **working directory**.'),
+          ty('ls', '`ls` ile bu klasörde ne olduğuna bak.', 'Use `ls` to see what is in this folder.'),
+          task(
+            '`ls` komutuyla `Music` klasörünün içini listele.',
+            'List the content of the `Music` folder with `ls`.',
+            (c) => /^ls( -\S+)* Music\/?$/.test(line(c)) && ok(c),
+            [['Klasörün adını argüman olarak ver.', 'Give the folder name as an argument.'], ['`ls Music`', '`ls Music`']],
+            'ls Music',
+          ),
+        ],
+      },
+      {
+        id: 'm1.l2',
+        title: t('cd ile klasör değiştirmek', 'Changing folders with cd'),
+        setup: (fs, home) => files(fs, home, { 'Documents/cv.txt': 'CV\n', 'Documents/projects/README.md': '# project\n', 'Music/playlist.txt': 'songs\n' }),
+        steps: [
+          ty('cd Documents', '`cd` (change directory: klasör değiştir) başka bir klasöre geçer. İstemdeki klasör adının değiştiğine bak.', '`cd` (change directory) moves you to another folder. Watch the folder name in the prompt change.'),
+          ty('pwd', 'Şimdi nerede olduğunu kontrol et.', 'Check where you are now.'),
+          ty('cd ..', '`..` bir üst klasör demektir. `cd ..` bir üst klasöre çıkar.', '`..` means the parent folder. `cd ..` goes up one folder.'),
+          task(
+            '`Music` klasörüne geç.',
+            'Go into the `Music` folder.',
+            (c) => c.cwd === `${c.home}/Music`,
+            [['`cd` ve klasörün adını yaz.', 'Type `cd` and the folder name.'], ['`cd Music`', '`cd Music`']],
+            'cd Music',
+          ),
+          ty('cd', 'Argümansız `cd` seni her yerden ev klasörüne götürür.', '`cd` without an argument takes you to your home folder from anywhere.'),
+          task(
+            'Tek komutla `Documents` içindeki `projects` klasörüne geç. Klasör adlarını `/` ile ayır.',
+            'Go to the `projects` folder inside `Documents` with one command. Separate folder names with `/`.',
+            (c) => c.cwd === `${c.home}/Documents/projects`,
+            [['Yol şöyle yazılır: `Documents/projects`', 'Write the path like this: `Documents/projects`'], ['`cd Documents/projects`', '`cd Documents/projects`']],
+            'cd Documents/projects',
+          ),
+          ty('cd -', '`cd -` bir önceki klasöre geri döner. Terminal yeni klasörün yolunu yazar.', '`cd -` goes back to the previous folder. The terminal prints the new path.'),
+          ex('Özet:\n- `cd KLASÖR`: klasöre gir\n- `cd ..`: bir üst klasöre çık\n- `cd`: ev klasörüne dön\n- `cd -`: önceki klasöre dön', 'Summary:\n- `cd FOLDER`: go into a folder\n- `cd ..`: go up one folder\n- `cd`: go to your home folder\n- `cd -`: go back to the previous folder'),
+        ],
+      },
+      {
+        id: 'm1.l3',
+        title: t('Mutlak ve göreli yol', 'Absolute and relative paths'),
+        steps: [
+          ex(
+            'Bir dosyanın yerini **yol** (path) ile yazarsın. İki tür yol vardır:\n\n- **Mutlak yol** `/` ile başlar. Kökten başlar ve her yerden aynı yere gider. Örnek: `{home}/Documents`\n- **Göreli yol** `/` ile başlamaz. Bulunduğun klasörden başlar. Örnek: `Documents`',
+            'You write the location of a file as a **path**. There are two kinds:\n\n- An **absolute path** starts with `/`. It starts at the root and goes to the same place from anywhere. Example: `{home}/Documents`\n- A **relative path** does not start with `/`. It starts at the current folder. Example: `Documents`',
+          ),
+          ty('cd /', 'Kök klasöre git.', 'Go to the root folder.'),
+          ty('ls', 'Kökte sistemin ana klasörleri var.', 'The root holds the main system folders.'),
+          ex(
+            'Bazı önemli klasörler:\n- `{{/home|/Users}}`: kullanıcıların ev klasörleri\n- `/etc`: sistem ayar dosyaları\n- `/tmp`: geçici dosyalar\n- `{{/usr/bin|/usr/bin ve /bin}}`: komutların programları',
+            'Some important folders:\n- `{{/home|/Users}}`: the users\' home folders\n- `/etc`: system settings files\n- `/tmp`: temporary files\n- `{{/usr/bin|/usr/bin and /bin}}`: the programs of the commands',
+          ),
+          task('Mutlak yolla `/etc` klasörüne geç.', 'Go to `/etc` with an absolute path.', (c) => c.cwd === '/etc', [['Yol `/` ile başlar.', 'The path starts with `/`.']], 'cd /etc'),
+          ty('{{cat hostname|cat hosts}}', '`cat` bir dosyanın içini gösterir. Bu dosya bir sistem ayar dosyasıdır.', '`cat` shows the content of a file. This file is a system settings file.'),
+          task(
+            '`~` işaretini kullanarak ev klasöründeki `Documents` klasörüne geç.',
+            'Use `~` to go to the `Documents` folder in your home folder.',
+            (c) => c.cwd === `${c.home}/Documents`,
+            [['`~` ev klasörü demek.', '`~` means the home folder.'], ['`cd ~/Documents`', '`cd ~/Documents`']],
+            'cd ~/Documents',
+          ),
+        ],
+      },
+      {
+        id: 'm1.l4',
+        title: t('Gizli dosyalar ve ls seçenekleri', 'Hidden files and ls options'),
+        setup: (fs, home) => files(fs, home, { '.gizli-not.txt': 'secret\n', 'notes.txt': 'hello\n' }),
+        steps: [
+          ty('ls', 'Önce normal listele.', 'First, list normally.'),
+          ty('ls -a', '`-a` (all: hepsi) seçeneği gizli dosyaları da gösterir.', 'The `-a` (all) option also shows hidden files.'),
+          ex(
+            'Adı `.` ile başlayan dosyalar **gizli** dosyalardır. Genelde ayar dosyalarıdır. Örnek: `{{.bashrc|.zprofile}}`\n\nListede ayrıca iki özel ad var:\n- `.`: bu klasör\n- `..`: üst klasör',
+            'Files whose name starts with `.` are **hidden** files. They are usually settings files. Example: `{{.bashrc|.zprofile}}`\n\nThe list also has two special names:\n- `.`: this folder\n- `..`: the parent folder',
+          ),
+          ty('ls -la', 'Seçenekleri birleştirebilirsin. `-la`, `-l -a` ile aynıdır.', 'You can combine options. `-la` is the same as `-l -a`.'),
+          ex(
+            'Uzun listede her satırın sütunları:\n\n`-rw-r--r-- 1 {user} {{{user}|staff}} 6 Dec 9 10:00 notes.txt`\n\n1. İzinler (`d` ile başlarsa klasördür)\n2. Bağlantı sayısı\n3. Sahip\n4. Grup\n5. Boyut (bayt)\n6. Değişiklik tarihi\n7. Ad',
+            'The columns of each line in the long list:\n\n`-rw-r--r-- 1 {user} {{{user}|staff}} 6 Dec 9 10:00 notes.txt`\n\n1. Permissions (`d` at the start means a folder)\n2. Link count\n3. Owner\n4. Group\n5. Size (bytes)\n6. Modification date\n7. Name',
+          ),
+          quiz('Gizli bir dosyanın adı neyle başlar?', 'What does the name of a hidden file start with?', [['`.` (nokta)', '`.` (dot)'], ['`~` (tilde)', '`~` (tilde)'], ['`-` (tire)', '`-` (dash)']], 0, 'Adı nokta ile başlayan dosyalar gizlidir. `ls -a` onları gösterir.', 'Files whose names start with a dot are hidden. `ls -a` shows them.'),
+        ],
+      },
+    ],
+  },
+  // ------------------------------------------------------------ 2
+  {
+    id: 'm2',
+    title: t('Dosya ve klasör işlemleri', 'Working with files and folders'),
+    lessons: [
+      {
+        id: 'm2.l1',
+        title: t('Klasör oluşturmak: mkdir', 'Creating folders: mkdir'),
+        steps: [
+          ty('mkdir okul', '`mkdir` (make directory: klasör yap) yeni bir klasör oluşturur.', '`mkdir` (make directory) creates a new folder.', ['mkdir school']),
+          ty('ls', 'Yeni klasörü listede gör.', 'See the new folder in the list.'),
+          task('`proje` adında bir klasör oluştur.', 'Create a folder named `proje`.', (c) => c.isDir('proje'), [['`mkdir` ve klasörün adı.', '`mkdir` and the folder name.']], 'mkdir proje'),
+          task(
+            'İç içe üç klasörü tek komutla oluştur: `site/web/css`. İpucu: `-p` (parents: üst klasörler) seçeneği eksik üst klasörleri de oluşturur.',
+            'Create three nested folders with one command: `site/web/css`. Hint: the `-p` (parents) option also creates missing parent folders.',
+            (c) => c.isDir('site/web/css'),
+            [['Seçeneksiz `mkdir site/web/css` hata verir, çünkü `site` yok.', 'Without the option, `mkdir site/web/css` fails because `site` does not exist.'], ['`mkdir -p site/web/css`', '`mkdir -p site/web/css`']],
+            'mkdir -p site/web/css',
+          ),
+          ty('ls -R site', '`-R` (recursive: alt klasörler dahil) seçeneği bütün alt klasörleri listeler.', 'The `-R` (recursive) option lists all subfolders.'),
+        ],
+      },
+      {
+        id: 'm2.l2',
+        title: t('Dosya oluşturmak: touch', 'Creating files: touch'),
+        steps: [
+          ty('touch notlar.txt', '`touch` boş bir dosya oluşturur. Dosya varsa sadece tarihini günceller.', '`touch` creates an empty file. If the file exists, it only updates its date.', ['touch notes.txt']),
+          ty('ls -l', 'Dosyanın boyutu `0`. Çünkü dosya boş.', 'The file size is `0` because the file is empty.'),
+          task(
+            'Tek komutla üç dosya oluştur: `a.txt`, `b.txt` ve `c.txt`.',
+            'Create three files with one command: `a.txt`, `b.txt` and `c.txt`.',
+            (c) => ['a.txt', 'b.txt', 'c.txt'].every((f) => c.exists(f)) && c.runs.some((r) => /^touch\s+\S+\s+\S+\s+\S+/.test(r.line.trim())),
+            [['Bir komut birden çok argüman alabilir.', 'A command can take many arguments.'], ['`touch a.txt b.txt c.txt`', '`touch a.txt b.txt c.txt`']],
+            'touch a.txt b.txt c.txt',
+          ),
+          ex('Dosya adında boşluk kullanma. Boşluk komutun parçalarını ayırır. Boşluk yerine `-` veya `_` kullan: `ders-notlari.txt`', 'Do not use spaces in file names. Spaces separate the parts of a command. Use `-` or `_` instead: `lesson-notes.txt`'),
+        ],
+      },
+      {
+        id: 'm2.l3',
+        title: t('Kopyalamak: cp', 'Copying: cp'),
+        setup: (fs, home) => files(fs, home, { 'rapor.txt': 'Satış raporu\nOcak: 120\nŞubat: 135\n', 'fotograflar/tatil.jpg': 'jpg', 'fotograflar/deniz.jpg': 'jpg' }),
+        steps: [
+          ty('cp rapor.txt rapor-yedek.txt', '`cp` (copy: kopyala) bir dosyayı kopyalar. Önce **kaynak**, sonra **hedef** yazılır.', '`cp` (copy) copies a file. First the **source**, then the **target**.'),
+          ty('ls', 'İki dosya var.', 'There are two files now.'),
+          task('`rapor.txt` dosyasını `Documents` klasörüne kopyala.', 'Copy `rapor.txt` into the `Documents` folder.', (c) => c.exists('Documents/rapor.txt'), [['Hedef bir klasör olabilir.', 'The target can be a folder.'], ['`cp rapor.txt Documents`', '`cp rapor.txt Documents`']], 'cp rapor.txt Documents'),
+          ty('cp fotograflar yedek', 'Şimdi bir klasörü kopyalamayı dene.', 'Now try to copy a folder.'),
+          ex('Hata verdi: {{`cp: -r not specified; omitting directory \'fotograflar\'`|`cp: fotograflar is a directory (not copied).`}}\n\n`cp` klasörleri sadece `-r` (recursive: içindekilerle birlikte) seçeneğiyle kopyalar.', 'It failed: {{`cp: -r not specified; omitting directory \'fotograflar\'`|`cp: fotograflar is a directory (not copied).`}}\n\n`cp` copies folders only with the `-r` (recursive) option.'),
+          task('`fotograflar` klasörünü içindekilerle `yedek` adıyla kopyala.', 'Copy the `fotograflar` folder with its content as `yedek`.', (c) => c.exists('yedek/tatil.jpg'), [['`-r` seçeneğini ekle.', 'Add the `-r` option.']], 'cp -r fotograflar yedek'),
+        ],
+      },
+      {
+        id: 'm2.l4',
+        title: t('Taşımak ve ad değiştirmek: mv', 'Moving and renaming: mv'),
+        setup: (fs, home) => files(fs, home, { 'eski.txt': 'eski\n', 'resim.png': 'png' }),
+        steps: [
+          ty('mv eski.txt yeni.txt', '`mv` (move: taşı) dosyayı taşır. Aynı klasörde kullanırsan dosyanın adını değiştirir.', '`mv` (move) moves a file. In the same folder it renames the file.'),
+          ty('ls', '`eski.txt` artık yok. Adı `yeni.txt` oldu.', '`eski.txt` is gone. Its name is now `yeni.txt`.'),
+          task('`yeni.txt` dosyasını `Documents` klasörüne taşı.', 'Move `yeni.txt` into the `Documents` folder.', (c) => c.exists('Documents/yeni.txt') && !c.exists('yeni.txt'), [['Hedef olarak klasörü yaz.', 'Write the folder as the target.']], 'mv yeni.txt Documents'),
+          task('`resim.png` dosyasını `Pictures` klasörüne `kapak.png` adıyla taşı.', 'Move `resim.png` into `Pictures` with the name `kapak.png`.', (c) => c.exists('Pictures/kapak.png'), [['Hedef yolu tam yaz: `Pictures/kapak.png`', 'Write the full target path: `Pictures/kapak.png`']], 'mv resim.png Pictures/kapak.png'),
+          ex('`cp` ve `mv` aynı adda bir dosya varsa onu **sorusuz** siler ve üzerine yazar. Sormasını istersen `-i` (interactive) seçeneğini kullan.', '`cp` and `mv` overwrite a file with the same name **without asking**. Use the `-i` (interactive) option to get a question first.'),
+        ],
+      },
+      {
+        id: 'm2.l5',
+        title: t('Silmek: rm ve rmdir', 'Deleting: rm and rmdir'),
+        setup: (fs, home) => files(fs, home, { 'cop.txt': 'x\n', 'bos/': '', 'eski-proje/main.c': 'int main(){}\n', 'eski-proje/notes.txt': 'n\n' }),
+        steps: [
+          ex('**Dikkat:** Terminalde silinen dosya çöp kutusuna gitmez. Geri gelmez. Silmeden önce `ls` ile kontrol et.', '**Warning:** A file deleted in the terminal does not go to the trash. It does not come back. Check with `ls` before you delete.'),
+          ty('rm cop.txt', '`rm` (remove: kaldır) dosyayı siler.', '`rm` (remove) deletes a file.'),
+          task('Boş `bos` klasörünü `rmdir` ile sil.', 'Delete the empty folder `bos` with `rmdir`.', (c) => !c.exists('bos'), [['`rmdir` sadece boş klasörleri siler.', '`rmdir` deletes only empty folders.']], 'rmdir bos'),
+          ty('rmdir eski-proje', 'Dolu bir klasörde `rmdir` dene.', 'Try `rmdir` on a folder that is not empty.'),
+          ex('`Directory not empty`: klasör boş değil. Dolu klasörü silmek için `rm -r` kullanılır. `-r` içindeki her şeyi de siler.', '`Directory not empty`: the folder is not empty. Use `rm -r` to delete a full folder. `-r` also deletes everything inside.'),
+          task('`eski-proje` klasörünü içindekilerle sil.', 'Delete the `eski-proje` folder with its content.', (c) => !c.exists('eski-proje'), [['`rm -r eski-proje`', '`rm -r eski-proje`']], 'rm -r eski-proje'),
+          quiz('`rm` ile silinen dosya nereye gider?', 'Where does a file deleted with `rm` go?', [['Hiçbir yere. Kalıcı olarak silinir.', 'Nowhere. It is deleted permanently.'], ['Çöp kutusuna', 'To the trash'], ['`/tmp` klasörüne', 'To the `/tmp` folder']], 0, '`rm` dosyayı kalıcı olarak siler. Bu yüzden önce `ls` ile kontrol et veya `rm -i` kullan.', '`rm` deletes permanently. So check with `ls` first, or use `rm -i`.'),
+        ],
+      },
+    ],
+  },
+  // ------------------------------------------------------------ 3
+  {
+    id: 'm3',
+    title: t('Dosya okuma ve düzenleme', 'Reading and editing files'),
+    lessons: [
+      {
+        id: 'm3.l1',
+        title: t('cat, echo ve dosyaya yazmak', 'cat, echo and writing to files'),
+        setup: (fs, home) => files(fs, home, { 'siir.txt': 'Dönence\nDönence, dönence\nSevgi ile dönence\n' }),
+        steps: [
+          ty('cat siir.txt', '`cat` dosyanın içeriğini ekrana yazar.', '`cat` prints the content of a file.'),
+          ty('echo "ilk satir" > liste.txt', '`>` işareti komutun çıktısını ekrana değil, bir **dosyaya** yazar. Dosya yoksa oluşturulur.', 'The `>` sign writes the output of a command into a **file** instead of the screen. If the file does not exist, it is created.'),
+          ty('cat liste.txt', 'Dosyanın içine bak.', 'Look inside the file.'),
+          ex('**Dikkat:** `>` dosyanın eski içeriğini siler. Dosyanın **sonuna eklemek** için `>>` kullan.', '**Warning:** `>` deletes the old content of the file. To **add to the end**, use `>>`.'),
+          task(
+            '`liste.txt` dosyasının sonuna `ikinci satir` yazısını ekle.',
+            'Add the text `ikinci satir` to the end of `liste.txt`.',
+            (c) => /ilk satir\n.*ikinci satir/.test(c.read('liste.txt') ?? ''),
+            [['`echo` ve `>>` kullan.', 'Use `echo` and `>>`.'], ['`echo "ikinci satir" >> liste.txt`', '`echo "ikinci satir" >> liste.txt`']],
+            'echo "ikinci satir" >> liste.txt',
+          ),
+          ty('cat liste.txt', 'Şimdi iki satır var.', 'Now there are two lines.'),
+        ],
+      },
+      {
+        id: 'm3.l2',
+        title: t('head, tail ve wc', 'head, tail and wc'),
+        setup: (fs, home) => files(fs, home, { 'sehirler.txt': CITIES.join('\n') + '\n' }),
+        steps: [
+          ex('`sehirler.txt` dosyasında Türkiye\'nin illeri var. Uzun dosyanın tamamını görmek yerine bir parçasını görebilirsin.', '`sehirler.txt` holds the provinces of Türkiye. Instead of the whole long file, you can show a part of it.'),
+          ty('head sehirler.txt', '`head` (baş) ilk 10 satırı gösterir.', '`head` shows the first 10 lines.'),
+          ty('tail -n 3 sehirler.txt', '`tail` (kuyruk) son satırları gösterir. `-n 3` son 3 satır demek.', '`tail` shows the last lines. `-n 3` means the last 3 lines.'),
+          task(
+            'Dosyada kaç satır var? `wc -l` (word count, lines: satır say) ile say.',
+            'How many lines are in the file? Count them with `wc -l` (word count, lines).',
+            (c) => /^wc -l/.test(line(c)) && /81/.test(c.last?.out ?? ''),
+            [['`wc -l sehirler.txt`', '`wc -l sehirler.txt`']],
+            'wc -l sehirler.txt',
+          ),
+          ex('Çıktı `81 sehirler.txt`. Türkiye\'de 81 il var. `wc` seçeneksiz kullanılırsa satır, kelime ve bayt sayısını birlikte yazar.', 'The output is `81 sehirler.txt`. Türkiye has 81 provinces. Without options, `wc` prints lines, words and bytes.'),
+        ],
+      },
+      {
+        id: 'm3.l3',
+        title: t('less ile uzun dosya okumak', 'Reading long files with less'),
+        setup: (fs, home) => files(fs, home, { 'sehirler.txt': CITIES.join('\n') + '\n' }),
+        steps: [
+          ex('`less` uzun bir dosyayı sayfa sayfa gösterir. `less` açıkken terminal komut almaz; tuşlar sayfayı kontrol eder.\n\n- **Boşluk**: sonraki sayfa\n- **b**: önceki sayfa\n- **↑ ↓**: satır satır\n- **/kelime**: arama\n- **q**: çıkış', '`less` shows a long file one page at a time. While `less` is open, keys control the page instead of the prompt.\n\n- **Space**: next page\n- **b**: previous page\n- **↑ ↓**: line by line\n- **/word**: search\n- **q**: quit'),
+          ty('less sehirler.txt', 'Dosyayı `less` ile aç.', 'Open the file with `less`.'),
+          key('pager-next', 'Space', 'Sonraki sayfaya geçmek için **Boşluk** tuşuna bas.', 'Press **Space** to go to the next page.'),
+          key('pager-quit', 'q', '`less` programından çıkmak için **q** tuşuna bas.', 'Press **q** to leave `less`.'),
+          ex('Bu tuşları iyi öğren. `man` (kılavuz) sayfaları da aynı tuşlarla çalışır. Takılırsan **q** tuşuna bas.', 'Learn these keys well. `man` pages use the same keys. If you get stuck, press **q**.'),
+        ],
+      },
+      {
+        id: 'm3.l4',
+        title: t('nano ile dosya düzenlemek', 'Editing files with nano'),
+        steps: [
+          ex('`nano` terminalde çalışan basit bir metin düzenleyicisidir. {{|macOS\'ta `nano` komutu `pico` düzenleyicisini açar. Tuşlar aynıdır. }}\n\nAlttaki satırlar kısayolları gösterir. `^` işareti **Ctrl** tuşu demektir. Örnek: `^X` = Ctrl+X.', '`nano` is a simple text editor in the terminal. {{|On macOS the `nano` command opens the `pico` editor. The keys are the same. }}\n\nThe bottom lines show the shortcuts. `^` means the **Ctrl** key. Example: `^X` = Ctrl+X.'),
+          ty('nano alisveris.txt', 'Yeni bir dosyayı `nano` ile aç.', 'Open a new file with `nano`.', ['nano shopping.txt']),
+          key('editor-save', 'Ctrl+O, Enter', 'Birkaç satır yaz (örnek: ekmek, süt). Sonra kaydetmek için **Ctrl+O** tuşuna bas. Dosya adını onaylamak için **Enter** tuşuna bas.', 'Type a few lines (for example: bread, milk). Then press **Ctrl+O** to save. Press **Enter** to confirm the file name.'),
+          key('editor-exit', 'Ctrl+X', 'Düzenleyiciden çıkmak için **Ctrl+X** tuşuna bas.', 'Press **Ctrl+X** to leave the editor.'),
+          task('Dosyanın içini `cat` ile göster.', 'Show the file with `cat`.', (c) => /^cat /.test(line(c)) && ok(c) && !!c.last?.out.trim(), [['`cat alisveris.txt`', '`cat alisveris.txt`']], 'cat alisveris.txt'),
+          ex('Kaydetmeden **Ctrl+X** basarsan `nano` sorar: "Save modified buffer?" **Y** kaydeder, **N** kaydetmeden çıkar.', 'If you press **Ctrl+X** without saving, `nano` asks: "Save modified buffer?" **Y** saves, **N** quits without saving.'),
+        ],
+      },
+    ],
+  },
+  // ------------------------------------------------------------ 4
+  {
+    id: 'm4',
+    title: t('Klavye ustalığı', 'Keyboard skills'),
+    lessons: [
+      {
+        id: 'm4.l1',
+        title: t('Tab ile otomatik tamamlama', 'Auto-completion with Tab'),
+        setup: (fs, home) => files(fs, home, { 'cok-uzun-bir-dosya-adi.txt': 'Tab tuşu zaman kazandırır.\n' }),
+        steps: [
+          ex('**Tab** tuşu en önemli kısayoldur. Bir komutun veya dosyanın adının başını yazarsın. Tab tuşuna basarsın. Terminal adın geri kalanını yazar.\n\nBu hem zaman kazandırır hem de yazım hatasını önler.', '**Tab** is the most important shortcut. Type the start of a command or file name. Press Tab. The terminal completes the rest.\n\nThis saves time and prevents typing mistakes.'),
+          task(
+            '`cat cok` yaz. Enter tuşuna basma. **Tab** tuşuna bas. Ad tamamlanınca Enter tuşuna bas.',
+            'Type `cat cok`. Do not press Enter. Press **Tab**. When the name is complete, press Enter.',
+            (c) => line(c) === 'cat cok-uzun-bir-dosya-adi.txt' && c.keys.includes('tab'),
+            [['Önce `cat cok` yaz, sonra Tab.', 'Type `cat cok` first, then Tab.']],
+            'cat cok-uzun-bir-dosya-adi.txt',
+          ),
+          ex('Birden çok eşleşme varsa {{bash tek Tab tuşunda bir şey yazmaz. **İki kez** Tab tuşuna basınca seçenekleri listeler.|zsh ilk Tab tuşunda seçenekleri listeler. Tab tuşuna tekrar basınca seçenekler arasında gezinir.}}', 'If there are several matches, {{bash does nothing on one Tab. Press Tab **twice** to see the list.|zsh lists the choices on the first Tab. Press Tab again to move through the choices.}}'),
+          key('tab', 'Tab', '`cd D` yaz ve Tab tuşuna {{iki kez|bir kez}} bas. `D` ile başlayan klasörleri gör. Sonra satırı **Ctrl+U** ile sil.', 'Type `cd D` and press Tab {{twice|once}}. See the folders that start with `D`. Then clear the line with **Ctrl+U**.'),
+          ex('Tab tuşu komut adlarını da tamamlar. Örnek: `whoa` + Tab → `whoami`.', 'Tab also completes command names. Example: `whoa` + Tab → `whoami`.'),
+        ],
+      },
+      {
+        id: 'm4.l2',
+        title: t('Komut geçmişi', 'Command history'),
+        steps: [
+          ty('echo bir', 'Önce birkaç komut çalıştır.', 'First, run a few commands.', ['echo one']),
+          ty('echo iki', 'Bir tane daha.', 'One more.', ['echo two']),
+          key('up', '↑', '**Yukarı ok** tuşuna bas. Önceki komut tekrar yazılır. Çalıştırmak için Enter tuşuna basabilirsin.', 'Press the **Up arrow**. The previous command appears again. You can press Enter to run it.'),
+          ty('history', '`history` bütün geçmişi numaralarla gösterir.', '`history` shows the whole history with numbers.'),
+          key('ctrl-r', 'Ctrl+R', '**Ctrl+R** geçmişte arar. Ctrl+R tuşuna bas, sonra `bir` yaz. Bulunan komutu çalıştırmak için Enter tuşuna bas.', '**Ctrl+R** searches the history. Press Ctrl+R, then type `bir`. Press Enter to run the found command.'),
+          ex('Özet:\n- **↑ / ↓**: önceki ve sonraki komut\n- `history`: geçmiş listesi\n- **Ctrl+R**: geçmişte arama\n- `!!`: son komutu tekrar çalıştırır', 'Summary:\n- **↑ / ↓**: previous and next command\n- `history`: the history list\n- **Ctrl+R**: search the history\n- `!!`: runs the last command again'),
+        ],
+      },
+      {
+        id: 'm4.l3',
+        title: t('Durdurmak ve satır düzenlemek', 'Stopping commands and editing the line'),
+        steps: [
+          ty('ping example.com', '`ping` bir bilgisayarın cevap verip vermediğini kontrol eder. Bu komut kendiliğinden durmaz.', '`ping` checks if a computer answers. This command does not stop by itself.'),
+          key('ctrl-c', 'Ctrl+C', 'Çalışan komutu durdurmak için **Ctrl+C** tuşuna bas.', 'Press **Ctrl+C** to stop the running command.'),
+          ex('**Ctrl+C** çalışan komutu durdurur. Terminalde Ctrl+C **kopyalamaz**. {{Kopyalamak için Ctrl+Shift+C kullanılır.|Kopyalamak için Cmd+C kullanılır.}}', '**Ctrl+C** stops the running command. In a terminal, Ctrl+C does **not** copy. {{Copy with Ctrl+Shift+C.|Copy with Cmd+C.}}'),
+          ty('cat', 'Argümansız `cat` klavyeden okur ve takılmış gibi görünür. Birkaç kelime yaz ve Enter tuşuna bas. `cat` yazdığını tekrar eder.', '`cat` without arguments reads from the keyboard and looks stuck. Type some words and press Enter. `cat` repeats them.'),
+          key(['ctrl-d', 'ctrl-c'], 'Ctrl+D', 'Girişi bitirmek için **Ctrl+D** tuşuna bas. Ctrl+D "giriş bitti" demektir.', 'Press **Ctrl+D** to end the input. Ctrl+D means "end of input".'),
+          key('ctrl-l', 'Ctrl+L', '**Ctrl+L** ekranı temizler. `clear` ile aynıdır.', '**Ctrl+L** cleans the screen. It is the same as `clear`.'),
+          ex('Satır düzenleme kısayolları:\n- **Ctrl+A**: satırın başına git\n- **Ctrl+E**: satırın sonuna git\n- **Ctrl+U**: imlecin solunu sil\n- **Ctrl+K**: imlecin sağını sil\n- **Ctrl+W**: önceki kelimeyi sil\n- **Alt+B / Alt+F**: kelime kelime git', 'Line editing shortcuts:\n- **Ctrl+A**: go to the start of the line\n- **Ctrl+E**: go to the end of the line\n- **Ctrl+U**: delete left of the cursor\n- **Ctrl+K**: delete right of the cursor\n- **Ctrl+W**: delete the previous word\n- **Alt+B / Alt+F**: move word by word'),
+          key('ctrl-a', 'Ctrl+A', 'Bir şey yaz (Enter tuşuna basma). **Ctrl+A** ile satırın başına git. Sonra **Ctrl+U** ile satırı temizle.', 'Type something (do not press Enter). Press **Ctrl+A** to go to the start of the line. Then clear it with **Ctrl+U**.'),
+        ],
+      },
+      {
+        id: 'm4.l4',
+        title: t('Kopyalama, yapıştırma ve fare', 'Copy, paste and the mouse'),
+        steps: [
+          ex(
+            '{{Linux terminalinde:\n- **Kopyala**: yazıyı fareyle seç, **Ctrl+Shift+C**\n- **Yapıştır**: **Ctrl+Shift+V**\n- **Sağ tık**: Kopyala ve Yapıştır menüsünü açar\n- **Orta tık** (tekerleğe basmak): fareyle seçtiğin son yazıyı yapıştırır|macOS Terminal\'de:\n- **Kopyala**: yazıyı seç, **Cmd+C**\n- **Yapıştır**: **Cmd+V**\n- **Sağ tık** (veya iki parmakla tıklama): Kopyala ve Yapıştır menüsünü açar\n- **Cmd+K**: ekranı ve geçmişi temizler}}',
+            '{{In a Linux terminal:\n- **Copy**: select text with the mouse, **Ctrl+Shift+C**\n- **Paste**: **Ctrl+Shift+V**\n- **Right click**: opens the Copy and Paste menu\n- **Middle click** (press the wheel): pastes the last text you selected with the mouse|In macOS Terminal:\n- **Copy**: select text, **Cmd+C**\n- **Paste**: **Cmd+V**\n- **Right click** (or two-finger click): opens the Copy and Paste menu\n- **Cmd+K**: clears the screen and the scrollback}}',
+          ),
+          ty('echo kopyalanacak-metin', 'Bu komutu çalıştır.', 'Run this command.', ['echo text-to-copy']),
+          key('copy', '{{Ctrl+Shift+C|Cmd+C}}', 'Çıktıdaki `kopyalanacak-metin` yazısını fareyle seç. Sonra {{**Ctrl+Shift+C**|**Cmd+C**}} tuşlarına bas veya sağ tıklayıp **Kopyala** seç.', 'Select the output text with the mouse. Then press {{**Ctrl+Shift+C**|**Cmd+C**}}, or right click and choose **Copy**.'),
+          key('paste', '{{Ctrl+Shift+V|Cmd+V}}', '`echo ` yaz ve {{**Ctrl+Shift+V**|**Cmd+V**}} ile yapıştır. Sonra Enter tuşuna bas.', 'Type `echo ` and paste with {{**Ctrl+Shift+V**|**Cmd+V**}}. Then press Enter.'),
+          ex('Windows Terminal\'de sağ tık farklı çalışır: seçili yazı varsa kopyalar, yoksa yapıştırır. Bu davranışı Windows yolunda öğreneceksin.', 'Right click works differently in Windows Terminal: it copies the selection, or pastes when nothing is selected. You will learn this in the Windows path.'),
+        ],
+      },
+    ],
+  },
+  // ------------------------------------------------------------ 5
+  {
+    id: 'm5',
+    title: t('Yardım almak', 'Getting help'),
+    lessons: [
+      {
+        id: 'm5.l1',
+        title: t('man, --help, type ve which', 'man, --help, type and which'),
+        steps: [
+          ex('Bir komutu unuttuğunda terminal sana yardım eder. Her komutun bir **kılavuz sayfası** (manual page) vardır.', 'When you forget a command, the terminal helps you. Every command has a **manual page**.'),
+          ty('man ls', '`man` (manual: kılavuz) bir komutun kılavuzunu açar. `less` tuşları burada da çalışır.', '`man` (manual) opens the manual of a command. The `less` keys work here too.'),
+          key('pager-quit', 'q', 'Kılavuzu oku. Çıkmak için **q** tuşuna bas.', 'Read the manual. Press **q** to quit.'),
+          ty('{{ls --help|man -k list}}', '{{Çoğu Linux komutu `--help` seçeneğiyle kısa bir yardım yazar.|`man -k KELİME` kısa açıklamalarda arama yapar.}}', '{{Most Linux commands print a short help with `--help`.|`man -k WORD` searches the short descriptions.}}'),
+          ty('type cd', '`type` bir adın ne olduğunu söyler. `cd` kabuğun kendi komutudur (builtin).', '`type` tells what a name is. `cd` is a command built into the shell (builtin).'),
+          ty('which ls', '`which` bir komutun programının yerini gösterir.', '`which` shows where the program of a command is.'),
+          ty('{{help cd|man cd}}', '{{Kabuğun kendi komutları için `help` kullanılır.|macOS\'ta kabuk komutlarının kılavuzu da `man` ile açılır. Çıkmak için q.}}', '{{For commands built into the shell, use `help`.|On macOS, shell commands also have manual pages. Press q to quit.}}'),
+        ],
+      },
+    ],
+  },
+  // ------------------------------------------------------------ 6
+  {
+    id: 'm6',
+    title: t('Arama', 'Searching'),
+    lessons: [
+      {
+        id: 'm6.l1',
+        title: t('grep ile metin aramak', 'Searching text with grep'),
+        setup: (fs, home) => files(fs, home, { 'server.log': LOG, 'notlar/ders1.txt': 'terminal güzel\n', 'notlar/ders2.txt': 'grep arar\nterminal hızlı\n' }),
+        steps: [
+          ty('grep ERROR server.log', '`grep` bir dosyada bir kelimeyi arar ve o kelimeyi içeren satırları yazar.', '`grep` searches a word in a file and prints the lines that contain it.'),
+          ty('grep -n ERROR server.log', '`-n` satır numarasını da yazar.', '`-n` also prints the line number.'),
+          ty('grep -i warn server.log', '`grep` büyük ve küçük harfi ayırır. `-i` (ignore case) bu farkı yok sayar.', '`grep` treats upper and lower case as different. `-i` (ignore case) ignores the difference.'),
+          task(
+            '`server.log` dosyasında `INFO` içeren kaç satır var? `grep -c` (count: say) kullan.',
+            'How many lines of `server.log` contain `INFO`? Use `grep -c` (count).',
+            (c) => /^grep (-c INFO|INFO -c)/.test(line(c)) && (c.last?.out.trim() ?? '') === '5',
+            [['`grep -c INFO server.log`', '`grep -c INFO server.log`']],
+            'grep -c INFO server.log',
+          ),
+          ty('grep -r terminal notlar', '`-r` (recursive) bir klasördeki bütün dosyalarda arar. Çıktıda dosya adı da görünür.', '`-r` (recursive) searches all files in a folder. The output also shows the file name.'),
+        ],
+      },
+      {
+        id: 'm6.l2',
+        title: t('find ile dosya bulmak', 'Finding files with find'),
+        setup: (fs, home) => files(fs, home, { 'arsiv/2024/tatil.jpg': 'j', 'arsiv/2024/rapor.txt': 'r', 'arsiv/2025/dugun.jpg': 'j', 'arsiv/2025/fatura.pdf': 'p', 'arsiv/notlar.txt': 'n' }),
+        steps: [
+          ty('find arsiv', '`find` bir klasörün altındaki her şeyi listeler.', '`find` lists everything under a folder.'),
+          ty('find arsiv -name "*.txt"', '`-name` ada göre arar. `*` "herhangi bir yazı" demektir. Deseni tırnak içine yaz.', '`-name` searches by name. `*` means "any text". Put the pattern in quotes.'),
+          task('`arsiv` içindeki bütün `.jpg` dosyalarını bul.', 'Find all `.jpg` files in `arsiv`.', (c) => /^find /.test(line(c)) && /tatil\.jpg/.test(c.last?.out ?? '') && /dugun\.jpg/.test(c.last?.out ?? '') && !/rapor/.test(c.last?.out ?? ''), [['`find arsiv -name "*.jpg"`', '`find arsiv -name "*.jpg"`']], 'find arsiv -name "*.jpg"'),
+          ty('find arsiv -type d', '`-type d` sadece klasörleri (directory), `-type f` sadece dosyaları (file) bulur.', '`-type d` finds only folders (directories), `-type f` only files.'),
+        ],
+      },
+    ],
+  },
+  // ------------------------------------------------------------ 7
+  {
+    id: 'm7',
+    title: t('Yönlendirme ve boru', 'Redirection and pipes'),
+    lessons: [
+      {
+        id: 'm7.l1',
+        title: t('Çıktıyı ve hataları yönlendirmek', 'Redirecting output and errors'),
+        setup: (fs, home) => files(fs, home, { 'isimler.txt': NAMES }),
+        steps: [
+          ex('Her komutun üç akışı vardır:\n- **standart giriş** (stdin, 0): komutun okuduğu veri\n- **standart çıktı** (stdout, 1): normal sonuç\n- **standart hata** (stderr, 2): hata mesajları\n\nYönlendirme işaretleri bu akışları dosyalara bağlar.', 'Every command has three streams:\n- **standard input** (stdin, 0): the data the command reads\n- **standard output** (stdout, 1): the normal result\n- **standard error** (stderr, 2): error messages\n\nRedirection signs connect these streams to files.'),
+          ty('ls > dosyalar.txt', '`>` standart çıktıyı dosyaya yazar. Ekranda bir şey görünmez.', '`>` writes standard output to a file. Nothing appears on the screen.'),
+          ty('cat dosyalar.txt', 'Çıktı dosyada.', 'The output is in the file.'),
+          ty('ls olmayan-klasor 2> hatalar.txt', '`2>` sadece hata mesajlarını dosyaya yazar.', '`2>` writes only the error messages to a file.'),
+          ty('cat hatalar.txt', 'Hata mesajı dosyada.', 'The error message is in the file.'),
+          ty('sort < isimler.txt', '`<` bir dosyayı komutun girişi yapar.', '`<` makes a file the input of a command.'),
+        ],
+      },
+      {
+        id: 'm7.l2',
+        title: t('Boru: komutları birleştirmek', 'Pipes: joining commands'),
+        setup: (fs, home) => files(fs, home, { 'isimler.txt': NAMES }),
+        steps: [
+          ex('**Boru** (pipe) işareti `|` bir komutun çıktısını sonraki komutun girişine verir. Küçük komutları birleştirip güçlü işler yaparsın.', 'The **pipe** sign `|` sends the output of one command into the input of the next. You join small commands to do powerful work.'),
+          ty('cat isimler.txt | sort', 'İsimleri sırala.', 'Sort the names.'),
+          ty('cat isimler.txt | sort | uniq', '`uniq` art arda gelen tekrarları siler. Bu yüzden önce `sort` kullanılır.', '`uniq` removes repeated lines that are next to each other. That is why `sort` comes first.'),
+          ty('sort isimler.txt | uniq -c', '`uniq -c` her ismin kaç kez geçtiğini sayar.', '`uniq -c` counts how often each name appears.'),
+          task(
+            'Dosyada kaç **farklı** isim var? `sort`, `uniq` ve `wc -l` komutlarını boruyla birleştir.',
+            'How many **different** names are in the file? Join `sort`, `uniq` and `wc -l` with pipes.',
+            (c) => /\|/.test(line(c)) && /wc -l/.test(line(c)) && (c.last?.out.trim() ?? '') === '6',
+            [['Sırala, tekrarları sil, satırları say.', 'Sort, remove repeats, count lines.'], ['`sort isimler.txt | uniq | wc -l`', '`sort isimler.txt | uniq | wc -l`']],
+            'sort isimler.txt | uniq | wc -l',
+          ),
+        ],
+      },
+      {
+        id: 'm7.l3',
+        title: t('cut, tr ve tee', 'cut, tr and tee'),
+        setup: (fs, home) => files(fs, home, { 'notlar.csv': 'ali,90,istanbul\nayse,85,izmir\nmehmet,70,ankara\nzeynep,95,bursa\n' }),
+        steps: [
+          ty('cat notlar.csv', 'Bu bir CSV dosyası: virgülle ayrılmış değerler.', 'This is a CSV file: comma-separated values.'),
+          ty('cut -d, -f1 notlar.csv', '`cut` satırların bir parçasını alır. `-d,` ayırıcı virgül, `-f1` birinci alan demek.', '`cut` takes a part of each line. `-d,` sets the separator to a comma, `-f1` means field 1.'),
+          task('Sadece şehirleri (3. alan) göster.', 'Show only the cities (field 3).', (c) => /^cut /.test(line(c)) && /istanbul/.test(c.last?.out ?? '') && !/ali/.test(c.last?.out ?? ''), [['`-f3` kullan.', 'Use `-f3`.']], 'cut -d, -f3 notlar.csv'),
+          ty('cut -d, -f1 notlar.csv | tr a-z A-Z', '`tr` (translate) karakterleri değiştirir. Burada küçük harfleri büyük yapar.', '`tr` (translate) changes characters. Here it makes lowercase letters uppercase.'),
+          ty('sort -t, -k2 -n notlar.csv | tee sirali.csv', '`tee` çıktıyı hem ekrana hem dosyaya yazar.', '`tee` writes the output to the screen and to a file.'),
+        ],
+      },
+    ],
+  },
+  // ------------------------------------------------------------ 8
+  {
+    id: 'm8',
+    title: t('Joker karakterler ve genişletme', 'Wildcards and expansion'),
+    lessons: [
+      {
+        id: 'm8.l1',
+        title: t('Joker karakterler: * ve ?', 'Wildcards: * and ?'),
+        setup: (fs, home) => files(fs, home, { 'a.txt': '', 'b.txt': '', 'ab.txt': '', 'resim.png': '', 'gecici1.tmp': '', 'gecici2.tmp': '', 'not.md': '' }),
+        steps: [
+          ex('Kabuk bazı karakterleri komut çalışmadan önce dosya adlarına çevirir:\n- `*`: herhangi bir yazı (boş da olabilir)\n- `?`: tek bir karakter\n- `[ab]`: köşeli parantezdeki karakterlerden biri', 'The shell turns some characters into file names before the command runs:\n- `*`: any text (also empty)\n- `?`: exactly one character\n- `[ab]`: one of the characters in brackets'),
+          ty('ls *.txt', 'Adı `.txt` ile biten bütün dosyalar.', 'All files whose name ends with `.txt`.'),
+          ty('ls ?.txt', 'Adı tek harf + `.txt` olan dosyalar.', 'Files whose name is one letter + `.txt`.'),
+          ty('echo *', '`echo *` aslında `echo` komutuna bütün dosya adlarını verir. Kabuk `*` işaretini komuttan önce genişletir.', '`echo *` gives `echo` all file names. The shell expands `*` before the command runs.'),
+          task('Bütün `.tmp` dosyalarını tek komutla sil.', 'Delete all `.tmp` files with one command.', (c) => !c.exists('gecici1.tmp') && !c.exists('gecici2.tmp') && c.exists('a.txt'), [['`rm *.tmp`', '`rm *.tmp`']], 'rm *.tmp'),
+          ex('**Dikkat:** `rm *` bulunduğun klasördeki bütün dosyaları siler. Joker karakterle silmeden önce aynı deseni `ls` ile dene.', '**Warning:** `rm *` deletes every file in the current folder. Before you delete with a wildcard, test the same pattern with `ls`.'),
+        ],
+      },
+      {
+        id: 'm8.l2',
+        title: t('Değişkenler ve genişletmeler', 'Variables and expansions'),
+        steps: [
+          ty('echo $HOME', '`$` ile başlayan adlar **değişkendir**. `$HOME` ev klasörünün yolunu tutar.', 'Names that start with `$` are **variables**. `$HOME` holds the path of your home folder.'),
+          ty('isim=Kaan', 'Kendi değişkenini oluştur. `=` işaretinin iki yanında boşluk **olmamalı**.', 'Create your own variable. There must be **no** spaces around `=`.', ['name=Kaan']),
+          ty('echo "Merhaba $isim"', 'Çift tırnak içinde değişkenler genişler.', 'Inside double quotes, variables expand.', ['echo "Hello $name"']),
+          ty("echo 'Merhaba $isim'", 'Tek tırnak içinde hiçbir şey genişlemez. Yazı olduğu gibi kalır.', 'Inside single quotes, nothing expands. The text stays as it is.', ["echo 'Hello $name'"]),
+          ty('echo {1..5}', 'Süslü parantez **dizi** üretir.', 'Braces create **sequences**.'),
+          task('Tek komutla `gun1`, `gun2`, … `gun7` adlı 7 klasör oluştur.', 'Create 7 folders named `gun1` … `gun7` with one command.', (c) => [1, 2, 3, 4, 5, 6, 7].every((i) => c.isDir(`gun${i}`)), [['`mkdir` ve `{1..7}` birleştir.', 'Combine `mkdir` and `{1..7}`.'], ['`mkdir gun{1..7}`', '`mkdir gun{1..7}`']], 'mkdir gun{1..7}'),
+          ty('echo $((7 * 6))', '`$(( ))` hesap yapar.', '`$(( ))` does arithmetic.'),
+          ty('echo "Bugün $(date +%A)"', '`$( )` içindeki komut çalışır ve çıktısı yerine yazılır.', 'The command inside `$( )` runs, and its output takes its place.', ['echo "Today is $(date +%A)"']),
+        ],
+      },
+    ],
+  },
+  // ------------------------------------------------------------ 9
+  {
+    id: 'm9',
+    title: t('İzinler ve yönetici', 'Permissions and the administrator'),
+    lessons: [
+      {
+        id: 'm9.l1',
+        title: t('Dosya izinleri: chmod', 'File permissions: chmod'),
+        setup: (fs, home) => {
+          files(fs, home, { 'betik.sh': '#!/bin/bash\necho "Betik çalıştı!"\n', 'gizli.txt': 'şifre: 1234\n' });
+        },
+        steps: [
+          ty('ls -l', 'İzinlere bak: `-rw-{{rw-|r--}}r--` gibi.', 'Look at the permissions: like `-rw-{{rw-|r--}}r--`.'),
+          ex('İzin dizisi 3 gruba ayrılır:\n\n`- rw- rw- r--`\n\n1. **sahip** (user)\n2. **grup** (group)\n3. **diğerleri** (others)\n\n`r` okuma, `w` yazma, `x` çalıştırma izni demek. `-` izin yok demek.', 'The permission string has 3 groups:\n\n`- rw- rw- r--`\n\n1. **owner** (user)\n2. **group**\n3. **others**\n\n`r` read, `w` write, `x` execute. `-` means no permission.'),
+          ty('./betik.sh', 'Betiği çalıştırmayı dene. `./` "bu klasördeki" demektir.', 'Try to run the script. `./` means "in this folder".'),
+          ex('`Permission denied`: izin yok. Dosyanın `x` (çalıştırma) izni yok.', '`Permission denied`: no permission. The file has no `x` (execute) permission.'),
+          task('`betik.sh` dosyasına çalıştırma izni ver ve betiği çalıştır.', 'Give `betik.sh` execute permission and run it.', (c) => ran(c, /^\.\/betik\.sh$/) && c.runs.some((r) => /^\.\/betik\.sh$/.test(r.line.trim()) && r.code === 0), [['`chmod +x betik.sh` ve sonra `./betik.sh`', '`chmod +x betik.sh` then `./betik.sh`']], 'chmod +x betik.sh && ./betik.sh'),
+          ex('İzinler sayıyla da yazılır: `r=4`, `w=2`, `x=1`. Her grup için toplanır.\n- `755` = `rwxr-xr-x`\n- `644` = `rw-r--r--`\n- `600` = `rw-------` (sadece sahip)', 'Permissions can also be numbers: `r=4`, `w=2`, `x=1`. Add them for each group.\n- `755` = `rwxr-xr-x`\n- `644` = `rw-r--r--`\n- `600` = `rw-------` (owner only)'),
+          task('`gizli.txt` dosyasını sadece senin okuyup yazabileceğin şekilde ayarla.', 'Set `gizli.txt` so that only you can read and write it.', (c) => (c.sh.fs.lookup(c.sh.abs('gizli.txt'))?.mode ?? 0) === 0o600, [['Sayı: 600', 'Number: 600'], ['`chmod 600 gizli.txt`', '`chmod 600 gizli.txt`']], 'chmod 600 gizli.txt'),
+        ],
+      },
+      {
+        id: 'm9.l2',
+        title: t('Yönetici olarak çalışmak: sudo', 'Running as administrator: sudo'),
+        steps: [
+          ty('{{cat /etc/shadow|cat /etc/sudoers}}', 'Bu sistem dosyasını okumayı dene.', 'Try to read this system file.'),
+          ex('`Permission denied`. Bu dosyayı sadece **root** (yönetici) okuyabilir.\n\n`sudo` (superuser do) bir komutu yönetici olarak çalıştırır. `sudo` **senin** şifreni sorar.', '`Permission denied`. Only **root** (the administrator) can read this file.\n\n`sudo` (superuser do) runs a command as the administrator. `sudo` asks for **your** password.'),
+          ty('sudo {{cat /etc/shadow|cat /etc/sudoers}}', 'Komutu `sudo` ile çalıştır. Şifre sorulunca herhangi bir şifre yaz ve Enter tuşuna bas.\n\n**Önemli:** Şifre yazarken ekranda hiçbir şey görünmez, yıldız da görünmez. Bu normaldir.', 'Run the command with `sudo`. When asked, type any password and press Enter.\n\n**Important:** While you type the password, nothing appears, not even stars. This is normal.'),
+          ty('whoami', 'Normal kullanıcı adın.', 'Your normal user name.'),
+          ty('sudo whoami', 'Aynı komut `sudo` ile `root` yazar. Şifre 15 dakika boyunca tekrar sorulmaz.', 'The same command with `sudo` prints `root`. The password is not asked again for 15 minutes.'),
+          ex('**Güvenlik kuralı:** `sudo` sadece gerektiğinde kullan. İnternetten kopyaladığın bir komutu, ne yaptığını anlamadan `sudo` ile çalıştırma.', '**Safety rule:** Use `sudo` only when needed. Never run a command copied from the internet with `sudo` before you understand it.'),
+        ],
+      },
+    ],
+  },
+  // ------------------------------------------------------------ 10
+  {
+    id: 'm10',
+    title: t('Ortam, değişkenler ve kısa adlar', 'Environment, variables and aliases'),
+    lessons: [
+      {
+        id: 'm10.l1',
+        title: t('PATH, env ve alias', 'PATH, env and alias'),
+        steps: [
+          ty('env', '`env` bütün **ortam değişkenlerini** gösterir. Programlar bu değişkenleri okur.', '`env` shows all **environment variables**. Programs read these variables.'),
+          ty('echo $PATH', '`PATH` kabuğun komutları aradığı klasörlerin listesidir. Klasörler `:` ile ayrılır.', '`PATH` is the list of folders where the shell looks for commands. `:` separates the folders.'),
+          ty('which ls', '`ls` komutu bu klasörlerden birinde.', 'The `ls` command is in one of these folders.'),
+          ty('alias', '`alias` kısa adları listeler. {{Ubuntu bazı kısa adlarla gelir. Örnek: `ll`|macOS varsayılan olarak kısa ad içermez.}}', '`alias` lists aliases. {{Ubuntu comes with some aliases. Example: `ll`|macOS has no aliases by default.}}'),
+          task(
+            '`selam` adında bir kısa ad oluştur. `echo Merhaba` komutunu çalıştırsın. Sonra `selam` yaz.',
+            'Create an alias named `selam` that runs `echo Merhaba`. Then type `selam`.',
+            (c) => c.sh.aliases.has('selam') && line(c) === 'selam' && ok(c),
+            [["`alias selam='echo Merhaba'`", "`alias selam='echo Merhaba'`"], ['Sonra `selam` yaz.', 'Then type `selam`.']],
+            "alias selam='echo Merhaba'\nselam",
+          ),
+          ex('Kısa adlar ve değişkenler terminal kapanınca silinir. Kalıcı olmaları için onları `{{~/.bashrc|~/.zshrc}}` dosyasına ekle:\n\n`echo "alias selam=\'echo Merhaba\'" >> {{~/.bashrc|~/.zshrc}}`\n\nSonra `source {{~/.bashrc|~/.zshrc}}` ile dosyayı yeniden oku.', 'Aliases and variables are lost when the terminal closes. To keep them, add them to `{{~/.bashrc|~/.zshrc}}`:\n\n`echo "alias selam=\'echo Merhaba\'" >> {{~/.bashrc|~/.zshrc}}`\n\nThen reload it with `source {{~/.bashrc|~/.zshrc}}`.'),
+        ],
+      },
+    ],
+  },
+  // ------------------------------------------------------------ 11
+  {
+    id: 'm11',
+    title: t('Program kurmak', 'Installing programs'),
+    lessons: [
+      {
+        id: 'm11.l1',
+        title: t('{{apt ile paket kurmak|Homebrew ile paket kurmak}}', '{{Installing packages with apt|Installing packages with Homebrew}}'),
+        steps: [
+          ty('tree', '`tree` klasörleri ağaç şeklinde gösterir. Önce çalıştırmayı dene.', '`tree` shows folders as a tree. Try to run it first.'),
+          ex('{{Ubuntu bu programın kurulu olmadığını söyledi. Kurmak için `apt` paket yöneticisini kullanacaksın.|zsh komutu bulamadı. macOS\'ta komut satırı programlarını genelde **Homebrew** (`brew`) ile kurarsın. Bu simülasyonda Homebrew kurulu.}}', '{{Ubuntu says this program is not installed. You will use the `apt` package manager to install it.|zsh did not find the command. On macOS you usually install command-line programs with **Homebrew** (`brew`). In this simulation Homebrew is installed.}}'),
+          ty('{{apt install tree|brew install tree}}', '{{Kurmayı `sudo` olmadan dene.|Programı kur.}}', '{{Try to install without `sudo`.|Install the program.}}'),
+          ty('{{sudo apt update|brew list}}', '{{`are you root?` hatası: kurulum yönetici izni ister. Önce paket listesini `sudo apt update` ile güncelle.|`brew list` kurulu programları gösterir. Homebrew ile `sudo` kullanılmaz.}}', '{{`are you root?`: installing needs administrator rights. First update the package list with `sudo apt update`.|`brew list` shows the installed programs. Do not use `sudo` with Homebrew.}}'),
+          task('{{`tree` programını `sudo` ile kur.|`tree` komutunu çalıştır.}}', '{{Install `tree` with `sudo`.|Run the `tree` command.}}', (c) => (c.os === 'linux' ? c.exists('/usr/bin/tree') : ran(c, /^tree/) && ok(c)), [['{{`sudo apt install tree`|`tree`}}', '{{`sudo apt install tree`|`tree`}}']], '{{sudo apt install tree|tree}}'),
+          ty('tree -L 1', 'Program çalışıyor. `-L 1` sadece bir seviye derinliği gösterir.', 'The program works. `-L 1` shows only one level.'),
+        ],
+      },
+    ],
+  },
+  // ------------------------------------------------------------ 12
+  {
+    id: 'm12',
+    title: t('Betik yazmak', 'Writing scripts'),
+    lessons: [
+      {
+        id: 'm12.l1',
+        title: t('İlk betiğin', 'Your first script'),
+        steps: [
+          ex('**Betik** (script), komutları içeren bir metin dosyasıdır. Betiği çalıştırınca komutlar sırayla çalışır. Tekrar eden işleri böyle otomatikleştirirsin.', 'A **script** is a text file with commands. When you run it, the commands run in order. This is how you automate repeated work.'),
+          ty("echo '#!/bin/bash' > merhaba.sh", 'İlk satır **shebang**: betiği hangi programın çalıştıracağını söyler.', 'The first line is the **shebang**: it tells which program runs the script.'),
+          ty('echo \'echo "Merhaba, $USER! Bugün $(date +%A)."\' >> merhaba.sh', 'Betiğe bir komut ekle.', 'Add a command to the script.'),
+          ty('cat merhaba.sh', 'Betiğe bak.', 'Look at the script.'),
+          task('Betiği çalıştırılabilir yap ve çalıştır.', 'Make the script executable and run it.', (c) => c.runs.some((r) => /^\.\/merhaba\.sh$/.test(r.line.trim()) && r.code === 0), [['Önce `chmod +x merhaba.sh`', 'First `chmod +x merhaba.sh`'], ['Sonra `./merhaba.sh`', 'Then `./merhaba.sh`']], 'chmod +x merhaba.sh && ./merhaba.sh'),
+        ],
+      },
+      {
+        id: 'm12.l2',
+        title: t('Döngü ve koşul', 'Loops and conditions'),
+        steps: [
+          ty('for i in 1 2 3; do echo "Sayı $i"; done', '`for` döngüsü bir listedeki her eleman için komutları tekrarlar.', 'A `for` loop repeats commands for each item in a list.', ['for i in 1 2 3; do echo "Number $i"; done']),
+          task('`for` döngüsüyle `rapor1.txt`, `rapor2.txt`, `rapor3.txt` dosyalarını oluştur.', 'Use a `for` loop to create `rapor1.txt`, `rapor2.txt`, `rapor3.txt`.', (c) => [1, 2, 3].every((i) => c.exists(`rapor${i}.txt`)) && /^for /.test(line(c)), [['`for i in 1 2 3; do touch rapor$i.txt; done`', '`for i in 1 2 3; do touch rapor$i.txt; done`']], 'for i in 1 2 3; do touch rapor$i.txt; done'),
+          ty('if [ -f rapor1.txt ]; then echo "var"; else echo "yok"; fi', '`if` bir koşulu kontrol eder. `[ -f DOSYA ]` dosya varsa doğrudur.', '`if` checks a condition. `[ -f FILE ]` is true if the file exists.'),
+          ty('echo $?', '`$?` son komutun **çıkış kodunu** gösterir. `0` başarı, başka sayı hata demek.', '`$?` shows the **exit code** of the last command. `0` means success, other numbers mean an error.'),
+          ty('ls olmayan && echo tamam || echo hata', '`&&` önceki komut başarılıysa, `||` başarısızsa çalışır.', '`&&` runs if the previous command succeeded, `||` if it failed.'),
+        ],
+      },
+    ],
+  },
+  // ------------------------------------------------------------ 13 (macOS only)
+  {
+    id: 'm13',
+    title: t('macOS\'a özel komutlar', 'macOS-only commands'),
+    only: 'macos',
+    lessons: [
+      {
+        id: 'm13.l1',
+        title: t('open, pbcopy, say', 'open, pbcopy, say'),
+        steps: [
+          ty('sw_vers', '`sw_vers` macOS sürümünü gösterir.', '`sw_vers` shows the macOS version.'),
+          ty('echo "panoya gitti" | pbcopy', '`pbcopy` girişi panoya (clipboard) kopyalar.', '`pbcopy` copies its input to the clipboard.'),
+          ty('pbpaste', '`pbpaste` panodaki yazıyı yazar.', '`pbpaste` prints the clipboard.'),
+          ty('say Merhaba', '`say` yazıyı sesli okur. Hoparlörün açık olsun.', '`say` reads the text aloud. Turn on your speakers.', ['say Hello']),
+          ty('open .', '`open .` bulunduğun klasörü Finder\'da açar. Bu simülasyonda Finder açılmaz.', '`open .` opens the current folder in Finder. Finder does not open in this simulation.'),
+          ex('macOS ve Linux komutlarının çoğu aynıdır. Bazı seçenekler farklıdır. Örnek: Linux\'ta `sed -i` doğrudan çalışır. macOS\'ta `sed -i \'\'` yazılır.', 'Most macOS and Linux commands are the same. Some options are different. Example: on Linux `sed -i` works directly. On macOS you write `sed -i \'\'`.'),
+        ],
+      },
+    ],
+  },
+];
+
+/** Planned modules, shown in the menu as "coming soon". */
+export const NEXT_MODULES: T[] = [
+  t('Süreçler: ps, top, kill, arka plan işleri', 'Processes: ps, top, kill, background jobs'),
+  t('Metin işleme: sed ve awk', 'Text processing: sed and awk'),
+  t('Arşivler: tar, gzip, zip', 'Archives: tar, gzip, zip'),
+  t('Ağ: curl, ssh, scp', 'Network: curl, ssh, scp'),
+  t('git ile sürüm kontrolü', 'Version control with git'),
+  t('vim düzenleyicisi', 'The vim editor'),
+  t('tmux ile oturum yönetimi', 'Sessions with tmux'),
+  t('PowerShell (Windows)', 'PowerShell (Windows)'),
+  t('cmd (Windows Komut İstemi)', 'cmd (Windows Command Prompt)'),
+  t('fish ve Nushell', 'fish and Nushell'),
+];
+
+export function modulesFor(os: 'linux' | 'macos'): Module[] {
+  return CURRICULUM.filter((m) => !m.only || m.only === os).map((m) => ({ ...m, lessons: m.lessons.filter((l) => !l.only || l.only === os) }));
+}

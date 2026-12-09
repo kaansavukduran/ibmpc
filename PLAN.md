@@ -1,9 +1,30 @@
 # Terminal Kadıköy · Proje Planı
 
-Sürüm: 0.1 · Tarih: 2026-12-09 · Durum: PLANLANDI (henüz kod yok)
+Sürüm: 0.2 · Tarih: 2026-12-09 · Durum: v1 YAPILDI (Linux + macOS, TR + EN). Ayrıntı: bölüm 0.
 
 Bu belge, terminal kullanmayı sıfırdan öğreten tarayıcı uygulamasının planıdır.
 Uygulama GitHub Pages üzerinde çalışır. Kurulum gerektirmez.
+
+---
+
+## 0. Uygulama durumu (v1)
+
+Kaan'ın kararları (2026-12-09): ad "Terminal Kadıköy"; ilk sürüm Linux ve macOS; Türkçe ve İngilizce; kabuklar ve terminaller yaygınlık sırasıyla gelir; müfredatı uygulama belirler.
+
+| Parça | Durum | Kanıt |
+|---|---|---|
+| Kabuk simülatörü (bash, zsh; GNU ve BSD mesajları) | YAPILDI | `src/shell/`, 148 eşlik testi gerçek bash ile geçiyor |
+| Terminal görünümleri: GNOME Terminal, macOS Terminal (Basic, Pro), Ptyxis, iTerm2, Konsole, Ghostty, Alacritty, kitty, WezTerm, xterm | YAPILDI | `src/term/profiles.ts`, `src/ui/app.ts` |
+| Fare ve kısayollar: sağ tık menüsü, orta tık yapıştırma, Ctrl+Shift+C/V, Cmd+C/V, Ctrl+V uyarısı | YAPILDI | `src/term/session.ts` |
+| less ve nano / pico | YAPILDI | `src/term/pager.ts`, `src/term/editor.ts` |
+| Müfredat: 14 modül, Linux ve macOS yolları, TR + EN | YAPILDI | `src/lessons/curriculum.ts` |
+| Başlangıç seçimi: dil, bilgisayar, kabuk, seviye, kullanıcı adı | YAPILDI | `src/ui/onboarding.ts` |
+| Serbest pratik (dosyalar tarayıcıda saklanır) | YAPILDI | `src/ui/store.ts` |
+| GitHub Pages iş akışı | YAPILDI, yayın bekliyor | `.github/workflows/pages.yml`; Pages kaynağı "GitHub Actions" seçilmeli, kod `main` dalına birleşmeli |
+| v1.1 PowerShell + Windows Terminal | PLANLANDI | |
+| v1.2 cmd + Windows Console | PLANLANDI | |
+| v1.3 sh, fish · v1.4 Nushell | PLANLANDI | |
+| Sıradaki Linux/macOS modülleri: süreçler, sed/awk, arşivler, ağ, git, vim, tmux | PLANLANDI | `NEXT_MODULES` |
 
 ---
 
@@ -413,11 +434,12 @@ Bu yöntem, "her şey aynı" isteğini ölçülebilir yapar.
 
 | Karar | Seçenek | Gerekçe | Durum |
 |---|---|---|---|
-| Ana motor | JavaScript simülasyonu | Her kabuk mümkün, ders kontrolü kolay, Pages uyumlu | ÖNERİ |
+| Ana motor | JavaScript simülasyonu | Her kabuk mümkün, ders kontrolü kolay, Pages uyumlu | UYGULANDI |
 | Gerçek Linux | v86, F7'de, isteğe bağlı | Lisans uygun, boyut riski sınırlı | ÖNERİ |
-| İlk yayın kapsamı | Linux + macOS | Kritik yolun en kısa parçası | ÖNERİ |
-| İlk dil | Türkçe | Hedef kitle | ÖNERİ |
-| Uygulama adı | "Terminal Kadıköy" (depo adı) | | Kaan onayı bekliyor |
+| İlk yayın kapsamı | Linux + macOS | Kritik yolun en kısa parçası | KAAN ONAYLADI |
+| Diller | Türkçe ve İngilizce | Kaan'ın isteği | KAAN ONAYLADI |
+| Sıra | Yaygınlık sırası (kabuk ve terminal) | Kaan'ın isteği | KAAN ONAYLADI |
+| Uygulama adı | "Terminal Kadıköy" | | KAAN ONAYLADI |
 
 Kaan bu önerilerden birini değiştirirse, etkilenen fazlar yeniden planlanır.
 
