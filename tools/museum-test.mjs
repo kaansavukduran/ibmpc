@@ -63,7 +63,7 @@ for (const d of DEVICES.filter((x) => !x.page && (!only.length || only.includes(
 // concept-path stops and badge exams must point at real lessons
 const lessonOk = (d, l) => DEVICES.some((x) => x.id === d) && (lessonCount[d] === undefined || l < lessonCount[d]);
 for (const p of PATHS) for (const [d, l] of p.stops) check(lessonOk(d, l), `path ${p.id}: ${d} has no lesson ${l}`);
-for (const b of BADGES) if (!b.lab) check(lessonOk(b.d, b.l), `badge ${b.id}: ${b.d} has no lesson ${b.l}`);
+for (const b of BADGES) if (b.d) check(lessonOk(b.d, b.l), `badge ${b.id}: ${b.d} has no lesson ${b.l}`);
 
 await browser.close();
 console.log(`\n${pass} checks passed, ${fails.length} failed`);

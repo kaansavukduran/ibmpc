@@ -4,7 +4,7 @@ import { READY } from "./devices/index.js";
 import { EN } from "./catalog-en.js";
 import { t, lang, applyStatic, langButton } from "./i18n.js";
 import { PATHS, doneLessons } from "./paths.js";
-import { BADGES, earnedBadges, earnBadge, labBuilt } from "./badges.js";
+import { BADGES, earnedBadges, earnBadge, labBuilt, ibmQuiz } from "./badges.js";
 
 applyStatic();
 document.querySelector("#lang").append(langButton());
@@ -68,17 +68,19 @@ function renderPaths() {
 renderPaths();
 
 // Mastery badges: closed-book exams on device lessons, plus the workshop PC build.
-function renderBadges() {
+async function renderBadges() {
   const byId = Object.fromEntries(DEVICES.map((d) => [d.id, d]));
   const built = labBuilt();
   for (const b of BADGES) if (b.lab && built >= b.lab) earnBadge(b.id);
+  const [quizOk, quizAll] = await ibmQuiz().catch(() => [0, 0]);
+  if (quizAll && quizOk === quizAll) earnBadge("ibmpc");
   const got = earnedBadges();
   $("#rozetler").innerHTML = `<h2 id="rozet-h">${t("Ustalık rozetleri")} <span class="m-pcount">${BADGES.filter((b) => got[b.id]).length} / ${BADGES.length}</span></h2><p class="m-pnote">${t("Her rozet kapalı kitap bir sınav: yalnız hedef yazar, yardım yok.")}</p>
     <div class="m-badges">${BADGES.map((b) => { const dev = byId[b.d];
-      const where = b.lab ? `${t("Atölye")} · ${Math.min(built, b.lab)} / ${b.lab} ${t("dönem")}` : `${(lang === "en" && dev?.nameEn) || dev?.name}`;
-      const href = b.lab ? "./lab.html" : `./device.html?d=${b.d}&sinav=${b.id}`;
+      const where = b.lab ? `${t("Atölye")} · ${Math.min(built, b.lab)} / ${b.lab} ${t("dönem")}` : b.quiz ? `IBM PC 5150 · ${quizOk} / ${quizAll} ${t("bölüm")}` : `${(lang === "en" && dev?.nameEn) || dev?.name}`;
+      const href = b.lab ? "./lab.html" : b.quiz ? "./ibm-pc.html" : `./device.html?d=${b.d}&sinav=${b.id}`;
       return `<div class="m-badge${got[b.id] ? " got" : ""}"><span class="m-medal" aria-hidden="true">${got[b.id] ? "🏅" : "○"}</span><div><b>${lang === "en" ? b.titleEn : b.title}</b>
         <small>${where}${got[b.id] ? ` · ✓ ${t("kazanıldı")} ${got[b.id]}` : ""}</small><p>${lang === "en" ? b.goalEn : b.goal}</p>
-        <a href="${href}">${b.lab ? t("Atölyeye git →") : t("Sınava gir →")}</a></div></div>`; }).join("")}</div>`;
+        <a href="${href}">${b.lab ? t("Atölyeye git →") : b.quiz ? t("IBM PC kursuna git →") : t("Sınava gir →")}</a></div></div>`; }).join("")}</div>`;
 }
 renderBadges();
