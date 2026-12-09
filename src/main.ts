@@ -8,6 +8,7 @@ import { check, dualChannelSlots, peakPowerW, type BoardSpec, type Build } from 
 import { Guide, partName, type ClickResult, type GuideMode, type Install } from "./assembly/guide";
 import { BiosView } from "./bios/view";
 import { renderBench, type Run } from "./bench/view";
+import { LabView } from "./lab/view";
 import { bench } from "./engine/perf";
 import { DEFAULTS as BIOS_DEFAULTS, effects, type BiosSettings } from "./bios/model";
 import { CASES, COOLERS, PSU_WATTS, psuPreset, type CaseKind, type CoolerKind, type PsuStd } from "./data/classes";
@@ -60,6 +61,7 @@ function render() {
         <section id="guide" class="guide" aria-live="polite"></section>
         <section class="guide"><h2>BIOS</h2><button id="bios-open" type="button" class="primary">${t("bios.open")}</button><p class="note">${t("bios.note")}</p></section>
         <section class="guide"><h2>Benchmark</h2><button id="bench-open" type="button" class="primary">${t("bench.open")}</button><p class="note">${t("bench.note")}</p></section>
+        <section class="guide"><h2>${t("lab.title")}</h2><button id="lab-open" type="button" class="primary">${t("lab.open")}</button><p class="note">${t("lab.note")}</p></section>
         <label>${t("pick.socket")}<select id="socket">${options(sockets().sort(), state.socket)}</select></label>
         <label>${t("pick.cpu")}<select id="cpu"></select></label>
         <label>${t("pick.chipset")}<select id="chipset"></select></label>
@@ -100,11 +102,17 @@ function render() {
     });
   app.querySelector("#bios-open")!.addEventListener("click", openBios);
   app.querySelector("#bench-open")!.addEventListener("click", openBench);
+  app.querySelector("#lab-open")!.addEventListener("click", () => {
+    if (lab && !lab.closed) lab.close();
+    lab = new LabView(app.querySelector<HTMLElement>("#scene")!, new URLSearchParams(location.search).get("fault") ?? undefined);
+  });
   app.querySelector("#lang")!.addEventListener("click", () => {
     bios?.close();
     bios = null;
     benchEl?.remove();
     benchEl = null;
+    lab?.close();
+    lab = null;
     setLang(getLang() === "tr" ? "en" : "tr");
     stage?.dispose();
     stage = null;
@@ -350,6 +358,8 @@ function openBios() {
     drawBench(); // BIOS changes (XMP/EXPO, power mode) show in an open benchmark
   });
 }
+
+let lab: LabView | null = null;
 
 // ---------------------------------------------------------------- benchmark
 let benchEl: HTMLDivElement | null = null;

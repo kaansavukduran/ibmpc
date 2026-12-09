@@ -11,7 +11,7 @@
   "scene.label": "3D workbench: motherboard on an antistatic mat",
   "board.label": "Form factor",
   "board.size": "Size",
-  "status.dev": "Development build 0.9.0: data, guided assembly, POST and BIOS, benchmark model (not calibrated). Next: course and fault lab.",
+  "status.dev": "Development build 0.10.0: data, guided assembly, POST and BIOS, benchmark model (not calibrated), fault lab. Next: course lessons.",
   "note.model": "Benchmark results are model estimates, not real measurements.",
   "note.brand": "This project is not affiliated with Intel, AMD, NVIDIA or any motherboard maker.",
   "pick.socket": "Socket",
@@ -129,5 +129,8 @@
   "bench.note": "Results are model estimates; not calibrated.",
   "bench.save": "Keep this build as A",
   "bench.clear": "Remove A",
-  "bench.live": "Results update at once when a part or BIOS setting changes. Change a part to compare with A."
+  "bench.live": "Results update at once when a part or BIOS setting changes. Change a part to compare with A.",
+  "lab.title": "Fault lab",
+  "lab.open": "Bring a faulty PC",
+  "lab.note": "Find the hidden fault from symptoms and checks. 10 fault types."
 }

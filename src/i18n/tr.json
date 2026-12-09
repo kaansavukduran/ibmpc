@@ -11,7 +11,7 @@
   "scene.label": "3B çalışma masası: anakart antistatik matın üstünde",
   "board.label": "Form faktör",
   "board.size": "Boyut",
-  "status.dev": "Geliştirme sürümü 0.9.0: veri, rehberli toplama, POST ve BIOS, benchmark modeli (kalibre edilmedi). Sıradaki: kurs ve arıza laboratuvarı.",
+  "status.dev": "Geliştirme sürümü 0.10.0: veri, rehberli toplama, POST ve BIOS, benchmark modeli (kalibre edilmedi), arıza laboratuvarı. Sıradaki: kurs dersleri.",
   "note.model": "Benchmark sonuçları model tahminidir, gerçek ölçüm değildir.",
   "note.brand": "Bu proje Intel, AMD, NVIDIA veya bir anakart üreticisi ile bağlantılı değildir.",
   "pick.socket": "Soket",
@@ -129,5 +129,8 @@
   "bench.note": "Sonuçlar model tahminidir; kalibre edilmedi.",
   "bench.save": "Bu kurulumu A olarak sakla",
   "bench.clear": "A'yı sil",
-  "bench.live": "Parça veya BIOS ayarı değişince sonuçlar hemen güncellenir. A ile karşılaştırmak için bir parçayı değiştirin."
+  "bench.live": "Parça veya BIOS ayarı değişince sonuçlar hemen güncellenir. A ile karşılaştırmak için bir parçayı değiştirin.",
+  "lab.title": "Arıza laboratuvarı",
+  "lab.open": "Arızalı PC getir",
+  "lab.note": "Gizli arızayı belirtilerden ve kontrollerden bulun. 10 arıza türü."
 }
