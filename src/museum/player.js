@@ -12,8 +12,10 @@ import { t, lang, applyStatic, langButton } from "./i18n.js";
 import { EN as CAT_EN } from "./catalog-en.js";
 import { LESSONS_EN } from "./lessons-en.js";
 import { TOUR_EN } from "./tour-en.js";
+import { screenEn, installScreenEn } from "./screen-en.js";
 
 applyStatic();
+if (lang === "en") installScreenEn();
 document.querySelector(".brand strong")?.append(langButton());
 
 const $ = (s) => document.querySelector(s);
@@ -100,10 +102,10 @@ function run(dev) {
 
   function toast(t, ms = 3200) {
     const el = $("#toast");
-    el.textContent = t; el.hidden = false;
+    el.textContent = lang === "en" ? screenEn(t) : t; el.hidden = false;
     clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), ms);
   }
-  function setStatus(t) { $("#status").textContent = t; }
+  function setStatus(t) { $("#status").textContent = lang === "en" ? screenEn(t) : t; }
 
   const store = {
     get(k, d = null) { try { return JSON.parse(localStorage.getItem(`muze-${id}-${k}`)) ?? d; } catch { return d; } },
