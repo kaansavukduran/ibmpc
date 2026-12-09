@@ -52,3 +52,8 @@ body.museum { margin: 0; background: var(--bg); color: var(--text); font: 15px/1
 .l-tab th a { color: var(--accent); }
 .l-links li { margin: 6px 0; }
 .l-links a { color: var(--accent); }
+.m-head h1 { display: inline-block; }
+.lang-btn { margin-left: 12px; vertical-align: 6px; font: 600 12px/1 var(--sans, system-ui); color: inherit; background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 6px 10px; cursor: pointer; }
+.lang-btn:hover { background: rgba(255,255,255,.16); }
+.dilnot { opacity: .75; }

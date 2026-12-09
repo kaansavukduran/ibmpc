@@ -1,6 +1,11 @@
 // Workshop (sandbox): build a PC for an era with real compatibility rules, tinker with a BIOS, and compare one task across eras.
 import "./museum.css";
 import { deviceUrl, DEVICES } from "./catalog.js";
+import { lang, applyStatic, langButton } from "./i18n.js";
+
+applyStatic();
+document.querySelector("#lang")?.append(langButton());
+if (lang === "en") document.querySelector(".dilnot").hidden = false;
 
 const $ = (s) => document.querySelector(s);
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("atolye-" + k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem("atolye-" + k, JSON.stringify(v)) };

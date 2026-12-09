@@ -15,3 +15,5 @@ body:not(.on) .typebar { display: none; }
   #screen2d { top: 84px; transform: translateX(-50%); padding: 6px; border-width: 5px; }
   #screen2d canvas { width: min(calc(100vw - 34px), calc((100dvh - 350px) * var(--ar, 1.33))); }
 }
+.brand .lang-btn { margin-left: 8px; font: 600 11px/1 system-ui, sans-serif; color: inherit; background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 4px 8px; cursor: pointer; vertical-align: 1px; }

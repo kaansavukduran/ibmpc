@@ -231,12 +231,14 @@ P1: IBM PC kodunu "makine çekirdeği + IBM PC modülü" diye ayırmak. Hiçbir 
 
 | Kapsam | Durum | Not |
 |---|---|---|
-| Katalogdaki 41 cihaz | Hepsi açılıyor | 3D model, iç tur, parça sök/tak, açılış, ders. IBM PC gerçek emülasyon (v86); Altair, Spectrum, C64, Apple II, PET, TRS-80 kendi BASIC/8080 çekirdeğimizle; geri kalanı görsel simülasyon (Kaan'ın 'görsel olarak aynısı yeter' kararıyla) |
+| Katalogdaki 50 cihaz | Hepsi açılıyor | 3D model, iç tur, parça sök/tak, açılış, ders. IBM PC gerçek emülasyon (v86); Altair, Spectrum, C64, Apple II, PET, TRS-80 kendi BASIC/8080 çekirdeğimizle; geri kalanı görsel simülasyon (Kaan'ın 'görsel olarak aynısı yeter' kararıyla) |
 | Masaüstü dönemi | Bitti | BIOS/UEFI, DOS/Linux metin kabuğu, pencereli masaüstleri; terminaller Terminal Kadıköy motorlarıyla gerçekten çalışır |
 | Cep cihazları | Bitti | DynaTAC, GRiDPad, Newton, Simon, Palm (Graffiti benzeri tanıyıcı), Nokia 9000, iPhone, HTC Dream, iPad, iPad Pro, iPhone 18 |
 | Konsollar | Bitti | 11 konsol + Steam Deck; özgün mini oyunlar (Raket, Koşucu, Yıldız avcısı, Labirent, Yarış), hafıza kartı, yükleme süresi, dok |
 | Sandbox | Kısmen | S2 PC toplama, S3 BIOS laboratuvarı, S5 zaman yolculuğu (5 görev × 6 dönem) `lab.html`'de. S1 her cihazdaki parça sökmeyle; S4 ve S6 cihaz terminalleri ve BASIC'lere bağlantı |
-| Açık işler | Yapılmadı | İngilizce (i18n), Xerox Alto ve IBM PC/AT eklemeleri, konsollar için gerçek emülasyon (A seviyesi), kullanıcı ROM'u yükleme (B seviyesi) |
+| Xerox Alto, IBM PC/AT | Bitti | Alto portre ekran ve Smalltalk benzeri masaüstü; PC/AT 286 POST ve CMOS pili turu |
+| İngilizce (i18n) | Kısmen | TR/EN düğmesi; ana sayfa, katalog (50 cihazın hikâyesi ve özellikleri), oynatıcı kontrolleri ve Atölye başlıkları İngilizce. Cihaz dersleri, cihaz içi metinler ve Atölye araçları şimdilik Türkçe; bu sayfada açıkça yazıyor |
+| Açık işler | Yapılmadı | Konsollar için gerçek emülasyon (A seviyesi), kullanıcı ROM'u yükleme (B seviyesi), derslerin İngilizcesi |
 
 ---
 
@@ -244,3 +246,4 @@ P1: IBM PC kodunu "makine çekirdeği + IBM PC modülü" diye ayırmak. Hiçbir 
 
 - 0.1 · 2026-12-09 · İlk plan. Kaynak: Kaan'ın 41 maddelik kronolojik listesi + IBM PC deposu + Terminal Kadıköy deposu (okundu, değiştirilmedi).
 - 0.2 · 2026-12-09 · Durum tablosu eklendi: 41 cihazın tamamı, konsol kiti, Atölye (S2, S3, S5). Switch 2, Panther Lake ve iPhone 18 bilgileri kaynakla doğrulandı.
+- 0.3 · 2026-12-09 · Xerox Alto ve IBM PC/AT eklendi (katalog 50 cihaz). TR/EN dil düğmesi ve İngilizce katalog. Telefonda uzun ekranların araç çubuğu altında kalması düzeltildi.

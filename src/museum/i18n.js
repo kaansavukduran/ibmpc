@@ -1,0 +1,57 @@
+// Tiny TR/EN switch for the museum chrome. Device lessons and the lab tools stay Turkish.
+const KEY = "muze-dil";
+export let lang = localStorage.getItem(KEY) || ((navigator.language || "tr").toLowerCase().startsWith("tr") ? "tr" : "en");
+
+const EN = {
+  "Bilgisayar Müzesi": "Computer Museum",
+  "1972'den bugüne. Bir cihaz seç: aç, kullan, içini aç, parçalarını sök.": "From 1972 to today. Pick a device: turn it on, use it, open it up, take parts out.",
+  "Atölye: PC topla, BIOS kurcala, zaman yolculuğu →": "Workshop: build a PC, tinker with the BIOS, time travel →",
+  "Hepsi": "All", "Bilgisayar": "Computer", "Konsol": "Console", "Telefon": "Phone", "Tablet / PDA": "Tablet / PDA", "İşletim sistemi": "Operating system", "İşlemci": "Processor",
+  "'ler": "s", "gerçek emülasyon": "real emulation", "doğrulanmadı": "not verified", "✓ kursu bitti": "✓ course done",
+  "Aç ve kullan →": "Open and use →", "Hazırlanıyor": "Coming soon",
+  "foot1": "<b>Real emulation</b>: real software runs inside. <b>Visual simulation</b>: the picture and behavior match the original, but no real code runs.",
+  "foot2": "Source code under the MIT license. Trademarks belong to their owners; this site is not affiliated with them.",
+  "dilnot": "Device lessons and the workshop tools are in Turkish for now.",
+  // player
+  "‹ Müze": "‹ Museum", "Müzeye dön": "Back to the museum", "Yükleniyor…": "Loading…",
+  "Aç": "Turn on", "Kapat": "Turn off", "Ekrana yaklaş": "Zoom to screen", "Geri çekil": "Step back",
+  "İçini aç": "Open it up", "Kapağı kapat": "Close the case", "Dersler": "Lessons", "Diğer ▾": "More ▾",
+  "Görünüm": "View", "Sökülen parçaları geri tak": "Put removed parts back", "Bu cihazın ilerlemesini sıfırla": "Reset this device's progress",
+  "Yaz": "Type", "Buraya yaz": "Type here", "Kapalı": "Off", "Açık": "On",
+  "Açık ama çalışmıyor: bir parça eksik": "On but not working: a part is missing", "Açık · ama bir parça eksik": "On · but a part is missing",
+  "Önce cihazı kapat.": "Turn the device off first.", "Önce cihazı aç.": "Turn the device on first.",
+  "Önce kapağı kapat: içi açıkken açmak tehlikeli.": "Close the case first: powering it while open is dangerous.",
+  "Bu cihaz henüz hazır değil.": "This device is not ready yet.",
+  "Genel": "Overview", "Ekran": "Screen", "İçi": "Inside", "Arka": "Back", "Klavye": "Keyboard", "Panel": "Panel",
+  "Buraya tıkla": "Click here", "Buraya dokun": "Tap here", "Ekrana bak": "Look at the screen",
+  "Sonraki parça →": "Next part →", "Turu bitir ✓": "Finish the tour ✓", "Yerine tak": "Put it back", "Anladım": "Got it", "🔧 Sök": "🔧 Remove",
+  // lab chrome
+  "Atölye": "Workshop",
+  "labintro": "Breaking things is allowed here. Build a PC, tinker with the BIOS, do the same job in different eras.",
+  "PC toplama": "PC builder", "BIOS / UEFI laboratuvarı": "BIOS / UEFI lab", "Zaman yolculuğu": "Time travel", "Serbest terminal ve kendi programın": "Free terminal and your own program",
+};
+
+export function t(s) { return lang === "en" ? (EN[s] ?? s) : s; }
+
+export function setLang(l) { localStorage.setItem(KEY, l); location.reload(); }
+
+// Translate every element marked with data-t (text) or data-th (html key) and add the toggle button.
+export function applyStatic(root = document) {
+  document.documentElement.lang = lang;
+  if (lang === "en") {
+    root.querySelectorAll("[data-t]").forEach((el) => { el.textContent = t(el.dataset.t || el.textContent.trim()); });
+    root.querySelectorAll("[data-th]").forEach((el) => { el.innerHTML = t(el.dataset.th); });
+    root.querySelectorAll("[data-tp]").forEach((el) => { el.placeholder = t(el.placeholder); });
+    root.querySelectorAll("[data-tt]").forEach((el) => { el.title = t(el.title); });
+  }
+}
+
+export function langButton() {
+  const b = document.createElement("button");
+  b.className = "lang-btn";
+  b.type = "button";
+  b.textContent = lang === "en" ? "TR" : "EN";
+  b.title = lang === "en" ? "Türkçe" : "English";
+  b.addEventListener("click", () => setLang(lang === "en" ? "tr" : "en"));
+  return b;
+}

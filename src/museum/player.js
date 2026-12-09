@@ -8,6 +8,11 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { DEVICES } from "./catalog.js";
 import { LOADERS } from "./devices/index.js";
 import { desk } from "./kit3d.js";
+import { t, lang, applyStatic, langButton } from "./i18n.js";
+import { EN as CAT_EN } from "./catalog-en.js";
+
+applyStatic();
+document.querySelector(".brand strong")?.append(langButton());
 
 const $ = (s) => document.querySelector(s);
 const id = new URLSearchParams(location.search).get("d") || "spectrum";
@@ -15,11 +20,11 @@ const meta = DEVICES.find((d) => d.id === id);
 
 async function start() {
   if (!meta || !LOADERS[id]) {
-    $("#status").textContent = "Bu cihaz henüz hazır değil.";
+    $("#status").textContent = t("Bu cihaz henüz hazır değil.");
     $("#dev-name").textContent = meta ? meta.name : "Bilinmeyen cihaz";
     return;
   }
-  document.title = `${meta.name} · Bilgisayar Müzesi`;
+  document.title = `${meta.name} · ${t("Bilgisayar Müzesi")}`;
   $("#dev-name").textContent = meta.name;
   const dev = (await LOADERS[id]()).default;
   run(dev);
@@ -118,7 +123,7 @@ function run(dev) {
     const d = Math.max(dev.screen.size?.[0] || 20, 10) * 2.4;
     VIEWS.ekran = { pos: sp.clone().addScaledVector(n, d).toArray(), target: sp.toArray() };
   }
-  const VIEW_NAMES = { genel: "Genel", ekran: "Ekran", ic: "İçi", arka: "Arka", klavye: "Klavye", panel: "Panel" };
+  const VIEW_NAMES = Object.fromEntries(Object.entries({ genel: "Genel", ekran: "Ekran", ic: "İçi", arka: "Arka", klavye: "Klavye", panel: "Panel" }).map(([k, v]) => [k, t(v)]));
   $("#views").innerHTML = Object.keys(VIEWS).map((k) => `<button data-view="${k}">${VIEW_NAMES[k] || k}</button>`).join("");
   let camGoal = null;
   function goView(name) {
@@ -166,26 +171,26 @@ function run(dev) {
   }
   function dead() { return tourStops.find((s) => s.effect === "dead" && partOut(s.part)); }
   function setPower(on) {
-    if (on && P.caseOpen && !dev.runsOpen) { toast("Önce kapağı kapat: içi açıkken açmak tehlikeli."); return; }
+    if (on && P.caseOpen && !dev.runsOpen) { toast(t("Önce kapağı kapat: içi açıkken açmak tehlikeli.")); return; }
     P.on = on;
     document.body.classList.toggle("on", on && !!os.key);
-    $("#btn-power").textContent = on ? "Kapat" : "Aç";
+    $("#btn-power").textContent = on ? t("Kapat") : t("Aç");
     $("#btn-power").setAttribute("aria-pressed", on);
     built.onPower?.(on);
     if (on) {
       const d = dead();
       P.booted = !d;
-      if (d) { setStatus("Açık ama çalışmıyor: bir parça eksik"); toast(d.out, 5000); }
+      if (d) { setStatus(t("Açık ama çalışmıyor: bir parça eksik")); toast(d.out, 5000); }
       else {
-        setStatus("Açık");
+        setStatus(t("Açık"));
         os.boot?.();
         const m = tourStops.find((s) => s.out && partOut(s.part));
-        if (m) { toast(m.out, 5000); setStatus("Açık · ama bir parça eksik"); }
+        if (m) { toast(m.out, 5000); setStatus(t("Açık · ama bir parça eksik")); }
       }
     } else {
       P.booted = false;
       os.off?.();
-      setStatus("Kapalı");
+      setStatus(t("Kapalı"));
     }
     built.screen?.setOn(screenLive());
     dirty = true;
@@ -194,10 +199,10 @@ function run(dev) {
 
   // ---------- case / tour ----------
   function setCase(open) {
-    if (open && P.on && !dev.runsOpen) { toast("Önce cihazı kapat."); return false; }
+    if (open && P.on && !dev.runsOpen) { toast(t("Önce cihazı kapat.")); return false; }
     P.caseOpen = open;
     $("#btn-inside").setAttribute("aria-pressed", open);
-    $("#btn-inside").textContent = open ? "Kapağı kapat" : "İçini aç";
+    $("#btn-inside").textContent = open ? t("Kapağı kapat") : t("İçini aç");
     if (!open) endTour();
     return true;
   }
@@ -213,12 +218,12 @@ function run(dev) {
       <div class="g-text">${st.t}</div>
       ${st.like ? `<p class="t-like">💡 ${st.like}</p>` : ""}
       ${st.out ? `<div class="t-swap">${out
-        ? `<p>🧩 Masada duruyor. ${st.out} İstersen kapağı kapatıp cihazı açmayı dene.</p><button class="big" data-in>Yerine tak</button>`
-        : `<button class="big" data-out ${P.on ? "disabled" : ""}>🔧 Sök</button>${P.on ? `<span class="dim">Önce cihazı kapat.</span>` : ""}`}</div>` : ""}
+        ? `<p>🧩 Masada duruyor. ${st.out} İstersen kapağı kapatıp cihazı açmayı dene.</p><button class="big" data-in>${t("Yerine tak")}</button>`
+        : `<button class="big" data-out ${P.on ? "disabled" : ""}>${t("🔧 Sök")}</button>${P.on ? `<span class="dim">${t("Önce cihazı kapat.")}</span>` : ""}`}</div>` : ""}
       ${[...removed.values()].some((r) => r.out) ? `<button class="link" id="tour-putback">Sökülen tüm parçaları geri tak</button>` : ""}
       <div class="tools-row">
         <button data-go="-1" ${tourI === 0 ? "disabled" : ""}>← Önceki</button>
-        ${tourI < tourStops.length - 1 ? `<button class="big primary-next" data-go="1">Sonraki parça →</button>` : `<button class="big primary-next" id="tour-end">Turu bitir ✓</button>`}
+        ${tourI < tourStops.length - 1 ? `<button class="big primary-next" data-go="1">${t("Sonraki parça →")}</button>` : `<button class="big primary-next" id="tour-end">${t("Turu bitir ✓")}</button>`}
       </div>`;
     $("#tour").querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => tourGo(tourI + Number(b.dataset.go))));
     $("#tour-end")?.addEventListener("click", () => endTour());
@@ -260,7 +265,7 @@ function run(dev) {
   // ---------- removing parts ----------
   let spotN = 0;
   function setPartOut(name, out) {
-    if (P.on) { toast("Önce cihazı kapat."); return; }
+    if (P.on) { toast(t("Önce cihazı kapat.")); return; }
     const o = parts[name];
     if (!o) return;
     let r = removed.get(name);
@@ -278,7 +283,7 @@ function run(dev) {
     if (P.tourOn) setTimeout(() => focusObj(o, 2.4), 50);
   }
   function putBackAll() {
-    if (P.on) { toast("Önce cihazı kapat."); return; }
+    if (P.on) { toast(t("Önce cihazı kapat.")); return; }
     for (const [n, r] of removed) if (r.out) setPartOut(n, false);
     if (P.tourOn) renderTour();
   }
@@ -401,7 +406,7 @@ function run(dev) {
     s2.hidden = !on;
     document.body.classList.toggle("sharp2", on);
     $("#btn-use").setAttribute("aria-pressed", on);
-    $("#btn-use").textContent = on ? "Geri çekil" : "Ekrana yaklaş";
+    $("#btn-use").textContent = on ? t("Geri çekil") : t("Ekrana yaklaş");
     if (on && P.tourOn) endTour();
   }
   function exitSharp() { if (P.sharp) setSharp(false); }
@@ -418,7 +423,7 @@ function run(dev) {
   // ---------- lessons ----------
   const LESSONS = [
     { title: `${meta.name} ile tanış`, steps: [
-      { t: `${meta.story}`, ack: "Anladım" },
+      { t: (lang === "en" && CAT_EN[meta.id]?.story) || meta.story, ack: t("Anladım") },
       ...(dev.firstSteps || [{ t: "Cihazı aç: açma düğmesine bas.", target: "power", check: (S) => S.on }]),
     ] },
     ...(dev.lessons || []),
@@ -427,7 +432,7 @@ function run(dev) {
     const need = Math.min(4, tourStops.length);
     const canRemove = tourStops.some((s) => s.out);
     LESSONS.push({ title: "İçini tanı", steps: [
-      { t: "Önce cihazı kapat.", target: "power", check: (S) => !S.on },
+      { t: t("Önce cihazı kapat."), target: "power", check: (S) => !S.on },
       { t: "<b>İçini aç</b>'a bas. Donanım turu başlar.", check: (S) => S.tourOn || S.caseOpen },
       { t: `Turda <b>Sonraki parça</b> ile en az ${need} parçayı tanı.`, check: (S) => S.seen.size >= need },
       ...(canRemove ? [{ t: "Bir parçayı <b>Sök</b>, sonra <b>Yerine tak</b>. İstersen eksikken cihazı açıp ne olduğunu gör.", check: (S) => S.removedEver && S.removedCount === 0 }] : []),
@@ -495,16 +500,16 @@ function run(dev) {
     el.querySelector("[data-ack]")?.addEventListener("click", () => { acked = true; tick(); });
     el.querySelector("[data-show]")?.addEventListener("click", () => showTarget(true));
     el.querySelector("[data-type]")?.addEventListener("click", () => typeText(cur().type));
-    el.querySelector("[data-do]")?.addEventListener("click", () => { if (!P.on || !P.booted) toast("Önce cihazı aç."); else cur().doIt(os); });
+    el.querySelector("[data-do]")?.addEventListener("click", () => { if (!P.on || !P.booted) toast(t("Önce cihazı aç.")); else cur().doIt(os); });
     el.querySelectorAll(".g-hide").forEach((b) => b.addEventListener("click", () => { el.hidden = true; showGuideBtn(true); }));
   }
   function showGuideBtn(on) { $("#btn-lessons").setAttribute("aria-pressed", !on); }
-  function typeText(t) {
-    if (!P.on) { toast("Önce cihazı aç."); return; }
+  function typeText(txt) {
+    if (!P.on) { toast(t("Önce cihazı aç.")); return; }
     let i = 0;
     const step = () => {
-      if (i >= t.length) return;
-      const ch = t[i++];
+      if (i >= txt.length) return;
+      const ch = txt[i++];
       os.key?.(normKey(ch === "\n" ? "Enter" : ch));
       setTimeout(step, 45);
     };
@@ -582,7 +587,7 @@ function run(dev) {
     pointer.style.left = ((tmpV.x + 1) / 2) * canvas.clientWidth + "px";
     pointer.style.top = ((1 - tmpV.y) / 2) * canvas.clientHeight - 6 + "px";
     const touch = matchMedia("(pointer: coarse)").matches;
-    pointer.querySelector("span").textContent = s.target === "screen" ? "Ekrana bak" : s.label || (touch ? "Buraya dokun" : "Buraya tıkla");
+    pointer.querySelector("span").textContent = s.target === "screen" ? t("Ekrana bak") : s.label || (touch ? t("Buraya dokun") : t("Buraya tıkla"));
   }
 
   // ---------- loop ----------
@@ -622,7 +627,8 @@ function run(dev) {
 
   saveProg();
   startStep();
-  setStatus("Kapalı");
+  setStatus(t("Kapalı"));
+  if (lang === "en") toast(t("dilnot"), 5000);
   window.__dev = { P, os, LESSONS, setPower, setCase, setPartOut, startTour, setSharp, tourGo, S, prog, built, camera, controls };
 }
 

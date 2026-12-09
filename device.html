@@ -10,21 +10,21 @@
   <canvas id="scene" aria-label="3 boyutlu cihaz. Sürükleyerek döndür, tekerlekle yaklaş, parçalara tıkla."></canvas>
   <header class="bar">
     <div class="brand">
-      <strong><a class="home" href="./index.html" title="Müzeye dön">‹ Müze</a> <span id="dev-name"></span></strong>
-      <span id="status" role="status">Yükleniyor…</span>
+      <strong><a class="home" href="./index.html" title="Müzeye dön" data-tt data-t>‹ Müze</a> <span id="dev-name"></span></strong>
+      <span id="status" role="status" data-t>Yükleniyor…</span>
     </div>
     <nav class="tools" aria-label="Kontroller">
-      <button id="btn-power" class="primary" aria-pressed="false">Aç</button>
-      <button id="btn-use" aria-pressed="false" title="Ekranı büyük ve net göster">Ekrana yaklaş</button>
-      <button id="btn-inside" aria-pressed="false" title="İçini aç ve parçaları tek tek tanı">İçini aç</button>
-      <button id="btn-lessons" aria-pressed="false">Dersler</button>
+      <button id="btn-power" class="primary" aria-pressed="false" data-t>Aç</button>
+      <button id="btn-use" aria-pressed="false" title="Ekranı büyük ve net göster" data-t>Ekrana yaklaş</button>
+      <button id="btn-inside" aria-pressed="false" title="İçini aç ve parçaları tek tek tanı" data-t>İçini aç</button>
+      <button id="btn-lessons" aria-pressed="false" data-t>Dersler</button>
       <details class="more">
-        <summary>Diğer ▾</summary>
+        <summary data-t>Diğer ▾</summary>
         <div class="menu">
-          <p class="menu-h">Görünüm</p>
+          <p class="menu-h" data-t>Görünüm</p>
           <div class="menu-row" id="views"></div>
-          <button id="btn-putback">Sökülen parçaları geri tak</button>
-          <button id="btn-reset" class="link">Bu cihazın ilerlemesini sıfırla</button>
+          <button id="btn-putback" data-t>Sökülen parçaları geri tak</button>
+          <button id="btn-reset" class="link" data-t>Bu cihazın ilerlemesini sıfırla</button>
           <div id="dev-about"></div>
         </div>
       </details>
@@ -34,7 +34,7 @@
   <aside id="lessons" aria-label="Dersler" hidden>
     <button id="lessons-close" class="x" aria-label="Kapat">×</button>
     <div class="lessons-head">
-      <h1 id="lessons-title">Dersler</h1>
+      <h1 id="lessons-title" data-t>Dersler</h1>
       <div class="progress"><div id="progress-bar"></div></div>
       <span id="progress-text">0</span>
     </div>
@@ -47,8 +47,8 @@
   <div id="screen2d" hidden></div>
 
   <form class="typebar" onsubmit="return false">
-    <label for="typebar-input">Yaz</label>
-    <input id="typebar-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter" placeholder="Buraya yaz" />
+    <label for="typebar-input" data-t>Yaz</label>
+    <input id="typebar-input" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter" placeholder="Buraya yaz" data-tp />
     <button id="typebar-enter" type="button">Enter ↵</button>
     <span class="special" id="special"></span>
   </form>
