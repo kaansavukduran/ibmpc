@@ -467,6 +467,11 @@ export class FishShell extends Shell {
     if (fn) return this.callFunction(name, fn, args, io);
     const b = FISH_BUILTINS[name];
     if (b) return b({ sh: this, args, stdin: io.stdin, out: io.out, err: io.err, isTTY: io.isTTY, inTTY: io.inTTY, name });
+    // implicit cd: a folder written as a path (.., ./x, /x, ~/x or x/) works as a command
+    if (!args.length && /^(\.|\/|~)|\/$/.test(name)) {
+      const p = this.abs(name.startsWith('~') ? this.opt.home + name.slice(1) : name);
+      if (this.fs.lookup(p)?.type === 'dir') return FISH_BUILTINS.cd({ sh: this, args: [name], stdin: io.stdin, out: io.out, err: io.err, isTTY: io.isTTY, inTTY: io.inTTY, name: 'cd' });
+    }
     return super.invoke(argv, io);
   }
 

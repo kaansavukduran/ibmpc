@@ -14,7 +14,7 @@ const quote = (s: string) => (s === '' ? "''" : /^[\w@%+=:,./-]+$/.test(s) ? s :
 const viaRegistry = (name: string): BFn => (c) => registry.get(name)!.fn({ sh: c.sh, args: c.args, stdin: c.stdin, out: c.out, err: c.err, isTTY: c.isTTY, inTTY: c.inTTY, name: c.name });
 
 /** fish ships these as functions in /usr/share/fish/functions; the simulator runs them as code */
-const AS_FUNCTION = new Set(['cd', 'abbr', 'alias', 'history', 'help', 'export', 'prevd', 'nextd', 'dirh', 'isatty']);
+const AS_FUNCTION = new Set(['cd', 'funcsave', 'abbr', 'alias', 'history', 'help', 'export', 'prevd', 'nextd', 'dirh', 'isatty']);
 
 const VALID_NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
 
@@ -638,17 +638,106 @@ const functions: BFn = (c) => {
       code = 1;
       continue;
     }
-    c.out(funcText(a, f));
+    c.out(funcText(a, f, c.isTTY));
   }
   return code;
 };
 
-export function funcText(name: string, f: { src: string; desc?: string; origin: string }): string {
+export function funcText(name: string, f: { src: string; desc?: string; origin: string }, tty = false): string {
   const where = f.origin === 'interactive' ? '# Defined interactively' : `# Defined in ${f.origin} @ line 1`;
   const d = f.desc ? ` --description ${quote(f.desc)}` : '';
+  // a terminal gets the text through fish_indent; a pipe gets the text as it was typed
+  if (tty) return `${where}\nfunction ${name}${d}\n${fishIndent(f.src, 1)}end\n`;
+  if (f.src.startsWith(';')) return `${where}\nfunction ${name}${d}\n${f.src.slice(1)}\nend\n`;
   const body = f.src.replace(/^\n/, '').replace(/\s+$/, '');
   return `${where}\nfunction ${name}${d}\n${body.startsWith(' ') || !body ? body : body.split('\n').map((l) => (l.startsWith('    ') ? l : '    ' + l.trim())).join('\n')}\nend\n`;
 }
+
+/** one statement per line, four spaces for each block level (like fish_indent) */
+export function fishIndent(src: string, base = 0): string {
+  const stmts: string[] = [];
+  let cur = '';
+  let q = '';
+  let depth = 0;
+  for (let i = 0; i < src.length; i++) {
+    const ch = src[i];
+    if (q) {
+      if (ch === '\\' && q === '"') {
+        cur += ch + (src[++i] ?? '');
+        continue;
+      }
+      if (ch === q) q = '';
+      cur += ch;
+    } else if (ch === '\\') cur += ch + (src[++i] ?? '');
+    else if (ch === '"' || ch === "'") {
+      q = ch;
+      cur += ch;
+    } else if (ch === '(') {
+      depth++;
+      cur += ch;
+    } else if (ch === ')') {
+      depth--;
+      cur += ch;
+    } else if ((ch === ';' || ch === '\n') && depth <= 0) {
+      stmts.push(cur.trim());
+      cur = '';
+    } else cur += ch;
+  }
+  stmts.push(cur.trim());
+  let lvl = base;
+  const stack: string[] = [];
+  let out = '';
+  for (const st of stmts) {
+    if (!st) continue;
+    const w = st.split(/\s+/)[0];
+    if (w === 'end') {
+      const top = stack.pop();
+      lvl -= top === 'switch' && lvl > base + 1 ? 2 : 1;
+      out += '    '.repeat(Math.max(0, lvl)) + st + '\n';
+      continue;
+    }
+    if (w === 'else' || (w === 'case' && stack[stack.length - 1] === 'case')) {
+      out += '    '.repeat(Math.max(0, lvl - 1)) + st + '\n';
+      continue;
+    }
+    if (w === 'case') {
+      // first case of a switch: the body goes one level deeper
+      out += '    '.repeat(lvl) + st + '\n';
+      stack[stack.length - 1] = 'case';
+      lvl++;
+      continue;
+    }
+    out += '    '.repeat(lvl) + st + '\n';
+    if (['if', 'for', 'while', 'function', 'begin', 'switch'].includes(w)) {
+      stack.push(w);
+      lvl++;
+    }
+  }
+  return out;
+}
+
+const funcsave: BFn = (c) => {
+  const { sh } = c;
+  if (!c.args.length) {
+    c.err('funcsave: expected at least 1 argument, got 0\n');
+    return 1;
+  }
+  let code = 0;
+  for (const n of c.args) {
+    const f = sh.fishFuncs.get(n);
+    if (!f) {
+      c.err(`funcsave: Unknown function '${n}'\n`);
+      code = 1;
+      continue;
+    }
+    const dir = `${sh.opt.home}/.config/fish/functions`;
+    sh.fs.mkdir(dir, true);
+    const path = `${dir}/${n}.fish`;
+    sh.fs.writeFile(path, `function ${n}${f.desc ? ` --description ${quote(f.desc)}` : ''}\n${fishIndent(f.src, 1)}end\n`);
+    c.out(`funcsave: wrote ${path}\n`);
+  }
+  return code;
+};
 
 const abbr: BFn = (c) => {
   const { sh } = c;
@@ -723,7 +812,7 @@ const type: BFn = (c) => {
     if (f && !pOnly) {
       if (q) continue;
       if (tOnly) c.out('function\n');
-      else c.out(`${n} is a function with definition\n${funcText(n, f)}`);
+      else c.out(`${n} is a function with definition\n${funcText(n, f, c.isTTY)}`);
       continue;
     }
     if (FISH_BUILTINS[n] && !pOnly) {
@@ -1039,6 +1128,7 @@ const test: BFn = (c) => {
 };
 
 export const FISH_BUILTINS: Record<string, BFn> = {
+  funcsave,
   set,
   echo,
   cd,

@@ -17,6 +17,9 @@ const FILES: Record<string, string> = {
 
 export const FISH_CASES: string[] = [
   'echo hello world',
+  'function selam; echo "Merhaba $argv"; if true; echo a; end; end; functions selam',
+  'cd dir1/sub; ..; pwd | string replace -r ".*/" ""',
+  'dir1/; pwd | string replace -r ".*/" ""',
   'echo $status',
   'false; echo $status',
   'set x 1 2 3; echo $x[2]; count $x',

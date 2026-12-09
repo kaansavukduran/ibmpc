@@ -186,6 +186,7 @@ export const PROFILES: Profile[] = [
 {
   const g = PROFILES.find((p) => p.id === 'gnome')!;
   PROFILES.push({ ...g, id: 'gnome-sh', name: 'GNOME Terminal + sh (dash)', unix: 'sh', rank: 20 });
+  PROFILES.push({ ...g, id: 'gnome-fish', name: 'GNOME Terminal + fish', unix: 'fish', rank: 21 });
 }
 
 export function profileById(id: string): Profile {
@@ -208,6 +209,6 @@ export const SHELLS = [
   { id: 'winps', name: 'Windows PowerShell 5.1', os: 'Windows', status: 'ready' as const },
   { id: 'cmd', name: 'Komut İstemi / Command Prompt (cmd)', os: 'Windows', status: 'ready' as const },
   { id: 'sh', name: 'sh (POSIX, dash)', os: 'Linux, macOS', status: 'ready' as const },
-  { id: 'fish', name: 'fish', os: 'Linux, macOS', status: 'soon' as const, release: 'v1.3' },
+  { id: 'fish', name: 'fish', os: 'Linux, macOS', status: 'ready' as const, release: 'v1.3' },
   { id: 'nu', name: 'Nushell', os: 'Linux, macOS, Windows', status: 'soon' as const, release: 'v1.4' },
 ];

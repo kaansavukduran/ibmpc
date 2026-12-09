@@ -118,9 +118,10 @@ export function createFs(spec: SystemSpec): VFS {
     file('/etc/hostname', 'kadikoy\n');
     file('/etc/hosts', '127.0.0.1\tlocalhost\n127.0.1.1\tkadikoy\n\n# The following lines are desirable for IPv6 capable hosts\n::1     ip6-localhost ip6-loopback\n');
     file('/etc/os-release', 'PRETTY_NAME="Ubuntu 24.04.3 LTS"\nNAME="Ubuntu"\nVERSION_ID="24.04"\nVERSION="24.04.3 LTS (Noble Numbat)"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL="https://www.ubuntu.com/"\nUBUNTU_CODENAME=noble\n');
-    file('/etc/passwd', `root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n${spec.user}:x:1000:1000:${spec.user}:${home}:/bin/bash\n`);
+    const loginShell = spec.unix === 'fish' ? '/usr/bin/fish' : '/bin/bash';
+    file('/etc/passwd', `root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n${spec.user}:x:1000:1000:${spec.user}:${home}:${loginShell}\n`);
     file('/etc/shadow', `root:*:20000:0:99999:7:::\n${spec.user}:$y$j9T$...:20000:0:99999:7:::\n`, 0o640);
-    file('/etc/shells', '# /etc/shells: valid login shells\n/bin/sh\n/usr/bin/sh\n/bin/bash\n/usr/bin/bash\n/bin/rbash\n/usr/bin/rbash\n/usr/bin/dash\n');
+    file('/etc/shells', '# /etc/shells: valid login shells\n/bin/sh\n/usr/bin/sh\n/bin/bash\n/usr/bin/bash\n/bin/rbash\n/usr/bin/rbash\n/usr/bin/dash\n' + (spec.unix === 'fish' ? '/usr/bin/fish\n/bin/fish\n' : ''));
     file('/var/log/syslog', 'Dec  9 09:12:01 kadikoy systemd[1]: Started Daily apt download activities.\nDec  9 09:12:04 kadikoy kernel: [    0.000000] Linux version 6.8.0-88-generic\nDec  9 09:13:10 kadikoy NetworkManager[812]: <info>  device (wlp2s0): state change: activated\n', 0o640);
     for (const [name, d] of registry) {
       if (d.builtin || d.only === 'bsd' || name in PACKAGES || ['sh', 'dash', 'bash'].includes(name)) continue;
@@ -130,6 +131,7 @@ export function createFs(spec: SystemSpec): VFS {
     bin('/usr/bin/bash');
     bin('/usr/bin/dash');
     fs.symlink('dash', '/usr/bin/sh');
+    if (spec.unix === 'fish') bin('/usr/bin/fish');
   } else {
     for (const d of ['Applications', 'Library', 'System/Library', 'Users/Shared', 'Volumes', 'bin', 'cores', 'dev', 'opt/homebrew/bin', 'private/etc', 'private/var/log', 'sbin', 'usr/bin', 'usr/lib', 'usr/libexec', 'usr/local/bin', 'usr/sbin', 'usr/share']) dir('/' + d);
     dir('/private/tmp', 0o777);
