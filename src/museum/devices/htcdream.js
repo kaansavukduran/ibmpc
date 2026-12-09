@@ -36,10 +36,29 @@ export default handDevice({
     marketItems: ["Fener", "Barkod okuyucu", "Hava durumu", "Müze rehberi"],
     boot: (g, W, H, p) => { g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.fillStyle = "#a4c639"; g.font = "bold 30px Arial"; g.textAlign = "center"; g.globalAlpha = 0.4 + 0.6 * Math.abs(Math.sin(p * 6)); g.fillText("android", W / 2, H / 2); g.globalAlpha = 1; g.textAlign = "left"; },
     bootMs: 3000,
-    settingsInfo: ["Android 1.0", "Açık kaynak, Linux çekirdekli", "Uygulama: Android Market (bugünkü Google Play)"],
+    settingsInfo: ["Android 1.0", "Açık kaynak, Linux çekirdekli", "Uygulama: Android Market (bugünkü Google Play)", "Hafıza kartı: 1 GB microSD"],
     webText: "Android, Google'ın açık kaynak işletim sistemiydi: her üretici kendi telefonuna koyabiliyordu. Bugün dünyadaki telefonların çoğu Android kullanır.",
   },
+  swaps: {
+    "card": [
+      {
+        "id": "1g",
+        "name": "1 GB microSD (kutudan çıkan)",
+        "t": "Telefonla birlikte gelen kart: müzik ve fotoğraflar burada."
+      },
+      {
+        "id": "8g",
+        "name": "8 GB microSD",
+        "t": "Kart yuvası sayesinde depolama kullanıcı tarafından büyütülebiliyordu.",
+        "info": [
+          "Hafıza kartı: 1 GB microSD",
+          "Hafıza kartı: 8 GB microSD"
+        ]
+      }
+    ]
+  },
   tour: {
+    card: {"name": "microSD kart yuvası", "t": "Telefonun depolamasını değiştirilebilir kart sağlıyordu.", "like": "Çıkarılabilir çekmece."},
     soc: { name: "Qualcomm MSM7201A", t: "528 MHz ARM işlemci ve 3G modem aynı yongada.", like: "Beyin." },
     ram: { name: "Bellek: 192 MB", t: "Android arka planda birden fazla uygulama çalıştırabiliyordu.", like: "Masa." },
     storage: { name: "Flash: 256 MB + microSD", t: "Hafıza kartı yuvası vardı: müzik ve fotoğraflar karta giderdi.", like: "Çekmece." },

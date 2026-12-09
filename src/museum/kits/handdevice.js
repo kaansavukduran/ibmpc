@@ -109,7 +109,17 @@ export function handDevice(spec) {
     build({ scr }) { return spec.build ? spec.build(scr) : slab(scr, spec.slab); },
     createOS(ctx) {
       spec._ctx = ctx;
-      const os = handheldOS(ctx, { ...spec.os, lw: spec.screen.lw, lh: spec.screen.lh });
+      const cfg = { ...spec.os, lw: spec.screen.lw, lh: spec.screen.lh };
+      // part lab: the Settings screen shows the installed part (option.info = [old line, new line])
+      if (spec.swaps && cfg.settingsInfo) {
+        const base = cfg.settingsInfo;
+        Object.defineProperty(cfg, "settingsInfo", { get: () => {
+          let lines = base;
+          for (const [p, opts] of Object.entries(spec.swaps)) { const o = opts.find((x) => x.id === ctx.swap?.(p)); if (o?.info) lines = lines.map((l) => (l === o.info[0] ? o.info[1] : l)); }
+          return lines;
+        } });
+      }
+      const os = handheldOS(ctx, cfg);
       // a missing radio means calls cannot connect
       return os;
     },
@@ -118,7 +128,8 @@ export function handDevice(spec) {
     minDistance: spec.minDistance ?? 8,
     spotBase: spec.spotBase || [18, 4],
     special: spec.special || [["Ana ekran", "Home"], ["⌫", "Backspace"], ["↵", "Enter"]],
-    tour: order.map((p) => ({ part: p, ...PART_TEXT[p], ...(spec.tour?.[p] || {}) })),
+    tour: [...order, ...Object.keys(spec.swaps || {}).filter((p) => !order.includes(p))]
+      .map((p) => ({ part: p, ...PART_TEXT[p], ...(spec.tour?.[p] || {}), ...(spec.swaps?.[p] ? { swap: spec.swaps[p] } : {}) })),
     firstSteps: spec.firstSteps || [
       { t: spec.powerHint || "Güç düğmesi yanda. Ona ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },
       { t: spec.bootHint || "Açılışı izle.", target: "screen", check: (S) => S.started },

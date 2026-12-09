@@ -52,6 +52,28 @@ export const SCREEN_EN = {
   "Görüntü Özellikleri": "Display Properties",
   "Hesap": "Calc",
   "Kamera": "Camera",
+  "4 adet AAA pil": "4 AAA batteries",
+  "Şarj edilebilir NiCd pil paketi": "Rechargeable NiCd battery pack",
+  "App Store yoktu (2008'de geldi)": "No App Store yet (it came in 2008)",
+  "Açık kaynak, Linux çekirdekli": "Open source, Linux kernel",
+  "yaklaşık 397 gram": "about 397 grams",
+  "4 veya 8 GB": "4 or 8 GB",
+  "128 KB (Pilot 1000)": "128 KB (Pilot 1000)",
+  "128 GB, bellek 8 GB": "128 GB, 8 GB memory",
+  "1 TB, bellek 16 GB": "1 TB, 16 GB memory",
+  "12,9 inç mini-LED (büyük model)": "12.9 inch mini-LED (large model)",
+  "160×293, tek renk": "160×293, monochrome",
+  "9,7 inç, 1024 × 768": "9.7 inch, 1024 × 768",
+  "GEOS tabanlı arayüz": "GEOS-based interface",
+  "GSM 900, veri 9,6 kbit/s": "GSM 900, data 9.6 kbit/s",
+  "MessagePad (ilk model)": "MessagePad (first model)",
+  "2 adet AAA, haftalarca": "2 AAA batteries, for weeks",
+  "yaklaşık 1 saat konuşma": "about 1 hour of talk time",
+  "yaklaşık 10 saat": "about 10 hours",
+  "Simon, IBM ve BellSouth, 1994": "Simon, IBM and BellSouth, 1994",
+  "Android Market (bugünkü Google Play)": "Android Market (today's Google Play)",
+  "A20 Pro (2 nm)": "A20 Pro (2 nm)",
+  "Apple M1 (Mac'lerle aynı)": "Apple M1 (same as the Macs)",
   "512 KB çip + 2 MB hızlı": "512 KB chip + 2 MB fast",
   "16 GB birleşik bellek": "16 GB unified memory",
   "Ana ekran": "Home",
@@ -277,7 +299,7 @@ export const SCREEN_EN = {
   "AMD APU, 4 çekirdek / 8 iş parçacığı": "AMD APU, 4 cores / 8 threads",
   "Pentium, 75 MHz": "Pentium, 75 MHz",
 };
-const ABOUT_KEYS = { "Bellek": "Memory", "Boş bellek": "Free memory", "Yüklü RAM": "Installed RAM", "İşlemci": "Processor", "Yonga": "Chip", "Ekran": "Display", "Görüntü": "Graphics", "Ses": "Sound", "Mimari": "Architecture", "Masaüstü": "Desktop", "Çekirdek": "Kernel", "Üretim": "Made on", "Sistem türü": "System type" };
+const ABOUT_KEYS = { "Ağırlık": "Weight", "Depolama": "Storage", "Hafıza kartı": "Memory card", "Pil": "Battery", "Uygulama": "Apps", "Bellek": "Memory", "Boş bellek": "Free memory", "Yüklü RAM": "Installed RAM", "İşlemci": "Processor", "Yonga": "Chip", "Ekran": "Display", "Görüntü": "Graphics", "Ses": "Sound", "Mimari": "Architecture", "Masaüstü": "Desktop", "Çekirdek": "Kernel", "Üretim": "Made on", "Sistem türü": "System type" };
 // Strings with numbers or names inside: [regex, replacement]
 export const SCREEN_PATTERNS = [
   [/^Bellek testi : (\d+)K( ?)Tamam$/, "Memory test : $1K$2OK"],
@@ -309,7 +331,7 @@ export const SCREEN_PATTERNS = [
   [/^(.+) dizini$/, "Directory of $1"],
   [/^(.+) hakkında$/, "About $1"],
   // about-window lines: a label, then a value (decimal commas become points)
-  [/^(Bellek|Boş bellek|Yüklü RAM|İşlemci|Yonga|Ekran|Görüntü|Ses|Mimari|Masaüstü|Çekirdek|Üretim|Sistem türü): (.+)$/, (_, k, v) => `${ABOUT_KEYS[k]}: ${screenEn(v).replace(/(\d),(\d)/g, "$1.$2")}`],
+  [/^(Ağırlık|Depolama|Hafıza kartı|Pil|Uygulama|Bellek|Boş bellek|Yüklü RAM|İşlemci|Yonga|Ekran|Görüntü|Ses|Mimari|Masaüstü|Çekirdek|Üretim|Sistem türü): (.+)$/, (_, k, v) => `${ABOUT_KEYS[k]}: ${screenEn(v).replace(/(\d),(\d)/g, "$1.$2")}`],
   [/^Sürüm (.+)$/, "Version $1"],
   // a game hint with the best score after it
   [/^(.+?)  ·  Rekor: (\d+)$/, (_, a, n) => `${screenEn(a)}  ·  Best: ${n}`],

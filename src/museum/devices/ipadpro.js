@@ -16,7 +16,25 @@ export default handDevice({
     inkColor: "#2a4bd7",
     boot: (g, W, H, p) => { g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.fillStyle = `rgba(255,255,255,${Math.min(1, p * 3)})`; g.font = "600 40px Arial"; g.textAlign = "center"; g.fillText("iPadOS", W / 2, H / 2); g.textAlign = "left"; },
     bootMs: 2000,
-    settingsInfo: ["iPadOS 14", "Yonga: Apple M1 (Mac'lerle aynı)", "Ekran: 12,9 inç mini-LED (büyük model)"],
+    settingsInfo: ["iPadOS 14", "Yonga: Apple M1 (Mac'lerle aynı)", "Ekran: 12,9 inç mini-LED (büyük model)", "Depolama: 128 GB, bellek 8 GB"],
+  },
+  swaps: {
+    "storage": [
+      {
+        "id": "128",
+        "name": "128 GB (8 GB bellek)",
+        "t": "Temel model."
+      },
+      {
+        "id": "1t",
+        "name": "1 TB (16 GB bellek)",
+        "t": "1 TB ve 2 TB modellerde bellek de 16 GB'a çıkar: aynı yonga, daha çok çalışma alanı.",
+        "info": [
+          "Depolama: 128 GB, bellek 8 GB",
+          "Depolama: 1 TB, bellek 16 GB"
+        ]
+      }
+    ]
   },
   tour: {
     soc: { name: "Apple M1", t: "MacBook Air'deki yonganın aynısı: tablet, dizüstü kadar güçlü oldu.", like: "Dizüstü beyni." },

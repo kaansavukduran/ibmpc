@@ -95,6 +95,24 @@ export default handDevice({
       }),
     }),
   },
+  swaps: {
+    "battery": [
+      {
+        "id": "aaa",
+        "name": "4 adet AAA pil",
+        "t": "Fabrika durumu: market pilleri."
+      },
+      {
+        "id": "nicd",
+        "name": "Şarj edilebilir NiCd pil paketi",
+        "t": "Apple'ın ayrıca sattığı şarjlı paket: pil almak gerekmez, cihazda şarj olur.",
+        "info": [
+          "4 adet AAA pil",
+          "Şarj edilebilir NiCd pil paketi"
+        ]
+      }
+    ]
+  },
   tour: {
     soc: { name: "ARM 610, 20 MHz", t: "Apple, Acorn ve VLSI ortaklığıyla kurulan ARM'ın ilk büyük ürünlerinden biri. Bugün telefonların neredeyse hepsi ARM tabanlıdır.", like: "Bugünkü telefon yongalarının dedesi." },
     ram: { name: "Bellek: 640 KB", t: "El yazısı tanıma bu kadar küçük bellekle zorlanıyordu.", like: "Dar masa." },

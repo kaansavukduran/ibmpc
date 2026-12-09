@@ -12,8 +12,35 @@ export default handDevice({
     names: { browser: "Safari", music: "iPod" },
     boot: (g, W, H, p) => { g.fillStyle = "#000"; g.fillRect(0, 0, W, H); g.fillStyle = `rgba(255,255,255,${Math.min(1, p * 3)})`; g.font = "600 46px Arial"; g.textAlign = "center"; g.fillText("iPad", W / 2, H / 2); g.textAlign = "left"; },
     bootMs: 2400,
-    settingsInfo: ["iPhone OS 3.2", "Ekran: 9,7 inç, 1024 × 768", "Pil: yaklaşık 10 saat"],
+    settingsInfo: ["iPhone OS 3.2", "Ekran: 9,7 inç, 1024 × 768", "Pil: yaklaşık 10 saat", "Depolama: 16 GB"],
     webText: "iPad, bilgisayar ile telefon arasında yeni bir sınıf açtı: kanepede web, e-kitap ve video. İlk modelde kamera yoktu.",
+  },
+  swaps: {
+    "storage": [
+      {
+        "id": "16",
+        "name": "16 GB",
+        "t": "En ucuz model."
+      },
+      {
+        "id": "32",
+        "name": "32 GB",
+        "t": "Orta model.",
+        "info": [
+          "Depolama: 16 GB",
+          "Depolama: 32 GB"
+        ]
+      },
+      {
+        "id": "64",
+        "name": "64 GB",
+        "t": "En büyük model: daha çok video ve uygulama.",
+        "info": [
+          "Depolama: 16 GB",
+          "Depolama: 64 GB"
+        ]
+      }
+    ]
   },
   tour: {
     soc: { name: "Apple A4", t: "Apple'ın kendi tasarladığı ilk yonga (1 GHz ARM). M1'e giden yolun başlangıcı.", like: "Beyin." },

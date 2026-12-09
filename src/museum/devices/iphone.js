@@ -15,6 +15,37 @@ export default handDevice({
     webText: "2007'de iPhone, 'gerçek' web sayfalarını küçültüp parmakla büyüterek gösterdi. Önceki telefonlar sadece WAP denen sade sayfaları açabiliyordu. Bağlantı 2G (EDGE) idi: bir sayfa 10-20 saniyede açılırdı.",
     settingsInfo: ["iPhone OS 1.0", "Bellek: 4 veya 8 GB", "App Store yoktu (2008'de geldi)"],
   },
+  swaps: {
+    "storage": [
+      {
+        "id": "4",
+        "name": "4 GB",
+        "t": "İlk iPhone'un küçük modeli; Eylül 2007'de satıştan kalktı.",
+        "info": [
+          "Bellek: 4 veya 8 GB",
+          "Depolama: 4 GB"
+        ]
+      },
+      {
+        "id": "8",
+        "name": "8 GB",
+        "t": "Haziran 2007'deki büyük model.",
+        "info": [
+          "Bellek: 4 veya 8 GB",
+          "Depolama: 8 GB"
+        ]
+      },
+      {
+        "id": "16",
+        "name": "16 GB",
+        "t": "Şubat 2008'de eklenen model: daha çok şarkı ve fotoğraf.",
+        "info": [
+          "Bellek: 4 veya 8 GB",
+          "Depolama: 16 GB"
+        ]
+      }
+    ]
+  },
   tour: {
     soc: { name: "İşlemci: Samsung ARM11, 412 MHz", t: "Az enerji harcayan ARM mimarisi. Grafik için ayrı bir PowerVR çekirdeği vardı.", like: "Küçük ama tutumlu beyin." },
     ram: { name: "Bellek: 128 MB", t: "Uygulamalar aynı anda arka planda çalışamıyordu: bellek azdı.", like: "Küçük masa." },

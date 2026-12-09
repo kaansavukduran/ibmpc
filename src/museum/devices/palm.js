@@ -113,6 +113,24 @@ export default handDevice({
       }),
     }),
   },
+  swaps: {
+    "ram": [
+      {
+        "id": "128",
+        "name": "128 KB (Pilot 1000)",
+        "t": "İlk modelin belleği: birkaç yüz adres ve not."
+      },
+      {
+        "id": "512",
+        "name": "512 KB (Pilot 5000)",
+        "t": "Aynı yıl çıkan büyük model: dört kat bellek, aynı kasa.",
+        "info": [
+          "Bellek: 128 KB (Pilot 1000)",
+          "Bellek: 512 KB (Pilot 5000)"
+        ]
+      }
+    ]
+  },
   tour: {
     soc: { name: "Motorola 68328 DragonBall, 16 MHz", t: "Az enerji yakan, ekran ve seri port denetimi içinde olan bir yonga. 2 AAA pille haftalarca çalışırdı.", like: "Az yiyen, çok çalışan beyin." },
     ram: { name: "Bellek: 128 KB", t: "Pilot 1000'de 128 KB, Pilot 5000'de 512 KB. Veriler bu bellekte durur: piller tamamen bitip uzun süre takılmazsa veri silinebilirdi.", like: "Küçük ama yeten masa." },
