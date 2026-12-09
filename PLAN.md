@@ -29,7 +29,8 @@ Kaan'ın kararları (2026-12-09): ad "Terminal Kadıköy"; ilk sürüm Linux ve 
 | v1.2 cmd motoru + klasik konsol (conhost): `%DEĞİŞKEN%`, `& && || | ( ) ^`, yönlendirme, `if`, `for` (/l /d /f), `.bat` (goto, %1, ~ değiştiriciler), `set /a`, 60'tan fazla komut, gerçek yardım metinleri; 9 modül, 20 ders | YAPILDI | `src/cmd/`, `src/lessons/cmd.ts`, `tests/cmd.test.ts`, `tests/cmd-lessons.test.ts` |
 | v1.3 sh (dash) kipi: dash hata biçimi ve satır numaraları, satır düzenleme yok, `case`, `${x#y}` biçimleri, `sh`/`dash`/`bash` iç içe kabuklar; 5 modül, 11 ders | YAPILDI | `src/lessons/sh.ts`, `tests/sh-parity.test.ts` (75 durumun 75'i gerçek dash ile aynı), `tests/sh-lessons.test.ts` |
 | v1.3 fish 3.7 motoru: liste değişkenleri, `set` kapsamları, `string`, `math`, `switch`, fonksiyonlar, `abbr`, örtük cd, `funcsave`; terminal tarafı: renklendirme, gri öneri, Tab listesi, kısaltma açma, `[durum]` istemi, ⏎ işareti; 5 modül, 12 ders | YAPILDI | `src/fish/`, `src/lessons/fish.ts`, `tests/fish-parity.test.ts` (119 durumun 119'u gerçek fish 3.7.0 ile aynı), `tests/fish-lessons.test.ts` |
-| v1.4 Nushell · v1.5 WSL, Git Bash · v1.6 Arch, Fedora · v1.7 FreeBSD, tcsh · v1.8 OpenBSD ksh, Alpine · v1.9 SSH, tmux | PLANLANDI | Bölüm 4.3 |
+| v1.4 Nushell 0.117 motoru: tablo, kayıt ve liste değerleri; yuvarlak köşeli tablo çizimi; boru hattı komutları (`where`, `sort-by`, `select`, `get`, `each`, `math`, `str`, `into`, `to`/`from` json, csv, nuon); `let`/`mut`, `def`, `if`, `for`, `$env`; miette hata kutuları; terminal tarafı: renklendirme, gri ipucu, sağ istem, yeşil Tab menüsü; 5 modül, 11 ders | YAPILDI | `src/nu/`, `src/lessons/nu.ts`, `tests/nu.test.ts`, `tests/nu-lessons.test.ts`. Sınır: çıktılar Nushell kitabı ve komut belgeleriyle karşılaştırıldı, gerçek `nu` programıyla karşılaştırılmadı |
+| v1.5 WSL, Git Bash · v1.6 Arch, Fedora · v1.7 FreeBSD, tcsh · v1.8 OpenBSD ksh, Alpine · v1.9 SSH, tmux | PLANLANDI | Bölüm 4.3 |
 | Sıradaki Linux/macOS modülleri: süreçler, sed/awk, arşivler, ağ, git, vim, tmux | PLANLANDI | `NEXT_MODULES` |
 
 ---
@@ -186,7 +187,7 @@ Her profil şunları taklit eder: pencere çerçevesi, başlık çubuğu, renk p
 | Windows PowerShell 5.1 | Windows ile gelen eski sürüm | PowerShell 7 farkları olarak | F4 |
 | cmd | Eski Windows kabuğu | 4 | F5 |
 | fish | Kolay, otomatik öneri | 5 | F6 |
-| Nushell | Yapılı veri | İsteğe bağlı | sonra |
+| Nushell | Yapılı veri | İsteğe bağlı | v1.4 (yapıldı) |
 
 ### 4.3 Genişletilmiş katalog: işletim sistemleri, terminaller, kabuklar (v1.5 sonrası)
 
@@ -537,6 +538,7 @@ Kaan bu önerilerden birini değiştirirse, etkilenen fazlar yeniden planlanır.
 | GNU Bash 5.3 | https://lists.gnu.org/archive/html/bug-bash/2025-07/msg00005.html · https://www.gnu.org/software/bash/manual/ | Resmî | 2026-12-09 |
 | zsh kılavuzu | https://zsh.sourceforge.io/Doc/ | Resmî | ders yazımında okunacak |
 | fish kılavuzu | https://fishshell.com/docs/current/ | Resmî | ders yazımında okunacak |
+| Nushell kitabı ve komut belgeleri (0.117) | https://github.com/nushell/nushell.github.io · https://github.com/nushell/nushell | Resmî | 2026-12-09 |
 | macOS Terminal kullanıcı kılavuzu | https://support.apple.com/guide/terminal/welcome/mac | Resmî | ders yazımında okunacak |
 
 "Ders yazımında okunacak" satırları bu planda okunmadı. İlgili faz başlamadan önce okunur.

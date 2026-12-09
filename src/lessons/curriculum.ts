@@ -5,6 +5,7 @@ import type { OsId } from '../shell/setup';
 import { CMD } from './cmd';
 import { SH } from './sh';
 import { FISH } from './fish';
+import { NU } from './nu';
 import { WINDOWS } from './windows';
 
 // ---------------------------------------------------------------- helpers
@@ -736,10 +737,10 @@ export const NEXT_MODULES: T[] = [
   t('git ile sürüm kontrolü', 'Version control with git'),
   t('vim düzenleyicisi', 'The vim editor'),
   t('tmux ile oturum yönetimi', 'Sessions with tmux'),
-  t('fish ve Nushell', 'fish and Nushell'),
 ];
 
-export function modulesFor(os: OsId | 'cmd' | 'sh' | 'fish'): Module[] {
+export function modulesFor(os: OsId | 'cmd' | 'sh' | 'fish' | 'nu'): Module[] {
+  if (os === 'nu') return NU;
   if (os === 'cmd') return CMD;
   if (os === 'sh') return SH;
   if (os === 'fish') return FISH;

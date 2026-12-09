@@ -7,6 +7,7 @@ import './commands/system';
 import { PACKAGES } from './commands/system';
 import { CmdShell } from '../cmd/shell';
 import { FishShell } from '../fish/shell';
+import { NuShell } from '../nu/shell';
 import { PwshShell } from '../pwsh/shell';
 import type { PsFlavor } from '../pwsh/values';
 
@@ -27,7 +28,7 @@ export interface SystemSpec {
   /** Windows shell: '7' (PowerShell 7), '5' (Windows PowerShell 5.1) or 'cmd' */
   ps?: WinShell;
   /** Linux shell other than bash: 'sh' (dash) or 'fish' */
-  unix?: 'sh' | 'fish';
+  unix?: 'sh' | 'fish' | 'nu';
 }
 
 export function hostName(os: OsId) {
@@ -118,10 +119,10 @@ export function createFs(spec: SystemSpec): VFS {
     file('/etc/hostname', 'kadikoy\n');
     file('/etc/hosts', '127.0.0.1\tlocalhost\n127.0.1.1\tkadikoy\n\n# The following lines are desirable for IPv6 capable hosts\n::1     ip6-localhost ip6-loopback\n');
     file('/etc/os-release', 'PRETTY_NAME="Ubuntu 24.04.3 LTS"\nNAME="Ubuntu"\nVERSION_ID="24.04"\nVERSION="24.04.3 LTS (Noble Numbat)"\nVERSION_CODENAME=noble\nID=ubuntu\nID_LIKE=debian\nHOME_URL="https://www.ubuntu.com/"\nUBUNTU_CODENAME=noble\n');
-    const loginShell = spec.unix === 'fish' ? '/usr/bin/fish' : '/bin/bash';
+    const loginShell = spec.unix === 'fish' ? '/usr/bin/fish' : spec.unix === 'nu' ? '/usr/bin/nu' : '/bin/bash';
     file('/etc/passwd', `root:x:0:0:root:/root:/bin/bash\ndaemon:x:1:1:daemon:/usr/sbin:/usr/sbin/nologin\n${spec.user}:x:1000:1000:${spec.user}:${home}:${loginShell}\n`);
     file('/etc/shadow', `root:*:20000:0:99999:7:::\n${spec.user}:$y$j9T$...:20000:0:99999:7:::\n`, 0o640);
-    file('/etc/shells', '# /etc/shells: valid login shells\n/bin/sh\n/usr/bin/sh\n/bin/bash\n/usr/bin/bash\n/bin/rbash\n/usr/bin/rbash\n/usr/bin/dash\n' + (spec.unix === 'fish' ? '/usr/bin/fish\n/bin/fish\n' : ''));
+    file('/etc/shells', '# /etc/shells: valid login shells\n/bin/sh\n/usr/bin/sh\n/bin/bash\n/usr/bin/bash\n/bin/rbash\n/usr/bin/rbash\n/usr/bin/dash\n' + (spec.unix === 'fish' ? '/usr/bin/fish\n/bin/fish\n' : spec.unix === 'nu' ? '/usr/bin/nu\n' : ''));
     file('/var/log/syslog', 'Dec  9 09:12:01 kadikoy systemd[1]: Started Daily apt download activities.\nDec  9 09:12:04 kadikoy kernel: [    0.000000] Linux version 6.8.0-88-generic\nDec  9 09:13:10 kadikoy NetworkManager[812]: <info>  device (wlp2s0): state change: activated\n', 0o640);
     for (const [name, d] of registry) {
       if (d.builtin || d.only === 'bsd' || name in PACKAGES || ['sh', 'dash', 'bash'].includes(name)) continue;
@@ -132,6 +133,7 @@ export function createFs(spec: SystemSpec): VFS {
     bin('/usr/bin/dash');
     fs.symlink('dash', '/usr/bin/sh');
     if (spec.unix === 'fish') bin('/usr/bin/fish');
+    if (spec.unix === 'nu') bin('/usr/bin/nu');
   } else {
     for (const d of ['Applications', 'Library', 'System/Library', 'Users/Shared', 'Volumes', 'bin', 'cores', 'dev', 'opt/homebrew/bin', 'private/etc', 'private/var/log', 'sbin', 'usr/bin', 'usr/lib', 'usr/libexec', 'usr/local/bin', 'usr/sbin', 'usr/share']) dir('/' + d);
     dir('/private/tmp', 0o777);
@@ -247,6 +249,7 @@ export function createShell(spec: SystemSpec, host: Host, fs?: VFS): AnyShell {
     return new PwshShell(theFs, { user: spec.user, host: hostName('windows'), home: homeOf(spec), ps: spec.ps ?? '7' }, host);
   }
   if (spec.unix === 'fish') return new FishShell(theFs, shellOptions({ ...spec, unix: undefined }), host);
+  if (spec.unix === 'nu') return new NuShell(theFs, shellOptions({ ...spec, unix: undefined }), host);
   const sh = new Shell(theFs, shellOptions(spec), host);
   if (spec.os === 'linux' && spec.unix !== 'sh') {
     // aliases from ~/.bashrc (sourced the simple way to keep startup fast)

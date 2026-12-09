@@ -11,7 +11,7 @@ export interface Profile {
   /** PowerShell flavor for Windows windows */
   ps?: '7' | '5' | 'cmd';
   /** Linux shell other than bash */
-  unix?: 'sh' | 'fish';
+  unix?: 'sh' | 'fish' | 'nu';
   /** ready now, or planned for a later release */
   status: 'ready' | 'soon';
   release?: string;
@@ -187,6 +187,7 @@ export const PROFILES: Profile[] = [
   const g = PROFILES.find((p) => p.id === 'gnome')!;
   PROFILES.push({ ...g, id: 'gnome-sh', name: 'GNOME Terminal + sh (dash)', unix: 'sh', rank: 20 });
   PROFILES.push({ ...g, id: 'gnome-fish', name: 'GNOME Terminal + fish', unix: 'fish', rank: 21 });
+  PROFILES.push({ ...g, id: 'gnome-nu', name: 'GNOME Terminal + Nushell', unix: 'nu', rank: 22, lineHeight: 1 });
 }
 
 export function profileById(id: string): Profile {
@@ -210,5 +211,5 @@ export const SHELLS = [
   { id: 'cmd', name: 'Komut İstemi / Command Prompt (cmd)', os: 'Windows', status: 'ready' as const },
   { id: 'sh', name: 'sh (POSIX, dash)', os: 'Linux, macOS', status: 'ready' as const },
   { id: 'fish', name: 'fish', os: 'Linux, macOS', status: 'ready' as const, release: 'v1.3' },
-  { id: 'nu', name: 'Nushell', os: 'Linux, macOS, Windows', status: 'soon' as const, release: 'v1.4' },
+  { id: 'nu', name: 'Nushell', os: 'Linux, macOS, Windows', status: 'ready' as const, release: 'v1.4' },
 ];
