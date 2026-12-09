@@ -11,6 +11,7 @@ import { Profile } from './profiles';
 import { Pager } from './pager';
 import { Editor } from './editor';
 import { Vim } from './vim';
+import { type Pane, type Layout, type Rect, newVt, layoutRects, panesOf, splitIn, removeFrom, neighbour, paintPane, paintBorders } from './panes';
 import { FishShell } from '../fish/shell';
 import { gitBranch } from '../shell/commands/git';
 import { NuShell } from '../nu/shell';
@@ -32,7 +33,10 @@ const KEY_RE = /^(\x1b\[[0-9;]*[A-Za-z~]|\x1bO[A-Za-z]|\x1b[\x20-\x7f]|[\s\S])/;
 
 /** One terminal window: xterm.js view + line editor + simulated shell. */
 export class TermSession implements Host {
+  /** the terminal as the session code sees it: the active tmux pane while a window is split */
   term: Terminal;
+  /** the visible xterm.js terminal */
+  view: Terminal;
   fit = new FitAddon();
   sh!: AnyShell;
   // ---- tmux: sessions, windows (each with its own shell) and the prefix key Ctrl+b
@@ -42,6 +46,9 @@ export class TermSession implements Host {
   private tmuxPrefix = false;
   private tmuxAfter: (() => void) | null = null;
   private tmuxIds = 0;
+  private tmuxConfirm: (() => void) | null = null;
+  /** Zellij: the input mode (Ctrl+p pane, Ctrl+t tab, Ctrl+o session) */
+  private zjMode: 'normal' | 'pane' | 'tab' | 'session' = 'normal';
   /** PSReadLine Tab cycling state */
   private psMenu: { items: string[]; idx: number; start: number; end: number; line: string } | null = null;
   mode: Mode = 'prompt';
@@ -82,7 +89,7 @@ export class TermSession implements Host {
     fs?: VFS,
   ) {
     this.spec = { ...spec, ps: profile.ps ?? spec.ps, unix: profile.unix };
-    this.term = new Terminal({
+    this.view = new Terminal({
       fontFamily: profile.fontFamily,
       fontSize: profile.fontSize,
       lineHeight: profile.lineHeight ?? 1.15,
@@ -95,6 +102,20 @@ export class TermSession implements Host {
       rightClickSelectsWord: false,
       drawBoldTextInBrightColors: true,
       convertEol: false,
+    });
+    const view = this.view;
+    this.term = new Proxy(view, {
+      get: (t, k) => {
+        const vt = this.paneVt();
+        if (vt) {
+          if (k === 'write') return (d: string | Uint8Array, cb?: () => void) => vt.write(d, () => (this.paneDraw(false), cb?.()));
+          if (k === 'rows' || k === 'cols' || k === 'buffer') return vt[k];
+          if (k === 'clear') return () => (vt.clear(), this.paneDraw(false));
+        }
+        const v = Reflect.get(t, k, t);
+        return typeof v === 'function' ? v.bind(t) : v;
+      },
+      set: (t, k, v) => Reflect.set(t, k, v, t),
     });
     this.term.loadAddon(this.fit);
     this.term.open(container);
@@ -267,7 +288,12 @@ export class TermSession implements Host {
     } catch {
       /* container hidden */
     }
-    if (this.tmuxCur) this.term.write(`\x1b[1;${this.term.rows - 1}r`);
+    if (this.tmuxCur) this.view.write(`\x1b[1;${this.view.rows - 1}r`);
+    const w = this.curWin();
+    if (w?.layout) {
+      this.paneFit(w);
+      this.paneDraw();
+    }
     this.tmuxBar();
     this.updateTitle();
   }
@@ -1663,15 +1689,18 @@ export class TermSession implements Host {
     const [sub = 'new-session', ...rest] = args;
     const opt = (f: string) => (rest.includes(f) ? rest[rest.indexOf(f) + 1] : undefined);
     const nested = 'sessions should be nested with care, unset $TMUX to force\n';
-    const find = (t?: string) => (t === undefined ? this.tmuxAll[this.tmuxAll.length - 1] : this.tmuxAll.find((x) => x.id === t));
+    const all = this.tmuxAll.filter((x) => x.kind === 'tmux');
+    const find = (t?: string) => (t === undefined ? all[all.length - 1] : all.find((x) => x.id === t));
     if (this.sh instanceof Shell && this.sh.nest.some((n) => n.remote)) return err('tmux: in this simulator, tmux runs on the local computer (exit the ssh session first)\n'), 1;
+    if (this.tmuxCur && this.tmuxCur.kind !== 'tmux' && /^(new|new-session|a|at|attach|attach-session)$/.test(sub)) return err(`tmux: in this simulator, tmux does not run inside ${this.tmuxCur.kind}\n`), 1;
+    const inTmux = this.tmuxCur?.kind === 'tmux';
     switch (sub) {
       case 'new':
       case 'new-session': {
         if (this.tmuxCur) return err(nested), 1;
         const id = opt('-s') ?? String(this.tmuxIds++);
-        if (this.tmuxAll.some((x) => x.id === id)) return err(`duplicate session: ${id}\n`), 1;
-        const sess: TmuxSession = { id, created: new Date(), wins: [], cur: 0, last: -1 };
+        if (all.some((x) => x.id === id)) return err(`duplicate session: ${id}\n`), 1;
+        const sess: TmuxSession = { kind: 'tmux', id, created: new Date(), wins: [], cur: 0, last: -1 };
         this.tmuxAll.push(sess);
         this.tmuxAfter = () => this.tmuxAttach(sess);
         return 0;
@@ -1681,7 +1710,7 @@ export class TermSession implements Host {
       case 'attach':
       case 'attach-session': {
         if (this.tmuxCur) return err(nested), 1;
-        if (!this.tmuxAll.length) return err('no sessions\n'), 1;
+        if (!all.length) return err('no sessions\n'), 1;
         const sess = find(opt('-t'));
         if (!sess) return err(`can't find session: ${opt('-t')}\n`), 1;
         this.tmuxAfter = () => this.tmuxAttach(sess);
@@ -1689,16 +1718,16 @@ export class TermSession implements Host {
       }
       case 'ls':
       case 'list-sessions':
-        if (!this.tmuxAll.length) return err(`no server running on /tmp/tmux-${this.uid()}/default\n`), 1;
-        for (const x of this.tmuxAll) out(`${x.id}: ${Math.max(1, x.wins.length)} windows (created ${strftime('%a %b %e %T %Y', x.created)})${x === this.tmuxCur ? ' (attached)' : ''}\n`);
+        if (!all.length) return err(`no server running on /tmp/tmux-${this.uid()}/default\n`), 1;
+        for (const x of all) out(`${x.id}: ${Math.max(1, x.wins.length)} windows (created ${strftime('%a %b %e %T %Y', x.created)})${x === this.tmuxCur ? ' (attached)' : ''}\n`);
         return 0;
       case 'detach':
       case 'detach-client':
-        if (!this.tmuxCur) return err('no current client\n'), 1;
+        if (!inTmux) return err('no current client\n'), 1;
         this.tmuxAfter = () => this.tmuxDetach();
         return 0;
       case 'kill-session': {
-        if (!this.tmuxAll.length) return err(`no server running on /tmp/tmux-${this.uid()}/default\n`), 1;
+        if (!all.length) return err(`no server running on /tmp/tmux-${this.uid()}/default\n`), 1;
         const sess = find(opt('-t') ?? this.tmuxCur?.id);
         if (!sess) return err(`can't find session: ${opt('-t')}\n`), 1;
         this.tmuxAll = this.tmuxAll.filter((x) => x !== sess);
@@ -1706,9 +1735,23 @@ export class TermSession implements Host {
         return 0;
       }
       case 'kill-server':
-        if (!this.tmuxAll.length) return err(`no server running on /tmp/tmux-${this.uid()}/default\n`), 1;
-        this.tmuxAll = [];
-        if (this.tmuxCur) this.tmuxAfter = () => this.tmuxLeave('[server exited]');
+        if (!all.length) return err(`no server running on /tmp/tmux-${this.uid()}/default\n`), 1;
+        this.tmuxAll = this.tmuxAll.filter((x) => x.kind !== 'tmux');
+        if (inTmux) this.tmuxAfter = () => this.tmuxLeave('[server exited]');
+        return 0;
+      case 'split-window':
+      case 'splitw':
+        if (!inTmux) return err('no current client\n'), 1;
+        this.tmuxAfter = () => this.paneSplit(rest.includes('-h') ? 'h' : 'v', true);
+        return 0;
+      case 'kill-pane':
+      case 'killp':
+        if (!inTmux) return err('no current client\n'), 1;
+        this.tmuxAfter = () => {
+          const w = this.curWin()!;
+          if (w.layout) this.paneClose(w.act!);
+          else this.tmuxCloseWindow(false);
+        };
         return 0;
       case '-V':
         out('tmux 3.4\n');
@@ -1719,15 +1762,153 @@ export class TermSession implements Host {
     }
   }
 
+  /** Host: GNU screen 4.9 (new session, -S, -ls, -r, -v); inside screen, `screen` opens a new window */
+  screen(args: string[], out: (s: string) => void, err: (s: string) => void): number {
+    const all = this.tmuxAll.filter((x) => x.kind === 'screen');
+    const sh = this.tmuxOuter ?? this.sh;
+    const user = sh instanceof Shell ? sh.opt.user : 'user';
+    const host = (sh instanceof Shell ? sh.opt.host : 'localhost').split('.')[0];
+    const dir = `/run/screen/S-${user}`;
+    const a = args[0];
+    if (this.sh instanceof Shell && this.sh.nest.some((n) => n.remote)) return err('screen: in this simulator, screen runs on the local computer (exit the ssh session first)\n'), 1;
+    const row = (x: TmuxSession) => `\t${x.sty}\t(${strftime('%m/%d/%Y %I:%M:%S %p', x.created)})\t(${x === this.tmuxCur ? 'Attached' : 'Detached'})\n`;
+    if (a === '-v' || a === '--version') return out('Screen version 4.09.01 (GNU) 20-Aug-23\n'), 0;
+    if (a === '-ls' || a === '-list' || a === 'ls') {
+      if (!all.length) return out(`No Sockets found in ${dir}.\n\n`), 1;
+      out(`There ${all.length === 1 ? 'is a screen' : 'are screens'} on:\n${all.map(row).join('')}${all.length} Socket${all.length === 1 ? '' : 's'} in ${dir}.\n\n`);
+      return 0;
+    }
+    if (this.tmuxCur && this.tmuxCur.kind !== 'screen') return err(`screen: in this simulator, screen does not run inside ${this.tmuxCur.kind}\n`), 1;
+    if (a === '-r' || a === '-x' || a === '-d' && args[1] === '-r') {
+      const name = args.filter((x) => !x.startsWith('-'))[0];
+      if (this.tmuxCur) return err('Attaching from inside of screen?\n'), 1;
+      const free = all.filter((x) => (!name || x.sty!.startsWith(name + '.') || x.sty!.split('.').slice(1).join('.') === name || x.sty!.endsWith('.' + name) || x.sty === name));
+      if (!free.length) return out(name ? `There is no screen to be resumed matching ${name}.\n` : 'There is no screen to be resumed.\n'), 1;
+      if (free.length > 1) return out(`There are several suitable screens on:\n${free.map(row).join('')}Type "screen [-d] -r [pid.]tty.host" to resume one of them.\n`), 1;
+      const sess = free[0];
+      this.tmuxAfter = () => this.tmuxAttach(sess);
+      return 0;
+    }
+    if (this.tmuxCur?.kind === 'screen') {
+      // screen inside screen: a new window of the same session
+      const sess = this.tmuxCur;
+      this.tmuxAfter = () => this.tmuxNewWindow(sess);
+      return 0;
+    }
+    if (a && a.startsWith('-') && a !== '-S') return err(`Error: Unknown option ${a.slice(1)}\n`), 1;
+    const pid = 4321 + this.tmuxIds++;
+    const sty = a === '-S' && args[1] ? `${pid}.${args[1]}` : `${pid}.pts-0.${host}`;
+    const sess: TmuxSession = { kind: 'screen', sty, id: sty, created: new Date(), wins: [], cur: 0, last: -1 };
+    this.tmuxAll.push(sess);
+    this.tmuxAfter = () => this.tmuxAttach(sess);
+    return 0;
+  }
+
   private uid() {
     return this.spec.os === 'macos' ? 501 : 1000;
   }
 
   /** the lines above the cursor: what the window shows (colours are not kept) */
   private tmuxSnap(w: TmuxWin) {
-    const b = this.term.buffer.active;
+    if (w.layout) return;
+    const b = this.view.buffer.active;
     w.lines = [];
     for (let i = 0; i < b.cursorY; i++) w.lines.push(b.getLine(b.baseY + i)?.translateToString(true) ?? '');
+  }
+
+  private curWin(): TmuxWin | undefined {
+    const s = this.tmuxCur;
+    return s ? s.wins[s.cur] : undefined;
+  }
+
+  /** the headless terminal of the active pane, while the current window is split */
+  private paneVt() {
+    const w = this.tmuxCur ? this.tmuxCur.wins[this.tmuxCur.cur] : undefined;
+    return w?.layout ? w.act!.vt : null;
+  }
+
+  private paneRects(w: TmuxWin) {
+    const zj = this.tmuxCur?.kind === 'zellij';
+    // Zellij: the tab bar on the first row, two status rows at the bottom; tmux: the status bar on the last row
+    const area: Rect = zj ? { x: 0, y: 1, w: this.view.cols, h: this.view.rows - 3 } : { x: 0, y: 0, w: this.view.cols, h: this.view.rows - 1 };
+    if (w.zoom) return { rects: new Map<Pane, Rect>([[w.act!, area]]), borders: [] as Rect[] };
+    return layoutRects(w.layout!, area);
+  }
+
+  /** the part of a pane's rectangle that shows its terminal (Zellij draws a frame around each pane) */
+  private inner(r: Rect): Rect {
+    return this.tmuxCur?.kind === 'zellij' ? { x: r.x + 1, y: r.y + 1, w: r.w - 2, h: r.h - 2 } : r;
+  }
+
+  /** each pane's terminal gets the size of its rectangle */
+  private paneFit(w: TmuxWin) {
+    for (const [p, r0] of this.paneRects(w).rects) {
+      const r = this.inner(r0);
+      if (p.vt.cols !== r.w || p.vt.rows !== r.h) p.vt.resize(Math.max(2, r.w), Math.max(1, r.h));
+    }
+  }
+
+  /** draw the panes of the current window (all, or only the active one) and put the cursor in the active pane */
+  private paneDraw(all = true) {
+    const w = this.curWin();
+    if (!w?.layout) return;
+    const zj = this.tmuxCur!.kind === 'zellij';
+    const { rects, borders } = this.paneRects(w);
+    const act = w.act!;
+    let s = '\x1b[?25l';
+    if (all) {
+      if (zj) {
+        // the gaps between frames are empty
+        for (const bd of borders) for (let y = bd.y; y < bd.y + bd.h; y++) s += `\x1b[0m\x1b[${y + 1};${bd.x + 1}H${' '.repeat(bd.w)}`;
+        const ps = panesOf(w.layout);
+        for (const [p, r] of rects) s += this.zjFrame(r, p === act, `Pane #${ps.indexOf(p) + 1}`);
+      } else s += paintBorders(borders, rects.get(act));
+      for (const [p, r] of rects) s += paintPane(p.vt, this.inner(r));
+    } else s += paintPane(act.vt, this.inner(rects.get(act)!));
+    const r = this.inner(rects.get(act)!);
+    const b = act.vt.buffer.active;
+    s += `\x1b[0m\x1b[${r.y + b.cursorY + 1};${r.x + Math.min(b.cursorX, r.w - 1) + 1}H\x1b[?25h`;
+    this.view.write(s);
+    if (all) this.tmuxBar();
+  }
+
+  /** Zellij: a rounded frame with the pane title; the focused pane's frame is green */
+  private zjFrame(r: Rect, active: boolean, title: string): string {
+    const c = active ? '\x1b[0;1;32m' : '\x1b[0;2m';
+    const t = ` ${title} `.slice(0, Math.max(0, r.w - 4));
+    let s = `\x1b[${r.y + 1};${r.x + 1}H${c}╭─${t}${'─'.repeat(Math.max(0, r.w - 3 - t.length))}╮`;
+    for (let y = 1; y < r.h - 1; y++) s += `\x1b[${r.y + y + 1};${r.x + 1}H│\x1b[${r.y + y + 1};${r.x + r.w}H│`;
+    s += `\x1b[${r.y + r.h};${r.x + 1}H╰${'─'.repeat(Math.max(0, r.w - 2))}╯\x1b[0m`;
+    return s;
+  }
+
+  /** a new shell for a window or a pane */
+  private tmuxShell(sess: TmuxSession): AnyShell {
+    const outer = this.tmuxOuter!;
+    const sh = createShell(this.spec, this, outer.fs);
+    sh.cwd = this.sh.cwd;
+    sh.write = (s) => this.out(s);
+    // lesson and sandbox observers watch the shell outside tmux
+    sh.onExec = [(r) => outer.onExec.forEach((f) => f(r))];
+    if (sh instanceof Shell) {
+      if (sess.kind === 'zellij') {
+        sh.vars.set('ZELLIJ', '0');
+        sh.vars.set('ZELLIJ_SESSION_NAME', sess.id);
+        sh.exported.add('ZELLIJ');
+        sh.exported.add('ZELLIJ_SESSION_NAME');
+      } else if (sess.kind === 'screen') {
+        sh.vars.set('STY', sess.sty!);
+        sh.vars.set('WINDOW', String(sess.wins.length));
+        sh.vars.set('TERM', 'screen.xterm-256color');
+        sh.exported.add('STY');
+        sh.exported.add('WINDOW');
+      } else {
+        sh.vars.set('TMUX', `/tmp/tmux-${this.uid()}/default,4242,${sess.id}`);
+        sh.vars.set('TERM', 'tmux-256color');
+        sh.exported.add('TMUX');
+      }
+    }
+    return sh;
   }
 
   private tmuxShow(sess: TmuxSession, i: number) {
@@ -1740,35 +1921,132 @@ export class TermSession implements Host {
     const w = sess.wins[i];
     this.sh = w.sh;
     this.pending = '';
-    this.term.write('\x1b[H\x1b[2J' + w.lines.map((l) => l + '\r\n').join(''));
+    if (w.layout) {
+      // the prompt is drawn again in the active pane
+      this.view.write('\x1b[H\x1b[2J');
+      this.paneFit(w);
+      w.act!.vt.write('\r\x1b[K', () => this.paneDraw());
+      return;
+    }
+    this.view.write('\x1b[H\x1b[2J' + w.lines.map((l) => l + '\r\n').join(''));
   }
 
   private tmuxNewWindow(sess: TmuxSession) {
-    const outer = this.tmuxOuter!;
-    const sh = createShell(this.spec, this, outer.fs);
-    sh.cwd = this.sh.cwd;
-    sh.write = (s) => this.out(s);
-    // lesson and sandbox observers watch the shell outside tmux
-    sh.onExec = [(r) => outer.onExec.forEach((f) => f(r))];
-    if (sh instanceof Shell) {
-      sh.vars.set('TMUX', `/tmp/tmux-${this.uid()}/default,4242,${sess.id}`);
-      sh.vars.set('TERM', 'tmux-256color');
-      sh.exported.add('TMUX');
-    }
+    const sh = this.tmuxShell(sess);
     const cur = sess.wins[sess.cur];
     if (cur) this.tmuxSnap(cur);
-    sess.wins.push({ sh, name: String(sh.name), lines: [] });
+    sess.wins.push({ sh, name: sess.kind === 'zellij' ? `Tab #${sess.wins.length + 1}` : String(sh.name), lines: [] });
     if (cur) sess.last = sess.cur;
     sess.cur = sess.wins.length - 1;
     this.sh = sh;
-    this.term.write('\x1b[H\x1b[2J');
+    this.view.write('\x1b[H\x1b[2J');
+    if (sess.kind === 'zellij') {
+      const w = sess.wins[sess.cur];
+      const p: MuxPane = { vt: newVt(2, 1), sh };
+      w.layout = { pane: p };
+      w.act = p;
+      this.paneFit(w);
+      this.paneDraw();
+    }
+  }
+
+  /** split the active pane: 'h' puts the new pane on the right (Ctrl+b %), 'v' below (Ctrl+b ") */
+  private paneSplit(dir: 'h' | 'v', afterCommand = false) {
+    const sess = this.tmuxCur!;
+    const w = sess.wins[sess.cur];
+    if (!w.layout) {
+      // the window's screen becomes the first pane
+      const b = this.view.buffer.active;
+      const vt = newVt(this.view.cols, this.view.rows - 1);
+      // the screen with its colours, then the cursor where it was
+      vt.write(paintPane(this.view as unknown as Parameters<typeof paintPane>[0], { x: 0, y: 0, w: this.view.cols, h: b.cursorY + 1 }) + `\x1b[0m\x1b[${b.cursorY + 1};${b.cursorX + 1}H`);
+      const p: MuxPane = { vt, sh: w.sh };
+      w.layout = { pane: p };
+      w.act = p;
+    }
+    const old = w.act!;
+    if (afterCommand) old.vt.write(this.promptText());
+    const n: MuxPane = { vt: newVt(2, 1), sh: this.tmuxShell(sess) };
+    w.layout = splitIn(w.layout, old, dir, n);
+    w.zoom = false;
+    w.act = n;
+    w.sh = n.sh;
+    this.sh = n.sh;
+    this.pending = '';
+    // the first pane's text is parsed first, then every pane gets its size
+    old.vt.write('', () => {
+      this.paneFit(w);
+      if (this.curWin() === w) this.paneDraw();
+    });
+    this.paneFit(w);
+    this.paneDraw();
+  }
+
+  /** make another pane the active one; its prompt is drawn again */
+  private paneSelect(to: MuxPane) {
+    const w = this.curWin()!;
+    if (to === w.act) return false;
+    if (w.zoom) {
+      w.zoom = false;
+      this.paneFit(w);
+    }
+    w.act = to;
+    w.sh = to.sh;
+    this.sh = to.sh;
+    this.pending = '';
+    to.vt.write('\r\x1b[K', () => this.paneDraw());
+    return true;
+  }
+
+  /** close a pane; with one pane left, the window is a plain window again */
+  private paneClose(p: MuxPane) {
+    const w = this.curWin()!;
+    const sess = this.tmuxCur!;
+    const idx = panesOf(w.layout!).indexOf(p);
+    const left = removeFrom(w.layout!, p);
+    if (!left) {
+      // Zellij: the last pane of a tab closes the tab; the last tab ends the session
+      w.layout = undefined;
+      w.act = undefined;
+      sess.wins.splice(sess.cur, 1);
+      if (!sess.wins.length) {
+        this.tmuxAll = this.tmuxAll.filter((x) => x !== sess);
+        this.tmuxLeave('Bye from Zellij!');
+        return;
+      }
+      const next = Math.min(sess.cur, sess.wins.length - 1);
+      sess.cur = -1;
+      this.tmuxShow(sess, next);
+      return;
+    }
+    w.layout = left;
+    const rest = panesOf(w.layout) as MuxPane[];
+    const next = rest[Math.max(0, Math.min(idx - 1, rest.length - 1))];
+    w.zoom = false;
+    w.act = next;
+    w.sh = next.sh;
+    this.sh = next.sh;
+    this.pending = '';
+    if (rest.length > 1 || sess.kind === 'zellij') {
+      this.paneFit(w);
+      this.view.write('\x1b[H\x1b[2J');
+      next.vt.write('\r\x1b[K', () => this.paneDraw());
+      return;
+    }
+    // one pane: its text goes back to the visible terminal
+    const area: Rect = { x: 0, y: 0, w: this.view.cols, h: this.view.rows - 1 };
+    next.vt.resize(area.w, area.h);
+    const b = next.vt.buffer.active;
+    this.view.write('\x1b[H\x1b[2J' + paintPane(next.vt, area) + `\x1b[0m\x1b[${b.cursorY + 1};1H\x1b[K`);
+    w.layout = undefined;
+    w.act = undefined;
   }
 
   private tmuxAttach(sess: TmuxSession) {
     this.tmuxOuter = this.sh;
     this.tmuxCur = sess;
-    // the alternate screen keeps the shell's screen for later; the last row is the status bar
-    this.term.write(`\x1b[?1049h\x1b[H\x1b[2J\x1b[1;${this.term.rows - 1}r`);
+    // the alternate screen keeps the shell's screen for later; the last row is the status bar (tmux)
+    this.view.write(`\x1b[?1049h\x1b[H\x1b[2J` + (sess.kind === 'tmux' ? `\x1b[1;${this.view.rows - 1}r` : ''));
     if (!sess.wins.length) this.tmuxNewWindow(sess);
     else this.tmuxShow(sess, sess.cur);
   }
@@ -1777,47 +2055,116 @@ export class TermSession implements Host {
   private tmuxLeave(msg: string) {
     const sess = this.tmuxCur!;
     if (sess.wins[sess.cur]) this.tmuxSnap(sess.wins[sess.cur]);
-    this.term.write('\x1b[r\x1b[?1049l');
+    this.view.write('\x1b[r\x1b[?1049l');
     this.sh = this.tmuxOuter!;
     this.tmuxOuter = null;
     this.tmuxCur = null;
+    this.tmuxConfirm = null;
+    this.zjMode = 'normal';
     this.pending = '';
     this.out(msg + '\n');
   }
 
   private tmuxDetach() {
-    this.tmuxLeave(`[detached (from session ${this.tmuxCur!.id})]`);
+    const s = this.tmuxCur!;
+    this.tmuxLeave(s.kind === 'screen' ? `[detached from ${s.sty}]` : s.kind === 'zellij' ? 'Session detached' : `[detached (from session ${s.id})]`);
   }
 
-  /** exit in a window: the window closes; the last one ends the session */
-  private tmuxCloseWindow() {
+  /** exit in a window: the pane or the window closes; the last one ends the session */
+  private tmuxCloseWindow(prompt = true) {
     const sess = this.tmuxCur!;
+    const w = sess.wins[sess.cur];
+    if (w.layout) {
+      this.paneClose(w.act!);
+      if (prompt) this.prompt();
+      return;
+    }
     sess.wins.splice(sess.cur, 1);
     if (!sess.wins.length) {
       this.tmuxAll = this.tmuxAll.filter((x) => x !== sess);
-      this.tmuxLeave('[exited]');
-      this.prompt();
+      this.tmuxLeave(sess.kind === 'screen' ? '[screen is terminating]' : '[exited]');
+      if (prompt) this.prompt();
       return;
     }
     const next = sess.last >= 0 && sess.last < sess.wins.length && sess.last !== sess.cur ? sess.last : Math.min(sess.cur, sess.wins.length - 1);
     sess.cur = -1;
     sess.last = -1;
     this.tmuxShow(sess, next);
-    this.prompt();
+    if (prompt) this.prompt();
   }
 
-  /** Ctrl+b, then a key */
+  /** the prefix key (tmux Ctrl+b, screen Ctrl+a), then a key */
   private tmuxKey(k: string): boolean {
     const sess = this.tmuxCur!;
+    const screen = sess.kind === 'screen';
+    if (this.tmuxConfirm) {
+      const f = this.tmuxConfirm;
+      this.tmuxConfirm = null;
+      this.tmuxBar();
+      if (k === 'y' || k === 'Y') f();
+      return true;
+    }
+    if (sess.kind === 'zellij') return this.zjKey(k);
     if (!this.tmuxPrefix) {
-      if (k !== '\x02') return false;
+      if (k !== (screen ? '\x01' : '\x02')) return false;
       this.tmuxPrefix = true;
-      this.emit('ctrl-b');
+      this.emit(screen ? 'ctrl-a' : 'ctrl-b');
       return true;
     }
     this.tmuxPrefix = false;
-    this.emit(`tmux ${k}`);
+    this.emit(`${screen ? 'screen' : 'tmux'} ${k}`);
     const n = sess.wins.length;
+    const w = sess.wins[sess.cur];
+    if (screen) {
+      switch (k) {
+        case 'c':
+        case '\x03':
+          this.tmuxNewWindow(sess);
+          break;
+        case 'n':
+        case ' ':
+          if (n === 1) return this.screenMsg('This is the only window'), true;
+          this.tmuxShow(sess, (sess.cur + 1) % n);
+          break;
+        case 'p':
+          if (n === 1) return this.screenMsg('This is the only window'), true;
+          this.tmuxShow(sess, (sess.cur + n - 1) % n);
+          break;
+        case 'd':
+          this.tmuxDetach();
+          break;
+        case 'w':
+          this.screenMsg(sess.wins.map((x, i) => `${i}${i === sess.cur ? '*' : i === sess.last ? '-' : ''}$ ${x.name}`).join('  '));
+          return true;
+        case 'k':
+          this.screenMsg(`Really kill this window [y/n]`, true);
+          this.tmuxConfirm = () => {
+            this.out('\r\n');
+            this.tmuxCloseWindow();
+          };
+          return true;
+        case 'a':
+          // Ctrl+a, a: the program gets Ctrl+a (bash: start of the line)
+          this.promptKey('\x01');
+          return true;
+        case '\x01':
+          // Ctrl+a twice: the last window
+          if (sess.last < 0 || sess.last >= n) return this.screenMsg('No other window.'), true;
+          this.tmuxShow(sess, sess.last);
+          break;
+        default:
+          if (/^[0-9]$/.test(k)) {
+            if (+k >= n) return this.screenMsg(`Window ${k} (bash) does not exist`.replace(' (bash)', '')), true;
+            if (+k === sess.cur) return this.screenMsg(`This IS window ${k} (${w.name}).`), true;
+            this.tmuxShow(sess, +k);
+            break;
+          }
+          return true;
+      }
+      this.prompt();
+      return true;
+    }
+    const arrows: Record<string, 'up' | 'down' | 'left' | 'right'> = { '\x1b[A': 'up', '\x1b[B': 'down', '\x1b[C': 'right', '\x1b[D': 'left' };
     switch (k) {
       case 'c':
         this.tmuxNewWindow(sess);
@@ -1835,33 +2182,230 @@ export class TermSession implements Host {
       case 'd':
         this.tmuxDetach();
         break;
+      case '%':
+      case '"':
+        this.paneSplit(k === '%' ? 'h' : 'v');
+        break;
+      case 'o': {
+        if (!w.layout) return true;
+        const ps = panesOf(w.layout) as MuxPane[];
+        if (this.paneSelect(ps[(ps.indexOf(w.act!) + 1) % ps.length])) this.prompt();
+        return true;
+      }
+      case 'z':
+        if (!w.layout) return true;
+        w.zoom = !w.zoom;
+        this.paneFit(w);
+        this.view.write('\x1b[H\x1b[2J');
+        this.paneDraw();
+        return true;
+      case 'x': {
+        const ps = w.layout ? panesOf(w.layout) : [];
+        const p = w.act;
+        this.tmuxBar(`kill-pane ${w.layout ? ps.indexOf(p!) : 0}? (y/n)`);
+        this.tmuxConfirm = () => {
+          if (w.layout && p) {
+            this.paneClose(p);
+            this.prompt();
+          } else {
+            this.out('\r\n');
+            this.tmuxCloseWindow();
+          }
+        };
+        return true;
+      }
       case '\x02':
         // Ctrl+b twice sends Ctrl+b to the program
         return false;
       default:
+        if (arrows[k]) {
+          if (!w.layout) return true;
+          const to = neighbour(this.paneRects({ ...w, zoom: false }).rects, w.act!, arrows[k]);
+          if (to && this.paneSelect(to as MuxPane)) this.prompt();
+          return true;
+        }
         if (/^[0-9]$/.test(k) && +k < n) {
           if (+k !== sess.cur) this.tmuxShow(sess, +k);
           else return true;
           break;
         }
-        // other keys (splits % and ", copy mode [) are not in this simulator
-        this.tmuxBar(k === '%' || k === '"' ? 'split: not in this simulator' : '');
+        // other keys (copy mode [, layouts) are not in this simulator
         return true;
     }
     this.prompt();
     return true;
   }
 
-  /** the green status bar on the last row */
+  /** Zellij keys: Ctrl+p (pane), Ctrl+t (tab), Ctrl+o (session) modes; Ctrl+q quits */
+  private zjKey(k: string): boolean {
+    const sess = this.tmuxCur!;
+    const w = sess.wins[sess.cur];
+    const mode = this.zjMode;
+    const set = (m: typeof this.zjMode) => {
+      this.zjMode = m;
+      this.zjBars();
+    };
+    if (mode === 'normal') {
+      const to = ({ '\x10': 'pane', '\x14': 'tab', '\x0f': 'session' } as Record<string, typeof this.zjMode>)[k];
+      if (to) {
+        this.emit(`zellij ${to}`);
+        set(to);
+        return true;
+      }
+      if (k === '\x11') {
+        this.emit('zellij quit');
+        this.tmuxAll = this.tmuxAll.filter((x) => x !== sess);
+        this.tmuxLeave('Bye from Zellij!');
+        this.prompt();
+        return true;
+      }
+      return false;
+    }
+    this.emit(`zellij ${mode} ${k}`);
+    if (k === '\x1b' || k === '\r') return set('normal'), true;
+    const dirs: Record<string, 'up' | 'down' | 'left' | 'right'> = { h: 'left', j: 'down', k: 'up', l: 'right', '\x1b[D': 'left', '\x1b[B': 'down', '\x1b[A': 'up', '\x1b[C': 'right' };
+    if (mode === 'pane') {
+      if (k === 'n' || k === 'd' || k === 'r') {
+        // n: Zellij picks the side with more room; d: below, r: on the right
+        const r = this.paneRects(w).rects.get(w.act!)!;
+        this.zjMode = 'normal';
+        this.paneSplit(k === 'd' ? 'v' : k === 'r' ? 'h' : r.w / 2 > r.h * 1.0 ? 'h' : 'v');
+        this.view.write('\x1b[H\x1b[2J');
+        this.paneDraw();
+        this.prompt();
+        return true;
+      }
+      if (k === 'x') {
+        this.zjMode = 'normal';
+        this.paneClose(w.act!);
+        this.prompt();
+        return true;
+      }
+      if (k === 'f') {
+        this.zjMode = 'normal';
+        w.zoom = !w.zoom;
+        this.paneFit(w);
+        this.view.write('\x1b[H\x1b[2J');
+        this.paneDraw();
+        return true;
+      }
+      if (dirs[k]) {
+        const to = neighbour(this.paneRects({ ...w, zoom: false }).rects, w.act!, dirs[k]);
+        if (to && this.paneSelect(to as MuxPane)) this.prompt();
+        return true;
+      }
+      return true;
+    }
+    if (mode === 'tab') {
+      const n = sess.wins.length;
+      if (k === 'n') {
+        this.zjMode = 'normal';
+        this.tmuxNewWindow(sess);
+        this.prompt();
+        return true;
+      }
+      if (k === 'x') {
+        this.zjMode = 'normal';
+        for (const p of panesOf(w.layout!).slice(1)) w.layout = removeFrom(w.layout!, p)!;
+        this.paneClose((w.act = panesOf(w.layout!)[0] as MuxPane));
+        this.prompt();
+        return true;
+      }
+      if (dirs[k] || /^[1-9]$/.test(k)) {
+        const to = /^[1-9]$/.test(k) ? +k - 1 : dirs[k] === 'left' || dirs[k] === 'up' ? (sess.cur + n - 1) % n : (sess.cur + 1) % n;
+        if (to < n && to !== sess.cur) {
+          this.tmuxShow(sess, to);
+          this.prompt();
+        }
+        if (/^[1-9]$/.test(k)) set('normal');
+        return true;
+      }
+      return true;
+    }
+    // session mode
+    if (k === 'd') {
+      this.tmuxDetach();
+      this.prompt();
+    }
+    return true;
+  }
+
+  /** Zellij: the tab bar on the first row and the two rows of key hints at the bottom */
+  private zjBars() {
+    const sess = this.tmuxCur!;
+    const cols = this.view.cols;
+    const R = this.view.rows;
+    let top = `\x1b[0;30;42m Zellij (${sess.id}) \x1b[0m `;
+    for (let i = 0; i < sess.wins.length; i++) top += (i === sess.cur ? '\x1b[0;30;42m' : '\x1b[0;37;100m') + ` ${sess.wins[i].name}${sess.wins[i].zoom ? ' (FULLSCREEN)' : ''} \x1b[0m `;
+    const m = this.zjMode;
+    const key = (k: string, label: string, on = false) => `${on ? '\x1b[0;30;42m' : '\x1b[0;97;100m'} <${k}> ${label} \x1b[0m`;
+    const line1 = ' \x1b[1mCtrl +\x1b[0m ' + [key('g', 'LOCK'), key('p', 'PANE', m === 'pane'), key('t', 'TAB', m === 'tab'), key('n', 'RESIZE'), key('h', 'MOVE'), key('s', 'SEARCH'), key('o', 'SESSION', m === 'session'), key('q', 'QUIT')].join(' ');
+    const line2 =
+      m === 'pane'
+        ? ' <←↓↑→> Move focus / <n> New / <x> Close / <f> Fullscreen / <d> Down / <r> Right / <ESC> Back'
+        : m === 'tab'
+          ? ' <←→> Move focus / <n> New / <x> Close / <1-9> Go to tab / <ESC> Back'
+          : m === 'session'
+            ? ' <d> Detach / <ESC> Back'
+            : ' Tip: Ctrl + p, then n opens a new pane. Ctrl + t, then n opens a new tab.';
+    this.view.write(`\x1b7\x1b[1;1H\x1b[0m\x1b[K${top}\x1b[${R - 1};1H\x1b[0m\x1b[K${line1}\x1b[${R};1H\x1b[0m\x1b[K\x1b[2m${line2.slice(0, cols)}\x1b[0m\x1b8`);
+  }
+
+  /** Host: zellij (new session, -s name, attach, ls, kill-session, --version) */
+  zellij(args: string[], out: (s: string) => void, err: (s: string) => void): number {
+    const all = this.tmuxAll.filter((x) => x.kind === 'zellij');
+    const [sub, ...rest] = args;
+    if (this.sh instanceof Shell && this.sh.nest.some((n) => n.remote)) return err('zellij: in this simulator, Zellij runs on the local computer (exit the ssh session first)\n'), 1;
+    if (sub === '--version' || sub === '-V') return out('zellij 0.43.1\n'), 0;
+    if (sub === 'ls' || sub === 'list-sessions') {
+      if (!all.length) return out('No active zellij sessions found.\n'), 1;
+      for (const x of all) out(`${x.id} [Created ${Math.max(0, Math.round((Date.now() - x.created.getTime()) / 1000))}s ago]${x === this.tmuxCur ? ' (current)' : ''}\n`);
+      return 0;
+    }
+    if (this.tmuxCur) return err(this.tmuxCur.kind === 'zellij' ? 'Error: You are already inside a Zellij session.\n' : `zellij: in this simulator, Zellij does not run inside ${this.tmuxCur.kind}\n`), 1;
+    if (sub === 'a' || sub === 'attach') {
+      const name = rest[0];
+      const sess = name ? all.find((x) => x.id === name) : all[all.length - 1];
+      if (!sess) return err(name ? `No session with the name ${name} found!\n` : 'No active zellij sessions found.\n'), 1;
+      this.tmuxAfter = () => this.tmuxAttach(sess);
+      return 0;
+    }
+    if (sub === 'k' || sub === 'kill-session') {
+      const sess = all.find((x) => x.id === rest[0]);
+      if (!sess) return err(`No session named ${rest[0] ?? ''} found.\n`), 1;
+      this.tmuxAll = this.tmuxAll.filter((x) => x !== sess);
+      return 0;
+    }
+    if (sub && sub !== '-s' && sub !== '--session') return err(`error: unrecognized subcommand '${sub}'\n`), 2;
+    const adj = ['gentle', 'brave', 'quiet', 'sunny', 'clever', 'tidy'];
+    const noun = ['piano', 'harbor', 'lantern', 'meadow', 'compass', 'orchid'];
+    const id = sub ? rest[0] ?? 'session' : `${adj[this.tmuxIds % 6]}-${noun[(this.tmuxIds * 5 + 1) % 6]}`;
+    this.tmuxIds++;
+    if (all.some((x) => x.id === id)) return err(`Session with name "${id}" already exists. Use attach command to connect to it or specify a different name.\n`), 1;
+    const sess: TmuxSession = { kind: 'zellij', id, created: new Date(), wins: [], cur: 0, last: -1 };
+    this.tmuxAll.push(sess);
+    this.tmuxAfter = () => this.tmuxAttach(sess);
+    return 0;
+  }
+
+  /** screen: a message on the last row, in reverse video, until the next key */
+  private screenMsg(m: string, ask = false) {
+    const cols = this.view.cols;
+    this.view.write(`\x1b7\x1b[${this.view.rows};1H\x1b[7m${m.slice(0, cols)}\x1b[27m\x1b[K\x1b8`);
+    if (!ask) setTimeout(() => this.tmuxCur?.kind === 'screen' && this.view.write(`\x1b7\x1b[${this.view.rows};1H\x1b[K\x1b8`), 1500);
+  }
+
+  /** the green status bar on the last row (tmux only) */
   private tmuxBar(msg = '') {
     const sess = this.tmuxCur;
-    if (!sess) return;
-    const cols = this.term.cols;
-    const left = `[${sess.id}] ` + sess.wins.map((w, i) => `${i}:${w.name}${i === sess.cur ? '*' : i === sess.last ? '-' : ''}`).join(' ');
+    if (!sess || sess.kind === 'screen') return;
+    if (sess.kind === 'zellij') return this.zjBars();
+    const cols = this.view.cols;
+    const left = `[${sess.id}] ` + sess.wins.map((w, i) => `${i}:${w.name}${i === sess.cur ? '*' : i === sess.last ? '-' : ''}${w.zoom ? 'Z' : ''}`).join(' ');
     const host = (this.tmuxOuter && 'opt' in this.tmuxOuter ? (this.tmuxOuter as Shell).opt.host : 'localhost').split('.')[0];
     const right = `"${host}" ${strftime('%H:%M %d-%b-%y', new Date())}`;
     const text = msg ? msg.padEnd(cols) : left + ' '.repeat(Math.max(1, cols - left.length - right.length)) + right;
-    this.term.write(`\x1b7\x1b[${this.term.rows};1H${msg ? '\x1b[30;43m' : '\x1b[30;42m'}${text.slice(0, cols)}\x1b[0m\x1b8`);
+    this.view.write(`\x1b7\x1b[${this.view.rows};1H${msg ? '\x1b[30;43m' : '\x1b[30;42m'}${text.slice(0, cols)}\x1b[0m\x1b8`);
   }
 
   private exited(code = 0) {
@@ -1877,12 +2421,22 @@ export class TermSession implements Host {
   }
 }
 
+interface MuxPane extends Pane {
+  sh: AnyShell;
+}
 interface TmuxWin {
   sh: AnyShell;
   name: string;
   lines: string[];
+  /** the panes of a split window; undefined for a window with one pane */
+  layout?: Layout;
+  act?: MuxPane;
+  zoom?: boolean;
 }
 interface TmuxSession {
+  kind: 'tmux' | 'screen' | 'zellij';
+  /** screen: the session name, pid.tty.host */
+  sty?: string;
   id: string;
   created: Date;
   wins: TmuxWin[];

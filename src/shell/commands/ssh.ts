@@ -298,3 +298,21 @@ def('tmux', { only: 'gnu', dir: '/usr/bin', fn: (ctx) => {
   }
   return ctx.sh.host.tmux(ctx.args, ctx.out, ctx.err);
 } });
+
+// GNU screen: like tmux, the terminal keeps the sessions and windows
+def('screen', { only: 'gnu', dir: '/usr/bin', fn: (ctx) => {
+  if (!ctx.sh.host.screen) {
+    ctx.err('Must be connected to a terminal.\n');
+    return 1;
+  }
+  return ctx.sh.host.screen(ctx.args, ctx.out, ctx.err);
+} });
+
+// Zellij: not in the Ubuntu archive; the lessons treat it as installed (release binary or cargo)
+def('zellij', { only: 'gnu', dir: '/usr/local/bin', fn: (ctx) => {
+  if (!ctx.sh.host.zellij) {
+    ctx.err('Error: could not open a terminal\n');
+    return 1;
+  }
+  return ctx.sh.host.zellij(ctx.args, ctx.out, ctx.err);
+} });
