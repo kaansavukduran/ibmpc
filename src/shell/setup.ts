@@ -6,11 +6,13 @@ import './commands/text';
 import './commands/system';
 import { PACKAGES } from './commands/system';
 import { CmdShell } from '../cmd/shell';
+import { FishShell } from '../fish/shell';
 import { PwshShell } from '../pwsh/shell';
 import type { PsFlavor } from '../pwsh/values';
 
 /** what TermSession and the lessons need from any shell */
 export type AnyShell = Shell | PwshShell | CmdShell;
+export { FishShell };
 /** the Windows shell: PowerShell 7, Windows PowerShell 5.1 or cmd.exe */
 export type WinShell = PsFlavor | 'cmd';
 
@@ -242,6 +244,7 @@ export function createShell(spec: SystemSpec, host: Host, fs?: VFS): AnyShell {
     if (spec.ps === 'cmd') return new CmdShell(theFs, { user: spec.user, host: hostName('windows'), home: homeOf(spec) }, host);
     return new PwshShell(theFs, { user: spec.user, host: hostName('windows'), home: homeOf(spec), ps: spec.ps ?? '7' }, host);
   }
+  if (spec.unix === 'fish') return new FishShell(theFs, shellOptions({ ...spec, unix: undefined }), host);
   const sh = new Shell(theFs, shellOptions(spec), host);
   if (spec.os === 'linux' && spec.unix !== 'sh') {
     // aliases from ~/.bashrc (sourced the simple way to keep startup fast)
