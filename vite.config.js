@@ -11,6 +11,7 @@ export default defineConfig({
         index: resolve(import.meta.dirname, "index.html"),
         ibmpc: resolve(import.meta.dirname, "ibm-pc.html"),
         device: resolve(import.meta.dirname, "device.html"),
+        lab: resolve(import.meta.dirname, "lab.html"),
       },
     },
   },

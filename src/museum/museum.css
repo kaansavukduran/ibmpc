@@ -27,3 +27,28 @@ body.museum { margin: 0; background: var(--bg); color: var(--text); font: 15px/1
 .m-soon { font-size: 12px; color: var(--dim); border: 1px dashed var(--line); border-radius: 8px; padding: 5px 10px; }
 .m-card.soon .m-body { opacity: .78; }
 .m-foot { max-width: 860px; margin: 0 auto; padding: 10px 18px 40px; color: var(--dim); font-size: 13px; }
+.m-atelier { display: inline-block; margin-top: 10px; }
+.l-back { color: var(--dim); text-decoration: none; }
+.l-sec { margin: 18px 0 28px; }
+.l-sec h2 { font-size: 20px; margin: 0 0 4px; }
+.l-dim { color: var(--dim); font-size: 13px; }
+.l-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; align-items: center; }
+.l-chip { font: 500 13px/1 var(--sans); color: var(--text); background: rgba(255,255,255,.06); border: 1px solid var(--line); border-radius: 99px; padding: 8px 12px; cursor: pointer; }
+.l-chip[aria-pressed="true"] { background: rgba(111,213,143,.16); border-color: rgba(111,213,143,.5); }
+.l-set { border: 1px solid var(--line); border-radius: 10px; margin: 8px 0; padding: 6px 12px 10px; }
+.l-set legend { color: var(--accent); font-weight: 600; font-size: 13px; }
+.l-opt { display: block; padding: 4px 0; cursor: pointer; }
+.l-result { margin-top: 12px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); }
+.l-result.bad { border-color: #a04848; background: rgba(160,72,72,.12); }
+.l-result.ok { border-color: #3f9a5c; background: rgba(63,154,92,.12); }
+.l-result ul { margin: 6px 0; padding-left: 18px; }
+.l-post { background: #050805; color: #b6f0b6; font: 13px/1.45 ui-monospace, Menlo, monospace; padding: 10px; border-radius: 6px; white-space: pre-wrap; }
+.l-bios { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; background: #10204a; border: 1px solid #2a4a9a; border-radius: 10px; padding: 12px; font-family: ui-monospace, Menlo, monospace; font-size: 13px; }
+@media (max-width: 640px) { .l-bios { grid-template-columns: 1fr; } }
+.l-mini { margin-left: 4px; background: #23356e; color: #fff; border: 1px solid #4a6ac0; border-radius: 4px; cursor: pointer; }
+.l-scroll { overflow-x: auto; }
+.l-tab { border-collapse: collapse; font-size: 13px; min-width: 820px; }
+.l-tab th, .l-tab td { border: 1px solid var(--line); padding: 6px 8px; vertical-align: top; text-align: left; }
+.l-tab th a { color: var(--accent); }
+.l-links li { margin: 6px 0; }
+.l-links a { color: var(--accent); }
