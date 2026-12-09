@@ -81,7 +81,6 @@ function goView(name) {
 }
 camera.position.set(...VIEWS.genel.pos);
 controls.target.set(...VIEWS.genel.target);
-if (innerWidth < 700) document.getElementById("lessons").hidden = false;
 
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -135,6 +134,7 @@ function setMonitor(on) {
 async function setPower(on) {
   if (on === state.on) return;
   state.on = on;
+  document.body.classList.toggle("on", on);
   $("#btn-power").setAttribute("aria-pressed", on);
   $("#btn-power").textContent = on ? "Kapat" : "Aç";
   beam.set(false);
@@ -318,11 +318,28 @@ $("#btn-case").addEventListener("click", () => setCase(!state.caseOpen));
 $("#btn-diskA").addEventListener("click", () => toggleDisk("A"));
 $("#btn-diskB").addEventListener("click", () => toggleDisk("B"));
 document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => goView(b.dataset.view)));
-$("#btn-lessons").addEventListener("click", () => {
+function openPanel(tab) {
   const p = $("#lessons");
-  p.hidden = !p.hidden;
-  $("#btn-lessons").setAttribute("aria-pressed", !p.hidden);
+  p.hidden = false;
+  if (tab) document.querySelector(`[data-tab="${tab}"]`)?.click();
+  $("#btn-lessons").setAttribute("aria-pressed", true);
   resize();
+}
+function closePanel() {
+  $("#lessons").hidden = true;
+  $("#btn-lessons").setAttribute("aria-pressed", false);
+  resize();
+}
+$("#btn-lessons").addEventListener("click", () => ($("#lessons").hidden ? openPanel("icerik") : closePanel()));
+$("#lessons-close").addEventListener("click", closePanel);
+// picking a lesson from the list: close the list, the card at the bottom takes over
+$("#tab-icerik").addEventListener("click", (e) => { if (e.target.closest("[data-jump]")) closePanel(); });
+// the "Diğer" menu closes once something in it was used
+document.querySelectorAll(".menu button").forEach((b) => b.addEventListener("click", () => { b.closest("details").open = false; }));
+$("#btn-keys").addEventListener("click", () => {
+  const sp = $(".special");
+  sp.hidden = !sp.hidden;
+  $("#btn-keys").setAttribute("aria-pressed", !sp.hidden);
 });
 $("#img-input").addEventListener("change", async (e) => {
   const f = e.target.files[0];
@@ -361,7 +378,11 @@ setInterval(() => {
   // a reboot is done when the BIOS shows up again after Ctrl+Alt+Del
   if (state.rebootReq && !state.rebooted && lines.some((l) => /Booting from|SeaBIOS/i.test(l))) state.rebooted = true;
   tutor.tick(lines);
+  const ready = lines.some((l) => /^[A-Z]>/.test(l));
+  if (ready && !wasReady) tutor.stepNow && onStep(tutor.stepNow());
+  wasReady = ready;
 }, 400);
+let wasReady = false;
 
 // ---------- 3D pointer: shows where to click ----------
 const marker = new THREE.Group();
@@ -396,7 +417,7 @@ function targetObject(name) {
 }
 function setTarget(name, focus = false) {
   markerName = name;
-  if (!focus || !name) return;
+  if (!focus || !name || useMode) return;
   if (name === "screen" || name === "monitor") { goView("ekran"); return; }
   if (name === "keyboard") { goView("klavye"); return; }
   const obj = targetObject(name);
@@ -405,32 +426,34 @@ function setTarget(name, focus = false) {
   const off = name === "power" ? new THREE.Vector3(70, 22, 30) : new THREE.Vector3(26, 34, 70);
   camGoal = { pos: c.clone().add(off), target: c };
 }
+const pointer = $("#pointer");
+const pv = new THREE.Vector3();
 function updateMarker() {
+  marker.visible = false;
   const obj = markerName && targetObject(markerName);
-  if (!obj || useMode) { marker.visible = false; return; }
-  marker.visible = true;
+  if (!obj || useMode || document.body.classList.contains("sharp")) { pointer.hidden = true; return; }
   box.setFromObject(obj);
-  const c = box.getCenter(new THREE.Vector3());
-  const bob = Math.sin(performance.now() / 260) * 1.2;
-  if (markerName === "power") {
-    // the switch is on the right side: point at it from the right
-    marker.rotation.set(0, 0, Math.PI / 2);
-    marker.position.set(box.max.x + 7 + bob, c.y, c.z);
-  } else {
-    marker.rotation.set(0, 0, 0);
-    marker.position.set(c.x, box.max.y + 7 + bob, c.z);
-  }
+  const c = box.getCenter(pv);
+  if (markerName === "power") pv.set(box.max.x, c.y + 1, c.z);
+  else pv.set(c.x, box.max.y + 0.5, c.z);
+  pv.project(camera);
+  if (pv.z > 1 || Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05) { pointer.hidden = true; return; }
+  const r = canvas.getBoundingClientRect();
+  pointer.hidden = false;
+  pointer.firstChild.textContent = markerName === "screen" ? "Ekrana bak" : "Buraya tıkla";
+  pointer.style.left = r.left + ((pv.x + 1) / 2) * r.width + "px";
+  pointer.style.top = r.top + ((1 - pv.y) / 2) * r.height + "px";
 }
 
 // ---------- usage mode: close to the screen, only the guide line left ----------
 let useMode = false;
-let panelWasOpen = true;
+let panelWasOpen = false;
 function enterUse(on) {
   if (on === useMode) return;
   useMode = on;
   document.body.classList.toggle("use", on);
   $("#btn-use").setAttribute("aria-pressed", on);
-  $("#btn-use").textContent = on ? "Kullanımdan çık" : "Kullan";
+  $("#btn-use").textContent = on ? "Geri çekil" : "Ekrana yaklaş";
   const p = $("#lessons");
   if (on) { panelWasOpen = !p.hidden; p.hidden = true; }
   else p.hidden = !panelWasOpen;
@@ -464,14 +487,25 @@ $("#btn-wipe").addEventListener("click", async () => {
   if (!confirm("Disketlerdeki tüm değişikliklerin silinsin mi? Bilgisayar kapanır, disketler ilk hâline döner.")) return;
   await machine.resetDisks();
   state.on = false;
+  document.body.classList.remove("on");
   beam.set(false);
   $("#btn-power").setAttribute("aria-pressed", false);
   $("#btn-power").textContent = "Aç";
   setStatus("Disketler ilk hâline döndü · açmak için şaltere bas");
 });
 
+if (!localStorage.getItem("ibmpc-hosgeldin")) {
+  $("#welcome").showModal();
+  $("#welcome").addEventListener("close", () => localStorage.setItem("ibmpc-hosgeldin", "1"));
+}
 // start the course last: it points at 3D parts and reads the state above
-const tutor = initTutor({ machine, state, onTarget: setTarget, toast });
+// the camera follows the lesson: typing steps go close to the screen, clicking steps step back
+function onStep(s) {
+  if (!s || !state.on) return;
+  if (s.cmd) enterUse(true);
+  else if (s.target && s.target !== "screen") enterUse(false);
+}
+const tutor = initTutor({ machine, state, onTarget: setTarget, onStep, toast, openPanel });
 installKeyboard({ machine, onKeyVisual: keyVisual, track: tutor.track });
 installLiveInput(typeBar, { machine, track: tutor.track });
 

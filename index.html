@@ -12,44 +12,44 @@
 
   <header class="bar">
     <div class="brand">
-      <strong>Sanal IBM PC 5150</strong>
-      <span id="status" role="status">Kapalı · kırmızı şaltere bas</span>
+      <strong>IBM PC 5150</strong>
+      <span id="status" role="status">Kapalı</span>
     </div>
     <nav class="tools" aria-label="Kontroller">
-      <div class="group">
-        <button id="btn-power" class="primary" aria-pressed="false" title="PC'yi aç/kapat (monitör kapalıysa onu da açar)">Aç</button>
-        <button id="btn-monitor" aria-pressed="false" title="Monitörün kendi düğmesi">Monitör</button>
-        <button id="btn-diskA">A: çıkar</button>
-        <button id="btn-diskB">B: boş disket tak</button>
-        <button id="btn-case" aria-pressed="false">Kasayı aç</button>
-      </div>
-      <div class="group">
-        <button id="btn-use" aria-pressed="false" title="Ekrana yaklaş ve kullan (ekrana çift tıklamak da olur)">Kullan</button>
-        <button id="btn-sharp" aria-pressed="false" title="Emülatör görüntüsünü piksel piksel, net göster">Net ekran</button>
-      </div>
-      <div class="group" role="group" aria-label="Görünüm">
-        <button data-view="genel" aria-pressed="true">Genel</button>
-        <button data-view="ekran">Ekran</button>
-        <button data-view="klavye">Klavye</button>
-        <button data-view="arka">Arka</button>
-      </div>
-      <div class="group">
-        <button id="btn-lessons" aria-pressed="true">Dersler</button>
-        <details class="more">
-          <summary>Disket</summary>
-          <div class="menu">
-            <label class="file">Kendi .img dosyanı A:'ya tak<input id="img-input" type="file" accept=".img,.ima,.dsk,.flp" /></label>
-            <button id="btn-save">A: diskini indir (.img)</button>
-            <button id="btn-wipe">Disketleri ilk hâline döndür</button>
-            <p>Sistem disketi ve boş disket bu tarayıcıda saklanır: sayfayı kapatsan da dosyaların kalır. Başka cihaza taşımak için diski indir.</p>
+      <button id="btn-power" class="primary" aria-pressed="false" title="PC'yi ve monitörü aç/kapat">Aç</button>
+      <button id="btn-use" aria-pressed="false" title="Ekrana yaklaş (ekrana çift tıklamak da olur)">Ekrana yaklaş</button>
+      <button id="btn-lessons" aria-pressed="false">Dersler</button>
+      <details class="more">
+        <summary>Diğer ▾</summary>
+        <div class="menu">
+          <p class="menu-h">Donanım</p>
+          <div class="menu-row">
+            <button id="btn-monitor" aria-pressed="false" title="Monitörün kendi düğmesi">Monitör</button>
+            <button id="btn-diskA">A: çıkar</button>
+            <button id="btn-diskB">B: boş disket tak</button>
+            <button id="btn-case" aria-pressed="false">Kasayı aç</button>
           </div>
-        </details>
-        <button id="btn-about" onclick="document.getElementById('about').showModal()">Hakkında</button>
-      </div>
+          <p class="menu-h">Görünüm</p>
+          <div class="menu-row" role="group" aria-label="Görünüm">
+            <button data-view="genel" aria-pressed="true">Genel</button>
+            <button data-view="ekran">Ekran</button>
+            <button data-view="klavye">Klavye</button>
+            <button data-view="arka">Arka</button>
+            <button id="btn-sharp" aria-pressed="false" title="Emülatör görüntüsünü net göster">Net ekran</button>
+          </div>
+          <p class="menu-h">Disketler</p>
+          <label class="file">Kendi .img dosyanı A:'ya tak<input id="img-input" type="file" accept=".img,.ima,.dsk,.flp" /></label>
+          <button id="btn-save">A: diskini indir (.img)</button>
+          <button id="btn-wipe">Disketleri ilk hâline döndür</button>
+          <p>Dosyaların bu tarayıcıda saklanır, sayfayı kapatsan da kalır.</p>
+          <button id="btn-about" onclick="document.getElementById('about').showModal()">Hakkında</button>
+        </div>
+      </details>
     </nav>
   </header>
 
-  <aside id="lessons" aria-label="Kurs">
+  <aside id="lessons" aria-label="Kurs" hidden>
+    <button id="lessons-close" class="x" aria-label="Kapat">×</button>
     <div class="lessons-head">
       <h1>IBM PC'yi sıfırdan öğren</h1>
       <div class="progress" aria-label="İlerleme"><div id="progress-bar"></div></div>
@@ -82,6 +82,7 @@
   </aside>
 
   <div id="guide" class="guide" hidden></div>
+  <div id="pointer" hidden><span>Buraya tıkla</span><b>▼</b></div>
   <div id="coach-bubble" class="coach-bubble" role="status" hidden></div>
 
   <div id="info" class="card" hidden>
@@ -92,9 +93,10 @@
 
   <form class="typebar" onsubmit="return false">
     <label for="typebar-input">Yaz</label>
-    <input id="typebar-input" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="enter" placeholder="Dokun, yaz" />
-    <button id="typebar-enter" type="button" title="Enter">↵</button>
-    <span class="special">
+    <input id="typebar-input" autocomplete="off" autocorrect="off" autocapitalize="characters" spellcheck="false" enterkeyhint="enter" placeholder="Buraya yaz" />
+    <button id="typebar-enter" type="button" title="Enter">Enter ↵</button>
+    <button id="btn-keys" type="button" aria-pressed="false" title="Ctrl, Alt, oklar gibi özel tuşlar">Özel tuşlar</button>
+    <span class="special" hidden>
       <button type="button" data-sc="1d,2e,ae,9d" title="Ctrl+C: programı durdur">^C</button>
       <button type="button" data-sc="1d,2c,ac,9d" title="Ctrl+Z: dosya sonu">^Z</button>
       <button type="button" data-sc="38,b8" title="Alt: EDIT menüsü">Alt</button>
@@ -113,6 +115,19 @@
   <div id="toast" role="status" hidden></div>
 
   <div id="v86" aria-hidden="true"><div style="white-space: pre; font: 14px monospace; line-height: 14px"></div><canvas></canvas></div>
+
+  <dialog id="welcome">
+    <h2>Merhaba! 👋</h2>
+    <p>Karşında 1981'in <b>IBM PC</b>'si var. Gerçekten çalışıyor.</p>
+    <p>Sana adım adım öğreteceğim:</p>
+    <ol>
+      <li>Alttaki kartta <b>ne yapacağın</b> yazar. Tek cümle.</li>
+      <li>Tıklayacağın yerde <b>"Buraya tıkla"</b> etiketi çıkar.</li>
+      <li>Doğru yaptığında kendiliğinden <b>sonraki adıma</b> geçer.</li>
+    </ol>
+    <p class="dim">Sahneyi parmağınla ya da fareyle döndürebilir, iki parmakla yakınlaşabilirsin.</p>
+    <form method="dialog"><button class="big primary-next" autofocus>Başlayalım →</button></form>
+  </dialog>
 
   <dialog id="about">
     <form method="dialog"><button class="close" aria-label="Kapat">×</button></form>

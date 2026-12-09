@@ -6,7 +6,7 @@ const KEY = "ibmpc-kurs-v2";
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
-export function initTutor({ machine, state, onTarget, toast }) {
+export function initTutor({ machine, state, onTarget, onStep, toast, openPanel }) {
   // ----- course as one sequence: missions, then the chapter's quiz -----
   const items = [];
   CHAPTERS.forEach((c, ci) => {
@@ -70,7 +70,8 @@ export function initTutor({ machine, state, onTarget, toast }) {
   function startStep(m) {
     const s = m.steps[stepIndex(m)];
     s?.onStart?.(state);
-    onTarget(s?.target || null);
+    onStep?.(s);
+    onTarget(s?.target || null, true);
   }
 
   function header() {
@@ -83,7 +84,7 @@ export function initTutor({ machine, state, onTarget, toast }) {
     header();
     renderToc();
     const it = items[current];
-    if (it.type === "quiz") return renderQuiz(it);
+    if (it.type === "quiz") { renderGuide(); return renderQuiz(it); }
     const { c, ci, m, mi } = it;
     const idx = stepIndex(m);
     const done = prog.done.has(m.id);
@@ -106,9 +107,9 @@ export function initTutor({ machine, state, onTarget, toast }) {
 
   function stepTools(s) {
     return `<div class="tools-row">
-      ${s.cmd ? `<button class="cmd" data-type="${esc(s.cmd)}" title="Komutu senin yerine yazar">Yaz: ${esc(s.cmd)}</button>` : ""}
-      ${s.target ? `<button data-show="${s.target}">Göster</button>` : ""}
-      ${s.ack ? `<button class="ack" data-ack>${s.ack}</button>` : ""}
+      ${s.cmd ? `<button class="cmd big" data-type="${esc(s.cmd)}" title="Komutu senin yerine yazar ve Enter'a basar">⌨ Benim yerime yaz</button>` : ""}
+      ${s.ack ? `<button class="ack big" data-ack>${s.ack}</button>` : ""}
+      ${s.target ? `<button data-show="${s.target}">Nerede?</button>` : ""}
     </div>`;
   }
 
@@ -131,21 +132,38 @@ export function initTutor({ machine, state, onTarget, toast }) {
     root.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(current + Number(b.dataset.go))));
   }
 
+  // the one card the learner reads: what to do now, one button, details folded away
   function renderGuide() {
     const it = items[current];
-    if (it.type !== "mission") { guide.hidden = true; return; }
-    const { m, ci, mi } = it;
-    const idx = stepIndex(m);
-    const done = prog.done.has(m.id);
     guide.hidden = false;
-    if (done) {
-      guide.innerHTML = `<span class="g-tag">${ci + 1}.${mi + 1} ✓</span><div class="g-text">${m.title} tamam.</div><button data-go="1" class="primary-next">Sonraki ders →</button>`;
+    if (it.type === "quiz") {
+      guide.innerHTML = `<div class="g-head"><span class="g-tag">Bölüm ${it.ci + 1} bitti</span></div>
+        <div class="g-text">Aklında kaldı mı? ${it.c.quiz.length} kısa soru var.</div>
+        <div class="tools-row"><button class="big" data-panel>Soruları aç</button><button data-go="1">Geç →</button></div>`;
     } else {
-      const s = m.steps[idx];
-      guide.innerHTML = `<span class="g-tag">${ci + 1}.${mi + 1} · ${idx + 1}/${m.steps.length}</span><div class="g-text">${s.t}</div>${stepTools(s)}`;
+      const { m } = it;
+      const no = missionNo(m);
+      const idx = stepIndex(m);
+      const done = prog.done.has(m.id);
+      const head = `<div class="g-head"><span class="g-tag">Ders ${no} / ${missionCount}</span><span class="g-title">${m.title}</span>
+        <button class="g-list" data-panel title="Tüm dersler">☰</button></div>`;
+      if (done) {
+        guide.innerHTML = `${head}<div class="g-text g-done">✓ Bu dersi bitirdin!</div>
+          ${m.recall ? `<details class="g-why"><summary>Kendini yokla</summary><p>${m.recall.q}</p><button data-reveal>Cevabı göster</button><p class="answer" hidden>${m.recall.a}</p></details>` : ""}
+          <div class="tools-row"><button class="big primary-next" data-go="1">Sonraki ders →</button></div>`;
+      } else {
+        const s = m.steps[idx];
+        const dots = m.steps.map((_, i) => `<i class="${i < idx ? "d" : i === idx ? "n" : ""}"></i>`).join("");
+        guide.innerHTML = `${head}<div class="g-steps" title="Adım ${idx + 1} / ${m.steps.length}">${dots}</div>
+          <div class="g-text">${s.t}</div>${stepTools(s)}
+          <details class="g-why"><summary>Neden?</summary><p>${m.intro}</p>${m.real ? `<p class="g-real"><b>Gerçek 5150'de:</b> ${m.real}</p>` : ""}</details>`;
+      }
+      wireTools(guide, m);
     }
-    wireTools(guide, m);
+    guide.querySelectorAll("[data-panel]").forEach((b) => b.addEventListener("click", () => openPanel(it.type === "quiz" ? "ders" : "icerik")));
+    if (it.type === "quiz") guide.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(current + Number(b.dataset.go))));
   }
+  const missionNo = (m) => items.filter((x) => x.type === "mission").findIndex((x) => x.m === m) + 1;
 
   function renderToc() {
     const toc = $("#tab-icerik");
@@ -194,7 +212,6 @@ export function initTutor({ machine, state, onTarget, toast }) {
       header();
     }));
     view.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(current + Number(b.dataset.go))));
-    guide.hidden = true;
   }
 
   // ----- dictionary -----
@@ -282,5 +299,6 @@ export function initTutor({ machine, state, onTarget, toast }) {
   renderDict();
   showTab("ders");
   go(current);
-  return { track, trackText, tick, progress: prog, go };
+  const stepNow = () => { const it = items[current]; return it.type === "mission" && !prog.done.has(it.m.id) ? it.m.steps[stepIndex(it.m)] : null; };
+  return { track, trackText, tick, progress: prog, go, stepNow };
 }
