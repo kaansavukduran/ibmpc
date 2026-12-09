@@ -18,10 +18,9 @@ export class CourseView {
   private el: HTMLDivElement;
   private done = loadProgress(store());
   private open: number | null = null;
-  private picked: number | null = null;
   closed = false;
 
-  constructor(host: HTMLElement, private onAction: (a: Exclude<Action, "none">) => void) {
+  constructor(host: HTMLElement, private onAction: (a: string) => void) {
     this.el = document.createElement("div");
     this.el.className = "course";
     this.el.tabIndex = 0;
@@ -34,6 +33,13 @@ export class CourseView {
     this.el.focus();
   }
 
+  /** Opening a lesson marks it as seen: there is no test. */
+  private openLesson(i: number) {
+    this.open = i;
+    this.done.add(LESSONS[i]!.id);
+    saveProgress(store(), this.done);
+  }
+
   close() {
     this.closed = true;
     this.el.remove();
@@ -44,20 +50,12 @@ export class CourseView {
     if (!b) return;
     const [k, arg] = b.dataset.c!.split(":");
     if (k === "close") return this.close();
-    if (k === "open") ((this.open = Number(arg)), (this.picked = null));
+    if (k === "open") this.openLesson(Number(arg));
     else if (k === "back") this.open = null;
-    else if (k === "pick") this.picked = Number(arg);
-    else if (k === "check" && this.open !== null && this.picked !== null) {
-      const ls = LESSONS[this.open]!;
-      if (this.picked === ls.question.answer) {
-        this.done.add(ls.id);
-        saveProgress(store(), this.done);
-      }
-      this.picked = -this.picked - 1; // negative = answered (keeps the choice)
-    } else if (k === "next" && this.open !== null) ((this.open = (this.open + 1) % LESSONS.length), (this.picked = null));
-    else if (k === "act") {
+    else if (k === "next" && this.open !== null) this.openLesson((this.open + 1) % LESSONS.length);
+    else if (k === "act" || k === "show") {
       this.close();
-      return this.onAction(arg as Exclude<Action, "none">);
+      return this.onAction(k === "show" ? `show:${arg}` : (arg as string));
     }
     this.render();
     if (!this.el.contains(document.activeElement)) this.el.focus({ preventScroll: true });
@@ -75,30 +73,18 @@ export class CourseView {
         })
         .join("");
       this.el.innerHTML = `${head}<div class="course-in"><h2>${pick(l("Kurs", "Course"))} <span class="tag">${this.done.size} / ${LESSONS.length}</span></h2>
-        <p class="note">${pick(l("Her ders: hedef, adımlar, gerçekte nasıl olduğu, bir soru ve uygulamada deneme. İlerleme bu tarayıcıda saklanır.", "Each lesson: goal, steps, how it is in real life, one question and a try in the app. Progress is kept in this browser."))}</p>${chapters}</div>`;
+        <p class="note">${pick(l("Her ders: hedef, adımlar, gerçekte nasıl olduğu, 3B gösterim ve uygulamada deneme. Sınav yok. Açtığın dersler ✓ ile işaretlenir.", "Each lesson: goal, steps, how it is in real life, a 3D view and a try in the app. No test. Lessons you open get a ✓."))}</p>${chapters}</div>`;
       return;
     }
     const ls = LESSONS[this.open]!;
-    const answered = this.picked !== null && this.picked < 0;
-    const choice = answered ? -this.picked! - 1 : this.picked;
-    const opts = ls.question.options
-      .map((o, i) => {
-        const cls = answered ? (i === ls.question.answer ? "right" : i === choice ? "wrong" : "") : i === choice ? "sel" : "";
-        return `<button type="button" role="radio" aria-checked="${i === choice}" data-c="pick:${i}" class="opt ${cls}" ${answered ? "disabled" : ""}>${esc(pick(o))}</button>`;
-      })
-      .join("");
-    const verdict = answered
-      ? `<p class="${choice === ls.question.answer ? "good" : "bad"}">${choice === ls.question.answer ? pick(l("Doğru.", "Correct.")) : pick(l("Yanlış.", "Wrong."))} ${esc(pick(ls.question.explain))}</p>`
-      : `<button type="button" class="primary" data-c="check" ${choice === null ? "disabled" : ""}>${pick(l("Cevabı kontrol et", "Check the answer"))}</button>`;
+    const show = ls.show ? `<button type="button" class="primary" data-c="show:${ls.show}">${pick(l("3B'de göster", "Show in 3D"))}</button>` : "";
     this.el.innerHTML = `${head}<div class="course-in">
       <p><button type="button" data-c="back">← ${pick(l("Ders listesi", "Lesson list"))}</button></p>
       <h2>${ls.chapter}. ${esc(pick(CHAPTERS[ls.chapter]!))}: ${esc(pick(ls.title))}</h2>
       <p><b>${pick(l("Hedef", "Goal"))}:</b> ${esc(pick(ls.goal))}</p>
       <ol class="steps">${ls.steps.map((s) => `<li>${esc(pick(s))}</li>`).join("")}</ol>
       <p class="real"><b>${pick(l("Gerçekte", "In real life"))}:</b> ${esc(pick(ls.real))}</p>
-      <h3>${pick(l("Soru", "Question"))}</h3><p>${esc(pick(ls.question.q))}</p>
-      <div class="opts" role="radiogroup">${opts}</div>${verdict}
-      <div class="row">${ls.action !== "none" ? `<button type="button" data-c="act:${ls.action}">${esc(pick(ACTION_LABEL[ls.action]))}</button>` : ""}<button type="button" data-c="next">${pick(l("Sonraki ders", "Next lesson"))} →</button></div>
+      <div class="row">${show}${ls.action !== "none" ? `<button type="button" data-c="act:${ls.action}">${esc(pick(ACTION_LABEL[ls.action]))}</button>` : ""}<button type="button" data-c="next">${pick(l("Sonraki ders", "Next lesson"))} →</button></div>
     </div>`;
   }
 }

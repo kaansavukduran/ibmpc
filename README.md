@@ -15,9 +15,10 @@ Plan: [docs/PLAN.md](docs/PLAN.md) · Veri kaynakları / data sources: [docs/res
 - Rehberli toplama (anakart üstü 10 adım): 3B sahnede doğru yere tıkla, parça yerine oturur, koç hatayı açıklar. Sökme modu da var.
 - BIOS: POST ekranı, hata ayıklama LED'leri, BIOS Flashback, 5 sekmeli genel UEFI kurulumu (XMP/EXPO, TPM, Secure Boot, CSM, ReBAR, önyükleme sırası), F10 onayı ve açılış sonucu.
 - Benchmark (model tahmini, kalibre edilmedi): işlemci tek/çok çekirdek, bellek, ekran kartı FP32, bellek, VRAM, PCIe; A kurulumu ile karşılaştırma; BIOS ayarları sonuca yansır.
-- Arıza laboratuvarı: 10 gizli arıza; belirtileri oku, kontrol yap, tanı ver.
-- Kurs: 8 ders, her derste soru ve uygulamada deneme; ilerleme tarayıcıda saklanır.
-- Dönemler: 1981'den bugüne PC toplama; 1981 IBM PC projesine bağlanır. Sürüm / version: 0.12.0.
+- Arıza örnekleri: 10 örnek; belirtiyi gör, nedeni ve onarımı adım adım izle.
+- Kurs: 8 ders, 3B gösterim ve uygulamada deneme; sınav yok.
+- Dönemler: 1981'den bugüne PC toplama; 1981 IBM PC projesine bağlanır.
+- Parçaları 3B tanı: SSD, ekran kartı, işlemci, bellek; içini aç, çalışırken izle. Sürüm / version: 0.13.0.
 
 ## Geliştirme / Development
 

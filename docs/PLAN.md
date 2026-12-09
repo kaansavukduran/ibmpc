@@ -1,12 +1,14 @@
 # PC Topla · Plan v0.2
 
-Tarih: 2026-12-09 · Uygulama sürümü: 0.12.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
+Tarih: 2026-12-09 · Uygulama sürümü: 0.13.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
 
 ## v0.2 kararları (Kaan, 2026-12-09, CONFIRMED)
 
 1. Ad: **PC Topla**.
 2. Kapsam: **2006–2026**. Katman A (2016–2026) önce, Katman B (2006–2015) sonra.
 3. FPS tablosu: **gerçek oyun adları**. Her oyun için kaynaklı ölçüm gerekir (§8.2).
+
+Ek karar (Kaan, 2026-12-09, CONFIRMED): **Sınav yok; her şey görsel öğretilir.** Oyuncu sınanmaz, soru ve puan yoktur. Parçalar 3B gösterilir: içi açılır, çalışırken izlenir. Kurs soruları ve arıza laboratuvarındaki tanı seçme kaldırıldı (v0.13.0). Bu karar §9'daki "hatırlama sorusu" ve "otomatik kontrol" maddelerinin yerine geçer.
 
 Ek karar (Kaan, 2026-12-09, CONFIRMED): **Dönemler katmanı** eklenir. Zaman çizelgesi 1981'den başlar; 1981 IBM PC projesine bağlanır (§9.1). Katman A ve B kapsamı değişmez.
 
@@ -26,6 +28,7 @@ Ek karar (Kaan, 2026-12-09, CONFIRMED): **Dönemler katmanı** eklenir. Zaman ç
 | 9 · Arıza laboratuvarı · v0.10.0 | Kısmen CONFIRMED | `src/lab/faults.ts`, `src/lab/view.ts`. PC gizli bir arızayla gelir. Belirtiler: bekleme ışığı, fanlar, hata ayıklama LED'i, ekran, ek not. 11 kontrol; yalnız doğru kontrol bulguyu gösterir, diğerleri "normal" der. Tanı listeden seçilir; yanlış tanı kapanır ve yeni kontrol istenir. Çözünce onarım, neden ve kontrol/yanlış sayısı gösterilir. 10 arıza: PSU anahtarı, güç düğmesi yanlış pin, EPS yok, gevşek RAM, ekran kartı güç kablosu, monitör anakart çıkışında, eski BIOS, ters fan, kararsız XMP, tek kanal. Aynı belirtili arızalar (CPU LED: EPS yok ve eski BIOS) farklı kontrollerle ayrılır. Metinler genel bilgidir; LED/bip anlamı karta göre değişir notu ekranda. `?fault=<id>` ile belli arıza açılır (test). `tests/lab.test.ts` 5 test. Playwright (TR): yanlış tanı, kontrol, doğru tanı, yeni arıza; 390 px; konsol hatası 0. Eksik: kurs bölümleri ve dersler (§9), bölüm görevleri, 3B sahnede arızanın gösterilmesi, A4 PDF. |
 | 9 · Kurs, ilk dilim · v0.11.0 | Kısmen CONFIRMED | `src/course/lessons.ts`, `src/course/view.ts`. 8 ders, 6 bölüm (1, 2, 3, 5, 7, 8). Her ders: hedef, numaralı adımlar, "gerçekte" notu, bir soru (yanlışta açıklama), "uygulamada dene" düğmesi (rehber, BIOS, benchmark, arıza laboratuvarı). İlerleme `localStorage`'da (`pctopla.course.v1`); gizli modda yalnız o ziyaret. Güç dersi sayısı güç modeliyle test edilir (150 W). `tests/course.test.ts` 3 test. Playwright (TR): yanlış ve doğru cevap, BIOS'a geçiş, yenilemeden sonra ilerleme; konsol hatası 0. Eksik: §9'daki 51 dersin 43'ü, bölüm görevleri (bütçe ve FPS hedefi; FPS verisi gerektirir), 3B işaretçi, A4 PDF. |
 | 9.1 · Dönemler katmanı · v0.12.0 | Kısmen CONFIRMED | `src/eras/eras.ts`, `src/eras/view.ts`. Zaman çizelgesi: 1981 IBM PC, 1984 AT, 1995 ATX, 2006 Katman B, 2016 Katman A. 9 kaynaklı olgu (Wikipedia "IBM Personal Computer" rev 1389407539, "IBM Personal Computer AT" rev 1374134447, "ATX" rev 1389040985). 1981 kartı IBM PC projesinin `ibm-pc.html` ve `lab.html` sayfalarına bağlanır; 1984 ve 2006 kartları Atölye'ye. Bu sayfaların ibmpc `main` dalında var olduğu git ile CONFIRMED; canlı adres bu ortamdan açılamadı (ağ izni yok), erişim UNKNOWN. `tests/eras.test.ts` 3 test. Playwright (TR): 5 kart, bağlantılar yeni sekmede, 390 px; konsol hatası 0. Eksik: 1995–2005 dersleri (Socket 7, Slot 1, AGP, IDE, jumper), Altair 8800 öncesi notu. |
+| 9.2 · Parçaları 3B tanı, sınavsız öğretim · v0.13.0 | Kısmen CONFIRMED | `src/explore/models.ts`, `src/explore/view.ts` (ayrı yüklenir). 4 parça: SSD (M.2 2280), ekran kartı, işlemci, bellek (DDR5). Her parçada 5–10 numaralı bölüm; işarete veya modele tıklayınca bölüm mavi parlar ve açıklaması çıkar. "Parçalarına ayır" bölümleri ayırır; "Çalışırken göster" veri, güç, görüntü ve ısı yollarını hareketli noktalarla gösterir, fanları döndürür, yongaları ısıtır. Anakartta socket, bellek yuvası, M.2 veya PCIe x16'ya tıklayınca "Bu parçayı 3B'de yakından gör" çıkar. Kurs: sorular kaldırıldı; 5 derste "3B'de göster"; açılan ders ✓ alır. Arıza örnekleri: tanı seçme ve puan kaldırıldı; "Nedenini göster" → "Onarımı göster". Model görünümü genel (ASSUMED); M.2 ve DIMM ölçüleri standart. `tests/explore.test.ts` 3, `tests/course.test.ts` 4 test (geliştirici testleri). Playwright (TR): 4 parça, ayırma, çalışma, anakarttan geçiş, kurstan geçiş; 390 px; konsol hatası 0. Eksik: güç kaynağı, anakart, soğutucu, kasa modelleri; ana sahnede animasyonlu takma. |
 | 2 · 3B kit | Başladı | `src/scene/kit.ts`, `src/scene/parts/motherboard.ts`. Yerleşim testi: parçalar kart içinde ve çakışmıyor (`tests/board-layout.test.ts`). |
 
 v0.5.0: form faktör boyutları ve yuva sayısı SOURCED (Wikipedia "ATX" rev 1389040985, "Variants" tablosu). Not: Wikipedia bu bölümü "doğruluğu tartışmalı" olarak işaretli; ATX belirtim belgesi okunmadı. Yuva aralığı ve DIMM çentik konumları hâlâ ASSUMED (JEDEC belgeleri okunmadı).
@@ -352,9 +355,9 @@ Grafikler `dataviz` kuralına göre çizilir.
 | 9 | Yükseltme ve sökme | 4 |
 | 10 | Dönemler: DDR2'den DDR5'e, 20 yılda ne değişti | 4 |
 
-Her derste: hedef, adımlar, 3D işaretçi, otomatik kontrol, "gerçekte" notu, bir hatırlama sorusu. Her bölüm sonunda görev vardır. Örnek görev: "Bütçe 1000 USD. 1440p'de açık dünya profilinde 60 FPS hedefle."
+Her derste: hedef, adımlar, 3D gösterim, "gerçekte" notu. Soru ve sınav yoktur (v0.13.0 kararı). Her bölüm sonunda görev vardır. Örnek görev: "Bütçe 1000 USD. 1440p'de açık dünya profilinde 60 FPS hedefle."
 
-Arıza laboratuvarı: sistem gizli bir hata ile gelir (gevşek RAM, takılmamış EPS, yanlış monitör girişi, ters fan). Kullanıcı belirtilerden hatayı bulur.
+Arıza örnekleri: sistem bir hata ile gelir (gevşek RAM, takılmamış EPS, yanlış monitör girişi, ters fan). Kullanıcı belirtiyi görür; isterse kontrollere tıklar; "Nedenini göster" nedeni ve onarımı adım adım gösterir. Puan yoktur.
 
 Ek: A4 kurulum kontrol listesi ve ön panel pin haritası PDF'i (gearsgears yazdırma yöntemi).
 

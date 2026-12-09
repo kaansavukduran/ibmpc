@@ -60,6 +60,7 @@ function render() {
     <main>
       <div id="scene" role="img" aria-label="${t("scene.label")}"><div class="msg">${t("scene.loading")}</div></div>
       <aside>
+        <section class="guide"><h2>${t("explore.title")}</h2><button id="explore-open" type="button" class="primary">${t("explore.open")}</button><p class="note">${t("explore.note")}</p></section>
         <section class="guide"><h2>${t("nav.course")}</h2><button id="course-open" type="button" class="primary">${t("course.open")}</button><p class="note">${t("course.note")}</p></section>
         <section class="guide"><h2>${t("eras.title")}</h2><button id="eras-open" type="button" class="primary">${t("eras.open")}</button><p class="note">${t("eras.note")}</p></section>
         <section id="guide" class="guide" aria-live="polite"></section>
@@ -108,6 +109,7 @@ function render() {
   app.querySelector("#bench-open")!.addEventListener("click", openBench);
   app.querySelector("#lab-open")!.addEventListener("click", () => openLab());
   app.querySelector("#course-open")!.addEventListener("click", openCourse);
+  app.querySelector("#explore-open")!.addEventListener("click", () => void openExplore());
   app.querySelector("#eras-open")!.addEventListener("click", () => {
     if (eras && !eras.closed) eras.close();
     eras = new ErasView(app.querySelector<HTMLElement>("#scene")!);
@@ -123,6 +125,8 @@ function render() {
     course = null;
     eras?.close();
     eras = null;
+    explore?.close();
+    explore = null;
     setLang(getLang() === "tr" ? "en" : "tr");
     stage?.dispose();
     stage = null;
@@ -311,8 +315,10 @@ function renderGuide() {
   if (!el) return;
   const msg = gmsg ? `<p class="gmsg g-${gmsg.kind}">${esc(gmsg.text)}</p>` : "";
   if (!guide) {
-    el.innerHTML = `<button id="g-start" type="button" class="primary">${t("guide.start")}</button><p class="note">${t("guide.hint")}</p>${msg}`;
+    const near = pickedExplore && gmsg ? `<button id="g-near" type="button">${t("explore.near")}</button>` : "";
+    el.innerHTML = `<button id="g-start" type="button" class="primary">${t("guide.start")}</button><p class="note">${t("guide.hint")}</p>${msg}${near}`;
     el.querySelector("#g-start")!.addEventListener("click", () => startGuide("build"));
+    el.querySelector("#g-near")?.addEventListener("click", () => void openExplore(pickedExplore!));
     return;
   }
   const s = guide.step;
@@ -349,10 +355,22 @@ function refreshHighlight() {
   if (hl) boardObj.add(hl);
 }
 
+/** Board feature → the part shown up close in 3D. */
+const EXPLORE_OF = (part: string) => (part === "socket" ? "cpu" : part.startsWith("dimm") ? "ram" : part === "m2" ? "ssd" : part.startsWith("pcie16") ? "gpu" : null);
+let pickedExplore: string | null = null;
 function onPick(part: string) {
   if (guide && guide.step && !guide.step.confirm) return onResult(guide.click(part));
   gmsg = { kind: "info", text: pick(partName(part)) };
+  pickedExplore = EXPLORE_OF(part);
   renderGuide();
+}
+
+// ---------------------------------------------------------------- parts up close (3D, loaded on demand)
+let explore: { close(): void; closed: boolean } | null = null;
+async function openExplore(part?: string) {
+  if (explore && !explore.closed) explore.close();
+  const { ExploreView } = await import("./explore/view");
+  explore = new ExploreView(app.querySelector<HTMLElement>("#scene")!, part);
 }
 
 // ---------------------------------------------------------------- BIOS
@@ -379,7 +397,8 @@ let eras: ErasView | null = null;
 function openCourse() {
   if (course && !course.closed) course.close();
   course = new CourseView(app.querySelector<HTMLElement>("#scene")!, (a) => {
-    if (a === "bios") openBios();
+    if (a.startsWith("show:")) void openExplore(a.slice(5));
+    else if (a === "bios") openBios();
     else if (a === "bench") openBench();
     else if (a === "lab") openLab();
     else if (a === "guide") {
