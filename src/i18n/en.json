@@ -1,0 +1,17 @@
+{
+  "app.title": "PC Topla",
+  "app.tagline": "Pick the parts, build in 3D, set up the BIOS, run benchmarks.",
+  "nav.build": "Build",
+  "nav.course": "Course",
+  "nav.bios": "BIOS",
+  "nav.bench": "Benchmark",
+  "lang.switch": "Türkçe",
+  "scene.loading": "Loading the 3D scene",
+  "scene.nowebgl": "This browser does not support WebGL. The 3D scene cannot open.",
+  "scene.label": "3D workbench: motherboard on an antistatic mat",
+  "board.label": "Form factor",
+  "board.size": "Size",
+  "status.dev": "Development build: Phase 1. No part data entered yet.",
+  "note.model": "Benchmark results are model estimates, not real measurements.",
+  "note.brand": "This project is not affiliated with Intel, AMD, NVIDIA or any motherboard maker."
+}

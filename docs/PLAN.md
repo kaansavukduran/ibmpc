@@ -1,6 +1,24 @@
-# PC Topla · Plan v0.1
+# PC Topla · Plan v0.2
 
-Tarih: 2026-12-09 · Durum: PLAN (hiçbir madde henüz uygulanmadı)
+Tarih: 2026-12-09 · Durum: Faz 0 ve Faz 1 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
+
+## v0.2 kararları (Kaan, 2026-12-09, CONFIRMED)
+
+1. Ad: **PC Topla**.
+2. Kapsam: **2006–2026**. Katman A (2016–2026) önce, Katman B (2006–2015) sonra.
+3. FPS tablosu: **gerçek oyun adları**. Her oyun için kaynaklı ölçüm gerekir (§8.2).
+
+## v0.2 ilerleme
+
+| Faz | Durum | Kanıt |
+|---|---|---|
+| 0 · veri kaynakları ve lisans | Kısmen CONFIRMED | `docs/research/data-sources.md`: Wikidata, Wikipedia, TechPowerUp, NVIDIA koşulları okundu. AMD ve Intel okunamadı (OPEN). Şema: `src/data/schema.ts`, `tests/schema.test.ts`. |
+| 1 · iskelet | CONFIRMED | Vite + TS + Three.js, 25 test geçer, `tsc` temiz, build geçer. Playwright ekran görüntüsü: ATX, ITX, telefon (390 px); konsol hatası 0. |
+| 2 · 3B kit | Başladı | `src/scene/kit.ts`, `src/scene/parts/motherboard.ts`. Yerleşim testi: parçalar kart içinde ve çakışmıyor (`tests/board-layout.test.ts`). |
+
+Form faktör boyutları, yuva aralığı ve DIMM çentik konumları ASSUMED: ATX ve JEDEC belgeleri henüz okunmadı.
+
+Faz 0 bulguları: `docs/research/data-sources.md`. Kısa özet: Wikidata CC0 ama dar; Wikipedia CC BY-SA 4.0; TechPowerUp ve NVIDIA otomatik kopyalamayı yasaklar.
 Örnek depolar (yalnız okundu): `kaansavukduran/gearsgears`, `kaansavukduran/ibmpc`.
 
 Etiketler: CONFIRMED (kodda var ve test edildi) · PLANNED · PROPOSED · ASSUMED · UNKNOWN · OPEN.
@@ -289,7 +307,7 @@ ibmpc `bios.js` temel alınır ve şu ekranlarla genişletilir. Görüntü 3D mo
 | Isı | Güç, soğutucu, kasa hava akışı, fan eğrisi | Sıcaklık eğrisi, kısma süresi |
 | Gürültü | Fan devri | dB(A) tahmini (ASSUMED) |
 
-Oyun profilleri gerçek oyun adı yerine türe göre de olabilir: "rekabetçi e-spor", "açık dünya", "simülasyon". Gerçek oyun adı kullanılırsa kaynaklı ölçümle kalibre edilir.
+Oyun profilleri gerçek oyun adlarıdır (v0.2 kararı). Her oyun profili: CPU ağırlığı, GPU ağırlığı, VRAM ihtiyacı, kaynaklı ölçüm noktaları. Ölçüm noktası olmayan oyun tabloya girmez.
 
 ### 8.3 Benchmark ekranları
 
@@ -385,6 +403,7 @@ Toplam tahmin: 230–335 saat (ASSUMED). Her faz kendi başına yayınlanabilir.
 
 ## 14. Açık sorular
 
-1. Uygulama adı: `pctopla` deposu adı ile aynı mı kalsın? (ASSUMED: "PC Topla")
-2. Katman B'nin 2006 yerine 2010'dan başlaması kabul edilir mi? Bu, DDR2 ve LGA775 dönemini çıkarır ve ~%25 veri azaltır.
-3. Gerçek oyun adları ile FPS tablosu mu, tür profilleri mi? Gerçek oyun adı daha öğretici, ama her biri kaynaklı ölçüm ister.
+v0.1 soruları kapandı (v0.2 kararları).
+
+1. `data/` klasörünün lisansı CC BY-SA 4.0 olsun mu? Wikipedia tablolarını kullanmak için gerekir.
+2. AMD ve Intel kullanım koşulları otomatik okunamadı. Elle okunmalı.

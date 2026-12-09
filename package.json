@@ -1,0 +1,27 @@
+{
+  "name": "pctopla",
+  "version": "0.1.0",
+  "description": "PC Topla: bilgisayarı parça parça seç, 3B topla, BIOS'u ayarla, benchmark çalıştır.",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kaansavukduran/pctopla.git"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.187.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}
