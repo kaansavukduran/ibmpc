@@ -18,6 +18,21 @@ export default consoleDevice(switchSpec({
     apps: [{ id: "saves", name: "Kayıtlar", icon: "▤", desc: "256 GB dahili bellek" }, { id: "chat", name: "Sohbet", icon: "✆", desc: "Sesli/görüntülü", lines: ["Kumandadaki C düğmesiyle arkadaşlarla sohbet özelliği tanıtıldı.", "Bu simülasyonda bağlantı yok."] }, { id: "sys", name: "Sistem", icon: "⚙", lines: ["7,9 inç 1080p ekran, 120 Hz'e kadar", "TV'de 4K'ya kadar", "256 GB dahili bellek", "Fiyat: 449,99 ABD doları'ndan başlayarak (ABD)"] }] } },
   views: { genel: { pos: [26, 24, 36], target: [0, 5, -3] }, ekran: { pos: [0, 11, 18], target: [0, 6, 1] } },
   minDistance: 8, spotBase: [22, 6],
+  swaps: {
+    "storage": [
+      {
+        "id": "int",
+        "name": "Dahili 256 GB",
+        "t": "Fabrika depolaması: en hızlı seçenek."
+      },
+      {
+        "id": "sdx",
+        "name": "microSD Express kart",
+        "t": "Switch 2 oyunları yalnızca microSD Express kartlara kurulabilir; eski tip microSD kartlara sadece ekran görüntüsü ve video kaydedilir. Kart dahili depolamadan yavaştır, yükleme biraz uzar.",
+        "load": 1.15
+      }
+    ]
+  },
   tour: {
     cpu: { name: "Nvidia'nın özel yongası", t: "Switch 1'e göre çok daha güçlü; DLSS gibi yapay zekâ destekli görüntü büyütme teknikleri destekleniyor.", like: "Büyüyen beyin.", out: "Yonga yok: açılmaz.", effect: "dead" },
     ram: { name: "12 GB RAM", t: "Bazı kaynaklar farklı rakam verdi; resmî teknik sayfayı esas al.", like: "Büyük masa." },

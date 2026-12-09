@@ -22,7 +22,23 @@ export default consoleDevice({
       { id: "cart", kind: "cart", label: "KOŞUCU", x: 0, z: -3, s: 11, h: 7, color: 0x4a4a4a },
     ],
   },
+  swaps: {
+    "tv": [
+      {
+        "id": "color",
+        "name": "Renkli TV",
+        "t": "NES'in resmi renkli televizyon için çizilir (fabrika durumu)."
+      },
+      {
+        "id": "bw",
+        "name": "Siyah-beyaz TV",
+        "t": "1980'lerde evlerin bir kısmında hâlâ siyah-beyaz televizyon vardı: aynı oyun gri tonlarda görünür. Renkleri ayırt etmek zorlaşır.",
+        "gray": true
+      }
+    ]
+  },
   tour: {
+    tv: {"name": "Televizyon", "t": "NES görüntüyü anten girişi (RF) ya da AV kablosuyla evdeki televizyona verir.", "like": "Konsolun penceresi."},
     cpu: { name: "Ricoh 2A03 (6502 tabanlı), 1,79 MHz", t: "Apple II ve C64'teki 6502'nin akrabası; içinde ses devresi de var.", like: "Tanıdık beyin, şarkı da söyler." },
     gpu: { name: "PPU (resim işlem birimi)", t: "Ekranı 8×8 piksellik karolardan kurar, üstüne 64 hareketli 'sprite' koyar. Kaydırmalı (scroll) oyunlar bu sayede akıcıydı.", like: "Fayans döşeyen usta." },
     ram: { name: "2 KB RAM", t: "Oyun kodu kartuşta durduğu için az RAM yetiyordu.", like: "Küçük masa." },

@@ -28,6 +28,20 @@ export default consoleDevice({
     ],
   },
   padPos: [10, 20],
+  swaps: {
+    "storage": [
+      {
+        "id": "int",
+        "name": "Dahili 825 GB SSD",
+        "t": "Fabrika SSD'si: çok hızlı, oyunlar saniyeler içinde açılır."
+      },
+      {
+        "id": "m2",
+        "name": "Ek M.2 NVMe SSD (genişleme yuvası)",
+        "t": "2021'deki sistem güncellemesinden beri boş M.2 yuvasına PCIe 4.0 SSD takılabiliyor. Sony en az 5500 MB/s okuma öneriyor: bu hızdaki bir SSD'de yükleme dahili SSD'ye yakındır."
+      }
+    ]
+  },
   tour: {
     cpu: { name: "AMD APU: Zen 2 + RDNA 2", t: "8 çekirdek ve ışın izleme yapabilen grafik birimi tek yongada; soğutma için sıvı metal kullanıldı.", like: "Beyin ve ressam, ışığı hesaplayarak.", out: "APU yok: konsol açılmaz.", effect: "dead" },
     ram: { name: "16 GB GDDR6", t: "Hızlı ortak bellek.", like: "Büyük ortak masa." },

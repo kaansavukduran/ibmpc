@@ -25,7 +25,23 @@ export default consoleDevice({
       { id: "memcard", kind: "box", x: 11, z: 8, s: 2.2, h: 0.6, d: 2.8, color: 0x333333 },
     ],
   },
+  swaps: {
+    "tv": [
+      {
+        "id": "color",
+        "name": "Renkli TV",
+        "t": "Fabrika durumu: AV kablosuyla renkli televizyon."
+      },
+      {
+        "id": "bw",
+        "name": "Siyah-beyaz TV",
+        "t": "Siyah-beyaz bir televizyona bağlanınca oyun gri tonlarda görünür; konsol fark etmez, renk bilgisini TV atar.",
+        "gray": true
+      }
+    ]
+  },
   tour: {
+    tv: {"name": "Televizyon", "t": "PS1 görüntüyü AV kablosuyla (ya da RF modülatörüyle) televizyona verir.", "like": "Konsolun penceresi."},
     cpu: { name: "MIPS R3000A, 33,8 MHz", t: "32 bit işlemci ve yanında 3D matematiği hızlandıran bir yardımcı (GTE).", like: "3D'ye alışık beyin." },
     gpu: { name: "Grafik işlemcisi", t: "Saniyede yüz binlerce üçgen (poligon) çizebiliyordu. Dokular titrek görünürdü: hassas olmayan hesaplar yüzünden.", like: "Üçgenlerle resim yapan ressam." },
     ram: { name: "2 MB ana bellek + 1 MB görüntü belleği", t: "Oyunun bölümü buraya yüklenir: diskten okumak yavaş olduğu için yükleme ekranları vardı.", like: "Masa." },

@@ -24,6 +24,20 @@ export default consoleDevice({
       { id: "disc", kind: "disc", x: 6, z: -6, s: 5.5 },
     ],
   },
+  swaps: {
+    "storage": [
+      {
+        "id": "8gb",
+        "name": "8 GB sabit disk",
+        "t": "Fabrika diski: ilk ev konsolu sabit diski. Kayıtlar ve önbellek burada."
+      },
+      {
+        "id": "big",
+        "name": "Büyük sabit disk (kullanıcı değişikliği)",
+        "t": "Meraklılar diski daha büyüğüyle değiştirirdi; bunun için diskin kilidini açmak gerekiyordu ve garanti biterdi. Hız aşağı yukarı aynı kalır."
+      }
+    ]
+  },
   tour: {
     cpu: { name: "Intel Pentium III, 733 MHz", t: "Masaüstü PC'lerin işlemcisi: Xbox, içi PC parçalarıyla yapılmış bir konsoldu.", like: "PC beyni, salonda." },
     gpu: { name: "Nvidia NV2A", t: "GeForce 3 ailesinden: programlanabilir gölgelendiricilerle (shader) ışık ve yüzey efektleri.", like: "Işıkla resim yapan ressam." },
