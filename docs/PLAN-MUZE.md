@@ -302,6 +302,10 @@ Faz 5 bitti. Bölüm 14'te iki madde 'Kısmen' kaldı: S4 serbest terminal ve K1
 
 Riskler: çözücünün süreye duyarlı olması (karşılık: düşen adım tek başına yeniden koşulur; yük altındaki hata ayrı işaretlenir); F6.4'te tarihsel olmayan seçenek uydurma riski (karşılık: kaynağı bulunamayan seçenek eklenmez).
 
+## 18. Birleşik müze (2026-12-10)
+
+Terminal Kadıköy, PC Topla ve GearsGears bu depoya, bu müzenin yapısında birleşiyor. Ayrıntılı plan, aşamalar (B0-B5) ve kabul ölçütleri: [`docs/PLAN-BIRLESIK.md`](PLAN-BIRLESIK.md). İlk aşama B1: 3D modellerin fizik denetimi (iç içe geçme, sökme yolu), `tools/museum-3d-audit.mjs`.
+
 ---
 
 ### Değişiklik geçmişi
@@ -351,3 +355,4 @@ Riskler: çözücünün süreye duyarlı olması (karşılık: düşen adım tek
 - 4.3 · 2026-12-10 · Altair ön panel adımlarının hepsine yardımcı (anahtarlar, EXAMINE, RUN/STOP, SINGLE STEP); ışık yürüten dersin RUN/STOP kontrolü sayaç yerine makinenin gerçek durumuna bakar. Altair kursu çözücüde 0 hata, 0 elle adım.
 - 4.4 · 2026-12-10 · Çözücü taraması düzeltmeleri: BASIC makinelerinde klavye tamponu (makine meşgulken basılan tuşlar kaybolmaz, sırası bozulmaz; gerçek C64 da 10 tuşluk tampon tutar), makine kodu derslerinde önce NEW ve satır içeriğine bakan kontrol (eski programın satır sayısı adımı erken geçiriyordu), 'Benim yerime yaz' ikinci tıkta metni iki kez yazmaz. Masaüstlerinde Not Defteri ve asistan adımları pencerenin gerçekten açık olmasına bakar; parça değiştirme yardımcısı tekrar denemede açılışı baştan başlatmaz; RAM'i lehimli dizüstülerde lab adımı 'ölü cihaz' sonucunu kabul eder; HTC Dream Market ve Tablet PC kalem adımına yardımcı. S4 Serbest terminal (Atölye): 7 kabuk (sh, bash, cmd, fish, PowerShell 5.1, zsh, PowerShell 7), her kabuğun diski tarayıcıda kalıcı, diski sıfırla düğmesi. Terminal Kadıköy'ün eşlik testleri (`tests/tk`, MIT) müzenin kabuk kopyasında koşar: 373/373 (gerçek bash ve fish ile karşılaştırma), CI'da `npm run test:tk`.
 - 4.5 · 2026-12-10 · Faz 6: tam çözücü taraması temiz (49 cihaz; düşen 7 adım düzeltilip yeniden doğrulandı), telefon denetimi ana sayfa, Atölye ve IBM PC sayfasına genişledi (341/341), GRiDPad bellek kartı seçeneği. 'win yaz, Enter' ve 'Sök, sonra Yerine tak' adımlarının yardımcıları sağlamlaştı.
+- 4.6 · 2026-12-10 · Birleşik müze planı (PLAN-BIRLESIK.md, bölüm 18). 3D fizik denetim aracı: ilk koşu 49 cihazda 292 bulgu.
