@@ -199,6 +199,12 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 | Kimlik | Durum | Kanıt |
 |---|---|---|
 | B1.1 | Bitti | `tools/museum-3d-audit.mjs`: ilk tam koşu 49 cihaz, 292 bulgu (2 cihaz temiz: tabletpc, core) |
+| B1.2 | Bitti | El cihazları (11): kabuk gövde, tepsi arka kapak, arkadan çıkış; 0 hata |
+| B1.3 | Bitti | Konsollar (12): tepsi + üst kabuk, kartuş yuvası, disk mili; 0 hata |
+| B1.4 | Bitti | PC'ler (20): panel kasa, sürücü açıklıkları, PSU yerleşimi, monitör kenara; 0 hata |
+| B1.5 | Bitti | Altair, Apple II, PET, C64, TRS-80, Spectrum, Mac 128K, Amiga, Atari ST (içi boş kama); tam tarama 49 cihaz 0 hata |
+| B1.6 | Kısmen | Kasa açık görüntüleri: Atari 2600, iPhone, Nokia 9000, PS2, IBM PC/AT, Windows 95 göz denetiminden geçti; kalanlar sırada |
+| B1.7 | Bitti | `.github/workflows/museum-test.yml` denetimi koşar |
 
 ## Değişiklik geçmişi
 
