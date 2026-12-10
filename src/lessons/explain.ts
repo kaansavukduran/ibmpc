@@ -229,3 +229,360 @@ export function explainLine(line: string): Part[] {
   }
   return parts;
 }
+
+// ------------------------------------------------------------------ PowerShell
+// cmdlets (and functions) of the lessons; aliases lead to them
+export const PS_DICT: Record<string, T> = {
+  'get-childitem': t('klasörün içini listeler', 'lists the contents of a folder'),
+  'set-location': t('bulunduğun klasörü değiştirir', 'changes the folder you are in'),
+  'get-location': t('bulunduğun klasörü yazar', 'prints the folder you are in'),
+  'new-item': t('yeni dosya veya klasör oluşturur', 'creates a new file or folder'),
+  mkdir: t('yeni klasör oluşturur (New-Item -ItemType Directory)', 'creates a new folder (New-Item -ItemType Directory)'),
+  'copy-item': t('kopyalar: önce kaynak, sonra hedef', 'copies: first the source, then the target'),
+  'move-item': t('taşır veya adını değiştirir', 'moves or renames'),
+  'remove-item': t('siler; geri dönüşüm kutusu yoktur', 'removes; there is no Recycle Bin'),
+  'rename-item': t('adını değiştirir', 'renames'),
+  'get-content': t('dosyanın içini yazar', 'prints the contents of a file'),
+  'set-content': t('dosyaya yazar; eski içerik silinir', 'writes into a file; the old content is lost'),
+  'add-content': t('dosyanın sonuna ekler', 'adds to the end of a file'),
+  'write-output': t('nesneyi boruya (veya ekrana) gönderir', 'sends an object into the pipeline (or to the screen)'),
+  'write-host': t('metni yalnız ekrana yazar', 'writes text to the screen only'),
+  'select-string': t('satırlarda metin arar (grep gibi)', 'searches lines for a text (like grep)'),
+  'where-object': t('nesneleri bir koşulla süzer', 'filters objects by a condition'),
+  'foreach-object': t('her nesne için bir blok çalıştırır', 'runs a block for each object'),
+  'select-object': t('nesnelerden özellik veya ilk/son öğeleri seçer', 'selects properties or the first/last items of objects'),
+  'sort-object': t('nesneleri sıralar', 'sorts objects'),
+  'measure-object': t('nesneleri sayar (ve toplar)', 'counts (and sums) objects'),
+  'group-object': t('nesneleri bir özelliğe göre gruplar', 'groups objects by a property'),
+  'format-table': t('nesneleri tablo olarak gösterir', 'shows objects as a table'),
+  'format-list': t('nesneleri liste olarak gösterir', 'shows objects as a list'),
+  'get-member': t('bir nesnenin özelliklerini ve yöntemlerini yazar', 'prints the properties and methods of an object'),
+  'get-help': t('bir komutun yardımını yazar', 'prints the help of a command'),
+  help: t('bir komutun yardımını sayfa sayfa yazar', 'prints the help of a command page by page'),
+  'get-command': t('komutları bulur', 'finds commands'),
+  'get-process': t('çalışan süreçleri listeler', 'lists the running processes'),
+  'stop-process': t('bir süreci durdurur', 'stops a process'),
+  'clear-host': t('ekranı temizler', 'clears the screen'),
+  'get-date': t('tarihi ve saati verir', 'gives the date and time'),
+  'test-path': t('bir yolun var olup olmadığını söyler (True/False)', 'says if a path exists (True/False)'),
+  'get-item': t('bir dosya veya klasörün kendisini verir', 'gives a file or folder itself'),
+  'invoke-webrequest': t('bir adresten veri indirir', 'downloads data from an address'),
+  'test-connection': t('bir bilgisayara ulaşılıp ulaşılmadığını dener (ping)', 'tests if a computer can be reached (ping)'),
+  'get-alias': t('takma adları listeler', 'lists the aliases'),
+  'set-alias': t('bir takma ad tanımlar', 'defines an alias'),
+  'get-history': t('önceki komutları listeler', 'lists the earlier commands'),
+  'out-file': t('çıktıyı dosyaya yazar', 'writes the output into a file'),
+  'get-unique': t('art arda tekrar eden öğeleri bir kez verir', 'gives items that repeat one after another once'),
+  'set-executionpolicy': t('betik çalıştırma kuralını değiştirir', 'changes the rule for running scripts'),
+};
+export const PS_ALIAS: Record<string, string> = {
+  ls: 'get-childitem', dir: 'get-childitem', gci: 'get-childitem', cd: 'set-location', sl: 'set-location', chdir: 'set-location', pwd: 'get-location', gl: 'get-location', ni: 'new-item', md: 'mkdir',
+  cp: 'copy-item', copy: 'copy-item', cpi: 'copy-item', mv: 'move-item', move: 'move-item', mi: 'move-item', rm: 'remove-item', del: 'remove-item', erase: 'remove-item', ri: 'remove-item', rd: 'remove-item', rmdir: 'remove-item',
+  ren: 'rename-item', rni: 'rename-item', cat: 'get-content', gc: 'get-content', type: 'get-content', sc: 'set-content', ac: 'add-content', echo: 'write-output', write: 'write-output', sls: 'select-string',
+  where: 'where-object', '?': 'where-object', foreach: 'foreach-object', '%': 'foreach-object', select: 'select-object', sort: 'sort-object', measure: 'measure-object', group: 'group-object', ft: 'format-table', fl: 'format-list', gm: 'get-member',
+  man: 'help', gcm: 'get-command', ps: 'get-process', gps: 'get-process', kill: 'stop-process', spps: 'stop-process', cls: 'clear-host', clear: 'clear-host', gi: 'get-item', iwr: 'invoke-webrequest', gal: 'get-alias', sal: 'set-alias', h: 'get-history', history: 'get-history', ghy: 'get-history', gu: 'get-unique',
+};
+// parameters: one meaning for each name, whatever the cmdlet
+const PS_PARAMS: Record<string, T> = {
+  path: t('üzerinde çalışılacak yol', 'the path to work on'),
+  literalpath: t('yol; joker karakterler düz harf sayılır', 'path; wildcard characters count as plain letters'),
+  destination: t('hedef yol', 'the target path'),
+  recurse: t('alt klasörlere de iner', 'also goes into the subfolders'),
+  force: t('gizli dosyaları da alır, soru sormadan yapar', 'also takes hidden files, does it without asking'),
+  filter: t('ada göre süzer (joker kullanılabilir)', 'filters by name (wildcards allowed)'),
+  include: t('yalnız bu adlara uyanları alır', 'takes only the names that match'),
+  exclude: t('bu adlara uyanları dışarıda bırakır', 'leaves out the names that match'),
+  name: t('ad', 'the name'),
+  itemtype: t('oluşturulacak şeyin türü: File veya Directory', 'the type to create: File or Directory'),
+  value: t('yazılacak değer', 'the value to write'),
+  pattern: t('aranacak metin (düzenli ifade)', 'the text to search for (regular expression)'),
+  simplematch: t('aranan metni düz metin sayar', 'takes the search text as plain text'),
+  casesensitive: t('büyük-küçük harfe bakar', 'pays attention to upper and lower case'),
+  property: t('kullanılacak özellik', 'the property to use'),
+  descending: t('büyükten küçüğe sıralar', 'sorts from large to small'),
+  first: t('ilk N öğeyi alır', 'takes the first N items'),
+  last: t('son N öğeyi alır', 'takes the last N items'),
+  unique: t('her değeri bir kez alır', 'takes each value once'),
+  count: t('sayı (kaç kez, kaç öğe)', 'a number (how many times, how many items)'),
+  sum: t('değerleri toplar', 'adds the values'),
+  totalcount: t('ilk N satırı okur', 'reads the first N lines'),
+  tail: t('son N satırı okur', 'reads the last N lines'),
+  raw: t('dosyayı tek bir metin olarak okur', 'reads the file as one text'),
+  wait: t('dosyayı izler, yeni satırları yazar', 'follows the file and prints new lines'),
+  encoding: t('karakter kodlaması', 'the character encoding'),
+  directory: t('yalnız klasörleri alır', 'takes only folders'),
+  file: t('yalnız dosyaları alır', 'takes only files'),
+  hidden: t('yalnız gizli öğeleri alır', 'takes only hidden items'),
+  whatif: t('yapmadan önce ne yapacağını gösterir', 'shows what it would do, without doing it'),
+  confirm: t('her adımdan önce sorar', 'asks before each step'),
+  examples: t('yalnız örnekleri gösterir', 'shows only the examples'),
+  full: t('bütün yardımı gösterir', 'shows the full help'),
+  id: t('süreç numarası', 'the process number'),
+  computername: t('bilgisayar adı veya adresi', 'the computer name or address'),
+  uri: t('internet adresi', 'the internet address'),
+  outfile: t('kaydedilecek dosya', 'the file to save into'),
+  append: t('dosyanın sonuna ekler', 'adds to the end of the file'),
+  autosize: t('sütun genişliğini içeriğe göre ayarlar', 'sets the column width by the content'),
+};
+
+const PS_OPS: [string, T][] = [
+  ['&&', t('önceki komut başarılıysa sonrakini çalıştırır (PowerShell 7)', 'runs the next command if the one before succeeded (PowerShell 7)')],
+  ['||', t('önceki komut başarısızsa sonrakini çalıştırır (PowerShell 7)', 'runs the next command if the one before failed (PowerShell 7)')],
+  ['|', t('boru: soldaki komutun nesneleri sağdakinin girdisi olur', 'pipe: the objects of the left command become the input of the right one')],
+  [';', t('komutları sırayla çalıştırır', 'runs the commands one after another')],
+];
+const PS_REDIRS: [string, T][] = [
+  ['*>', t('bütün çıktıları dosyaya yazar', 'writes all the outputs into a file')],
+  ['2>&1', t('hataları da başarılı çıktıya katar', 'adds the errors to the success output')],
+  ['2>', t('hataları dosyaya yazar', 'writes the errors into a file')],
+  ['>>', t('çıktıyı dosyanın sonuna ekler', 'adds the output to the end of a file')],
+  ['>', t('çıktıyı dosyaya yazar; dosya varsa içi silinir', 'writes the output into a file; if the file exists, its content is lost')],
+];
+
+function split(line: string, ops: string[]): string[] {
+  const out: string[] = [];
+  let cur = '';
+  let q: string | null = null;
+  let depth = 0;
+  const push = () => {
+    if (cur) out.push(cur);
+    cur = '';
+  };
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (q) {
+      cur += ch;
+      if (ch === q) q = null;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      q = ch;
+      cur += ch;
+      continue;
+    }
+    // a script block or a sub-expression stays one word
+    if (ch === '{' || ch === '(') depth++;
+    if (ch === '}' || ch === ')') depth = Math.max(0, depth - 1);
+    if (depth || ch === '}' || ch === ')') {
+      cur += ch;
+      continue;
+    }
+    if (/\s/.test(ch)) {
+      push();
+      continue;
+    }
+    const rest = line.slice(i);
+    const op = ops.find((o) => rest.startsWith(o));
+    if (op && !(/^[0-9*]/.test(op) && cur)) {
+      push();
+      out.push(op);
+      i += op.length - 1;
+      continue;
+    }
+    cur += ch;
+  }
+  push();
+  return out;
+}
+
+export function explainPwsh(line: string): Part[] {
+  const parts: Part[] = [];
+  let atCmd = true;
+  let afterRedir = false;
+  for (const w of split(line.trim(), [...PS_REDIRS.map((r) => r[0]), ...PS_OPS.map((o) => o[0])])) {
+    const op = PS_OPS.find((o) => o[0] === w);
+    if (op) {
+      parts.push({ text: w, kind: 'op', info: op[1] });
+      atCmd = true;
+      continue;
+    }
+    const rd = PS_REDIRS.find((r) => r[0] === w);
+    if (rd) {
+      parts.push({ text: w, kind: 'redir', info: rd[1] });
+      afterRedir = w !== '2>&1';
+      continue;
+    }
+    if (afterRedir) {
+      parts.push({ text: w, kind: 'arg', info: t('yönlendirmenin dosyası', 'the file of the redirection') });
+      afterRedir = false;
+      continue;
+    }
+    if (atCmd) {
+      atCmd = false;
+      if (/^\$\w+\s*=?$/.test(w) || /^\$\w+=/.test(w)) {
+        parts.push({ text: w, kind: 'var', info: t('değişken', 'a variable') });
+        atCmd = false;
+        continue;
+      }
+      if (w.startsWith('(')) {
+        parts.push({ text: w, kind: 'arg', info: t('parantez: içindeki komut önce çalışır, sonucu burada kullanılır', 'brackets: the command inside runs first, its result is used here') });
+        continue;
+      }
+      const lw = w.toLowerCase();
+      const full = PS_ALIAS[lw] ?? lw;
+      const d = PS_DICT[full];
+      const alias = PS_ALIAS[lw] && PS_DICT[full] ? { tr: ` (\`${titleCase(full)}\` için takma ad)`, en: ` (an alias of \`${titleCase(full)}\`)` } : { tr: '', en: '' };
+      parts.push(d ? { text: w, kind: 'cmd', info: { tr: d.tr + alias.tr, en: d.en + alias.en } } : { text: w, kind: 'unknown', info: t('komut (bu sözlükte açıklaması yok)', 'command (this dictionary has no text for it)') });
+      continue;
+    }
+    if (/^-[A-Za-z]/.test(w)) {
+      const n = w.slice(1).replace(/:.*$/, '').toLowerCase();
+      const hit = PS_PARAMS[n] ?? Object.entries(PS_PARAMS).find(([k]) => n.length >= 2 && k.startsWith(n))?.[1];
+      parts.push({ text: w, kind: 'opt', info: hit ? { tr: `parametre: ${hit.tr}`, en: `parameter: ${hit.en}` } : t('parametre: komuta bir değer veya anahtar verir', 'parameter: gives the command a value or a switch') });
+      continue;
+    }
+    if (w.startsWith('{')) {
+      parts.push({ text: w, kind: 'arg', info: t('betik bloğu: her nesne için çalışan kod; `$_` o anki nesnedir', 'script block: code that runs for each object; `$_` is the current object') });
+      continue;
+    }
+    if (w.startsWith('(')) {
+      parts.push({ text: w, kind: 'arg', info: t('parantez: içindeki komut önce çalışır', 'brackets: the command inside runs first') });
+      continue;
+    }
+    if (/^\$/.test(w)) {
+      parts.push({ text: w, kind: 'var', info: t('değişken: değeri burada kullanılır', 'variable: its value is used here') });
+      continue;
+    }
+    if (/^["']/.test(w)) {
+      parts.push({ text: w, kind: 'arg', info: w.startsWith("'") ? t('tek tırnak: düz metin', 'single quotes: plain text') : t('çift tırnak: `$değişken` açılır', 'double quotes: `$variable` expands') });
+      continue;
+    }
+    if (/[*?]/.test(w)) {
+      parts.push({ text: w, kind: 'glob', info: t('joker: komut bunu eşleşen adlarla değiştirir', 'wildcard: the command replaces it with the matching names') });
+      continue;
+    }
+    if (w === ',') continue;
+    parts.push({ text: w, kind: 'arg', info: w === '~' || /^~[\\/]/.test(w) ? t('`~` ev klasörünün kısa adıdır', '`~` is the short name of the home folder') : t('argüman: komutun üzerinde çalıştığı şey', 'argument: what the command works on') });
+  }
+  return parts;
+}
+
+function titleCase(n: string) {
+  return n.replace(/(^|-)(\w)/g, (_, a, b) => a + b.toUpperCase()).replace('Childitem', 'ChildItem').replace('Executionpolicy', 'ExecutionPolicy').replace('Webrequest', 'WebRequest');
+}
+
+// ------------------------------------------------------------------ cmd.exe
+interface CmdCmd {
+  d: T;
+  s?: Record<string, T>;
+}
+export const CMD_DICT: Record<string, CmdCmd> = {
+  dir: { d: t('klasörün içini listeler', 'lists the contents of a folder'), s: { '/s': t('alt klasörleri de listeler', 'also lists the subfolders'), '/b': t('yalnız adları yazar', 'prints only the names'), '/a': t('gizli ve sistem dosyalarını da gösterir', 'also shows hidden and system files'), '/w': t('geniş liste', 'wide list'), '/o': t('sıralar', 'sorts'), '/p': t('her sayfada durur', 'stops after each page') } },
+  cd: { d: t('bulunduğun klasörü değiştirir (yalnız `cd` yolu yazar)', 'changes the folder you are in (`cd` alone prints the path)'), s: { '/d': t('sürücüyü de değiştirir', 'also changes the drive') } },
+  chdir: { d: t('bulunduğun klasörü değiştirir', 'changes the folder you are in') },
+  md: { d: t('yeni klasör oluşturur (eksik üst klasörlerle)', 'creates a new folder (with missing parent folders)') },
+  mkdir: { d: t('yeni klasör oluşturur (eksik üst klasörlerle)', 'creates a new folder (with missing parent folders)') },
+  rd: { d: t('klasör siler', 'removes a folder'), s: { '/s': t('içindekilerle birlikte siler', 'removes it with its contents'), '/q': t('sormaz', 'does not ask') } },
+  rmdir: { d: t('klasör siler', 'removes a folder'), s: { '/s': t('içindekilerle birlikte siler', 'removes it with its contents'), '/q': t('sormaz', 'does not ask') } },
+  copy: { d: t('dosya kopyalar: önce kaynak, sonra hedef', 'copies files: first the source, then the target'), s: { '/y': t('üzerine yazmadan önce sormaz', 'does not ask before it overwrites'), '/-y': t('üzerine yazmadan önce sorar', 'asks before it overwrites') } },
+  xcopy: { d: t('dosya ve klasör ağacı kopyalar', 'copies files and folder trees'), s: { '/s': t('alt klasörleri de kopyalar', 'also copies the subfolders'), '/e': t('boş alt klasörleri de kopyalar', 'also copies empty subfolders'), '/i': t('hedefi klasör sayar', 'takes the target as a folder') } },
+  robocopy: { d: t('klasörleri güvenli kopyalar ve eşler', 'copies and mirrors folders safely') },
+  move: { d: t('taşır veya adını değiştirir', 'moves or renames'), s: { '/y': t('üzerine yazmadan önce sormaz', 'does not ask before it overwrites') } },
+  ren: { d: t('adını değiştirir', 'renames') },
+  rename: { d: t('adını değiştirir', 'renames') },
+  del: { d: t('dosya siler; geri dönüşüm kutusu yoktur', 'deletes files; there is no Recycle Bin'), s: { '/s': t('alt klasörlerdeki eşleşen dosyaları da siler', 'also deletes the matching files in subfolders'), '/q': t('sormaz', 'does not ask'), '/p': t('her dosyadan önce sorar', 'asks before each file'), '/f': t('salt okunur dosyaları da siler', 'also deletes read-only files') } },
+  erase: { d: t('dosya siler', 'deletes files') },
+  type: { d: t('dosyanın içini yazar', 'prints the contents of a file') },
+  more: { d: t('çıktıyı sayfa sayfa gösterir', 'shows the output page by page') },
+  echo: { d: t('metni yazar (`echo.` boş satır yazar)', 'prints text (`echo.` prints an empty line)') },
+  set: { d: t('ortam değişkeni verir veya listeler', 'sets or lists environment variables'), s: { '/a': t('sayısal hesap yapar', 'does arithmetic'), '/p': t('kullanıcıdan değer ister', 'asks the user for a value') } },
+  cls: { d: t('ekranı temizler', 'clears the screen') },
+  find: { d: t('satırlarda düz metin arar', 'searches lines for plain text'), s: { '/c': t('yalnız eşleşen satır sayısını yazar', 'prints only the number of matching lines'), '/i': t('büyük-küçük harfe bakmaz', 'ignores upper and lower case'), '/v': t('eşleşMEYEN satırları yazar', 'prints the lines that do NOT match'), '/n': t('satır numarasını yazar', 'prints the line number') } },
+  findstr: { d: t('satırlarda metin arar (düzenli ifade de olur)', 'searches lines for text (regular expressions too)'), s: { '/i': t('büyük-küçük harfe bakmaz', 'ignores upper and lower case'), '/s': t('alt klasörlerde de arar', 'also searches subfolders'), '/n': t('satır numarasını yazar', 'prints the line number'), '/v': t('eşleşMEYEN satırları yazar', 'prints the lines that do NOT match'), '/c': t('boşluklu metni tek arama sayar: `/c:"disk full"`', 'takes text with spaces as one search: `/c:"disk full"`'), '/m': t('yalnız dosya adlarını yazar', 'prints only the file names') } },
+  sort: { d: t('satırları sıralar', 'sorts lines'), s: { '/r': t('ters sıralar', 'sorts in reverse') } },
+  where: { d: t('bir programın nerede olduğunu yazar', 'prints where a program is') },
+  help: { d: t('komutları listeler veya bir komutun yardımını yazar', 'lists commands or prints the help of a command') },
+  exit: { d: t('cmd penceresini kapatır', 'closes the cmd window'), s: { '/b': t('yalnız toplu dosyadan çıkar', 'leaves only the batch file') } },
+  start: { d: t('bir programı veya dosyayı ayrı açar', 'opens a program or file on its own') },
+  tree: { d: t('klasör ağacını çizer', 'draws the folder tree'), s: { '/f': t('dosyaları da gösterir', 'also shows the files'), '/a': t('düz karakterlerle çizer', 'draws with plain characters') } },
+  attrib: { d: t('dosya özniteliklerini gösterir veya değiştirir', 'shows or changes file attributes') },
+  ipconfig: { d: t('ağ ayarlarını yazar', 'prints the network settings'), s: { '/all': t('bütün ayrıntıları yazar', 'prints all the details') } },
+  ping: { d: t('bir bilgisayara ulaşılıp ulaşılmadığını dener', 'tests if a computer can be reached'), s: { '-n': t('kaç paket gönderileceğini verir', 'gives how many packets to send') } },
+  tasklist: { d: t('çalışan programları listeler', 'lists the running programs') },
+  taskkill: { d: t('bir programı durdurur', 'stops a program'), s: { '/im': t('program adını verir', 'gives the program name'), '/pid': t('süreç numarasını verir', 'gives the process number'), '/f': t('zorla durdurur', 'stops it by force') } },
+  ver: { d: t('Windows sürümünü yazar', 'prints the Windows version') },
+  whoami: { d: t('kullanıcı adını yazar', 'prints your user name') },
+  hostname: { d: t('bilgisayarın adını yazar', 'prints the computer name') },
+  systeminfo: { d: t('sistem bilgisini yazar', 'prints system information') },
+  title: { d: t('pencere başlığını değiştirir', 'changes the window title') },
+  color: { d: t('yazı ve arka plan rengini değiştirir', 'changes the text and background colour') },
+  date: { d: t('tarihi yazar veya değiştirir', 'prints or changes the date'), s: { '/t': t('yalnız yazar, sormaz', 'only prints, does not ask') } },
+  time: { d: t('saati yazar veya değiştirir', 'prints or changes the time'), s: { '/t': t('yalnız yazar, sormaz', 'only prints, does not ask') } },
+  if: { d: t('koşula göre komut çalıştırır', 'runs a command by a condition') },
+  for: { d: t('bir listedeki her öğe için komut çalıştırır', 'runs a command for each item of a list') },
+  call: { d: t('başka bir toplu dosyayı çalıştırır, sonra geri döner', 'runs another batch file, then comes back') },
+};
+const CMD_OPS: [string, T][] = [
+  ['&&', t('önceki komut başarılıysa sonrakini çalıştırır', 'runs the next command if the one before succeeded')],
+  ['||', t('önceki komut başarısızsa sonrakini çalıştırır', 'runs the next command if the one before failed')],
+  ['|', t('boru: soldaki komutun çıktısı sağdakinin girdisi olur', 'pipe: the output of the left command becomes the input of the right one')],
+  ['&', t('komutları sırayla çalıştırır', 'runs the commands one after another')],
+];
+const CMD_REDIRS: [string, T][] = [
+  ['2>&1', t('hataları da aynı yere gönderir', 'sends the errors to the same place')],
+  ['2>', t('hataları dosyaya yazar', 'writes the errors into a file')],
+  ['>>', t('çıktıyı dosyanın sonuna ekler', 'adds the output to the end of a file')],
+  ['>', t('çıktıyı dosyaya yazar; dosya varsa içi silinir', 'writes the output into a file; if the file exists, its content is lost')],
+  ['<', t('dosyayı komutun girdisi yapar', 'makes the file the input of the command')],
+];
+
+export function explainCmd(line: string): Part[] {
+  const parts: Part[] = [];
+  let atCmd = true;
+  let cmd = '';
+  let afterRedir = false;
+  // "cd.." and "echo." are one word in cmd
+  for (const w of split(line.trim(), [...CMD_REDIRS.map((r) => r[0]), ...CMD_OPS.map((o) => o[0])])) {
+    const op = CMD_OPS.find((o) => o[0] === w);
+    if (op) {
+      parts.push({ text: w, kind: 'op', info: op[1] });
+      atCmd = true;
+      continue;
+    }
+    const rd = CMD_REDIRS.find((r) => r[0] === w);
+    if (rd) {
+      parts.push({ text: w, kind: 'redir', info: rd[1] });
+      afterRedir = w !== '2>&1';
+      continue;
+    }
+    if (afterRedir) {
+      parts.push({ text: w, kind: 'arg', info: t('yönlendirmenin dosyası', 'the file of the redirection') });
+      afterRedir = false;
+      continue;
+    }
+    if (atCmd) {
+      atCmd = false;
+      // "cd.." and "cd\" are a command and its argument in one word
+      const glued = w.match(/^(cd|chdir)(\.\.?|\\.*)$/i);
+      if (glued) {
+        parts.push({ text: glued[1], kind: 'cmd', info: CMD_DICT.cd.d }, { text: glued[2], kind: 'arg', info: glued[2] === '..' ? t('`..` bir üst klasördür', '`..` is the parent folder') : t('sürücünün kök klasörü', 'the root folder of the drive') });
+        cmd = 'cd';
+        continue;
+      }
+      cmd = w.toLowerCase();
+      const d = CMD_DICT[cmd];
+      parts.push(d ? { text: w, kind: 'cmd', info: d.d } : { text: w, kind: 'unknown', info: t('komut (bu sözlükte açıklaması yok)', 'command (this dictionary has no text for it)') });
+      continue;
+    }
+    const sw = CMD_DICT[cmd]?.s ?? {};
+    if (/^[/-][A-Za-z?-]/.test(w) && !(w.startsWith('-') && !sw[w.toLowerCase()])) {
+      const key = w.toLowerCase().replace(/:.*$/, '');
+      parts.push({ text: w, kind: 'opt', info: w === '/?' ? t('komutun yardımını yazar', 'prints the help of the command') : sw[key] ?? t('anahtar: komutun davranışını değiştirir', 'switch: it changes how the command works') });
+      continue;
+    }
+    if (/^%\w+%$/.test(w) || /%\w+%/.test(w)) {
+      parts.push({ text: w, kind: 'var', info: t('ortam değişkeni: cmd yerine değerini koyar', 'environment variable: cmd puts its value in its place') });
+      continue;
+    }
+    if (/^"/.test(w)) {
+      parts.push({ text: w, kind: 'arg', info: t('tırnak: boşluklu bir adı tek argüman yapar', 'quotes: make a name with spaces one argument') });
+      continue;
+    }
+    if (/[*?]/.test(w)) {
+      parts.push({ text: w, kind: 'glob', info: t('joker: komut bunu eşleşen adlarla değiştirir', 'wildcard: the command replaces it with the matching names') });
+      continue;
+    }
+    parts.push({ text: w, kind: 'arg', info: w === '..' ? t('`..` bir üst klasördür', '`..` is the parent folder') : /^[A-Za-z]:\\/.test(w) ? t('tam yol (sürücüden başlar)', 'full path (starts at the drive)') : t('argüman: komutun üzerinde çalıştığı şey', 'argument: what the command works on') });
+  }
+  return parts;
+}
