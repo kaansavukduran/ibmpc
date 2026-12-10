@@ -15,6 +15,7 @@ import { LESSONS } from "./course/lessons";
 import { CourseView } from "./course/view";
 import { ErasView } from "./eras/view";
 import { bench } from "./engine/perf";
+import { balance, driveOf, systemLoad } from "./engine/system";
 import { effects, loadSettings, post, postLines, saveSettings, type BiosSettings } from "./bios/model";
 import { CABLES, CASES, COOLERS, MONITORS, PSU_WATTS, RAM_HEIGHT_MM, psuPreset, type Cable, type CaseKind, type CoolerKind, type Lighting, type Os, type PsuStd } from "./data/classes";
 
@@ -1003,7 +1004,8 @@ let benchSaved: Run | null = null;
 function benchRun(): Run {
   const b = build();
   const label = [b.cpu?.name, b.gpu?.name, `${state.mem}-${effects(b, biosSettings).memMts}`].filter(Boolean).join(" · ");
-  return { label, bench: bench(b, effects(b, biosSettings).memMts, biosSettings.power), power: biosSettings.power, kitMts: state.mts };
+  return { label, bench: bench(b, effects(b, biosSettings).memMts, biosSettings.power), power: biosSettings.power, kitMts: state.mts,
+    sys: { load: systemLoad(b, biosSettings), drive: driveOf(b), balance: balance(b) } };
 }
 function drawBench() {
   if (!benchEl) return;

@@ -18,7 +18,7 @@ Plan: [docs/PLAN.md](docs/PLAN.md) · Veri kaynakları / data sources: [docs/res
 - Arıza örnekleri: 10 örnek; belirtiyi gör, nedeni ve onarımı adım adım izle.
 - Kurs: 8 ders, 3B gösterim ve uygulamada deneme; sınav yok.
 - Dönemler: 1981'den bugüne PC toplama; 1981 IBM PC projesine bağlanır.
-- Parçaları 3B tanı: 14 parça yakından, ayrıca ATX dönemi (1995–2005) anakartı ve AT/ATX güç fişleri; rehberli, serbest veya senaryolu toplama; kursta 53 ders ▶ ile 3B'de oynar; 26 uyumluluk kuralı 3B'de kırmızı; BIOS'ta EZ modu, canlı sıcaklık ve fan eğrisi; PC'ni kaydet, paylaş, A4 kontrol listesi olarak yazdır; telefonda ve düşük detay modunda çalışır.
+- Parçaları 3B tanı: 14 parça yakından, ayrıca ATX dönemi (1995–2005) anakartı ve AT/ATX güç fişleri; rehberli, serbest veya senaryolu toplama; kursta 53 ders ▶ ile 3B'de oynar; 26 uyumluluk kuralı 3B'de kırmızı; BIOS'ta EZ modu, canlı sıcaklık ve fan eğrisi; benchmark'ta güç, disk ve denge; PC'ni kaydet, paylaş, A4 kontrol listesi olarak yazdır; telefonda ve düşük detay modunda çalışır.
 
 ## Geliştirme / Development
 

@@ -4,6 +4,7 @@
 import { pick } from "../i18n";
 import type { L, Status } from "../data/schema";
 import { IPC, MODEL, ipc, type Bench } from "../engine/perf";
+import { DRIVES, GAME_GB, readSeconds, type Balance, type DriveKind, type Load } from "../engine/system";
 
 const l = (tr: string, en: string): L => ({ tr, en });
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -13,6 +14,8 @@ export interface Run {
   bench: Bench;
   power: "default" | "eco" | "max";
   kitMts: number;
+  /** Whole-system view (current build only). */
+  sys?: { load: Load; drive: DriveKind | null; balance: Balance | null };
 }
 
 interface Metric {
@@ -82,10 +85,53 @@ export function renderBench(cur: Run, saved: Run | null): string {
     ${legend}
     <div class="metrics">${rows}</div>
     ${notes.length ? `<ul class="bnotes">${notes.map((n) => `<li>${esc(n)}</li>`).join("")}</ul>` : ""}
+    ${cur.sys ? renderSystem(cur.sys) : ""}
     <h3>${pick(l("Oyun FPS", "Game FPS"))}</h3>
     <p>${pick(l("Henüz kaynaklı ölçüm yok. Kural: ölçüm noktası olmayan oyun listelenmez; uydurma FPS gösterilmez.", "No sourced measurement yet. Rule: a game without a measurement point is not listed; no made-up FPS is shown."))}</p>
     <details><summary>${pick(l("Model katsayıları ve kaynakları", "Model coefficients and sources"))}</summary>
       <table class="coef"><thead><tr><th>${pick(l("Çekirdek", "Core"))}</th><th>IPC</th><th>${pick(l("Durum", "Status"))}</th><th>${pick(l("Dayanak", "Basis"))}</th></tr></thead><tbody>${coef}${model}</tbody></table>
     </details>
   </div>`;
+}
+
+const pctW = (v: number, max: number) => `${Math.max(0.5, (v / max) * 100).toFixed(1)}%`;
+
+function renderSystem(sys: NonNullable<Run["sys"]>): string {
+  const { load: ld, drive, balance: bal } = sys;
+  // 1. Power: one stacked bar (CPU, card, rest) on a scale that also holds the power supply mark.
+  const max = Math.max(ld.totalW, ld.psuW ?? 0) * 1.08;
+  const segs: [string, number, string][] = [
+    [pick(l("İşlemci", "CPU")), ld.cpuW, "s1"],
+    [pick(l("Ekran kartı", "Graphics card")), ld.gpuW, "s2"],
+    [pick(l("Diğer (kart, bellek, disk, fan)", "Rest (board, memory, drives, fans)")), ld.restW, "s3"],
+  ];
+  const stack = segs.filter(([, w]) => w > 0).map(([n, w, c]) => `<span class="seg ${c}" style="width:${pctW(w, max)}" title="${esc(n)}: ${w} W"></span>`).join("");
+  const psu = ld.psuW ? `<span class="psu-mark" style="left:${pctW(ld.psuW, max)}" title="PSU ${ld.psuW} W"><b>PSU ${ld.psuW} W</b></span>` : "";
+  const legend = `<div class="legend">${segs.filter(([, w]) => w > 0).map(([n, w, c]) => `<span><i class="sw ${c}"></i>${esc(n)} ${w} W</span>`).join("")}</div>`;
+  const fill = ld.psuW ? Math.round((ld.totalW / ld.psuW) * 100) : null;
+  const power = `<div class="metric sys"><div class="mh"><b>${pick(l("Güç: her şey tam yükteyken", "Power: everything at full load"))}</b><span class="st st-ASSUMED">ASSUMED</span></div>
+    ${legend}<div class="stack" role="img" aria-label="${esc(segs.map(([n, w]) => `${n} ${w} W`).join(", "))}${ld.psuW ? `, PSU ${ld.psuW} W` : ""}">${stack}${psu}</div>
+    <p class="sysv">${pick(l(`Toplam yaklaşık ${ld.totalW} W.`, `Total about ${ld.totalW} W.`))} ${fill !== null ? pick(l(`Güç kaynağı %${fill} dolu.`, `The power supply is ${fill}% loaded.`)) : ""}
+    ${ld.tempC !== undefined ? pick(l(`İşlemci ${ld.tempC} °C, fan sesi yaklaşık ${ld.dbA} dB(A).`, `CPU ${ld.tempC} °C, fan noise about ${ld.dbA} dB(A).`)) : ""}</p>
+    ${ld.throttle ? `<p class="warn">${pick(l("Soğutucu yetmiyor: işlemci sıcaklık sınırında saatini düşürüyor. Gücü bu yüzden daha düşük.", "The cooler is not enough: the CPU lowers its clock at the temperature limit. That is why its power is lower."))}</p>` : ""}
+    <p class="mhelp">${pick(l("İşlemci gücü BIOS güç sınırına ve soğutucuya göre değişir (BIOS'taki izleme modeli). Ekran kartı: kaynaklı kart gücü. Diğer: 60 W varsayım.", "CPU power follows the BIOS power limit and the cooler (the BIOS monitor model). Card: sourced board power. Rest: 60 W assumed."))}</p></div>`;
+  // 2. Drives: one series, seconds to read a game; the build's drive is named.
+  const kinds = Object.keys(DRIVES) as DriveKind[];
+  const maxS = Math.max(...kinds.map(readSeconds));
+  const drives = kinds.map((k) => {
+    const sec = readSeconds(k);
+    const mine = k === drive;
+    const txt = sec >= 60 ? `${Math.floor(sec / 60)} ${pick(l("dk", "min"))} ${Math.round(sec % 60)} s` : `${Math.round(sec * 10) / 10} s`;
+    return `<div class="bar dbar ${mine ? "mine" : ""}" title="${esc(pick(DRIVES[k].label))}: ${txt}"><span class="dname">${esc(pick(DRIVES[k].label))}${mine ? ` · ${pick(l("bu PC", "this PC"))}` : ""}</span><span class="track"><span class="fill s1" style="width:${pctW(sec, maxS)}"></span></span><span class="val">${txt}</span></div>`;
+  }).join("");
+  const storage = `<div class="metric sys"><div class="mh"><b>${pick(l(`Disk: ${GAME_GB} GB oyunu okuma süresi`, `Drive: time to read a ${GAME_GB} GB game`))}</b><span class="st st-ASSUMED">ASSUMED</span></div>${drives}
+    <p class="mhelp">${pick(l("Kısa çubuk daha iyidir. Sıralı okuma, sınıfın iyi bir diskinin tipik hızıyla. Gerçek yükleme daha uzundur: işlemci veriyi açar, oyun dosyaları küçük parçalara bölünür.", "A shorter bar is better. Sequential read at the typical speed of a good drive of the class. Real loading takes longer: the CPU unpacks the data and game files are split into small pieces."))}</p></div>`;
+  // 3. Balance: two percentiles on one 0–100 scale.
+  const balance = bal
+    ? `<div class="metric sys"><div class="mh"><b>${pick(l("Denge: işlemci ve ekran kartı", "Balance: CPU and graphics card"))}</b><span class="st st-ASSUMED">ASSUMED</span></div>
+      ${([[pick(l("İşlemci (tek çekirdek)", "CPU (single core)")), bal.cpuPct], [pick(l("Ekran kartı (FP32)", "Graphics card (FP32)")), bal.gpuPct]] as [string, number][]).map(([n, v]) => `<div class="bar dbar" title="${esc(n)}: ${v}"><span class="dname">${esc(n)}</span><span class="track"><span class="fill s1" style="width:${pctW(v, 100)}"></span></span><span class="val">${pick(l(`%${v}`, `${v}%`))}</span></div>`).join("")}
+      <p class="${bal.side === "even" ? "sysv" : "warn"}">${esc(pick(bal.text))}</p>
+      <p class="mhelp">${pick(l("Yüzde: bu uygulamadaki parçaların kaçı bu parçaya eşit veya ondan zayıf. FPS değildir; yalnız yönü gösterir.", "Percent: how many parts in this app are equal to or weaker than this one. It is not FPS; it only shows the direction."))}</p></div>`
+    : "";
+  return `<h3>${pick(l("Sistem: güç, disk ve denge", "System: power, drive and balance"))}</h3><div class="metrics">${power}${storage}${balance}</div>`;
 }
