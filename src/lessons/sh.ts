@@ -2,6 +2,7 @@
 import type { Module, Step, CheckCtx } from './types';
 import type { T } from '../i18n';
 import type { VFS } from '../shell/vfs';
+import { downloadsPractice, WILD_SHELL } from './practice';
 
 const t = (tr: string, en: string): T => ({ tr, en });
 const ex = (tr: string, en: string): Step => ({ kind: 'explain', text: t(tr, en) });
@@ -384,3 +385,6 @@ export const SH: Module[] = [
     ],
   },
 ];
+
+// practice lessons: a real job with known commands, hints after some tries
+SH.find((m) => m.id === 's1')!.lessons.push(downloadsPractice('s1.c1', { shell: 'sh (dash)', look: 'ls -R ~/indirilenler', wild: WILD_SHELL }));

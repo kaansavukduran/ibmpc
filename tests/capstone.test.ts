@@ -9,7 +9,7 @@ import type { CheckCtx } from '../src/lessons/types';
 import { testHost } from './helpers';
 
 const SPECS: [string, Omit<SystemSpec, 'user'>][] = [
-  ['linux', { os: 'linux' }], ['macos', { os: 'macos' }], ['windows', { os: 'windows', ps: '7' }], ['cmd', { os: 'windows', ps: 'cmd' }],
+  ['linux', { os: 'linux' }], ['macos', { os: 'macos' }], ['sh', { os: 'linux', unix: 'sh' }], ['fish', { os: 'linux', unix: 'fish' }], ['nu', { os: 'linux', unix: 'nu' }], ['gitbash', { os: 'linux', unix: 'gitbash' }], ['freebsd', { os: 'linux', unix: 'freebsd' }], ['tcsh', { os: 'linux', unix: 'tcsh' }], ['openbsd', { os: 'linux', unix: 'openbsd' }], ['alpine', { os: 'linux', unix: 'alpine' }], ['windows', { os: 'windows', ps: '7' }], ['cmd', { os: 'windows', ps: 'cmd' }],
   ['wsl', { os: 'linux', unix: 'wsl' }], ['arch', { os: 'linux', unix: 'arch' }], ['fedora', { os: 'linux', unix: 'fedora' }],
 ] as any;
 
@@ -47,5 +47,5 @@ it('every practice lesson works when its tasks are done in order', async () => {
       }
     }
   }
-  expect(n).toBeGreaterThanOrEqual(7);
+  expect(n).toBeGreaterThanOrEqual(15);
 });

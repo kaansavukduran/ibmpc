@@ -1,6 +1,7 @@
 // FreeBSD 15.1 (sh in the vt text console) and tcsh.
 import type { Module, Step } from './types';
 import type { T } from '../i18n';
+import { downloadsPractice, WILD_SHELL } from './practice';
 
 const t = (tr: string, en: string): T => ({ tr, en });
 const ex = (tr: string, en: string): Step => ({ kind: 'explain', text: t(tr, en) });
@@ -267,3 +268,7 @@ export const TCSH: Module[] = [
     lessons: [PKG_LESSON('tc3.l1')],
   },
 ];
+
+// practice lessons: a real job with known commands, hints after some tries
+FREEBSD.find((m) => m.id === 'bsd1')!.lessons.push(downloadsPractice('bsd1.c1', { shell: 'FreeBSD sh', look: 'ls -R ~/indirilenler', wild: WILD_SHELL }));
+TCSH.find((m) => m.id === 'tc0')!.lessons.push(downloadsPractice('tc0.c1', { shell: 'tcsh', look: 'ls -R ~/indirilenler', wild: WILD_SHELL }));
