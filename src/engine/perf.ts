@@ -109,12 +109,31 @@ export function gpuScore(g: Gpu, slotGen: number): GpuScore {
   };
 }
 
+export interface IgpuScore {
+  name: string;
+  tflops: number;
+  /** SOURCED when the table gives shaders or GFLOPS; ASSUMED when shaders come from compute units × 64. */
+  status: Status;
+}
+
+/** The CPU's own graphics unit: FP32 = shaders × 2 × clock (or the table's GFLOPS). It shares system memory. */
+export function igpuScore(c: Cpu): IgpuScore | undefined {
+  const s = c.igpuSpec;
+  if (!c.igpu || !s) return undefined;
+  const shaders = s.shaders ?? (s.cu ? s.cu * 64 : undefined);
+  const gflops = s.gflops ?? (shaders && s.mhz ? (shaders * 2 * s.mhz) / 1000 : undefined);
+  if (!gflops) return undefined;
+  return { name: c.igpu, tflops: gflops < 1000 ? Math.round(gflops / 10) / 100 : Math.round(gflops / 100) / 10, status: s.shaders || s.gflops ? "SOURCED" : "ASSUMED" };
+}
+
 /** Theoretical memory bandwidth in GB/s: transfers/s × 8 bytes (one 64-bit channel per module position) × channels. */
 export const memBandwidthGBs = (mts: number, channels: number) => Math.round((mts * 8 * channels) / 100) / 10;
 
 export interface Bench {
   cpu?: CpuScore;
   gpu?: GpuScore;
+  /** Only when there is no graphics card: the picture comes from the CPU. */
+  igpu?: IgpuScore;
   memMts: number;
   channels: number;
   memGBs: number;
@@ -127,6 +146,7 @@ export function bench(b: Build, memMts: number, power: "default" | "eco" | "max"
   return {
     cpu: b.cpu ? cpuScore(b.cpu, power) : undefined,
     gpu: b.gpu ? gpuScore(b.gpu, b.board?.pcieGen ?? b.gpu.pcieGen) : undefined,
+    igpu: !b.gpu && b.cpu ? igpuScore(b.cpu) : undefined,
     memMts,
     channels,
     memGBs: memBandwidthGBs(memMts, channels),

@@ -135,16 +135,19 @@ const cpu: PartModel = {
     const cores = comp("cores", l("Çekirdek yongaları", "Core chips"), l("Hesabı yapan silikon yongalar. Çekirdekler ve önbellek buradadır. Yük altında en çok ısı burada oluşur.", "The silicon chips that compute. The cores and cache are here. Under load most heat is made here."),
       group(box(0.9, 0.08, 1.1, glowChip(), -0.7, 0.16, -0.6, 0.01), box(0.9, 0.08, 1.1, glowChip(), 0.7, 0.16, -0.6, 0.01)), V(-0.7, 0.25, -0.6), V(0, 1.4, 0));
     const io = comp("io", l("Giriş-çıkış yongası", "I/O chip"), l("Belleği, PCIe hatlarını ve USB'yi yöneten yonga. Bazı işlemcilerde çekirdeklerle aynı yongadadır.", "The chip that runs memory, PCIe lanes and USB. In some CPUs it is part of the core chip."),
-      box(1.6, 0.08, 1.0, glowChip(), 0, 0.16, 0.9, 0.01), V(0, 0.25, 0.9), V(0, 1.9, 0));
+      box(1.0, 0.08, 1.0, glowChip(), -0.35, 0.16, 0.9, 0.01), V(-0.35, 0.25, 0.9), V(0, 1.9, 0));
+    const igpu = comp("igpu", l("Grafik birimi (iGPU)", "Graphics unit (iGPU)"), l("Birçok işlemcide küçük bir grafik birimi vardır. Ekran kartı yoksa görüntüyü bu birim çizer ve anakartın arka çıkışına gönderir. Kendi belleği yoktur: sistem belleğini paylaşır. Adında F (Intel) olan işlemcilerde yoktur; G harfli AMD işlemcilerde güçlüdür.", "Many CPUs have a small graphics unit. Without a graphics card this unit draws the picture and sends it to the board's rear output. It has no memory of its own: it shares system memory. CPUs with F in the name (Intel) have none; AMD CPUs with G have a strong one."),
+      box(0.55, 0.08, 1.0, glowChip(), 0.5, 0.16, 0.9, 0.01), V(0.5, 0.25, 0.9), V(1.2, 2.4, 0.6));
     const ihs = comp("ihs", l("Isı dağıtıcı kapak (IHS)", "Heat spreader (IHS)"), l("Yongaları korur ve ısıyı geniş yüzeye yayar. Termal macun bu kapağın üstüne sürülür; soğutucu buraya basar.", "Protects the chips and spreads heat over a wide surface. Thermal paste goes on this lid; the cooler presses here."),
       group(box(3.3, 0.12, 3.3, M.steel, 0, 0.42, 0, 0.1), box(3.3, 0.22, 0.12, M.steel, 0, 0.27, 1.6, 0.02), box(3.3, 0.22, 0.12, M.steel, 0, 0.27, -1.6, 0.02)), V(1.2, 0.5, -1.2), V(0, 3.0, 0));
-    const comps = [sub, contacts, cores, io, ihs];
+    const comps = [sub, contacts, cores, io, igpu, ihs];
     for (const c of comps) root.add(c.obj);
     return {
       root, comps, spinners: [],
-      glows: [...(cores.obj.children as THREE.Mesh[]), io.obj as THREE.Mesh],
+      glows: [...(cores.obj.children as THREE.Mesh[]), io.obj as THREE.Mesh, igpu.obj as THREE.Mesh],
       flows: [
         { label: l("Veri: bellek → G/Ç yongası → çekirdekler", "Data: memory → I/O chip → cores"), color: 0x4fa3ff, path: [V(2.6, 0.3, 0.9), V(0, 0.3, 0.9), V(-0.7, 0.3, -0.6), V(0.7, 0.3, -0.6)] },
+        { label: l("Görüntü: bellek → grafik birimi → anakart çıkışı", "Picture: memory → graphics unit → board output"), color: 0x00a888, path: [V(2.6, 0.3, 1.2), V(0.5, 0.3, 1.2), V(0.5, 0.3, 0.9), V(0.5, 0.3, 2.6)] },
         { label: l("Isı: çekirdekler → kapak → soğutucu", "Heat: cores → lid → cooler"), color: 0xff5a1f, path: [V(-0.7, 0.2, -0.6), V(-0.7, 0.5, -0.6), V(-0.7, 2.2, -0.6)] },
       ],
       camera: V(6.5, 8, 8.5), target: V(-1, 1.2, 0),

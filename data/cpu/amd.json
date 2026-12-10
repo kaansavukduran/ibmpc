@@ -726,6 +726,12 @@
   ],
   "released": "2018-02",
   "igpu": "RX Vega 11",
+  "igpuSpec": {
+   "shaders": 704,
+   "cu": 11,
+   "mhz": 1250,
+   "gflops": 1760.0
+  },
   "boxCooler": null,
   "launchUsd": 169.0
  },
@@ -772,6 +778,12 @@
   ],
   "released": "2018-04",
   "igpu": "RX Vega 11",
+  "igpuSpec": {
+   "shaders": 704,
+   "cu": 11,
+   "mhz": 1250,
+   "gflops": 1760.0
+  },
   "boxCooler": null
  },
  {
@@ -817,6 +829,12 @@
   ],
   "released": "2018-02",
   "igpu": "Vega 8",
+  "igpuSpec": {
+   "shaders": 512,
+   "cu": 8,
+   "mhz": 1100,
+   "gflops": 1126.0
+  },
   "boxCooler": null,
   "launchUsd": 99.0
  },
@@ -863,6 +881,12 @@
   ],
   "released": "2018-04",
   "igpu": "Vega 8",
+  "igpuSpec": {
+   "shaders": 512,
+   "cu": 8,
+   "mhz": 1100,
+   "gflops": 1126.0
+  },
   "boxCooler": null
  },
  {
@@ -1364,6 +1388,12 @@
   ],
   "released": "2019-09",
   "igpu": "Radeon RX Vega 11",
+  "igpuSpec": {
+   "shaders": 704,
+   "cu": 11,
+   "mhz": 1400,
+   "gflops": 1971.2
+  },
   "boxCooler": null,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
@@ -1412,6 +1442,12 @@
   ],
   "released": "2019-07",
   "igpu": "Radeon RX Vega 11",
+  "igpuSpec": {
+   "shaders": 704,
+   "cu": 11,
+   "mhz": 1400,
+   "gflops": 1971.2
+  },
   "boxCooler": null,
   "launchUsd": 149.0,
   "fieldStatus": {
@@ -1461,6 +1497,12 @@
   ],
   "released": "2019-09",
   "igpu": "Radeon RX Vega 11",
+  "igpuSpec": {
+   "shaders": 704,
+   "cu": 11,
+   "mhz": 1300,
+   "gflops": 1830.4
+  },
   "boxCooler": null,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
@@ -1509,6 +1551,12 @@
   ],
   "released": "2020-07",
   "igpu": "Radeon Vega 10",
+  "igpuSpec": {
+   "shaders": 640,
+   "cu": 10,
+   "mhz": 1300,
+   "gflops": 1664.0
+  },
   "boxCooler": null,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
@@ -1557,6 +1605,12 @@
   ],
   "released": "2020-07",
   "igpu": "Radeon Vega 10",
+  "igpuSpec": {
+   "shaders": 640,
+   "cu": 10,
+   "mhz": 1200,
+   "gflops": 1536.0
+  },
   "boxCooler": null,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
@@ -1605,6 +1659,12 @@
   ],
   "released": "2019-09",
   "igpu": "Radeon Vega 8",
+  "igpuSpec": {
+   "shaders": 512,
+   "cu": 8,
+   "mhz": 1250,
+   "gflops": 1280.0
+  },
   "boxCooler": null,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
@@ -1653,6 +1713,12 @@
   ],
   "released": "2019-07",
   "igpu": "Radeon Vega 8",
+  "igpuSpec": {
+   "shaders": 512,
+   "cu": 8,
+   "mhz": 1250,
+   "gflops": 1280.0
+  },
   "boxCooler": null,
   "launchUsd": 99.0,
   "fieldStatus": {
@@ -1702,6 +1768,12 @@
   ],
   "released": "2019-07",
   "igpu": "Radeon Vega 8",
+  "igpuSpec": {
+   "shaders": 512,
+   "cu": 8,
+   "mhz": 1200,
+   "gflops": 1228.8
+  },
   "boxCooler": null,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
@@ -1750,6 +1822,576 @@
   ],
   "released": "2019-09",
   "igpu": "Radeon Vega 8",
+  "igpuSpec": {
+   "shaders": 512,
+   "cu": 8,
+   "mhz": 1200,
+   "gflops": 1228.8
+  },
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-athlon-200ge",
+  "kind": "cpu",
+  "name": "AMD Athlon 200GE",
+  "family": "athlon-zen",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.2,
+  "boostGHz": 3.2,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2667,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2018-09",
+  "igpu": "Radeon Vega 3",
+  "igpuSpec": {
+   "shaders": 192,
+   "cu": 3,
+   "mhz": 1000,
+   "gflops": 384.0
+  },
+  "boxCooler": true
+ },
+ {
+  "id": "amd-athlon-pro-200ge",
+  "kind": "cpu",
+  "name": "AMD Athlon Pro 200GE",
+  "family": "athlon-zen",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.2,
+  "boostGHz": 3.2,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2667,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2018-09",
+  "igpu": "Radeon Vega 3",
+  "igpuSpec": {
+   "shaders": 192,
+   "cu": 3,
+   "mhz": 1000,
+   "gflops": 384.0
+  },
+  "boxCooler": false
+ },
+ {
+  "id": "amd-athlon-220ge",
+  "kind": "cpu",
+  "name": "AMD Athlon 220GE",
+  "family": "athlon-zen",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.4,
+  "boostGHz": 3.4,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2667,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2018-12",
+  "igpu": "Radeon Vega 3",
+  "igpuSpec": {
+   "shaders": 192,
+   "cu": 3,
+   "mhz": 1000,
+   "gflops": 384.0
+  },
+  "boxCooler": true
+ },
+ {
+  "id": "amd-athlon-240ge",
+  "kind": "cpu",
+  "name": "AMD Athlon 240GE",
+  "family": "athlon-zen",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.5,
+  "boostGHz": 3.5,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2667,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2018-12",
+  "igpu": "Radeon Vega 3",
+  "igpuSpec": {
+   "shaders": 192,
+   "cu": 3,
+   "mhz": 1000,
+   "gflops": 384.0
+  },
+  "boxCooler": true
+ },
+ {
+  "id": "amd-athlon-3000g",
+  "kind": "cpu",
+  "name": "AMD Athlon 3000G",
+  "family": "athlon-zen",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.5,
+  "boostGHz": 3.5,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2667,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2019-11",
+  "igpu": "Radeon Vega 3",
+  "igpuSpec": {
+   "shaders": 192,
+   "cu": 3,
+   "mhz": 1100,
+   "gflops": 424.4
+  },
+  "boxCooler": true
+ },
+ {
+  "id": "amd-athlon-300ge",
+  "kind": "cpu",
+  "name": "AMD Athlon 300GE",
+  "family": "athlon-zen",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.4,
+  "boostGHz": 3.4,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2667,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2019-07",
+  "igpu": "Radeon Vega 3",
+  "igpuSpec": {
+   "shaders": 192,
+   "cu": 3,
+   "mhz": 1100,
+   "gflops": 424.4
+  },
+  "boxCooler": false
+ },
+ {
+  "id": "amd-athlon-silver-3050ge",
+  "kind": "cpu",
+  "name": "AMD Athlon Silver 3050GE",
+  "family": "athlon-zen",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.4,
+  "boostGHz": 3.4,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2667,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Zen (first generation)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen_%28first_generation%29&oldid=1386188263",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1386188263
+   }
+  ],
+  "released": "2020-07",
+  "igpu": "Radeon Vega 3",
+  "igpuSpec": {
+   "shaders": 192,
+   "cu": 3,
+   "mhz": 1100,
+   "gflops": 424.4
+  },
+  "boxCooler": false
+ },
+ {
+  "id": "amd-athlon-pro-300ge",
+  "kind": "cpu",
+  "name": "AMD Athlon Pro 300GE",
+  "family": "athlon-zen-plus",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.4,
+  "boostGHz": 3.4,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2019-09",
+  "igpu": "Radeon Vega 3",
+  "igpuSpec": {
+   "shaders": 192,
+   "cu": 3,
+   "mhz": 1100,
+   "gflops": 424.4
+  },
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-athlon-silver-pro-3125ge",
+  "kind": "cpu",
+  "name": "AMD Athlon Silver Pro 3125GE",
+  "family": "athlon-zen-plus",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.4,
+  "boostGHz": 3.4,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2020-07",
+  "igpu": "Radeon Graphics",
+  "igpuSpec": {
+   "shaders": 192,
+   "cu": 3,
+   "mhz": 1100,
+   "gflops": 424.4
+  },
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-athlon-gold-3150ge",
+  "kind": "cpu",
+  "name": "AMD Athlon Gold 3150GE",
+  "family": "athlon-zen-plus",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.3,
+  "boostGHz": 3.8,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2020-07",
+  "igpu": "Radeon Graphics",
+  "igpuSpec": {
+   "shaders": 192,
+   "cu": 3,
+   "mhz": 1100,
+   "gflops": 424.4
+  },
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-athlon-gold-pro-3150ge",
+  "kind": "cpu",
+  "name": "AMD Athlon Gold Pro 3150GE",
+  "family": "athlon-zen-plus",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.3,
+  "boostGHz": 3.8,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2020-07",
+  "igpu": "Radeon Graphics",
+  "igpuSpec": {
+   "shaders": 192,
+   "cu": 3,
+   "mhz": 1100,
+   "gflops": 424.4
+  },
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-athlon-gold-3150g",
+  "kind": "cpu",
+  "name": "AMD Athlon Gold 3150G",
+  "family": "athlon-zen-plus",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.5,
+  "boostGHz": 3.9,
+  "l3MB": 4.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2020-07",
+  "igpu": "Radeon Graphics",
+  "igpuSpec": {
+   "shaders": 192,
+   "cu": 3,
+   "mhz": 1100,
+   "gflops": 424.4
+  },
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "amd-athlon-gold-pro-3150g",
+  "kind": "cpu",
+  "name": "AMD Athlon Gold Pro 3150G",
+  "family": "athlon-zen-plus",
+  "vendor": "AMD",
+  "socket": "AM4",
+  "arch": "Zen+",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.5,
+  "boostGHz": 3.9,
+  "l3MB": 4.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 12,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Zen+",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Zen%2B&oldid=1359541579",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359541579
+   }
+  ],
+  "released": "2020-07",
+  "igpu": "Radeon Graphics",
+  "igpuSpec": {
+   "shaders": 192,
+   "cu": 3,
+   "mhz": 1100,
+   "gflops": 424.4
+  },
   "boxCooler": null,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
@@ -2576,6 +3218,12 @@
   ],
   "released": "2020-07",
   "igpu": "Radeon Graphics",
+  "igpuSpec": {
+   "shaders": 512,
+   "cu": 8,
+   "mhz": 2100,
+   "gflops": 2150.4
+  },
   "boxCooler": null
  },
  {
@@ -2621,6 +3269,12 @@
   ],
   "released": "2020-07",
   "igpu": "Radeon Graphics",
+  "igpuSpec": {
+   "shaders": 512,
+   "cu": 8,
+   "mhz": 2000,
+   "gflops": 2048.0
+  },
   "boxCooler": null
  },
  {
@@ -2666,6 +3320,12 @@
   ],
   "released": "2020-07",
   "igpu": "Radeon Graphics",
+  "igpuSpec": {
+   "shaders": 448,
+   "cu": 7,
+   "mhz": 1900,
+   "gflops": 1702.4
+  },
   "boxCooler": null,
   "launchUsd": 154.0
  },
@@ -2712,6 +3372,12 @@
   ],
   "released": "2020-07",
   "igpu": "Radeon Graphics",
+  "igpuSpec": {
+   "shaders": 448,
+   "cu": 7,
+   "mhz": 1900,
+   "gflops": 1702.4
+  },
   "boxCooler": null
  },
  {
@@ -2757,6 +3423,12 @@
   ],
   "released": "2020-07",
   "igpu": "Radeon Graphics",
+  "igpuSpec": {
+   "shaders": 384,
+   "cu": 6,
+   "mhz": 1700,
+   "gflops": 1305.6
+  },
   "boxCooler": null
  },
  {
@@ -2802,6 +3474,12 @@
   ],
   "released": "2020-07",
   "igpu": "Radeon Graphics",
+  "igpuSpec": {
+   "shaders": 384,
+   "cu": 6,
+   "mhz": 1700,
+   "gflops": 1305.6
+  },
   "boxCooler": null
  },
  {
@@ -3943,6 +4621,12 @@
   ],
   "released": "2021",
   "igpu": "Radeon Graphics (GCN 5)",
+  "igpuSpec": {
+   "shaders": 512,
+   "cu": 8,
+   "mhz": 2000,
+   "gflops": 2048.0
+  },
   "boxCooler": false,
   "fieldStatus": {
    "released": "ASSUMED"
@@ -3991,6 +4675,12 @@
   ],
   "released": "2021-04",
   "igpu": "Radeon Graphics (GCN 5)",
+  "igpuSpec": {
+   "shaders": 512,
+   "cu": 8,
+   "mhz": 2000,
+   "gflops": 2048.0
+  },
   "boxCooler": true,
   "launchUsd": 359.0
  },
@@ -4037,6 +4727,12 @@
   ],
   "released": "2021",
   "igpu": "Radeon Graphics (GCN 5)",
+  "igpuSpec": {
+   "shaders": 512,
+   "cu": 8,
+   "mhz": 2000,
+   "gflops": 2048.0
+  },
   "boxCooler": false,
   "fieldStatus": {
    "released": "ASSUMED"
@@ -4085,6 +4781,12 @@
   ],
   "released": "2021-04",
   "igpu": "Radeon Graphics (GCN 5)",
+  "igpuSpec": {
+   "shaders": 512,
+   "cu": 8,
+   "mhz": 2000,
+   "gflops": 2048.0
+  },
   "boxCooler": true
  },
  {
@@ -4130,6 +4832,12 @@
   ],
   "released": "2024-01",
   "igpu": "Radeon Graphics (GCN 5)",
+  "igpuSpec": {
+   "shaders": 448,
+   "cu": 7,
+   "mhz": 1900,
+   "gflops": 1702.4
+  },
   "boxCooler": true,
   "launchUsd": 140.0
  },
@@ -4176,6 +4884,12 @@
   ],
   "released": "2021",
   "igpu": "Radeon Graphics (GCN 5)",
+  "igpuSpec": {
+   "shaders": 448,
+   "cu": 7,
+   "mhz": 1900,
+   "gflops": 1702.4
+  },
   "boxCooler": false,
   "fieldStatus": {
    "released": "ASSUMED"
@@ -4224,6 +4938,12 @@
   ],
   "released": "2021-04",
   "igpu": "Radeon Graphics (GCN 5)",
+  "igpuSpec": {
+   "shaders": 448,
+   "cu": 7,
+   "mhz": 1900,
+   "gflops": 1702.4
+  },
   "boxCooler": true,
   "launchUsd": 259.0
  },
@@ -4270,6 +4990,12 @@
   ],
   "released": "2021",
   "igpu": "Radeon Graphics (GCN 5)",
+  "igpuSpec": {
+   "shaders": 448,
+   "cu": 7,
+   "mhz": 1900,
+   "gflops": 1702.4
+  },
   "boxCooler": false,
   "fieldStatus": {
    "released": "ASSUMED"
@@ -4318,6 +5044,12 @@
   ],
   "released": "2021-04",
   "igpu": "Radeon Graphics (GCN 5)",
+  "igpuSpec": {
+   "shaders": 448,
+   "cu": 7,
+   "mhz": 1900,
+   "gflops": 1702.4
+  },
   "boxCooler": true
  },
  {
@@ -4363,6 +5095,12 @@
   ],
   "released": "2024-01",
   "igpu": "Radeon Graphics (GCN 5)",
+  "igpuSpec": {
+   "shaders": 448,
+   "cu": 7,
+   "mhz": 1900,
+   "gflops": 1702.4
+  },
   "boxCooler": true,
   "launchUsd": 125.0
  },
@@ -4409,6 +5147,12 @@
   ],
   "released": "2021",
   "igpu": "Radeon Graphics (GCN 5)",
+  "igpuSpec": {
+   "shaders": 384,
+   "cu": 6,
+   "mhz": 1700,
+   "gflops": 1305.6
+  },
   "boxCooler": false,
   "fieldStatus": {
    "released": "ASSUMED"
@@ -4457,6 +5201,12 @@
   ],
   "released": "2021-04",
   "igpu": "Radeon Graphics (GCN 5)",
+  "igpuSpec": {
+   "shaders": 384,
+   "cu": 6,
+   "mhz": 1700,
+   "gflops": 1305.6
+  },
   "boxCooler": true
  },
  {
@@ -4502,6 +5252,12 @@
   ],
   "released": "2021",
   "igpu": "Radeon Graphics (GCN 5)",
+  "igpuSpec": {
+   "shaders": 384,
+   "cu": 6,
+   "mhz": 1700,
+   "gflops": 1305.6
+  },
   "boxCooler": false,
   "fieldStatus": {
    "released": "ASSUMED"
@@ -4550,6 +5306,12 @@
   ],
   "released": "2021-04",
   "igpu": "Radeon Graphics (GCN 5)",
+  "igpuSpec": {
+   "shaders": 384,
+   "cu": 6,
+   "mhz": 1700,
+   "gflops": 1305.6
+  },
   "boxCooler": true
  },
  {
@@ -4595,6 +5357,10 @@
   ],
   "released": "2023-02",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 699.0
  },
@@ -4641,6 +5407,10 @@
   ],
   "released": "2022-09",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 699.0
  },
@@ -4687,6 +5457,10 @@
   ],
   "released": "2023-02",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 599.0
  },
@@ -4733,6 +5507,10 @@
   ],
   "released": "2022-09",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 549.0
  },
@@ -4779,6 +5557,10 @@
   ],
   "released": "2023-01",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": true,
   "launchUsd": 429.0
  },
@@ -4825,6 +5607,10 @@
   ],
   "released": "2023-06",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": true
  },
  {
@@ -4870,6 +5656,10 @@
   ],
   "released": "2023-04",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 449.0
  },
@@ -4916,6 +5706,10 @@
   ],
   "released": "2026-07",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 329.0
  },
@@ -4962,6 +5756,10 @@
   ],
   "released": "2022-09",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 399.0
  },
@@ -5008,6 +5806,10 @@
   ],
   "released": "2023-01",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": true,
   "launchUsd": 329.0
  },
@@ -5054,6 +5856,10 @@
   ],
   "released": "2023-06",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": true
  },
  {
@@ -5099,6 +5905,10 @@
   ],
   "released": "2024-08",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 299.0
  },
@@ -5145,6 +5955,10 @@
   ],
   "released": "2022-09",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 299.0
  },
@@ -5191,6 +6005,10 @@
   ],
   "released": "2023-01",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": true,
   "launchUsd": 229.0
  },
@@ -5237,6 +6055,10 @@
   ],
   "released": "2023-06",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": true
  },
  {
@@ -5282,6 +6104,10 @@
   ],
   "released": "2025-11",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false
  },
  {
@@ -5327,6 +6153,10 @@
   ],
   "released": "2026-09",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": true,
   "launchUsd": 189.0
  },
@@ -5464,6 +6294,10 @@
   ],
   "released": "2025-09",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": true
  },
  {
@@ -5599,6 +6433,11 @@
   ],
   "released": "2024-01",
   "igpu": "780M",
+  "igpuSpec": {
+   "shaders": 768,
+   "cu": 12,
+   "mhz": 2900
+  },
   "boxCooler": true,
   "launchUsd": 329.0
  },
@@ -5645,6 +6484,11 @@
   ],
   "released": "2024-04",
   "igpu": "780M",
+  "igpuSpec": {
+   "shaders": 768,
+   "cu": 12,
+   "mhz": 2700
+  },
   "boxCooler": false,
   "launchUsd": 299.0
  },
@@ -5691,6 +6535,11 @@
   ],
   "released": "2024-01",
   "igpu": "760M",
+  "igpuSpec": {
+   "shaders": 512,
+   "cu": 8,
+   "mhz": 2800
+  },
   "boxCooler": true,
   "launchUsd": 229.0
  },
@@ -5737,6 +6586,11 @@
   ],
   "released": "2024-04",
   "igpu": "760M",
+  "igpuSpec": {
+   "shaders": 512,
+   "cu": 8,
+   "mhz": 2600
+  },
   "boxCooler": false
  },
  {
@@ -5784,6 +6638,11 @@
   "eCores": 4,
   "released": "2024-01",
   "igpu": "740M",
+  "igpuSpec": {
+   "shaders": 256,
+   "cu": 4,
+   "mhz": 2800
+  },
   "boxCooler": true,
   "launchUsd": 179.0
  },
@@ -5832,6 +6691,11 @@
   "eCores": 4,
   "released": "2024-04",
   "igpu": "740M",
+  "igpuSpec": {
+   "shaders": 256,
+   "cu": 4,
+   "mhz": 2800
+  },
   "boxCooler": false
  },
  {
@@ -5879,6 +6743,11 @@
   "eCores": 3,
   "released": "2024-01",
   "igpu": "740M",
+  "igpuSpec": {
+   "shaders": 256,
+   "cu": 4,
+   "mhz": 2600
+  },
   "boxCooler": true
  },
  {
@@ -5926,6 +6795,11 @@
   "eCores": 3,
   "released": "2024-04",
   "igpu": "740M",
+  "igpuSpec": {
+   "shaders": 256,
+   "cu": 4,
+   "mhz": 2600
+  },
   "boxCooler": false
  },
  {
@@ -5971,6 +6845,10 @@
   ],
   "released": "2026-04",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 899.0
  },
@@ -6017,6 +6895,10 @@
   ],
   "released": "2025-03",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 699.0
  },
@@ -6063,6 +6945,10 @@
   ],
   "released": "2026-06",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false
  },
  {
@@ -6108,6 +6994,10 @@
   ],
   "released": "2026-06",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false
  },
  {
@@ -6153,6 +7043,10 @@
   ],
   "released": "2024-08",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 649.0
  },
@@ -6199,6 +7093,10 @@
   ],
   "released": "2026-06",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false
  },
  {
@@ -6244,6 +7142,10 @@
   ],
   "released": "2025-09",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": true
  },
  {
@@ -6289,6 +7191,10 @@
   ],
   "released": "2025-03",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 599.0
  },
@@ -6335,6 +7241,10 @@
   ],
   "released": "2024-08",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 499.0
  },
@@ -6381,6 +7291,10 @@
   ],
   "released": "2026-01",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 499.0
  },
@@ -6427,6 +7341,10 @@
   ],
   "released": "2024-11",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 479.0
  },
@@ -6473,6 +7391,10 @@
   ],
   "released": "2026-06",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false
  },
  {
@@ -6518,6 +7440,10 @@
   ],
   "released": "2025-09",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": true
  },
  {
@@ -6563,6 +7489,10 @@
   ],
   "released": "2024-08",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 359.0
  },
@@ -6654,6 +7584,10 @@
   ],
   "released": "2026-06",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false
  },
  {
@@ -6699,6 +7633,10 @@
   ],
   "released": "2024-08",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": false,
   "launchUsd": 279.0
  },
@@ -6745,6 +7683,10 @@
   ],
   "released": "2025-02",
   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+  "igpuSpec": {
+   "cu": 2,
+   "mhz": 2200
+  },
   "boxCooler": true
  },
  {

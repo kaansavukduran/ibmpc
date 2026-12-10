@@ -138,6 +138,19 @@ async function runGuide(p, startSel) {
     await p.close();
   });
 
+  await check("no graphics card: the benchmark scores the CPU's graphics unit", async () => {
+    const p = await page(browser);
+    await p.selectOption("#socket", "AM4");
+    await p.selectOption("#cpu", "amd-ryzen-5-5600g");
+    await p.selectOption("#gpuv", "none");
+    await p.click("#bench-open");
+    await p.waitForSelector(".bench .metric");
+    const txt = await p.textContent(".bench");
+    assert(/1\.7 TFLOPS/.test(txt) && /Radeon Graphics/.test(txt), "no iGPU score: " + txt.slice(0, 300));
+    assert(!p.errors.length, p.errors.join(" | "));
+    await p.close();
+  });
+
   await check("benchmark shows the system section", async () => {
     const p = await page(browser);
     await p.click("#bench-open");

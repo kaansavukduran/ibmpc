@@ -1,7 +1,7 @@
 // v0.30: Intel LGA1151 (100/200/300 series) and LGA1200 (400/500 series), from Wikipedia tables.
 import { describe, expect, it } from "vitest";
 import { check, type Build, type BoardSpec } from "../src/engine/compat";
-import { CHIPSETS, CPUS, cpuGen, sockets } from "../src/data/catalog";
+import { CHIPSETS, CPUS, GPUS, cpuGen, sockets } from "../src/data/catalog";
 
 const cpu = (id: string) => CPUS.find((x) => x.id === id)!;
 const chip = (id: string) => CHIPSETS.find((x) => x.id === id)!;
@@ -43,5 +43,29 @@ describe("Intel LGA1151 and LGA1200", () => {
     expect(ids({ cpu: cpu("intel-core-i7-7700k"), os: "win11" })).toContain("os:warning");
     expect(ids({ cpu: cpu("intel-core-i7-6700k"), os: "win11" })).toContain("os:warning");
     expect(ids({ cpu: cpu("intel-core-i7-8700k"), os: "win11" })).not.toContain("os:warning");
+  });
+});
+
+describe("integrated graphics and Athlon (v0.31)", async () => {
+  const { bench, igpuScore } = await import("../src/engine/perf");
+  it("adds desktop Athlon APUs from the Zen and Zen+ tables", () => {
+    const a = cpu("amd-athlon-3000g");
+    expect([a.cores, a.threads, a.baseGHz, a.tdpW, a.memMaxMTs, a.igpu]).toEqual([2, 4, 3.5, 35, 2667, "Radeon Vega 3"]);
+    expect(cpu("amd-athlon-silver-pro-3125ge").memMaxMTs).toBe(2666);
+    expect(CPUS.filter((c) => c.name.includes("Athlon")).length).toBe(13);
+  });
+
+  it("computes iGPU FP32 from table figures", () => {
+    expect(igpuScore(cpu("amd-ryzen-5-5600g"))).toMatchObject({ tflops: 1.7, status: "SOURCED" });
+    expect(igpuScore(cpu("amd-athlon-3000g"))?.tflops).toBe(0.42);
+    expect(igpuScore(cpu("intel-core-i7-8700k"))).toMatchObject({ tflops: 0.46, status: "SOURCED" });
+    expect(igpuScore(cpu("amd-ryzen-5-7600"))).toMatchObject({ tflops: 0.56, status: "ASSUMED" }); // 2 CU × 64 shaders assumed
+    expect(igpuScore(cpu("intel-core-i5-12400f"))).toBeUndefined();
+  });
+
+  it("the benchmark uses the iGPU only when there is no card", () => {
+    const b: Build = { cpu: cpu("amd-ryzen-7-8700g") };
+    expect(bench(b, 5200).igpu?.tflops).toBeGreaterThan(4);
+    expect(bench({ ...b, gpu: GPUS[0] }, 5200).igpu).toBeUndefined();
   });
 });

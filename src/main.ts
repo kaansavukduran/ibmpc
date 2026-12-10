@@ -14,7 +14,7 @@ import { FAULTS } from "./lab/faults";
 import { LESSONS } from "./course/lessons";
 import { CourseView } from "./course/view";
 import { ErasView } from "./eras/view";
-import { bench } from "./engine/perf";
+import { bench, igpuScore } from "./engine/perf";
 import { balance, driveOf, systemLoad } from "./engine/system";
 import { effects, loadSettings, post, postLines, saveSettings, type BiosSettings } from "./bios/model";
 import { CABLES, CASES, COOLERS, MONITORS, PSU_WATTS, RAM_HEIGHT_MM, psuPreset, type Cable, type CaseKind, type CoolerKind, type Lighting, type Os, type PsuStd } from "./data/classes";
@@ -46,6 +46,15 @@ const setLow = (on: boolean) => {
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 document.documentElement.lang = getLang();
+/** iGPU figures under the name: shaders, clock and FP32, with the status of the FP32 figure. */
+function igpuLine(c: Cpu): string {
+  const sc = igpuScore(c);
+  const s = c.igpuSpec;
+  if (!sc || !s) return "";
+  const units = s.eu ? `${s.eu} EU` : s.cu ? `${s.cu} CU` : "";
+  const parts = [units, s.shaders ? `${s.shaders} ${pick({ tr: "gölgelendirici", en: "shaders" })}` : "", s.mhz ? `${s.mhz} MHz` : "", `${sc.tflops} TFLOPS FP32`].filter(Boolean);
+  return `<br><small>${parts.join(" · ")}${sc.status === "ASSUMED" ? ` <span class="tag">${t("cpu.assumed")}</span>` : ""}</small>`;
+}
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 const cpu = () => CPUS.find((c) => c.id === state.cpuId)!;
@@ -347,7 +356,7 @@ function panels() {
     [t("cpu.clock"), `${c.baseGHz}–${c.boostGHz} GHz`],
     [t("cpu.l3"), `${c.l3MB} MB`],
     [t("cpu.tdp"), `${c.tdpW} W${c.maxPowerW ? ` (${c.maxPowerW} W)` : ""}`],
-    [t("cpu.igpu"), esc(c.igpu ?? t("cpu.none")) + mark("igpu")],
+    [t("cpu.igpu"), esc(c.igpu ?? t("cpu.none")) + mark("igpu") + igpuLine(c)],
     [t("cpu.mem"), c.mem.map((m) => `${m}-${cpuMemMax(c, m)}`).join(" / ") + mark("memMaxMTs")],
     [t("cpu.pcie"), `${c.pcieGen}.0 · ${c.pcieLanes}` + mark("pcieLanes")],
     [t("cpu.released"), c.released + mark("released")],

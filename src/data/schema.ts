@@ -70,6 +70,8 @@ export interface Cpu extends Base {
   /** Highest short-term power limit (Intel PL2 / AMD PPT). */
   maxPowerW?: number;
   igpu: string | null;
+  /** iGPU figures from the source table: shaders (ALUs), AMD compute units, Intel execution units, top clock, FP32 GFLOPS as printed. */
+  igpuSpec?: { shaders?: number; cu?: number; eu?: number; mhz?: number; gflops?: number };
   mem: MemType[];
   /** Highest official memory speed (over all supported types). */
   memMaxMTs: number;

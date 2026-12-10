@@ -33,7 +33,7 @@ const METRICS: Metric[] = [
     help: l("Tüm çekirdeklerin toplamı (SMT, verimlilik çekirdeği, BIOS güç modu dahil). Video kodlama ve derleme buna bakar.", "Sum over all cores (SMT, efficiency cores and the BIOS power mode included). Video encoding and compiling depend on it.") },
   { label: l("Bellek bant genişliği", "Memory bandwidth"), unit: "GB/s", get: (b) => b.memGBs, status: () => "SOURCED",
     help: l("Kuramsal: MT/s × 8 bayt × kanal sayısı. Tek modül tek kanal demektir: bant genişliği yarıya iner.", "Theoretical: MT/s × 8 bytes × channels. One module means one channel: bandwidth halves.") },
-  { label: l("Ekran kartı: FP32", "Graphics card: FP32"), unit: "TFLOPS", get: (b) => b.gpu?.tflops, status: () => "SOURCED",
+  { label: l("Grafik: FP32", "Graphics: FP32"), unit: "TFLOPS", get: (b) => b.gpu?.tflops ?? b.igpu?.tflops, status: (b) => (b.gpu ? "SOURCED" : (b.igpu?.status ?? "SOURCED")),
     help: l("Kuramsal: gölgelendirici × 2 × saat. Farklı mimariler aynı TFLOPS ile farklı FPS verir; tek başına FPS değildir.", "Theoretical: shaders × 2 × clock. Different architectures give different FPS at the same TFLOPS; it is not FPS on its own.") },
   { label: l("Ekran kartı: bellek", "Graphics card: memory"), unit: "GB/s", get: (b) => b.gpu?.bandwidthGBs, status: () => "SOURCED",
     help: l("Veri yolu genişliği / 8 × bellek hızı. Yüksek çözünürlükte önem kazanır.", "Bus width / 8 × memory speed. Matters more at high resolution.") },
@@ -70,7 +70,8 @@ export function renderBench(cur: Run, saved: Run | null): string {
   if (b.channels === 2) notes.push(pick(l(`Çift kanal. Tek modülle ${fmt(b.memSingleGBs)} GB/s olurdu.`, `Dual channel. With one module it would be ${fmt(b.memSingleGBs)} GB/s.`)));
   if (cur.power !== "default") notes.push(pick(cur.power === "eco" ? MODEL.eco.basis : MODEL.max.basis));
   if (b.gpu && b.gpu.linkGen < 4 && b.gpu.linkGBs < 16) notes.push(pick(l(`Kart PCIe ${b.gpu.linkGen}.0 hızında bağlı: ${fmt(b.gpu.linkGBs)} GB/s.`, `The card links at PCIe ${b.gpu.linkGen}.0: ${fmt(b.gpu.linkGBs)} GB/s.`)));
-  if (!b.gpu) notes.push(pick(l("Ekran kartı yok: grafik testleri işlemcinin grafik biriminde çalışır; bu model onu ölçmez.", "No graphics card: graphics tests run on the CPU's graphics unit; this model does not score it.")));
+  if (!b.gpu && b.igpu) notes.push(pick(l(`Ekran kartı yok: görüntü işlemcinin grafik biriminden (${b.igpu.name}) gelir. FP32 değeri bu birimin. Kendi belleği yoktur: sistem belleğini (${fmt(b.memGBs)} GB/s) işlemciyle paylaşır. Bu yüzden tek modül ve düşük bellek hızı grafiği de yavaşlatır.`, `No graphics card: the picture comes from the CPU's graphics unit (${b.igpu.name}). The FP32 value is for this unit. It has no memory of its own: it shares system memory (${fmt(b.memGBs)} GB/s) with the CPU. So one module or slow memory also slows the graphics.`)));
+  else if (!b.gpu) notes.push(pick(l("Ekran kartı yok ve bu işlemcinin grafik birimi için kaynak değeri yok: grafik puanı gösterilmez.", "No graphics card, and no source figure for this CPU's graphics unit: no graphics score is shown.")));
 
   const coef = Object.entries(IPC)
     .map(([k, c]) => `<tr><td>${esc(k)}</td><td>${ipc(k).toFixed(2)}</td><td class="st-${c.status}">${c.status}</td><td>${c.url ? `<a href="${esc(c.url)}" target="_blank" rel="noopener">${esc(pick(c.basis))}</a>` : esc(pick(c.basis))}</td></tr>`)

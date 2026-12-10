@@ -1,317 +1,382 @@
 {
- "page": "List_of_AMD_Ryzen_processors",
- "vendor": "AMD",
- "note": "Family-level facts. Each family quotes the sentence of its source revision that states socket, memory and PCIe. pcieLanes = lanes for devices, without the chipset link (pcieLanesStated = the number in the quote).",
- "families": [
-  {
-   "id": "summit-ridge",
-   "heading": "Summit Ridge",
-   "year": 2017,
-   "socket": "AM4",
-   "arch": "Zen",
-   "mem": [
-    "DDR4"
-   ],
-   "memMaxMTs": 2666,
-   "pcieGen": 3,
-   "pcieLanes": 20,
-   "igpu": null,
-   "source": {
-    "page": "Zen_(first_generation)",
-    "revision": 1386188263,
-    "quote": "Socket: AM4 . All the CPUs support DDR4 -2666 in dual-channel mode. All the CPUs support 24 PCIe 3.0 lanes. 4 of the lanes are reserved as link to the chipset. No integrated graphics."
-   },
-   "pcieLanesStated": 24
-  },
-  {
-   "id": "raven-ridge",
-   "heading": "Raven Ridge",
-   "year": 2018,
-   "socket": "AM4",
-   "arch": "Zen",
-   "mem": [
-    "DDR4"
-   ],
-   "memMaxMTs": 2933,
-   "pcieGen": 3,
-   "pcieLanes": 12,
-   "igpu": "table",
-   "source": {
-    "page": "Zen_(first_generation)",
-    "revision": 1386188263,
-    "quote": "Desktop APU table, Ryzen rows: Socket AM4 · PCIe lanes 16 (8+4+4) · DDR4 memory support 2933 dual-channel."
-   },
-   "pcieLanesStated": 16
-  },
-  {
-   "id": "pinnacle-ridge",
-   "heading": "Pinnacle Ridge",
-   "year": 2018,
-   "socket": "AM4",
-   "arch": "Zen+",
-   "mem": [
-    "DDR4"
-   ],
-   "memMaxMTs": 2933,
-   "pcieGen": 3,
-   "pcieLanes": 20,
-   "igpu": null,
-   "source": {
-    "page": "Zen+",
-    "revision": 1359541579,
-    "quote": "Socket: AM4 . All the CPUs support DDR4 -2933 in dual-channel mode, except for R7 2700E, R5 2600E, R5 1600AF and R3 1200AF which support it at DDR4-2666 speeds. All the CPUs support 24 PCIe 3.0 lanes. 4 of the lanes are reserved as link to the chipset. No integrated graphics."
-   },
-   "overrides": {
-    "Ryzen 7 2700E": {
-     "memMaxMTs": 2666
+  "page": "List_of_AMD_Ryzen_processors",
+  "vendor": "AMD",
+  "note": "Family-level facts. Each family quotes the sentence of its source revision that states socket, memory and PCIe. pcieLanes = lanes for devices, without the chipset link (pcieLanesStated = the number in the quote).",
+  "families": [
+    {
+      "id": "summit-ridge",
+      "heading": "Summit Ridge",
+      "year": 2017,
+      "socket": "AM4",
+      "arch": "Zen",
+      "mem": [
+        "DDR4"
+      ],
+      "memMaxMTs": 2666,
+      "pcieGen": 3,
+      "pcieLanes": 20,
+      "igpu": null,
+      "source": {
+        "page": "Zen_(first_generation)",
+        "revision": 1386188263,
+        "quote": "Socket: AM4 . All the CPUs support DDR4 -2666 in dual-channel mode. All the CPUs support 24 PCIe 3.0 lanes. 4 of the lanes are reserved as link to the chipset. No integrated graphics."
+      },
+      "pcieLanesStated": 24
     },
-    "Ryzen 5 2600E": {
-     "memMaxMTs": 2666
+    {
+      "id": "raven-ridge",
+      "heading": "Raven Ridge",
+      "year": 2018,
+      "socket": "AM4",
+      "arch": "Zen",
+      "mem": [
+        "DDR4"
+      ],
+      "memMaxMTs": 2933,
+      "pcieGen": 3,
+      "pcieLanes": 12,
+      "igpu": "table",
+      "source": {
+        "page": "Zen_(first_generation)",
+        "revision": 1386188263,
+        "quote": "Desktop APU table, Ryzen rows: Socket AM4 · PCIe lanes 16 (8+4+4) · DDR4 memory support 2933 dual-channel."
+      },
+      "pcieLanesStated": 16
     },
-    "Ryzen 5 1600 (AF)": {
-     "memMaxMTs": 2666
+    {
+      "id": "pinnacle-ridge",
+      "heading": "Pinnacle Ridge",
+      "year": 2018,
+      "socket": "AM4",
+      "arch": "Zen+",
+      "mem": [
+        "DDR4"
+      ],
+      "memMaxMTs": 2933,
+      "pcieGen": 3,
+      "pcieLanes": 20,
+      "igpu": null,
+      "source": {
+        "page": "Zen+",
+        "revision": 1359541579,
+        "quote": "Socket: AM4 . All the CPUs support DDR4 -2933 in dual-channel mode, except for R7 2700E, R5 2600E, R5 1600AF and R3 1200AF which support it at DDR4-2666 speeds. All the CPUs support 24 PCIe 3.0 lanes. 4 of the lanes are reserved as link to the chipset. No integrated graphics."
+      },
+      "overrides": {
+        "Ryzen 7 2700E": {
+          "memMaxMTs": 2666
+        },
+        "Ryzen 5 2600E": {
+          "memMaxMTs": 2666
+        },
+        "Ryzen 5 1600 (AF)": {
+          "memMaxMTs": 2666
+        },
+        "Ryzen 3 1200 (AF)": {
+          "memMaxMTs": 2666
+        }
+      },
+      "pcieLanesStated": 24
     },
-    "Ryzen 3 1200 (AF)": {
-     "memMaxMTs": 2666
+    {
+      "id": "picasso",
+      "heading": "Picasso (3000 series with Radeon",
+      "year": 2019,
+      "socket": "AM4",
+      "arch": "Zen+",
+      "mem": [
+        "DDR4"
+      ],
+      "memMaxMTs": 2933,
+      "pcieGen": 3,
+      "pcieLanes": 12,
+      "igpu": "table",
+      "source": {
+        "page": "Zen+",
+        "revision": 1359541579,
+        "quote": "Socket: AM4 . All the CPUs support DDR4 -2933 in dual-channel mode, while Athlon Pro 300GE and Athlon Silver Pro 3125GE support only DDR4-2666. All the CPUs support 16 PCIe 3.0 lanes. Includes integrated GCN 5th generation GPU."
+      },
+      "pcieLanesStated": 16,
+      "fieldStatus": {
+        "pcieLanes": "ASSUMED"
+      },
+      "note": "The quote gives 16 lanes without the chipset split; 4 reserved for the chipset is ASSUMED from Raven Ridge (16 = 8+4+4)."
+    },
+    {
+      "id": "athlon-zen",
+      "page": "Zen_(first_generation)",
+      "layout": "apu-rows",
+      "rowMatch": "Athlon",
+      "heading": "Desktop APUs",
+      "year": 2018,
+      "socket": "AM4",
+      "arch": "Zen",
+      "mem": [
+        "DDR4"
+      ],
+      "memMaxMTs": 2667,
+      "pcieGen": 3,
+      "pcieLanes": 12,
+      "pcieLanesStated": 16,
+      "note": "Athlon desktop APUs (2 cores, 4 threads, Vega 3 graphics). Same table as Raven Ridge Ryzen. 4 of the 16 lanes go to the chipset (8+4+4), as for Raven Ridge.",
+      "source": {
+        "page": "Zen_(first_generation)",
+        "revision": 1386188263,
+        "quote": "Desktop APU table, Athlon rows: Socket AM4 · PCIe lanes 16 (8+4+4) · DDR4 memory support 2667 dual-channel."
+      }
+    },
+    {
+      "id": "athlon-zen-plus",
+      "page": "Zen+",
+      "layout": "apu-rows",
+      "rowMatch": "Athlon",
+      "heading": "Desktop APUs",
+      "year": 2019,
+      "socket": "AM4",
+      "arch": "Zen+",
+      "mem": [
+        "DDR4"
+      ],
+      "memMaxMTs": 2933,
+      "pcieGen": 3,
+      "pcieLanes": 12,
+      "pcieLanesStated": 16,
+      "fieldStatus": {
+        "pcieLanes": "ASSUMED"
+      },
+      "note": "Athlon Gold and Silver desktop APUs on Zen+. Two models take only DDR4-2666 (stated in the quote). 4 lanes for the chipset ASSUMED as for Picasso.",
+      "overrides": {
+        "Athlon Pro 300GE": {
+          "memMaxMTs": 2666
+        },
+        "Athlon Silver Pro 3125GE": {
+          "memMaxMTs": 2666
+        }
+      },
+      "source": {
+        "page": "Zen+",
+        "revision": 1359541579,
+        "quote": "Socket: AM4 . All the CPUs support DDR4 -2933 in dual-channel mode, while Athlon Pro 300GE and Athlon Silver Pro 3125GE support only DDR4-2666. All the CPUs support 16 PCIe 3.0 lanes. Includes integrated GCN 5th generation GPU."
+      }
+    },
+    {
+      "id": "matisse",
+      "heading": "Matisse",
+      "year": 2019,
+      "socket": "AM4",
+      "arch": "Zen 2",
+      "mem": [
+        "DDR4"
+      ],
+      "memMaxMTs": 3200,
+      "pcieGen": 4,
+      "pcieLanes": 20,
+      "igpu": null,
+      "source": {
+        "page": "Zen_2",
+        "revision": 1373859411,
+        "quote": "Socket: AM4 . All the CPUs support DDR4 -3200 in dual-channel mode. All the CPUs support 24 PCIe 4.0 lanes. 4 of which are reserved as link to the chipset. No integrated graphics."
+      },
+      "pcieLanesStated": 24
+    },
+    {
+      "id": "renoir",
+      "heading": "Renoir (4000 series, Zen 2 based)",
+      "year": 2022,
+      "socket": "AM4",
+      "arch": "Zen 2",
+      "mem": [
+        "DDR4"
+      ],
+      "memMaxMTs": 3200,
+      "pcieGen": 3,
+      "pcieLanes": 20,
+      "igpu": null,
+      "exclude": [
+        "4800S",
+        "4700S"
+      ],
+      "source": {
+        "page": "Zen_2",
+        "revision": 1373859411,
+        "quote": "Common features of Ryzen 4000 desktop CPUs: Socket: AM4 . The AMD 4700S uses the BGA 2197 socket and the 4800S uses BGA 2963. All the CPUs support DDR4 -3200 in dual-channel mode. ... All the CPUs support 24 PCIe 3.0 lanes. 4 of the lanes are reserved as link to the chipset. No integrated graphics. ... Bundled with AMD Wraith Stealth"
+      },
+      "note": "4700S and 4800S are soldered BGA desktop-kit chips, not AM4 parts (stated in the quote).",
+      "boxCooler": true,
+      "pcieLanesStated": 24
+    },
+    {
+      "id": "renoir-apu",
+      "heading": "Renoir (4000 series with Radeon",
+      "year": 2020,
+      "socket": "AM4",
+      "arch": "Zen 2",
+      "mem": [
+        "DDR4"
+      ],
+      "memMaxMTs": 3200,
+      "pcieGen": 3,
+      "pcieLanes": 20,
+      "igpu": "table",
+      "source": {
+        "page": "Zen_2",
+        "revision": 1373859411,
+        "quote": "Desktop APUs: Socket: AM4 . All the CPUs support DDR4 -3200 in dual-channel mode. All the CPUs support 24 PCIe 3.0 lanes. 4 of the lanes are reserved as link to the chipset. Includes integrated GCN 5th generation GPU."
+      },
+      "pcieLanesStated": 24
+    },
+    {
+      "id": "vermeer",
+      "heading": "Vermeer",
+      "year": 2020,
+      "socket": "AM4",
+      "arch": "Zen 3",
+      "mem": [
+        "DDR4"
+      ],
+      "memMaxMTs": 3200,
+      "pcieGen": 4,
+      "pcieLanesStated": 24,
+      "pcieLanes": 20,
+      "igpu": null,
+      "source": {
+        "page": "Zen_3",
+        "revision": 1389944301,
+        "quote": "Socket: AM4 . All the CPUs support DDR4 -3200 RAM in dual-channel mode in 2x1R and 2x2R configuration, but only DDR4-2933 for 4x1R and only DDR4-2667 for 4x2R. All the CPUs support 24 PCIe 4.0 lanes. 4 of the lanes are reserved as link to the chipset. No integrated graphics."
+      }
+    },
+    {
+      "id": "cezanne",
+      "heading": "Cezanne (5000 series, Zen 3 based)",
+      "year": 2022,
+      "socket": "AM4",
+      "arch": "Zen 3",
+      "mem": [
+        "DDR4"
+      ],
+      "memMaxMTs": 3200,
+      "pcieGen": 3,
+      "pcieLanesStated": 24,
+      "pcieLanes": 20,
+      "igpu": null,
+      "source": {
+        "page": "Zen_3",
+        "revision": 1389944301,
+        "quote": "Socket: AM4 . CPUs support DDR4 -3200 in dual-channel mode. ... CPUs support 24 PCIe 3.0 lanes. 4 of the lanes are reserved as link to the chipset. No integrated graphics."
+      }
+    },
+    {
+      "id": "cezanne-apu",
+      "heading": "Cezanne (5000 series with Radeon",
+      "year": 2021,
+      "socket": "AM4",
+      "arch": "Zen 3",
+      "mem": [
+        "DDR4"
+      ],
+      "memMaxMTs": 3200,
+      "pcieGen": 3,
+      "pcieLanesStated": 24,
+      "pcieLanes": 20,
+      "igpu": "Radeon Graphics (GCN 5)",
+      "source": {
+        "page": "Zen_3",
+        "revision": 1389944301,
+        "quote": "Socket: AM4 . All the CPUs support DDR4 -3200 in dual-channel mode. ... All the CPUs support 24 PCIe 3.0 lanes. 4 of the lanes are reserved as link to the chipset. Includes integrated GCN 5th generation GPU."
+      }
+    },
+    {
+      "id": "raphael",
+      "heading": "Raphael",
+      "year": 2022,
+      "socket": "AM5",
+      "arch": "Zen 4",
+      "mem": [
+        "DDR5"
+      ],
+      "memMaxMTs": 5200,
+      "pcieGen": 5,
+      "pcieLanesStated": 28,
+      "pcieLanes": 24,
+      "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+      "igpuRule": "noF",
+      "igpuRuleSourced": true,
+      "source": {
+        "page": "Zen_4",
+        "revision": 1387717058,
+        "quote": "Socket: AM5 . All the CPUs support DDR5 -5200 RAM in dual-channel mode in 2x1R and 2x2R configuration, but only DDR5-3600 for 4x1R and 4x2R. All the CPUs support 28 PCIe 5.0 lanes. 4 of the lanes are reserved as link to the chipset. Includes integrated RDNA 2 GPU on the I/O die with 2 CUs and clock speeds of 400 MHz (base), 2.2 GHz (boost). ... Models with \"F\" suffixes are without iGPUs."
+      },
+      "igpuSpec": {
+        "cu": 2,
+        "mhz": 2200
+      }
+    },
+    {
+      "id": "phoenix",
+      "heading": "Phoenix (8000 series, Zen 4 based)",
+      "year": 2024,
+      "socket": "AM5",
+      "arch": "Zen 4",
+      "mem": [
+        "DDR5"
+      ],
+      "memMaxMTs": 5200,
+      "pcieGen": 4,
+      "pcieLanesStated": 20,
+      "pcieLanes": 16,
+      "igpu": null,
+      "source": {
+        "page": "Zen_4",
+        "revision": 1387717058,
+        "quote": "Socket: AM5 . All the CPUs support DDR5 -5200 RAM in dual-channel mode in 2x1R and 2x2R configuration, but only DDR5-3600 for 4x1R and 4x2R. ... All the CPUs support 20 PCIe 4.0 lanes. 4 of the lanes are reserved as link to the chipset. No integrated graphics."
+      }
+    },
+    {
+      "id": "phoenix-apu",
+      "heading": "Phoenix (8000 series with Radeon",
+      "year": 2024,
+      "socket": "AM5",
+      "arch": "Zen 4",
+      "mem": [
+        "DDR5"
+      ],
+      "memMaxMTs": 5200,
+      "pcieGen": 4,
+      "pcieLanesStated": 20,
+      "pcieLanes": 16,
+      "lanesWithECores": 10,
+      "igpu": "table",
+      "note": "Models with Zen 4c cores (eCores > 0 in the record) have 14 lanes, 10 for devices.",
+      "source": {
+        "page": "Zen_4",
+        "revision": 1387717058,
+        "quote": "Socket: AM5 . All the CPUs support DDR5 -5200 RAM in dual-channel mode in 2x1R and 2x2R configuration, but only DDR5-3600 for 4x1R and 4x2R. ... Models with Zen 4c cores (codenamed Phoenix 2 ) support 14 PCIe 4.0 lanes, while models without them support 20 lanes. 4 of the lanes are reserved as link to the chipset. Includes integrated RDNA 3 GPU."
+      }
+    },
+    {
+      "id": "granite-ridge",
+      "heading": "Granite Ridge",
+      "year": 2024,
+      "socket": "AM5",
+      "arch": "Zen 5",
+      "mem": [
+        "DDR5"
+      ],
+      "memMaxMTs": 5600,
+      "pcieGen": 5,
+      "pcieLanes": 24,
+      "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
+      "igpuRule": "noF",
+      "igpuRuleSourced": true,
+      "source": {
+        "page": "Zen_5",
+        "revision": 1388877841,
+        "quote": "Socket: AM5 . All the CPUs support DDR5 -5600 RAM in dual-channel mode in 2x1R and 2x2R configuration, but only DDR5-3600 for 4x1R and 4x2R. All the CPUs support 28 PCIe 5.0 lanes. 4 of the lanes are reserved as link to the chipset. Includes integrated RDNA 2 GPU with 2 CUs and base and boost clock speeds of 0.4 GHz and 2.2 GHz, respectively. ... Models with \"F\" suffixes are without iGPUs."
+      },
+      "pcieLanesStated": 28,
+      "igpuSpec": {
+        "cu": 2,
+        "mhz": 2200
+      }
     }
-   },
-   "pcieLanesStated": 24
-  },
-  {
-   "id": "picasso",
-   "heading": "Picasso (3000 series with Radeon",
-   "year": 2019,
-   "socket": "AM4",
-   "arch": "Zen+",
-   "mem": [
-    "DDR4"
-   ],
-   "memMaxMTs": 2933,
-   "pcieGen": 3,
-   "pcieLanes": 12,
-   "igpu": "table",
-   "source": {
-    "page": "Zen+",
-    "revision": 1359541579,
-    "quote": "Socket: AM4 . All the CPUs support DDR4 -2933 in dual-channel mode, while Athlon Pro 300GE and Athlon Silver Pro 3125GE support only DDR4-2666. All the CPUs support 16 PCIe 3.0 lanes. Includes integrated GCN 5th generation GPU."
-   },
-   "pcieLanesStated": 16,
-   "fieldStatus": {
-    "pcieLanes": "ASSUMED"
-   },
-   "note": "The quote gives 16 lanes without the chipset split; 4 reserved for the chipset is ASSUMED from Raven Ridge (16 = 8+4+4)."
-  },
-  {
-   "id": "matisse",
-   "heading": "Matisse",
-   "year": 2019,
-   "socket": "AM4",
-   "arch": "Zen 2",
-   "mem": [
-    "DDR4"
-   ],
-   "memMaxMTs": 3200,
-   "pcieGen": 4,
-   "pcieLanes": 20,
-   "igpu": null,
-   "source": {
-    "page": "Zen_2",
-    "revision": 1373859411,
-    "quote": "Socket: AM4 . All the CPUs support DDR4 -3200 in dual-channel mode. All the CPUs support 24 PCIe 4.0 lanes. 4 of which are reserved as link to the chipset. No integrated graphics."
-   },
-   "pcieLanesStated": 24
-  },
-  {
-   "id": "renoir",
-   "heading": "Renoir (4000 series, Zen 2 based)",
-   "year": 2022,
-   "socket": "AM4",
-   "arch": "Zen 2",
-   "mem": [
-    "DDR4"
-   ],
-   "memMaxMTs": 3200,
-   "pcieGen": 3,
-   "pcieLanes": 20,
-   "igpu": null,
-   "exclude": [
-    "4800S",
-    "4700S"
-   ],
-   "source": {
-    "page": "Zen_2",
-    "revision": 1373859411,
-    "quote": "Common features of Ryzen 4000 desktop CPUs: Socket: AM4 . The AMD 4700S uses the BGA 2197 socket and the 4800S uses BGA 2963. All the CPUs support DDR4 -3200 in dual-channel mode. ... All the CPUs support 24 PCIe 3.0 lanes. 4 of the lanes are reserved as link to the chipset. No integrated graphics. ... Bundled with AMD Wraith Stealth"
-   },
-   "note": "4700S and 4800S are soldered BGA desktop-kit chips, not AM4 parts (stated in the quote).",
-   "boxCooler": true,
-   "pcieLanesStated": 24
-  },
-  {
-   "id": "renoir-apu",
-   "heading": "Renoir (4000 series with Radeon",
-   "year": 2020,
-   "socket": "AM4",
-   "arch": "Zen 2",
-   "mem": [
-    "DDR4"
-   ],
-   "memMaxMTs": 3200,
-   "pcieGen": 3,
-   "pcieLanes": 20,
-   "igpu": "table",
-   "source": {
-    "page": "Zen_2",
-    "revision": 1373859411,
-    "quote": "Desktop APUs: Socket: AM4 . All the CPUs support DDR4 -3200 in dual-channel mode. All the CPUs support 24 PCIe 3.0 lanes. 4 of the lanes are reserved as link to the chipset. Includes integrated GCN 5th generation GPU."
-   },
-   "pcieLanesStated": 24
-  },
-  {
-   "id": "vermeer",
-   "heading": "Vermeer",
-   "year": 2020,
-   "socket": "AM4",
-   "arch": "Zen 3",
-   "mem": [
-    "DDR4"
-   ],
-   "memMaxMTs": 3200,
-   "pcieGen": 4,
-   "pcieLanesStated": 24,
-   "pcieLanes": 20,
-   "igpu": null,
-   "source": {
-    "page": "Zen_3",
-    "revision": 1389944301,
-    "quote": "Socket: AM4 . All the CPUs support DDR4 -3200 RAM in dual-channel mode in 2x1R and 2x2R configuration, but only DDR4-2933 for 4x1R and only DDR4-2667 for 4x2R. All the CPUs support 24 PCIe 4.0 lanes. 4 of the lanes are reserved as link to the chipset. No integrated graphics."
-   }
-  },
-  {
-   "id": "cezanne",
-   "heading": "Cezanne (5000 series, Zen 3 based)",
-   "year": 2022,
-   "socket": "AM4",
-   "arch": "Zen 3",
-   "mem": [
-    "DDR4"
-   ],
-   "memMaxMTs": 3200,
-   "pcieGen": 3,
-   "pcieLanesStated": 24,
-   "pcieLanes": 20,
-   "igpu": null,
-   "source": {
-    "page": "Zen_3",
-    "revision": 1389944301,
-    "quote": "Socket: AM4 . CPUs support DDR4 -3200 in dual-channel mode. ... CPUs support 24 PCIe 3.0 lanes. 4 of the lanes are reserved as link to the chipset. No integrated graphics."
-   }
-  },
-  {
-   "id": "cezanne-apu",
-   "heading": "Cezanne (5000 series with Radeon",
-   "year": 2021,
-   "socket": "AM4",
-   "arch": "Zen 3",
-   "mem": [
-    "DDR4"
-   ],
-   "memMaxMTs": 3200,
-   "pcieGen": 3,
-   "pcieLanesStated": 24,
-   "pcieLanes": 20,
-   "igpu": "Radeon Graphics (GCN 5)",
-   "source": {
-    "page": "Zen_3",
-    "revision": 1389944301,
-    "quote": "Socket: AM4 . All the CPUs support DDR4 -3200 in dual-channel mode. ... All the CPUs support 24 PCIe 3.0 lanes. 4 of the lanes are reserved as link to the chipset. Includes integrated GCN 5th generation GPU."
-   }
-  },
-  {
-   "id": "raphael",
-   "heading": "Raphael",
-   "year": 2022,
-   "socket": "AM5",
-   "arch": "Zen 4",
-   "mem": [
-    "DDR5"
-   ],
-   "memMaxMTs": 5200,
-   "pcieGen": 5,
-   "pcieLanesStated": 28,
-   "pcieLanes": 24,
-   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
-   "igpuRule": "noF",
-   "igpuRuleSourced": true,
-   "source": {
-    "page": "Zen_4",
-    "revision": 1387717058,
-    "quote": "Socket: AM5 . All the CPUs support DDR5 -5200 RAM in dual-channel mode in 2x1R and 2x2R configuration, but only DDR5-3600 for 4x1R and 4x2R. All the CPUs support 28 PCIe 5.0 lanes. 4 of the lanes are reserved as link to the chipset. Includes integrated RDNA 2 GPU on the I/O die with 2 CUs ... Models with \"F\" suffixes are without iGPUs."
-   }
-  },
-  {
-   "id": "phoenix",
-   "heading": "Phoenix (8000 series, Zen 4 based)",
-   "year": 2024,
-   "socket": "AM5",
-   "arch": "Zen 4",
-   "mem": [
-    "DDR5"
-   ],
-   "memMaxMTs": 5200,
-   "pcieGen": 4,
-   "pcieLanesStated": 20,
-   "pcieLanes": 16,
-   "igpu": null,
-   "source": {
-    "page": "Zen_4",
-    "revision": 1387717058,
-    "quote": "Socket: AM5 . All the CPUs support DDR5 -5200 RAM in dual-channel mode in 2x1R and 2x2R configuration, but only DDR5-3600 for 4x1R and 4x2R. ... All the CPUs support 20 PCIe 4.0 lanes. 4 of the lanes are reserved as link to the chipset. No integrated graphics."
-   }
-  },
-  {
-   "id": "phoenix-apu",
-   "heading": "Phoenix (8000 series with Radeon",
-   "year": 2024,
-   "socket": "AM5",
-   "arch": "Zen 4",
-   "mem": [
-    "DDR5"
-   ],
-   "memMaxMTs": 5200,
-   "pcieGen": 4,
-   "pcieLanesStated": 20,
-   "pcieLanes": 16,
-   "lanesWithECores": 10,
-   "igpu": "table",
-   "note": "Models with Zen 4c cores (eCores > 0 in the record) have 14 lanes, 10 for devices.",
-   "source": {
-    "page": "Zen_4",
-    "revision": 1387717058,
-    "quote": "Socket: AM5 . All the CPUs support DDR5 -5200 RAM in dual-channel mode in 2x1R and 2x2R configuration, but only DDR5-3600 for 4x1R and 4x2R. ... Models with Zen 4c cores (codenamed Phoenix 2 ) support 14 PCIe 4.0 lanes, while models without them support 20 lanes. 4 of the lanes are reserved as link to the chipset. Includes integrated RDNA 3 GPU."
-   }
-  },
-  {
-   "id": "granite-ridge",
-   "heading": "Granite Ridge",
-   "year": 2024,
-   "socket": "AM5",
-   "arch": "Zen 5",
-   "mem": [
-    "DDR5"
-   ],
-   "memMaxMTs": 5600,
-   "pcieGen": 5,
-   "pcieLanes": 24,
-   "igpu": "Radeon Graphics (RDNA 2, 2 CU)",
-   "igpuRule": "noF",
-   "igpuRuleSourced": true,
-   "source": {
-    "page": "Zen_5",
-    "revision": 1388877841,
-    "quote": "Socket: AM5 . All the CPUs support DDR5 -5600 RAM in dual-channel mode in 2x1R and 2x2R configuration, but only DDR5-3600 for 4x1R and 4x2R. All the CPUs support 28 PCIe 5.0 lanes. 4 of the lanes are reserved as link to the chipset. Includes integrated RDNA 2 GPU with 2 CUs ... Models with \"F\" suffixes are without iGPUs."
-   },
-   "pcieLanesStated": 28
-  }
- ]
+  ]
 }

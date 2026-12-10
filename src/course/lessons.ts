@@ -559,6 +559,23 @@ const RAW: Lesson[] = [
       sh("cpu", l("İşlemci oyun mantığını ve çizim komutlarını hazırlar. Yavaşsa kart bekler.", "The CPU prepares game logic and draw commands. If it is slow, the card waits."), { work: true }),
     ],
   },
+  {
+    id: "c2-igpu", show: "cpu", chapter: 2, title: l("Ekran kartı olmadan görüntü", "A picture without a graphics card"),
+    goal: l("İşlemcinin grafik birimini, ne zaman yettiğini ve monitörün nereye takılacağını görebilmek.", "See the CPU's graphics unit, when it is enough, and where the monitor goes."),
+    steps: [
+      l("İşlemcinin grafik birimi olup olmadığına bakın (Intel'de F yok, AMD'de G harfi).", "Check whether the CPU has a graphics unit (Intel: no F, AMD: the letter G)."),
+      l("Ekran kartı yoksa monitörü anakartın arka çıkışına takın.", "Without a graphics card, connect the monitor to the board's rear output."),
+      l("İki bellek modülü takın: grafik birimi sistem belleğini kullanır.", "Fit two memory modules: the graphics unit uses system memory."),
+    ],
+    real: l("Ofis, okul ve video için grafik birimi yeter. Yeni oyunlar için çoğu zaman yetmez. Ekran kartı arızalanınca da geçici çözümdür.", "For office, school and video the graphics unit is enough. For new games it is often not. It is also a stopgap when a graphics card fails."),
+    action: "bench",
+    tour: [
+      sh("cpu", l("Işıklı yonga grafik birimidir. Görüntüyü o çizer.", "The lit chip is the graphics unit. It draws the picture."), { sel: "igpu", work: true }),
+      sh("ram", l("Ayrı belleği yoktur: kareyi sistem belleğinde hazırlar. Tek modül bu yüzden grafiği de yavaşlatır.", "It has no memory of its own: it prepares the frame in system memory. So one module also slows the graphics."), { work: true }),
+      sh("board", l("Görüntü anakartın arka çıkışından (HDMI, DisplayPort) çıkar.", "The picture leaves through the board's rear output (HDMI, DisplayPort)."), { sel: "io" }),
+      sh("gpu", l("Bir ekran kartı ondan çok daha güçlüdür ve kendi belleği (VRAM) vardır. Kart takılınca monitör karta bağlanır.", "A graphics card is much stronger and has its own memory (VRAM). With a card, the monitor goes to the card."), { sel: "io" }),
+    ],
+  },
   // ---------------------------------------------------------------- 5. First boot and BIOS (more)
   {
     id: "c5-boot", show: "ssd", chapter: 5, title: l("Önyükleme sırası", "Boot order"),

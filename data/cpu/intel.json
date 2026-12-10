@@ -29,12 +29,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015-08",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 339.0
+  "launchUsd": 339.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
+  }
  },
  {
   "id": "intel-core-i7-6700",
@@ -66,12 +80,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015-09",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 303.0
+  "launchUsd": 303.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1100
+  }
  },
  {
   "id": "intel-core-i7-6700t",
@@ -103,12 +131,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015-09",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 303.0
+  "launchUsd": 303.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1000
+  }
  },
  {
   "id": "intel-core-i5-6600k",
@@ -140,12 +182,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015-08",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 242.0
+  "launchUsd": 242.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
+  }
  },
  {
   "id": "intel-core-i5-6600",
@@ -177,12 +233,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015-09",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 213.0
+  "launchUsd": 213.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
+  }
  },
  {
   "id": "intel-core-i5-6500",
@@ -214,12 +284,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015-09",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 192.0
+  "launchUsd": 192.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1050
+  }
  },
  {
   "id": "intel-core-i5-6600t",
@@ -251,12 +335,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 213.0
+  "launchUsd": 213.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1100
+  }
  },
  {
   "id": "intel-core-i5-6500t",
@@ -288,12 +386,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 192.0
+  "launchUsd": 192.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1100
+  }
  },
  {
   "id": "intel-core-i5-6402p",
@@ -325,12 +437,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015-12",
   "igpu": "HD Graphics 510",
   "boxCooler": null,
-  "launchUsd": 182.0
+  "launchUsd": 182.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 950
+  }
  },
  {
   "id": "intel-core-i5-6400t",
@@ -362,12 +488,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 182.0
+  "launchUsd": 182.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 950
+  }
  },
  {
   "id": "intel-core-i5-6400",
@@ -399,12 +539,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015-08",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 182.0
+  "launchUsd": 182.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 950
+  }
  },
  {
   "id": "intel-core-i3-6320",
@@ -436,12 +590,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 149.0
+  "launchUsd": 149.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
+  }
  },
  {
   "id": "intel-core-i3-6300",
@@ -473,12 +641,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 138.0
+  "launchUsd": 138.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
+  }
  },
  {
   "id": "intel-core-i3-6100",
@@ -510,12 +692,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015-10",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 117.0
+  "launchUsd": 117.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1050
+  }
  },
  {
   "id": "intel-core-i3-6300t",
@@ -547,12 +743,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015-10",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 138.0
+  "launchUsd": 138.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 950
+  }
  },
  {
   "id": "intel-core-i3-6100t",
@@ -584,12 +794,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015-10",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 117.0
+  "launchUsd": 117.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 950
+  }
  },
  {
   "id": "intel-core-i3-6098p",
@@ -621,12 +845,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015-12",
   "igpu": "HD Graphics 510",
   "boxCooler": null,
-  "launchUsd": 117.0
+  "launchUsd": 117.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 1050
+  }
  },
  {
   "id": "intel-pentium-g4520",
@@ -658,12 +896,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015-10",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 86.0
+  "launchUsd": 86.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1050
+  }
  },
  {
   "id": "intel-pentium-g4500",
@@ -695,12 +947,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015-10",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 75.0
+  "launchUsd": 75.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1050
+  }
  },
  {
   "id": "intel-pentium-g4500t",
@@ -732,12 +998,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015",
   "igpu": "HD Graphics 530",
   "boxCooler": null,
-  "launchUsd": 75.0
+  "launchUsd": 75.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 950
+  }
  },
  {
   "id": "intel-pentium-g4400",
@@ -769,12 +1049,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015-10",
   "igpu": "HD Graphics 510",
   "boxCooler": null,
-  "launchUsd": 64.0
+  "launchUsd": 64.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 1000
+  }
  },
  {
   "id": "intel-pentium-g4400t",
@@ -806,12 +1100,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015",
   "igpu": "HD Graphics 510",
   "boxCooler": null,
-  "launchUsd": 64.0
+  "launchUsd": 64.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 950
+  }
  },
  {
   "id": "intel-pentium-g4400te",
@@ -843,12 +1151,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015",
   "igpu": "HD Graphics 510",
   "boxCooler": null,
-  "launchUsd": 70.0
+  "launchUsd": 70.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 950
+  }
  },
  {
   "id": "intel-celeron-g3920",
@@ -880,12 +1202,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015",
   "igpu": "HD Graphics 510",
   "boxCooler": null,
-  "launchUsd": 52.0
+  "launchUsd": 52.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 950
+  }
  },
  {
   "id": "intel-celeron-g3900",
@@ -917,12 +1253,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015",
   "igpu": "HD Graphics 510",
   "boxCooler": null,
-  "launchUsd": 42.0
+  "launchUsd": 42.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 950
+  }
  },
  {
   "id": "intel-celeron-g3900te",
@@ -954,12 +1304,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015",
   "igpu": "HD Graphics 510",
   "boxCooler": null,
-  "launchUsd": 42.0
+  "launchUsd": 42.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 950
+  }
  },
  {
   "id": "intel-celeron-g3900t",
@@ -991,12 +1355,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1387724229
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2015",
   "igpu": "HD Graphics 510",
   "boxCooler": null,
-  "launchUsd": 42.0
+  "launchUsd": 42.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 950
+  }
  },
  {
   "id": "intel-core-i7-7700k",
@@ -1028,12 +1406,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 350.0
+  "launchUsd": 350.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
+  }
  },
  {
   "id": "intel-core-i7-7700",
@@ -1065,12 +1457,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 312.0
+  "launchUsd": 312.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
+  }
  },
  {
   "id": "intel-core-i7-7700t",
@@ -1102,12 +1508,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 312.0
+  "launchUsd": 312.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
+  }
  },
  {
   "id": "intel-core-i5-7600k",
@@ -1139,12 +1559,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 250.0
+  "launchUsd": 250.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
+  }
  },
  {
   "id": "intel-core-i5-7600",
@@ -1176,12 +1610,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 224.0
+  "launchUsd": 224.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
+  }
  },
  {
   "id": "intel-core-i5-7600t",
@@ -1213,12 +1661,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 224.0
+  "launchUsd": 224.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1100
+  }
  },
  {
   "id": "intel-core-i5-7500",
@@ -1250,12 +1712,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 202.0
+  "launchUsd": 202.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1100
+  }
  },
  {
   "id": "intel-core-i5-7500t",
@@ -1287,12 +1763,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 202.0
+  "launchUsd": 202.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1100
+  }
  },
  {
   "id": "intel-core-i5-7400",
@@ -1324,12 +1814,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 182.0
+  "launchUsd": 182.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1000
+  }
  },
  {
   "id": "intel-core-i5-7400t",
@@ -1361,12 +1865,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 187.0
+  "launchUsd": 187.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1000
+  }
  },
  {
   "id": "intel-core-i3-7350k",
@@ -1398,12 +1916,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 179.0
+  "launchUsd": 179.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
+  }
  },
  {
   "id": "intel-core-i3-7320",
@@ -1435,12 +1967,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 157.0
+  "launchUsd": 157.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
+  }
  },
  {
   "id": "intel-core-i3-7300",
@@ -1472,12 +2018,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 147.0
+  "launchUsd": 147.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
+  }
  },
  {
   "id": "intel-core-i3-7300t",
@@ -1509,12 +2069,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 147.0
+  "launchUsd": 147.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1100
+  }
  },
  {
   "id": "intel-core-i3-7100",
@@ -1546,12 +2120,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 117.0
+  "launchUsd": 117.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1100
+  }
  },
  {
   "id": "intel-core-i3-7100t",
@@ -1583,12 +2171,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 117.0
+  "launchUsd": 117.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1100
+  }
  },
  {
   "id": "intel-core-i3-7101e",
@@ -1620,12 +2222,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 117.0
+  "launchUsd": 117.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 1100
+  }
  },
  {
   "id": "intel-core-i3-7101te",
@@ -1657,12 +2273,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 117.0
+  "launchUsd": 117.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 1100
+  }
  },
  {
   "id": "intel-pentium-g4620",
@@ -1694,12 +2324,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 93.0
+  "launchUsd": 93.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1100
+  }
  },
  {
   "id": "intel-pentium-g4600",
@@ -1731,12 +2375,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 82.0
+  "launchUsd": 82.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1100
+  }
  },
  {
   "id": "intel-pentium-g4600t",
@@ -1768,12 +2426,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 630",
   "boxCooler": null,
-  "launchUsd": 75.0
+  "launchUsd": 75.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1050
+  }
  },
  {
   "id": "intel-pentium-g4560",
@@ -1805,12 +2477,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 610",
   "boxCooler": null,
-  "launchUsd": 64.0
+  "launchUsd": 64.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 1050
+  }
  },
  {
   "id": "intel-pentium-g4560t",
@@ -1842,12 +2528,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 610",
   "boxCooler": null,
-  "launchUsd": 64.0
+  "launchUsd": 64.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 1050
+  }
  },
  {
   "id": "intel-celeron-g3950",
@@ -1879,12 +2579,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 610",
   "boxCooler": null,
-  "launchUsd": 52.0
+  "launchUsd": 52.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 1050
+  }
  },
  {
   "id": "intel-celeron-g3930",
@@ -1916,12 +2630,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 610",
   "boxCooler": null,
-  "launchUsd": 42.0
+  "launchUsd": 42.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 1050
+  }
  },
  {
   "id": "intel-celeron-g3930t",
@@ -1953,12 +2681,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1381066005
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2017-01",
   "igpu": "HD Graphics 610",
   "boxCooler": null,
-  "launchUsd": 42.0
+  "launchUsd": 42.0,
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 1000
+  }
  },
  {
   "id": "intel-core-i7-8086k",
@@ -1990,6 +2732,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2001,6 +2752,11 @@
   "launchUsd": 425.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1200
   }
  },
  {
@@ -2033,6 +2789,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2044,6 +2809,11 @@
   "launchUsd": 359.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1200
   }
  },
  {
@@ -2076,6 +2846,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2087,6 +2866,11 @@
   "launchUsd": 303.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1200
   }
  },
  {
@@ -2119,6 +2903,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2130,6 +2923,11 @@
   "launchUsd": 303.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1200
   }
  },
  {
@@ -2162,6 +2960,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2173,6 +2980,11 @@
   "launchUsd": 257.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
   }
  },
  {
@@ -2205,6 +3017,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2216,6 +3037,11 @@
   "launchUsd": 213.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
   }
  },
  {
@@ -2248,6 +3074,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2259,6 +3094,11 @@
   "launchUsd": 213.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
   }
  },
  {
@@ -2291,6 +3131,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2302,6 +3151,11 @@
   "launchUsd": 192.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1100
   }
  },
  {
@@ -2334,6 +3188,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2345,6 +3208,11 @@
   "launchUsd": 192.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1100
   }
  },
  {
@@ -2377,6 +3245,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2388,6 +3265,11 @@
   "launchUsd": 182.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1050
   }
  },
  {
@@ -2420,6 +3302,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2431,6 +3322,11 @@
   "launchUsd": 182.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1050
   }
  },
  {
@@ -2463,6 +3359,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2474,6 +3379,11 @@
   "launchUsd": 168.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 184,
+   "eu": 23,
+   "mhz": 1150
   }
  },
  {
@@ -2506,6 +3416,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2517,6 +3436,11 @@
   "launchUsd": 138.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 184,
+   "eu": 23,
+   "mhz": 1150
   }
  },
  {
@@ -2549,6 +3473,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2560,6 +3493,11 @@
   "launchUsd": 138.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 184,
+   "eu": 23,
+   "mhz": 1100
   }
  },
  {
@@ -2592,6 +3530,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2603,6 +3550,11 @@
   "launchUsd": 117.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 184,
+   "eu": 23,
+   "mhz": 1100
   }
  },
  {
@@ -2677,6 +3629,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2688,6 +3649,11 @@
   "launchUsd": 117.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 184,
+   "eu": 23,
+   "mhz": 1100
   }
  },
  {
@@ -2720,6 +3686,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2731,6 +3706,11 @@
   "launchUsd": 86.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 184,
+   "eu": 23,
+   "mhz": 1100
   }
  },
  {
@@ -2763,6 +3743,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2774,6 +3763,11 @@
   "launchUsd": 75.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 184,
+   "eu": 23,
+   "mhz": 1100
   }
  },
  {
@@ -2806,6 +3800,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2817,6 +3820,11 @@
   "launchUsd": 75.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 184,
+   "eu": 23,
+   "mhz": 1050
   }
  },
  {
@@ -2849,6 +3857,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2860,6 +3877,11 @@
   "launchUsd": 64.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 1050
   }
  },
  {
@@ -2892,6 +3914,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2903,6 +3934,11 @@
   "launchUsd": 64.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 1050
   }
  },
  {
@@ -2935,6 +3971,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2946,6 +3991,11 @@
   "launchUsd": 52.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 1050
   }
  },
  {
@@ -2978,6 +4028,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -2989,6 +4048,11 @@
   "launchUsd": 42.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 1050
   }
  },
  {
@@ -3021,6 +4085,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -3032,6 +4105,11 @@
   "launchUsd": 42.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 1000
   }
  },
  {
@@ -3064,6 +4142,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -3075,6 +4162,11 @@
   "launchUsd": 513.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1200
   }
  },
  {
@@ -3107,6 +4199,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -3118,6 +4219,11 @@
   "launchUsd": 488.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1200
   }
  },
  {
@@ -3279,6 +4385,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -3290,6 +4405,11 @@
   "launchUsd": 374.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1200
   }
  },
  {
@@ -3494,6 +4614,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -3505,6 +4634,11 @@
   "launchUsd": 262.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1150
   }
  },
  {
@@ -4482,6 +5616,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1371764863
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "memMaxByType": {
@@ -4493,6 +5636,11 @@
   "launchUsd": 42.0,
   "fieldStatus": {
    "pcieLanes": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 96,
+   "eu": 12,
+   "mhz": 1050
   }
  },
  {
@@ -6767,12 +7915,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1359904771
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021-03",
   "igpu": "UHD Graphics 750",
   "boxCooler": null,
-  "launchUsd": 539.0
+  "launchUsd": 539.0,
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1300
+  }
  },
  {
   "id": "intel-core-i9-11900kf",
@@ -6841,12 +8003,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1359904771
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021-03",
   "igpu": "UHD Graphics 750",
   "boxCooler": null,
-  "launchUsd": 439.0
+  "launchUsd": 439.0,
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1300
+  }
  },
  {
   "id": "intel-core-i9-11900f",
@@ -6915,12 +8091,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1359904771
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021-03",
   "igpu": "UHD Graphics 750",
   "boxCooler": null,
-  "launchUsd": 439.0
+  "launchUsd": 439.0,
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1300
+  }
  },
  {
   "id": "intel-core-i7-11700k",
@@ -6952,12 +8142,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1359904771
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021-03",
   "igpu": "UHD Graphics 750",
   "boxCooler": null,
-  "launchUsd": 399.0
+  "launchUsd": 399.0,
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1300
+  }
  },
  {
   "id": "intel-core-i7-11700kf",
@@ -7026,12 +8230,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1359904771
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021-03",
   "igpu": "UHD Graphics 750",
   "boxCooler": null,
-  "launchUsd": 323.0
+  "launchUsd": 323.0,
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1300
+  }
  },
  {
   "id": "intel-core-i7-11700f",
@@ -7100,12 +8318,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1359904771
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021-03",
   "igpu": "UHD Graphics 750",
   "boxCooler": null,
-  "launchUsd": 323.0
+  "launchUsd": 323.0,
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1300
+  }
  },
  {
   "id": "intel-core-i5-11600k",
@@ -7137,12 +8369,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1359904771
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021-03",
   "igpu": "UHD Graphics 750",
   "boxCooler": null,
-  "launchUsd": 262.0
+  "launchUsd": 262.0,
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1300
+  }
  },
  {
   "id": "intel-core-i5-11600kf",
@@ -7211,12 +8457,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1359904771
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021-03",
   "igpu": "UHD Graphics 750",
   "boxCooler": null,
-  "launchUsd": 213.0
+  "launchUsd": 213.0,
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1300
+  }
  },
  {
   "id": "intel-core-i5-11600t",
@@ -7248,12 +8508,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1359904771
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021-03",
   "igpu": "UHD Graphics 750",
   "boxCooler": null,
-  "launchUsd": 213.0
+  "launchUsd": 213.0,
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1300
+  }
  },
  {
   "id": "intel-core-i5-11500",
@@ -7285,12 +8559,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1359904771
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021-03",
   "igpu": "UHD Graphics 750",
   "boxCooler": null,
-  "launchUsd": 192.0
+  "launchUsd": 192.0,
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1300
+  }
  },
  {
   "id": "intel-core-i5-11500t",
@@ -7322,12 +8610,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1359904771
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021-03",
   "igpu": "UHD Graphics 750",
   "boxCooler": null,
-  "launchUsd": 192.0
+  "launchUsd": 192.0,
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1200
+  }
  },
  {
   "id": "intel-core-i5-11400",
@@ -7359,12 +8661,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1359904771
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021-03",
   "igpu": "UHD Graphics 730",
   "boxCooler": null,
-  "launchUsd": 182.0
+  "launchUsd": 182.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1300
+  }
  },
  {
   "id": "intel-core-i5-11400f",
@@ -7433,12 +8749,26 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1359904771
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021-03",
   "igpu": "UHD Graphics 730",
   "boxCooler": null,
-  "launchUsd": 182.0
+  "launchUsd": 182.0,
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1200
+  }
  },
  {
   "id": "intel-core-i9-12900ks",
@@ -7475,6 +8805,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "pCores": 8,
@@ -7486,6 +8825,11 @@
   "launchUsd": 739.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1550
   }
  },
  {
@@ -7523,6 +8867,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "pCores": 8,
@@ -7534,6 +8887,11 @@
   "launchUsd": 589.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1550
   }
  },
  {
@@ -7619,6 +8977,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "pCores": 8,
@@ -7630,6 +8997,11 @@
   "launchUsd": 489.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1550
   }
  },
  {
@@ -7715,6 +9087,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "pCores": 8,
@@ -7726,6 +9107,11 @@
   "launchUsd": 489.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1550
   }
  },
  {
@@ -7763,6 +9149,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "pCores": 8,
@@ -7774,6 +9169,11 @@
   "launchUsd": 409.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1500
   }
  },
  {
@@ -7859,6 +9259,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "pCores": 8,
@@ -7870,6 +9279,11 @@
   "launchUsd": 339.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1500
   }
  },
  {
@@ -7955,6 +9369,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "pCores": 8,
@@ -7966,6 +9389,11 @@
   "launchUsd": 339.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1500
   }
  },
  {
@@ -8003,6 +9431,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "pCores": 6,
@@ -8014,6 +9451,11 @@
   "launchUsd": 289.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1500
   }
  },
  {
@@ -8099,6 +9541,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "maxPowerW": 117.0,
@@ -8108,6 +9559,11 @@
   "launchUsd": 223.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1450
   }
  },
  {
@@ -8145,6 +9601,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "maxPowerW": 74.0,
@@ -8154,6 +9619,11 @@
   "launchUsd": 223.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1450
   }
  },
  {
@@ -8191,6 +9661,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "maxPowerW": 117.0,
@@ -8200,6 +9679,11 @@
   "launchUsd": 202.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1450
   }
  },
  {
@@ -8237,6 +9721,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "maxPowerW": 74.0,
@@ -8246,6 +9739,11 @@
   "launchUsd": 202.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1450
   }
  },
  {
@@ -8328,6 +9826,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "maxPowerW": 117.0,
@@ -8337,6 +9844,11 @@
   "launchUsd": 192.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1450
   }
  },
  {
@@ -8420,6 +9932,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "maxPowerW": 74.0,
@@ -8429,6 +9950,11 @@
   "launchUsd": 192.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1450
   }
  },
  {
@@ -8466,6 +9992,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "maxPowerW": 89.0,
@@ -8475,6 +10010,11 @@
   "launchUsd": 143.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1450
   }
  },
  {
@@ -8512,6 +10052,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "maxPowerW": 69.0,
@@ -8521,6 +10070,11 @@
   "launchUsd": 143.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1450
   }
  },
  {
@@ -8558,6 +10112,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "maxPowerW": 89.0,
@@ -8567,6 +10130,11 @@
   "launchUsd": 122.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1400
   }
  },
  {
@@ -8650,6 +10218,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "maxPowerW": 69.0,
@@ -8659,6 +10236,11 @@
   "launchUsd": 122.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 192,
+   "eu": 24,
+   "mhz": 1400
   }
  },
  {
@@ -8696,6 +10278,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021",
@@ -8704,6 +10295,11 @@
   "launchUsd": 64.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 128,
+   "eu": 16,
+   "mhz": 1350
   }
  },
  {
@@ -8741,6 +10337,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021",
@@ -8749,6 +10354,11 @@
   "launchUsd": 64.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 128,
+   "eu": 16,
+   "mhz": 1350
   }
  },
  {
@@ -8786,6 +10396,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021",
@@ -8794,6 +10413,11 @@
   "launchUsd": 42.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 128,
+   "eu": 16,
+   "mhz": 1300
   }
  },
  {
@@ -8831,6 +10455,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384313871
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "released": "2021",
@@ -8839,6 +10472,11 @@
   "launchUsd": 42.0,
   "fieldStatus": {
    "released": "ASSUMED"
+  },
+  "igpuSpec": {
+   "shaders": 128,
+   "eu": 16,
+   "mhz": 1300
   }
  },
  {
@@ -8921,6 +10559,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384563389
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "pCores": 8,
@@ -8929,7 +10576,12 @@
   "released": "2022-10",
   "igpu": "UHD Graphics 770",
   "boxCooler": null,
-  "launchUsd": 589.0
+  "launchUsd": 589.0,
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1650
+  }
  },
  {
   "id": "intel-core-i9-13900kf",
@@ -9284,6 +10936,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384563389
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "pCores": 8,
@@ -9292,7 +10953,12 @@
   "released": "2022-10",
   "igpu": "UHD Graphics 770",
   "boxCooler": null,
-  "launchUsd": 409.0
+  "launchUsd": 409.0,
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1600
+  }
  },
  {
   "id": "intel-core-i7-13700kf",
@@ -9603,6 +11269,15 @@
     "type": "wikipedia",
     "license": "CC BY-SA 4.0",
     "revision": 1384563389
+   },
+   {
+    "title": "List of Intel graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_Intel_graphics_processing_units&oldid=1388047898",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1388047898
    }
   ],
   "pCores": 6,
@@ -9611,7 +11286,12 @@
   "released": "2022-10",
   "igpu": "UHD Graphics 770",
   "boxCooler": null,
-  "launchUsd": 319.0
+  "launchUsd": 319.0,
+  "igpuSpec": {
+   "shaders": 256,
+   "eu": 32,
+   "mhz": 1500
+  }
  },
  {
   "id": "intel-core-i5-13600kf",

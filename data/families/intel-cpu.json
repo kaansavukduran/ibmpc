@@ -1,6 +1,7 @@
 {
   "vendor": "Intel",
   "note": "Family-level facts. Tables and facts come from each architecture article. pcieLanes = lanes for devices, without the DMI chipset link.",
+  "igpuPage": "List_of_Intel_graphics_processing_units",
   "families": [
     {
       "id": "skylake-s",

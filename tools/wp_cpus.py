@@ -172,6 +172,10 @@ def parse_table(df, fam, title, rev, fam_src, skipped):
                 field_status["igpu"] = "ASSUMED"  # naming rule not stated in the family source
         else:
             rec["igpu"] = fam["igpu"]
+        if rec.get("igpu"):
+            spec = igpu_spec(r, jc) or (dict(fam["igpuSpec"]) if fam.get("igpuSpec") else None)
+            if spec:
+                rec["igpuSpec"] = spec
         th = clean(r[i_therm]).lower() if i_therm is not None else ""
         rec["boxCooler"] = fam.get("boxCooler") if not th else (False if th in ("—n/a", "n/a", "none", "—", "-") else True)
         price = clean(r[i_price]) if i_price is not None else ""
@@ -193,6 +197,89 @@ def joined_columns(df):
         parts = c if isinstance(c, tuple) else (c,)
         parts = [clean(re.sub(r"\.\d+$", "", str(x))) for x in parts]
         out.append(" / ".join(dict.fromkeys(parts)).lower())
+    return out
+
+
+def igpu_spec(r, jc):
+    """iGPU shader count, compute units, clock (MHz) and FP32 GFLOPS from an APU table's GPU columns."""
+    gcols = [i for i, c in enumerate(jc) if c.startswith("gpu /")]
+    cfg = next((i for i in gcols if "config" in jc[i]), None)
+    clk = next((i for i in gcols if "clock" in jc[i]), None)
+    pw = next((i for i in gcols if "processing" in jc[i]), None)
+    if cfg is None:
+        return None
+    t = clean(r[cfg])
+    sh = re.search(r"(\d+):\d+:\d+", t)
+    cu = re.search(r"(\d+)\s*CUs?", t)
+    if not sh or not cu:
+        return None
+    out = {"shaders": int(sh.group(1)), "cu": int(cu.group(1))}
+    c = num(r[clk]) if clk is not None else None
+    if c:
+        out["mhz"] = int(round(c * 1000)) if c < 10 else int(c)
+    g = num(r[pw]) if pw is not None else None
+    if g:
+        out["gflops"] = g
+    return out
+
+
+def parse_apu_rows(df, fam, title, rev, fam_src, skipped):
+    """Per-architecture "Desktop APUs" tables: the model column holds the full name ("Athlon 200GE");
+    only rows that start with fam["rowMatch"] are kept."""
+    jc = joined_columns(df)
+    first = lambda pred: next((i for i, c in enumerate(jc) if pred(c)), None)  # noqa: E731
+    i_ct = first(lambda c: "cores (threads)" in c)
+    i_base = first(lambda c: c.endswith("/ base"))
+    i_boost = first(lambda c: c.endswith("/ boost"))
+    i_l3 = first(lambda c: c.endswith("l3") or "l3 cache" in c)
+    i_tdp = first(lambda c: c.startswith("tdp"))
+    i_rel = first(lambda c: c.startswith("release date"))
+    i_price = first(lambda c: c.startswith("release price") or "msrp" in c)
+    i_therm = first(lambda c: c.startswith("thermal"))
+    i_gpu = first(lambda c: c.startswith("gpu /") and c.endswith("model"))
+    out = []
+    for _, row in df.iterrows():
+        r = list(row.values)
+        name = clean(r[0])
+        if not name.startswith(fam["rowMatch"]) or name in fam.get("exclude", []):
+            continue
+        ct = nums(r[i_ct])
+        base = num(r[i_base])
+        boost = num(r[i_boost]) if i_boost is not None else None
+        l3 = num(r[i_l3])
+        tdp = max(nums(r[i_tdp]) or [0]) or None
+        missing = [k for k, v in {"cores": ct[:2] if len(ct) >= 2 else None, "base": base, "l3": l3, "tdp": tdp}.items() if not v]
+        if missing:
+            skipped.append(f"{fam['id']}: {name}: missing {', '.join(missing)}")
+            continue
+        full = full_name(fam["vendor"], name)
+        rec = {"id": slug(full), "kind": "cpu", "name": full, "family": fam["id"], "vendor": fam["vendor"],
+               "socket": fam["socket"], "arch": fam["arch"], "cores": int(ct[0]), "threads": int(ct[1]),
+               "baseGHz": base, "boostGHz": max(boost or base, base), "l3MB": l3, "tdpW": tdp,
+               "mem": fam["mem"], "memMaxMTs": fam["memMaxMTs"], "pcieGen": fam["pcieGen"], "pcieLanes": fam["pcieLanes"],
+               "status": "SOURCED", "sources": [wp_source(title, rev, 2026), fam_src]}
+        fs = dict(fam.get("fieldStatus", {}))
+        rel = date(r[i_rel]) if i_rel is not None else None
+        if rel is None:
+            rel, fs["released"] = str(fam["year"]), "ASSUMED"
+        rec["released"] = rel
+        g = clean(r[i_gpu]) if i_gpu is not None else ""
+        rec["igpu"] = ("Radeon " + g if g.startswith("Vega") else g) or None
+        spec = igpu_spec(r, jc)
+        if spec:
+            rec["igpuSpec"] = spec
+        th = clean(r[i_therm]).lower() if i_therm is not None else ""
+        price = clean(r[i_price]) if i_price is not None else ""
+        rec["boxCooler"] = (th not in ("oem", "") and "n/a" not in th) if th else None
+        if "$" in price:
+            p = num(price.split("$", 1)[1])
+            if p:
+                rec["launchUsd"] = p
+        for k, v in fam.get("overrides", {}).get(name, {}).items():
+            rec[k] = v  # model-level exception stated in the family quote
+        if fs:
+            rec["fieldStatus"] = fs
+        out.append(rec)
     return out
 
 
@@ -363,6 +450,35 @@ def parse_classic(df, fam, title, rev, fam_src, skipped):
     return out
 
 
+def intel_igpu_table(soup):
+    """Desktop rows of "List of Intel graphics processing units": CPU model number → iGPU shader config and max clock."""
+    sys.path.insert(0, __file__.rsplit("/", 1)[0])
+    from wp_chipsets import grid  # noqa: E402 (shares the span-expanding table reader)
+    out = {}
+    for tb in soup.find_all("table"):
+        g = grid(soup, tb)
+        if len(g) < 3:
+            continue
+        head = [" / ".join(dict.fromkeys(g[i][j][0] for i in range(2) if j < len(g[i]))).lower() for j in range(len(g[1]))]
+        cfg = next((j for j, h in enumerate(head) if "core config" in h), None)
+        mx = next((j for j, h in enumerate(head) if h.startswith("clock rate") and "max" in h), None)
+        mk = next((j for j, h in enumerate(head) if h.startswith("market")), None)
+        procs = [j for j, h in enumerate(head) if h.startswith("processor") and "code" not in h]
+        if cfg is None or mx is None or mk is None or not procs:
+            continue
+        for r in g[2:]:
+            if len(r) <= max(cfg, mx, mk, *procs) or r[mk][0] != "Desktop":
+                continue
+            m = re.match(r"(\d+):(\d+):\d+", r[cfg][0])
+            clk = nums(r[mx][0])
+            if not m or not clk:
+                continue
+            for tok in re.findall(r"i\d-(\d{3,5}[A-Z]{0,2})\b|\b(G\d{4}[A-Z]{0,2})\b", " ".join(r[j][0] for j in procs)):
+                key = tok[0] or tok[1]
+                out.setdefault(key, {"shaders": int(m.group(1)), "eu": int(m.group(2)), "mhz": int(max(clk))})
+    return out
+
+
 def main():
     pages_dir, fam_path, out_path = sys.argv[1:4]
     cfg = json.load(open(fam_path, encoding="utf-8"))
@@ -373,7 +489,7 @@ def main():
         fam = {"vendor": cfg["vendor"], **fam}
         title = fam.get("page", cfg.get("page"))
         if title not in cache:
-            fn = re.sub(r"[()+]", "", title) + ".html"
+            fn = re.sub(r"[()]", "", title.replace("+", "_plus")) + ".html"
             cache[title] = BeautifulSoup(open(f"{pages_dir}/{fn}", encoding="utf-8").read(), "lxml")
         soup = cache[title]
         rev = revision_of(soup)
@@ -389,11 +505,26 @@ def main():
         fam_src = wp_source(src["page"], src["revision"], 2026)
         if src["page"] == title and src["revision"] == rev:
             fam_src = None
-        parse = {"intel": parse_intel, "classic": parse_classic}.get(fam.get("layout"), parse_table)
+        parse = {"intel": parse_intel, "classic": parse_classic, "apu-rows": parse_apu_rows}.get(fam.get("layout"), parse_table)
         got = parse(df, fam, title, rev, fam_src, skipped)
         for r in got:
             r["sources"] = [x for x in r["sources"] if x]
         records += got
+    if cfg.get("igpuPage"):
+        t = cfg["igpuPage"]
+        soup = BeautifulSoup(open(f"{pages_dir}/{re.sub(r'[()]', '', t)}.html", encoding="utf-8").read(), "lxml")
+        irev = revs[t] = revision_of(soup)
+        table = intel_igpu_table(soup)
+        for r in records:
+            if not r.get("igpu"):
+                continue
+            num_ = r["name"].split()[-1]
+            spec = table.get(num_)
+            if spec:
+                r["igpuSpec"] = dict(spec)
+                r["sources"].append(wp_source(t, irev, 2026))
+            else:
+                skipped.append(f"igpu: no table row for {r['name']}")
     ids = {}
     for r in records:
         if r["id"] in ids:

@@ -1,6 +1,6 @@
 # PC Topla · Plan v0.2
 
-Tarih: 2026-12-10 · Uygulama sürümü: 0.30.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
+Tarih: 2026-12-10 · Uygulama sürümü: 0.31.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
 
 ## v0.2 kararları (Kaan, 2026-12-09, CONFIRMED)
 
@@ -46,6 +46,7 @@ Ek karar (Kaan, 2026-12-09, CONFIRMED): **Dönemler katmanı** eklenir. Zaman ç
 | v0.28.0 · Uçtan uca denetim | Bitti | `npm run e2e`: gerçek tarayıcıda 8 denetim — 25 adımlı tam kurulum ve tam sökme (Faz 5), BIOS POST/EZ/gelişmiş/kaydet, 16 3B parça, kurs izle, Dönemler → eski ATX, benchmark sistem bölümü, 390 px denetimi (adsız düğme 0, etiketsiz giriş 0; Faz 11), kare hızı bilgisi. Gerçek telefonda FPS: UNKNOWN (burada yazılım çizimi). |
 | v0.29.0 · Kasa ve kablolar 3B | Bitti | Yakından gör: orta kule kasa (cam kapak, tepsi ve ayakçıklar, arka G/Ç, PSU örtüsü, disk kafesi, ön/üst fanlar, ön panel; hava akışı) ve kablolar (24 pin, EPS 4+4, PCIe 6+2, 12V-2x6, SATA güç ve veri, fan 4 pin, ARGB/RGB). Güç değerleri SOURCED (classes.ts). Yeni ders c4-plugs; c3-prep, c4-power, c4-fans turlarına kasa ve fiş çekimleri. 18 parça, 54 ders. |
 | v0.30.0 · Intel LGA1151 ve LGA1200 | Bitti | Wikipedia tablolarından 182 yeni işlemci (Skylake, Kaby Lake, Coffee Lake, Coffee Lake Refresh, Comet Lake, Rocket Lake; toplam 438) ve 28 yonga seti (100–500 serisi; toplam 62). Aynı LGA1151 soketi, iki uyumsuz kuşak: Coffee Lake 200 serisi kartta açılmaz (hata); Kaby Lake 100 serisinde, 9. nesil Z370'te, Rocket Lake Z490'da BIOS güncellemesi ister (uyarı). Windows 11 kuralı artık 6./7. nesil Intel'i de işaretler. ASSUMED: Comet Lake çıkış ayı (yalnız yıl), Comet Lake PCIe hat sayısı, 400/500 serisi yonga seti hatlarının nesli (tabloda yalnız sayı). Eski kayıtlar değişmedi (CONFIRMED: 34 yonga seti, 256 işlemci aynı). e2e 9 denetim. |
+| v0.31.0 · Yerel grafik ve Athlon | Bitti | 13 Athlon masaüstü işlemci (Zen ve Zen+ tablolarından; toplam 451). İşlemci kaydına yerel grafik (iGPU) değerleri: gölgelendirici, CU/EU, saat, FP32. AMD tablolardan; Intel 'List of Intel graphics processing units' masaüstü satırlarından (120/236 model; kalan modellerin satırı yok, değer gösterilmez). Ekran kartı yoksa benchmark grafik birimini ölçer ve paylaşılan belleği anlatır. 3B işlemcide yeni parça: grafik birimi ve görüntü akışı. Yeni ders: Ekran kartı olmadan görüntü (55 ders). ASSUMED: Ryzen 7000/9000 grafik birimi gölgelendirici sayısı (2 CU × 64). e2e 10 denetim. |
 | 2 · 3B kit | Başladı | `src/scene/kit.ts`, `src/scene/parts/motherboard.ts`. Yerleşim testi: parçalar kart içinde ve çakışmıyor (`tests/board-layout.test.ts`). |
 
 v0.5.0: form faktör boyutları ve yuva sayısı SOURCED (Wikipedia "ATX" rev 1389040985, "Variants" tablosu). Not: Wikipedia bu bölümü "doğruluğu tartışmalı" olarak işaretli; ATX belirtim belgesi okunmadı. Yuva aralığı ve DIMM çentik konumları hâlâ ASSUMED (JEDEC belgeleri okunmadı).
@@ -485,8 +486,8 @@ Yöntem: §4–§11 hedefleri v0.13.0 koduyla karşılaştırıldı. Sayılar ko
 
 | Alan | Var | Eksik |
 |---|---|---|
-| İşlemci | 438: AM4 99, AM5 49, LGA1151 113, LGA1200 69, LGA1700 86, LGA1851 22 (v0.30) | Athlon masaüstü, Threadripper (HEDT, kapsam dışı olabilir) |
-| Ekran kartı | 135 (2016-05'ten) | Entegre grafik birimleri, RX 9060 XT 16 GB gibi varyantlar, güç fişi türü |
+| İşlemci | 451: AM4 112 (13 Athlon dahil, v0.31), AM5 49, LGA1151 113, LGA1200 69, LGA1700 86, LGA1851 22 (v0.30). Yerel grafik (iGPU) değeri: AMD 76/76, Intel 120/236 | Threadripper (HEDT: kapsam dışı). Intel iGPU değeri olmayan 116 model: Wikipedia listesinde satırı yok (9., 10., 13., 14. nesil, Arrow Lake) |
+| Ekran kartı | 135 (2016-05'ten); yerel grafik işlemci kaydında (v0.31) | RX 9060 XT 16 GB gibi varyantlar, güç fişi türü |
 | Yonga seti | 62: + Intel 100/200/300 (LGA1151) ve 400/500 (LGA1200) serisi (v0.30) | İş istasyonu C2xx/W4xx/W5xx (Xeon katalogda yok) |
 | Anakart | Yonga seti + form faktörden üretilen genel kart | Temsilci kart sınıfları: M.2 sayısı, SATA paylaşımı, fan başlığı sayısı (kural 15, 16 ve 21 bunu ister) |
 | Depolama, monitör, kasa fanı, kablo, genişleme kartı, işletim sistemi | Yok | Sınıf verisi |
