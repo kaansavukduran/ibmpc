@@ -60,8 +60,8 @@ export function desktopLessons(spec) {
   }
   if (!o.textOnly && o.apps?.includes("mines")) {
     L.push({ title: "Serbest alan: oyna ve keşfet", steps: [
-      { t: `<b>${o.names?.mines || APP_NAMES.mines}</b> oyununu aç ve bir oyun bitir. Fareyi doğru kullanmayı öğretmek için bu tür oyunlar sistemlerle birlikte gelirdi.`, check: (S) => !!S.mines, doIt: (os) => os.open("mines") },
-      ...(o.apps.includes("settings") ? [{ t: `<b>${o.names?.settings || APP_NAMES.settings}</b> ile masaüstü arka planını değiştir.`, check: (S) => S.wall, doIt: (os) => os.open("settings") }] : []),
+      { t: `<b>${o.names?.mines || APP_NAMES.mines}</b> oyununu aç ve bir oyun bitir. Fareyi doğru kullanmayı öğretmek için bu tür oyunlar sistemlerle birlikte gelirdi.`, check: (S) => !!S.mines, doIt: (os) => os.playMines() },
+      ...(o.apps.includes("settings") ? [{ t: `<b>${o.names?.settings || APP_NAMES.settings}</b> ile masaüstü arka planını değiştir.`, check: (S) => S.wall, doIt: (os) => os.pickWallpaper() }] : []),
     ] });
   }
   if (o.post) {

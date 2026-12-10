@@ -92,7 +92,7 @@ export function handLessons(spec) {
     { t: `<b>${o.names?.sketch || "Çizim"}</b>'i aç ve ekrana bir şey çiz.`, check: (S) => S.drew, doIt: (os) => os.scribble() },
   ] });
   if (has("snake")) L.push({ title: "Oyun molası", steps: [
-    { t: "<b>Yılan</b>'ı aç. Ok tuşları ya da alttaki düğmelerle yönlendir, 2 yem ye.", check: (S) => S.score >= 2, doIt: (os) => os.open("snake") },
+    { t: "<b>Yılan</b>'ı aç. Ok tuşları ya da alttaki düğmelerle yönlendir, 2 yem ye.", check: (S) => S.score >= 2, doIt: (os) => os.autoSnake(2) },
   ] });
   return L.concat(spec.lessons || []);
 }

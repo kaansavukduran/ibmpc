@@ -1006,6 +1006,11 @@ export function desktopOS(ctx, cfg) {
     // lesson helpers ("Do it for me"): they go through the same paths as the mouse and keyboard
     moveTop(dx = 60, dy = 30) { const w = activeWin(); if (!w || (T.tiled)) return; w.x = Math.round(w.x + dx); w.y = Math.round(Math.max(top(), w.y + dy)); state.moved = true; },
     closeTop() { const w = activeWin(); if (w) close(w); },
+    // click inside an app the way the mouse does (coordinates are the app's own)
+    clickApp(app, x, y) { const w = wins.find((v) => v.app === app) || open(app); if (!w) return; focus(w); w.inst.pointer?.("down", x, y, w.w, w.h); w.inst.pointer?.("up", x, y, w.w, w.h); },
+    // Minesweeper: open cells one by one until the game ends (a mine or a win)
+    playMines() { const w = wins.find((v) => v.app === "mines") || open("mines"); if (!w) return; const n = Math.round((w.inst.w - 16) / 18); for (let i = 0; i < n * n && !state.mines; i++) api.clickApp("mines", 8 + (i % n) * 18 + 8, 30 + Math.floor(i / n) * 18 + 8); },
+    pickWallpaper() { api.clickApp("settings", 10 + (((ctx.store.get("wall", 0) || 0) + 1) % Math.max(1, T.wallpapers.length)) * 66 + 20, 50); },
     scribble() {
       const w = wins.find((x) => x.app === "paint") || open("paint"); if (!w) return;
       focus(w);

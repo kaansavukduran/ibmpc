@@ -333,3 +333,4 @@ Riskler: sıfır sayfa/mutlak adres seçiminin iki geçişte boyut değiştirmes
 - 3.9 · 2026-12-10 · F5.3 kendi Z80 assembler'ımız; F5.4 Spectrum ve TRS-80'de assembly kutusu.
 - 4.0 · 2026-12-10 · F5.5: beş makinede 'Kendi programın: assembly' dersi (TR/EN). Faz 5 tamamlandı.
 - 4.1 · 2026-12-10 · F4.2 elle adımlar: çözücünün tüm cihaz taramasında bulunan adımlara 'Benim yerime yap/yaz' (pencere taşı/kapat, çiz, nota çal, BIOS önyükleme sırası, RAM/kartuş/hafıza kartı sök-tak, Spectrum telif ekranı, TRS-80 MEMORY SIZE?). Oynatıcı derslere `os.museum` (güç ve parça) açar. Çözücü: elle sayma eşiği 20 sn, takılma sınırı 45 sn.
+- 4.2 · 2026-12-10 · Daha fazla yardımcı: Mayın Tarlası'nda bir oyunu bitir, arka plan seç (uygulamanın kendi tıklama yolu), Yılan'da iki yeme kadar otopilot (yalnız yön verir).

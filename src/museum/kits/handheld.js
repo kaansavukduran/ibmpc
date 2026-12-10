@@ -302,6 +302,13 @@ export function handheldOS(ctx, cfg) {
           g.strokeStyle = mono ? FG : "#3f9a50"; g.strokeRect(x0 - 0.5, y0 - 0.5, box + 1, box + 1);
           while (acc > 160 && !dead) {
             acc -= 160;
+            // "Do it for me": steer toward the food until two are eaten, through the same turn() as the pad
+            if (this.auto && sn.length - 3 < this.auto) {
+              const [hx0, hy0] = sn[0], free = (d) => { const x = hx0 + d[0], y = hy0 + d[1]; return x >= 0 && y >= 0 && x < N && y < N && !sn.some((p) => p[0] === x && p[1] === y); };
+              const want = [[Math.sign(food[0] - hx0), 0], [0, Math.sign(food[1] - hy0)]].filter((d) => d[0] || d[1]);
+              const d = [...want, dir, [1, 0], [0, 1], [-1, 0], [0, -1]].find((x) => free(x) && (x[0] !== -dir[0] || x[1] !== -dir[1]));
+              if (d) this.turn(d);
+            }
             const h = [sn[0][0] + dir[0], sn[0][1] + dir[1]];
             if (h[0] < 0 || h[1] < 0 || h[0] >= N || h[1] >= N || sn.some((p) => p[0] === h[0] && p[1] === h[1])) { dead = true; tone(120, 0.3, { type: "square", vol: 0.05 }); break; }
             sn.unshift(h);
@@ -568,6 +575,8 @@ export function handheldOS(ctx, cfg) {
       cfg.onAction?.(a, api);
     },
     open, home, unlock,
+    // lesson helper: Snake steers itself until n pieces of food are eaten
+    autoSnake(n = 2) { if (appName !== "snake") open("snake"); app.auto = n; },
     // lesson helper: draws a short wave through the sketch app's own pen events
     scribble() {
       if (appName !== "sketch") open("sketch");
