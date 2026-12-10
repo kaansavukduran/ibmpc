@@ -1,6 +1,6 @@
 {
   "name": "pctopla",
-  "version": "0.33.0",
+  "version": "0.34.0",
   "description": "PC Topla: bilgisayarı parça parça seç, 3B topla, BIOS'u ayarla, benchmark çalıştır.",
   "private": true,
   "type": "module",

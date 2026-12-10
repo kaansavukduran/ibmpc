@@ -151,6 +151,31 @@ async function runGuide(p, startSel) {
     await p.close();
   });
 
+  await check("every screen in TR and EN: no missing text, no error", async () => {
+    let n = 0;
+    for (const lang of ["tr", "en"]) {
+      const p = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+      p.errors = [];
+      p.on("pageerror", (e) => p.errors.push(String(e)));
+      await p.addInitScript((l) => localStorage.setItem("pctopla.lang", l), lang);
+      await p.goto(URL);
+      await p.waitForSelector("#scene canvas");
+      for (const id of ["explore", "course", "eras", "bios", "bench", "lab"]) {
+        await p.click(`#${id}-open`);
+        await p.waitForTimeout(600);
+        const bad = await p.evaluate(() => document.body.innerText.match(/undefined|NaN|\[object/));
+        assert(!bad, `${lang}/${id}: "${bad && bad[0]}" on screen`);
+        await p.keyboard.press("Escape");
+        const x = await p.$(".bios-x");
+        if (x && (await x.isVisible())) await x.click().catch(() => {});
+        n++;
+      }
+      assert(!p.errors.length, p.errors.join(" | "));
+      await p.close();
+    }
+    return `${n} screens`;
+  });
+
   await check("benchmark shows the system section", async () => {
     const p = await page(browser);
     await p.click("#bench-open");

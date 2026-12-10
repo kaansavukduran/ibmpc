@@ -100,3 +100,11 @@ describe("board classes use chipset limits (v0.33)", async () => {
     expect(ids({ board: board("LGA1151", "intel-b250"), storage: { m2: 1, sata: 0 } })).not.toContain("m2Sata:warning");
   });
 });
+
+describe("rule cpuMem", () => {
+  it("a DDR4-only CPU on a DDR5 board is an error; DDR4 is fine", () => {
+    const b = (mem: "DDR4" | "DDR5"): BoardSpec => ({ ...board("LGA1200", "intel-z590"), mem });
+    expect(ids({ cpu: cpu("intel-core-i9-11900k"), board: b("DDR5") })).toContain("cpuMem:error");
+    expect(ids({ cpu: cpu("intel-core-i9-11900k"), board: b("DDR4") })).not.toContain("cpuMem:error");
+  });
+});
