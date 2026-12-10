@@ -39,6 +39,20 @@ const CPUS = {
     note: ["Bu gerçek emülasyon: müzenin kendi Z80 çekirdeği, POKE ile yazdığın baytları komut komut çalıştırır (zexdoc ve zexall Z80 testlerinden geçer). BASIC bizim yorumlayıcımızdır; Tandy ROM'u kullanılmaz, CALL $0033 ve JP $0A9A gibi ROM giriş noktaları aynı işi yapan küçük tuzaklardır. 'Tek komut' son USR adresinden başlar. Bayraklar: S işaret, Z sıfır, H yarım elde, PV eşlik/taşma, N çıkarma, CY elde.",
       "This is real emulation: the museum's own Z80 core runs the bytes you POKE, instruction by instruction (it passes the zexdoc and zexall Z80 tests). BASIC is our own interpreter; the Tandy ROM is not used, and ROM entry points such as CALL $0033 and JP $0A9A are small traps that do the same job. 'Step' starts at the last USR address. Flags: S sign, Z zero, H half carry, PV parity/overflow, N subtract, CY carry."],
   },
+  c64: {
+    name: "MOS 6510 (Commodore 64)", dis: dis6502, gloss: gloss6502,
+    regs: [["A", 2], ["X", 2], ["Y", 2]], wide: [["PC", 4]], sp: (v) => `01${hx(v.SP, 2)}`, flags: ["N", "V", "D", "I", "Z", "C"],
+    rows: [[0xc000, "49152 ($C000): makine kodu", "49152 ($C000): machine code"], [0x0400, "Ekran belleği ($0400): ilk satırın 16 hücresi (ekran kodları)", "Screen memory ($0400): the first 16 cells of the top row (screen codes)"]],
+    off: ["İşlemciyi görmek için C64'ü aç ve dersteki gibi POKE ile makine kodu yazıp <code>SYS 49152</code> ile çalıştır.", "To see the processor, switch the C64 on, POKE machine code as in the lesson and run it with <code>SYS 49152</code>."],
+    note: ["Bu gerçek emülasyon: müzenin kendi 6502 çekirdeği, POKE ile yazdığın baytları komut komut çalıştırır (6502 işlevsel testinin tamamından geçer). BASIC bizim yorumlayıcımızdır; Commodore ROM'u kullanılmaz, JSR $FFD2 gibi giriş noktaları aynı işi yapan küçük tuzaklardır. 'Tek komut' son SYS adresinden başlar. Bayraklar: N eksi, V taşma, D ondalık, I kesme kapalı, Z sıfır, C elde.", "This is real emulation: the museum's own 6502 core runs the bytes you POKE, instruction by instruction (it passes the whole 6502 functional test). BASIC is our own interpreter; the Commodore ROM is not used, and entry points such as JSR $FFD2 are small traps that do the same job. 'Step' starts at the last SYS address. Flags: N negative, V overflow, D decimal, I interrupts off, Z zero, C carry."],
+  },
+  pet: {
+    name: "MOS 6502 (Commodore PET)", dis: dis6502, gloss: gloss6502,
+    regs: [["A", 2], ["X", 2], ["Y", 2]], wide: [["PC", 4]], sp: (v) => `01${hx(v.SP, 2)}`, flags: ["N", "V", "D", "I", "Z", "C"],
+    rows: [[0x0330, "826 ($033A) çevresi: ikinci kaset tamponu, makine kodu", "Around 826 ($033A): the second tape buffer, machine code"], [0x0340], [0x8000, "Ekran belleği ($8000): ilk satırın 16 hücresi", "Screen memory ($8000): the first 16 cells of the top row"]],
+    off: ["İşlemciyi görmek için PET'i aç ve dersteki gibi POKE ile makine kodu yazıp <code>SYS 826</code> ile çalıştır.", "To see the processor, switch the PET on, POKE machine code as in the lesson and run it with <code>SYS 826</code>."],
+    note: ["Bu gerçek emülasyon: müzenin kendi 6502 çekirdeği, POKE ile yazdığın baytları komut komut çalıştırır (6502 işlevsel testinin tamamından geçer). BASIC bizim yorumlayıcımızdır; Commodore ROM'u kullanılmaz, JSR $FFD2 gibi giriş noktaları aynı işi yapan küçük tuzaklardır. 'Tek komut' son SYS adresinden başlar. Bayraklar: N eksi, V taşma, D ondalık, I kesme kapalı, Z sıfır, C elde.", "This is real emulation: the museum's own 6502 core runs the bytes you POKE, instruction by instruction (it passes the whole 6502 functional test). BASIC is our own interpreter; the Commodore ROM is not used, and entry points such as JSR $FFD2 are small traps that do the same job. 'Step' starts at the last SYS address. Flags: N negative, V overflow, D decimal, I interrupts off, Z zero, C carry."],
+  },
   sm83: {
     name: "Sharp SM83 (LR35902)", dis: disSM83, gloss: glossSM83,
     regs: [["A", 2], ["B", 2], ["C", 2], ["D", 2], ["E", 2], ["H", 2], ["L", 2]], wide: [["PC", 4]], sp: (v) => hx(v.SP, 4), flags: ["Z", "N", "H_", "CY"],

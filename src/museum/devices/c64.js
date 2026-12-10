@@ -1,5 +1,7 @@
 // Commodore 64 (1982) with a 1702 monitor, 1541 disk drive and datasette.
 import { THREE, M, mat, box, cyl, group, label, dip, tag } from "../kit3d.js";
+import { sysMachine, screenChar } from "../kits/sys6502.js";
+import { emuCpuPanel } from "../kits/emupanel.js";
 import { crtMonitor, wedgeCase, datasette, floppy525, ledOn, mainboard, chipRow } from "../kits/retro3d.js";
 import { msComputer } from "../kits/msbasic.js";
 import { tone } from "../kits/sound.js";
@@ -35,12 +37,8 @@ function createOS(ctx) {
     },
     cmd: (b, name, a, basic) => {
       const n = (i) => Math.floor(Number(a[i]) || 0);
-      if (name === "POKE") {
-        if (n(0) === 53280) { b.border = n(1) & 15; b.state.border = b.border; }
-        if (n(0) === 53281) { b.ts.bg = n(1) & 15; b.ts.cells.forEach((r) => r.forEach((c) => (c.bg = b.ts.bg))); b.state.bg = b.ts.bg; }
-        if (n(0) === 646) b.ts.fg = n(1) & 15;
-        return;
-      }
+      if (name === "POKE") { m.poke(n(0) & 0xffff, n(1)); return; }
+      if (name === "SYS") { b.state.sys++; m.sys(n(0) & 0xffff); return; }
       if (name === "LOAD" || name === "SAVE" || name === "VERIFY") {
         const file = String(a[0] ?? "");
         const dev = a.length > 1 ? n(1) : 1;
@@ -67,6 +65,24 @@ function createOS(ctx) {
       }
     },
   });
+  // plan 3.6: SYS runs machine code on the museum's 6502 core. Writes to the VIC-II colour registers and to the
+  // screen memory at $0400 (40 x 25 screen codes) show on screen, from BASIC POKE and from machine code alike.
+  const m = sysMachine({
+    ramTop: () => 0xffff,
+    onWrite: (a, v) => {
+      if (a === 53280) { bc.border = v & 15; bc.state.border = bc.border; }
+      else if (a === 53281) { bc.ts.bg = v & 15; bc.ts.cells.forEach((r) => r.forEach((c) => (c.bg = bc.ts.bg))); bc.state.bg = bc.ts.bg; }
+      else if (a === 646) bc.ts.fg = v & 15;
+      else if (a >= 1024 && a < 2024) { const o = a - 1024, r = Math.floor(o / 40); if (r < bc.ts.rows) bc.ts.cells[r][o % 40] = { ch: screenChar(v), fg: bc.ts.fg, bg: bc.ts.bg }; }
+    },
+    traps: { 0xffd2: (c) => { const ch = c.A; if (ch === 13) bc.ts.newline(); else if (ch === 147) bc.ts.cls(); else if (ch >= 32 && ch < 128) bc.io.print(String.fromCharCode(ch)); } },
+  });
+  bc.sys = m;
+  bc.cpuKind = "c64";
+  bc.emuHost = () => m.host;
+  bc.state.sys = 0;
+  bc.io.peek = (a) => m.peek(a);
+  { const baseBoot = bc.boot.bind(bc); bc.boot = () => { m.reset(); m.mem[646] = 14; return baseBoot(); }; }
   bc.state.border = 14; bc.state.bg = 6; bc.state.loaded = 0; bc.state.saved = 0; bc.state.dir = 0;
   const origFrame = bc.frame.bind(bc);
   bc.frame = (now) => {
@@ -200,7 +216,9 @@ const dev = {
   screen: { w: 384 * S, h: 272 * S, size: [29, 21.6] },
   build: (o) => { const r = build(o); dev._b = r; return r; },
   createOS: (ctx) => { ctx.driveLed = (on) => dev._b?.driveLed(on); return createOS(ctx); },
-  simNote: "Görsel simülasyon: açılış ekranı, renkler, READY. istemi, hata mesajları ve disket komutları aslına göre canlandırıldı. BASIC'i yazdığımız bir yorumlayıcı çalıştırır.",
+  panel: emuCpuPanel,
+  simNote: "Görsel simülasyon: açılış ekranı, renkler, READY. istemi, hata mesajları ve disket komutları aslına göre canlandırıldı. BASIC'i yazdığımız bir yorumlayıcı çalıştırır. POKE ile yazılıp <b>SYS</b> ile çalıştırılan makine kodu ise gerçek emülasyondur: müzenin kendi 6502 çekirdeği baytları komut komut yürütür; JSR $FFD2 (CHROUT) gibi KERNAL giriş noktaları aynı işi yapan küçük tuzaklardır. Çerçeve ($D020), zemin ($D021) ve ekran belleği ($0400) makine kodundan da değişir.",
+  simNoteEn: "Visual simulation: the start-up screen, colours, the READY. prompt, error messages and disk commands are recreated to match the original. BASIC runs on an interpreter we wrote. Machine code you POKE and start with <b>SYS</b> is real emulation: the museum's own 6502 core runs the bytes instruction by instruction; KERNAL entry points such as JSR $FFD2 (CHROUT) are small traps that do the same job. The border ($D020), background ($D021) and screen memory ($0400) also change from machine code.",
   views: {
     genel: { pos: [40, 62, 110], target: [0, 10, 0] },
     ekran: { pos: [0, 21, 34], target: [0, 18.5, -12] },
@@ -258,6 +276,20 @@ const dev = {
       { t: "Çalıştır: <code>RUN</code>", type: "RUN\n", check: (S) => S.ran >= 1 && S.loaded >= 1 },
       { t: 'Kendi programını kaydet: <code>SAVE "BENIM",8</code>', type: 'SAVE "BENIM",8\n', check: (S) => S.saved >= 1 },
     ] },
+    { title: "Makine dili: SYS ve 6502", steps: [
+      { t: "Yükleyici: <code>10 FOR I=0 TO 10: READ B: POKE 49152+I,B: NEXT</code>", type: "10 FOR I=0 TO 10: READ B: POKE 49152+I,B: NEXT\n", check: (S) => S.lines >= 1,
+        why: "49152 ($C000), C64'te BASIC'in kullanmadığı 4 KB'lık boş alanın başı. Makine kodu çoğunlukla buraya konurdu." },
+      { t: "Baytlar: <code>20 DATA 169,1,141,32,208,169,65,32,210,255,96</code>", type: "20 DATA 169,1,141,32,208,169,65,32,210,255,96\n", check: (S) => S.lines >= 2,
+        why: "169,1 = LDA #1 (beyaz). 141,32,208 = STA $D020 (çerçeve rengi yazmacı). 169,65 = LDA #65 ('A'). 32,210,255 = JSR $FFD2 (KERNAL'ın karakter basma yordamı, CHROUT). 96 = RTS." },
+      { t: "Belleğe yükle: <code>RUN</code>", type: "RUN\n", check: (S, os) => [169, 1, 141, 32, 208, 169, 65, 32, 210, 255, 96].every((b, i) => os.sys.peek(49152 + i) === b) },
+      { t: "Çalıştır: <code>SYS 49152</code>. Çerçeve beyaz olur ve <b>A</b> yazılır.", type: "SYS 49152\n", check: (S) => S.sys >= 1 && S.border === 1,
+        why: "SYS işlemciyi o adrese gönderir; RTS ile BASIC'e dönülür. Çerçeveyi bu kez BASIC'in POKE'u değil, 6502'nin STA komutu değiştirdi." },
+      { t: "Ekran belleğine yaz: <code>POKE 1524,1</code>. Ekranın ortasında <b>A</b> belirir (ekran kodu 1 = A).", type: "POKE 1524,1\n", check: (S, os) => os.sys.peek(1524) === 1,
+        why: "Ekran belleği 1024'te başlar, 40 × 25 hücredir: 1024 + 12 × 40 + 20 = 1524. Ekran kodları ASCII'den farklıdır: 1 = A, 2 = B." },
+      { t: "Üst çubukta <b>CPU penceresi</b>'ni aç ve <b>Tek komut</b> ile rutini adım adım yürüt.", check: (S, os) => os.sys.st.steps >= 3,
+        doIt: (os) => { for (let i = 0; i < 3; i++) os.sys.host.step(); },
+        why: "C64'ün işlemcisi 6510, 6502'nin bir çeşidi: aynı komutlar. Saniyede yaklaşık 1 milyon çevrim çalışır." },
+    ], recap: "Commodore oyunlarının çoğu makine diliyle yazılırdı: BASIC'ten SYS ile başlatılırlardı." },
   ],
 };
 export default dev;
