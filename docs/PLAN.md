@@ -153,7 +153,7 @@ Kalıcılık: `localStorage` ile toplanan PC'ler, BIOS ayarları ve kurs ilerlem
 |---|---|---|
 | CPU | Intel ve AMD masaüstü işlemcileri, tüm modeller | A: ~450 · B: ~500 |
 | Anakart yonga seti | Her masaüstü yonga seti | ~120 |
-| Anakart | Yonga seti + form faktörden üretilen genel kart; sınıf değerleri (M.2, SATA, fan, ARGB/RGB, görüntü çıkışı) arayüzde görünür (v0.33). SATA üst sınırı yonga setinden (SOURCED); PCIe 3.0 hattı olmayan yonga setinde M.2 yok (ASSUMED kural) | Gerçek ürün kartları yok (bilerek: sınıf yeter). Bilinen sınır: 3B kartta her zaman bir M.2 yuvası çizilir, M.2'siz eski kartlarda da |
+| Anakart | Her yonga seti × form faktör (ATX, mATX, ITX, E-ATX) için temsilci model | ~400 |
 | GPU | NVIDIA, AMD, Intel masaüstü çipleri + entegre grafik | A: ~200 · B: ~250 |
 | RAM | DDR2, DDR3, DDR4, DDR5; hız × kapasite × kit sınıfı | parametrik |
 | Depolama | HDD, SATA SSD, M.2 SATA, NVMe PCIe 3/4/5 | sınıf + temsilci ~80 |
@@ -491,7 +491,7 @@ Yöntem: §4–§11 hedefleri v0.13.0 koduyla karşılaştırıldı. Sayılar ko
 | İşlemci | 451: AM4 112 (13 Athlon dahil, v0.31), AM5 49, LGA1151 113, LGA1200 69, LGA1700 86, LGA1851 22 (v0.30). Yerel grafik (iGPU) değeri: AMD 76/76, Intel 120/236 | Threadripper (HEDT: kapsam dışı). Intel iGPU değeri olmayan 116 model: Wikipedia listesinde satırı yok (9., 10., 13., 14. nesil, Arrow Lake) |
 | Ekran kartı | 152 (2016-05'ten): AMD bellek sürümleri ayrı kayıt (v0.32); güç fişi türü (RTX 50 SOURCED, diğerleri ASSUMED kural); yerel grafik işlemci kaydında (v0.31) | Ortak (partner) kartların fiş ve uzunluk farkları |
 | Yonga seti | 62: + Intel 100/200/300 (LGA1151) ve 400/500 (LGA1200) serisi (v0.30) | İş istasyonu C2xx/W4xx/W5xx (Xeon katalogda yok) |
-| Anakart | Yonga seti + form faktörden üretilen genel kart | Temsilci kart sınıfları: M.2 sayısı, SATA paylaşımı, fan başlığı sayısı (kural 15, 16 ve 21 bunu ister) |
+| Anakart | Yonga seti + form faktörden üretilen genel kart; sınıf değerleri (M.2, SATA, fan, ARGB/RGB, görüntü çıkışı) arayüzde görünür (v0.33). SATA üst sınırı yonga setinden (SOURCED); PCIe 3.0 hattı olmayan yonga setinde M.2 yok (ASSUMED kural) | Gerçek ürün kartları yok (bilerek: sınıf yeter). Bilinen sınır: 3B kartta her zaman bir M.2 yuvası çizilir, M.2'siz eski kartlarda da |
 | Depolama, monitör, kasa fanı, kablo, genişleme kartı, işletim sistemi | Yok | Sınıf verisi |
 | Katman B (2006–2015) | Yok | Tamamı |
 | Oyun FPS ve kalibrasyon | Yok | Lisansı uygun ölçüm kaynağı (ENGEL: kaynak bulunmadı) |
