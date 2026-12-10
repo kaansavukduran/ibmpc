@@ -16,7 +16,8 @@ function build(scr) {
     ["Shift", ..."ZXCVBNM".split(""), ",", ".", "/", "Shift"],
     ["Alt", "Space", "Caps"],
   ].map((r) => r.map((k) => [k, { Backspace: 2, Tab: 1.5, Return: 2, Ctrl: 1.6, Shift: 2.2, Space: 9, Alt: 1.6, Caps: 1.6 }[k] || 1]));
-  const kb = wedgeCase({ w: 47, d: 24, hb: 6.5, hf: 4, color: GRAY, rows, keyOpts: { unit: 2.15, gap: 0.3, h: 0.9, m: mat(0x8f8b85, 0.6), bg: "#8f8b85", fg: "#f2f2f2", font: 16 }, keyZ: 1 });
+  // hollow with a floor; the top plate is open over the board, where the separate cover sits
+  const kb = wedgeCase({ w: 47, d: 24, hb: 6.5, hf: 4, color: GRAY, rows, hollow: true, floor: true, open: [-12, -2], keyOpts: { unit: 2.15, gap: 0.3, h: 0.9, m: mat(0x8f8b85, 0.6), bg: "#8f8b85", fg: "#f2f2f2", font: 16 }, keyZ: 1 });
   kb.keys.traverse((o) => { const k = o.userData.key; if (k == null) return; o.userData.key = { Esc: "Escape", Backspace: "Backspace", Return: "Enter", Space: " ", Tab: "Tab" }[k] ?? (/^F\d+$/.test(k) ? k : k.length === 1 ? k.toLowerCase() : "x" + k); });
   const body = group(kb.obj);
   // inner board under a removable top shell section (rear)
@@ -34,7 +35,10 @@ function build(scr) {
   tag(midi, { part: "midi" }); parts.midi = midi;
   body.add(midi);
   const ml = label("MIDI GİRİŞ / ÇIKIŞ", 8, 1, { fg: "#333" }); ml.position.set(-14, 1.2, -12.25); ml.rotation.y = Math.PI; body.add(ml);
-  const lid = box(46, 1, 10, mat(GRAY, 0.6), 0, 6.5, -7, 0.3);
+  // the cover fills the opening and follows the case's slope
+  const lidY = 4 + 2.5 * (0.5 + 7 / 24);
+  const lid = box(46.2, 0.6, 10, mat(GRAY, 0.6), 0, lidY, -7, 0.2);
+  lid.rotation.x = kb.slope;
   tag(lid, { action: "lid" });
   body.add(lid);
   const pw = box(1.4, 1, 0.8, M.black, 20, 3, -12.4, 0.2);
@@ -53,7 +57,8 @@ function build(scr) {
   root.add(fd.obj);
   return {
     root, parts, screen: mon.screen, power: pw,
-    lid: (p) => { lid.position.set(0, 6.5 + p * 18, -7 - p * 8); lid.rotation.x = -p * 0.5; },
+    // the cover is lifted off and laid on the desk to the left
+    lid: (p) => { const a = Math.min(1, p * 2), q = Math.max(0, p * 2 - 1); lid.position.set(-q * 52, lidY + a * 4 - q * (lidY + 4 - 0.3), -7); lid.rotation.x = kb.slope * (1 - q); },
     onPower: (on) => { led.material = on ? mat(0xff3322, 0.3, 0, { emissive: 0xff3322, emissiveIntensity: 1.5 }) : mat(0x330000, 0.3); },
   };
 }

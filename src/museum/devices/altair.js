@@ -220,23 +220,23 @@ function build() {
   al.add(lidPivot);
   // inside: backplane with S-100 cards, power supply
   const inner = group();
-  inner.add(box(34, 0.3, 12, M.pcb, 0, 1.3, -4, 0.05)); // backplane
+  inner.add(box(30, 0.3, 12, M.pcb, -2, 1.3, -4, 0.05)); // backplane (the power supply stands to its right)
   const card = (name, label, x) => {
     const c = group(box(0.25, 13, 25, mat(0x2a6b46, 0.55), 0, 6.5, 0, 0.05));
     const chip = dip(40, label); chip.rotation.z = Math.PI / 2; chip.position.set(0.3, 7, 2); c.add(chip);
     c.add(box(0.3, 0.6, 22, M.gold, 0, 0.3, 0, 0.02));
-    c.position.set(x, 1.5, -4);
+    c.position.set(x, 2.45, -4); // the gold fingers rest on top of its bus slot
     tag(c, { part: name }); parts[name] = c; inner.add(c);
   };
-  card("cpu", "8080", -6);
-  card("ram", "1K RAM", -3);
-  card("fp", "PANEL", 0);
+  card("cpu", "8080", -15 + 6 * 1.6);
+  card("ram", "1K RAM", -15 + 8 * 1.6);
+  card("fp", "PANEL", -15 + 10 * 1.6);
   const psu = group(box(8, 9, 8, mat(0x555a60, 0.5, 0.6), 0, 4.5, 0, 0.3), cyl(2.2, 7, mat(0x2a4a8a, 0.4), 20, 0, 4.5, 6));
   psu.children[1].rotation.x = Math.PI / 2;
-  psu.position.set(14, 1, -8);
+  psu.position.set(17.3, 1, -8);
   tag(psu, { part: "psu" }); parts.psu = psu;
   inner.add(psu);
-  const slots = group(...Array.from({ length: 18 }, (_, i) => box(0.5, 1, 12, mat(0x222222, 0.6), -15 + i * 1.6, 1.9, -4, 0.05)));
+  const slots = group(...Array.from({ length: 18 }, (_, i) => box(0.5, 1, 12, mat(0x222222, 0.6), -15 + i * 1.6, 1.95, -4, 0.05)));
   tag(slots, { part: "bus" }); parts.bus = slots;
   inner.add(slots);
   al.add(inner);
@@ -246,6 +246,8 @@ function build() {
   return {
     root, parts, power: power.parent,
     lid: (p) => { lidPivot.rotation.x = -p * 1.4; },
+    // the bus slots come out only after the cards standing in them
+    outFirst: { bus: ["cpu", "ram", "fp"] },
     tick: (dt, now, P) => {
       const os = dev._os;
       if (!os) return;

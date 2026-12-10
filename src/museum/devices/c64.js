@@ -214,7 +214,7 @@ function build({ scr }) {
   return {
     root, parts, screen: mon.screen, power: sw,
     _m: tag(mon.power, { action: "power" }),
-    lid: (p) => { lidPivot.rotation.x = -p * 1.35; },
+    lid: (p) => { lidPivot.rotation.x = -p * 1.75; }, // past upright, so it leans back off the board
     onPower: (on) => { ledOn(led, on); },
     driveLed: (on) => ledOn(drv.led, on, 0xff3020),
   };

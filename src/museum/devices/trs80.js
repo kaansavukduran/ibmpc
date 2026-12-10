@@ -132,9 +132,9 @@ function build({ scr }) {
     { name: "ram", obj: chipRow(8, 16, "4116", 1.3), x: -6, z: 4 },
     { name: "vram", obj: chipRow(7, 16, "2102", 1.3), x: 10, z: 4 },
     { name: "chargen", obj: dip(24, "MCM6670"), x: 14, z: -4 },
-    { name: "kbd", obj: box(30, 0.3, 8, mat(0x0d3a25, 0.6), 0, 0.15, 0, 0.05), x: -2, z: 5.5 },
+    // the key matrix board, in front of the memory rows (it used to lie under them)
+    { name: "kbd", obj: box(30, 0.3, 4, mat(0x0d3a25, 0.6), 0, 0.15, 0, 0.05), x: -2, z: 7.3 },
   ], parts);
-  parts.kbd.position.y = 0.05;
   brd.position.set(0, 1, 0);
   unit.add(brd);
   const mon = crtMonitor(scr, { w: 38, h: 30, d: 32, color: 0x2b2b2d, bezel: 0x111111, sw: 28, sh: 21, label: "RADIO SHACK" });
@@ -150,7 +150,7 @@ function build({ scr }) {
   unit.add(led);
   return {
     root, parts, screen: mon.screen, power: sw,
-    lid: (p) => { lidPivot.rotation.x = -p * 1.35; },
+    lid: (p) => { lidPivot.rotation.x = -p * 1.75; }, // past upright, so it leans back off the board
     onPower: (on) => ledOn(led, on),
   };
 }

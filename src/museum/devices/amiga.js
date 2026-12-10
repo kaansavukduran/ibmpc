@@ -14,7 +14,7 @@ function build(scr) {
   const base = group(box(W, 1, D, shell, 0, 0.5, 0, 0.3), box(W, H, 1, shell, 0, H / 2, -D / 2 + 0.5, 0.3), box(1, H, D, shell, -W / 2 + 0.5, H / 2, 0, 0.3), box(1, H, D, shell, W / 2 - 0.5, H / 2, 0, 0.3));
   const front = box(W, H - 3, 1, shell, 0, (H + 3) / 2, D / 2 - 0.5, 0.3);
   base.add(front);
-  const slot = box(9, 0.5, 0.4, M.slot, 12, 6.8, D / 2 + 0.05, 0.1);
+  const slot = box(9, 0.5, 0.4, M.slot, 15.1, 4.2, D / 2 + 0.05, 0.1);
   tag(slot, { act: "disk" });
   base.add(slot);
   const pled = cyl(0.3, 0.3, mat(0x330000, 0.3), 12, -16, 6.5, D / 2 + 0.05); pled.rotation.x = Math.PI / 2; base.add(pled);
@@ -28,19 +28,19 @@ function build(scr) {
   const b = board(40, 26, { m: M.pcb });
   b.position.set(0, 1, -2);
   const put = (name, obj, x, z) => { obj.position.set(x, 0.16, z); tag(obj, { part: name }); parts[name] = obj; b.add(obj); };
-  put("cpu", group(dip(64, "MC68000")), -10, -5);
+  put("cpu", group(dip(64, "MC68000")), -6, -1); // clear of the power supply
   put("chips", group((() => { const c = squareChip(2.6, "Agnus"); c.position.x = -3.5; return c; })(), (() => { const c = dip(48, "Denise"); c.position.x = 1; return c; })(), (() => { const c = dip(48, "Paula"); c.position.set(1, 0, 2.4); return c; })()), 4, -5);
   const ram = group();
   for (let i = 0; i < 16; i++) { const c = dip(16, "41256"); c.rotation.y = Math.PI / 2; c.position.set(-7 + (i % 8) * 1.6, 0, Math.floor(i / 8) * 2.6); ram.add(c); }
   put("ram", ram, -6, 5);
-  put("wom", group(box(12, 0.15, 5, M.pcb, 0, 1.6, 0, 0.02), (() => { const r = group(); for (let i = 0; i < 6; i++) { const c = dip(16, "WCS"); c.position.set(-4.5 + i * 1.8, 1.7, 0); c.rotation.y = Math.PI / 2; r.add(c); } return r; })()), 10, 7);
+  put("wom", group(box(10, 0.15, 5, M.pcb, 0, 1.6, 0, 0.02), (() => { const r = group(); for (let i = 0; i < 6; i++) { const c = dip(16, "WCS"); c.position.set(-4.5 + i * 1.8, 1.7, 0); c.rotation.y = Math.PI / 2; r.add(c); } return r; })()), 5, 9);
   base.add(b);
   const fd = group(box(10, 3, 14, mat(0x888888, 0.4, 0.6), 0, 1.5, 0, 0.2));
-  fd.position.set(12, 1.5, 7);
+  fd.position.set(15.1, 1.16, 8.5); // on the board, beside the daughterboard, behind its front slot
   tag(fd, { part: "floppy" }); parts.floppy = fd;
   base.add(fd);
   const psu = group(box(9, 6, 10, mat(0x9aa0a5, 0.35, 0.7), 0, 3, 0, 0.2));
-  psu.position.set(-15, 1, -9);
+  psu.position.set(-15, 1.16, -9); // standing on the board's back corner
   tag(psu, { part: "psu" }); parts.psu = psu;
   base.add(psu);
   root.add(base);
@@ -68,7 +68,12 @@ function build(scr) {
   tag(mon.power, { action: "power" });
   return {
     root, parts, screen: mon.screen, power: pw,
-    lid: (p) => { top.position.set(0, H + p * 22, -p * 6); top.rotation.x = -p * 0.4; },
+    // the monitor is first set down beside the computer, then the top is lifted off and laid on the desk at the left
+    lid: (p) => {
+      const c = (x) => Math.max(0, Math.min(1, x)), m = c(p * 3), a = c(p * 3 - 1), q = c(p * 3 - 2);
+      mon.obj.position.set(m * 44, (H + 0.4) * (1 - m), -6);
+      top.position.set(-q * (W + 4), H + a * 4 - q * (H + 4 - 0.4), 0);
+    },
     onPower: (on) => { pled.material = on ? mat(0xff3322, 0.3, 0, { emissive: 0xff3322, emissiveIntensity: 1.5 }) : mat(0x330000, 0.3); },
   };
 }

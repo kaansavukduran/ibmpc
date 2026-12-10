@@ -96,6 +96,8 @@ for (const d of DEVICES.filter((x) => !x.page && (!only.length || only.includes(
     const items = prep(await page.evaluate(grab, EPS));
     // the take-out direction the player uses (built.outDir), else straight up
     const dirs = await page.evaluate(() => { const b = window.__dev.built, r = {}; for (const k of Object.keys(b.parts || {})) { const o = b.outDir?.(k); if (o) r[k] = [o.dir.x, o.dir.y, o.dir.z, o.dist]; } return r; });
+    // built.outFirst: { part: [parts that are taken out before it] } (a slot after the card standing in it)
+    const first = await page.evaluate(() => window.__dev.built.outFirst || {});
     const ids = [...new Set(items.map((i) => i.id))].filter((i) => i !== "body");
     const errs = [];
     const allow = (a, b) => ALLOW[`${d.id}:${a}|${b}`] || ALLOW[`${d.id}:${b}|${a}`];
@@ -117,6 +119,7 @@ for (const d of DEVICES.filter((x) => !x.page && (!only.length || only.includes(
       for (let k = 1; k <= STEPS && !found; k++) {
         const dy = (dist * k) / STEPS, off = dv.clone().multiplyScalar(dy);
         for (const B of mine) for (const A of others) {
+          if ((first[id] || []).includes(A.id)) continue;
           const key = [A.id, id].sort().join("|");
           if (seen.has(key) || allow(A.id, id)) continue;
           if (hit(A, B, off)) { found = { type: "removal-path", part: id, through: A.id, mesh: A.name, dy: +dy.toFixed(1), blocker: [A.box.min.toArray(), A.box.max.toArray()].map((p) => p.map((x) => +x.toFixed(1))) }; break; }

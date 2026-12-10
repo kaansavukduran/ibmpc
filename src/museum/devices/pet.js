@@ -131,7 +131,7 @@ function build({ scr }) {
   root.add(pet);
   return {
     root, parts, screen, power: sw,
-    lid: (p) => { hoodPivot.rotation.x = -p * 1.2; },
+    lid: (p) => { hoodPivot.rotation.x = -p * 1.75; }, // past upright, so it leans back off the board
     onPower: (on) => ledOn(led, on),
   };
 }

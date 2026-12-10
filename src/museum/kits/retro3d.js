@@ -30,15 +30,42 @@ export function crtMonitor(scr, { w = 38, h = 32, d = 34, color = 0xd8d1bd, beze
 }
 
 /** A keyboard computer case ("wedge"): back height hb, front height hf. Keys from rows. */
-export function wedgeCase({ w, d, hb, hf, color, rows, keyOpts = {}, keyZ = 0, keyX = 0, keyScale = 1 }) {
+// hollow: the case is a shell (sloped top plate, walls; floor if asked; open: [z0, z1] leaves a hole in the top plate
+// for a separate cover). A solid wedge is fine only when nothing sits inside it (exploded-3d rule 1).
+export function wedgeCase({ w, d, hb, hf, color, rows, keyOpts = {}, keyZ = 0, keyX = 0, keyScale = 1, hollow = false, floor = false, open = null }) {
   const g = group();
-  const geo = new THREE.BoxGeometry(w, hb, d, 1, 1, 1);
-  const p = geo.attributes.position;
-  for (let i = 0; i < p.count; i++) if (p.getY(i) > 0 && p.getZ(i) > 0) p.setY(i, p.getY(i) - (hb - hf));
-  geo.computeVertexNormals();
-  const shell = new THREE.Mesh(geo, mat(color, 0.6));
-  shell.position.y = hb / 2;
-  shell.castShadow = shell.receiveShadow = true;
+  const m = mat(color, 0.6);
+  const yTop = (z) => hf + (hb - hf) * (0.5 - z / d);
+  let shell;
+  if (!hollow) {
+    const geo = new THREE.BoxGeometry(w, hb, d, 1, 1, 1);
+    const p = geo.attributes.position;
+    for (let i = 0; i < p.count; i++) if (p.getY(i) > 0 && p.getZ(i) > 0) p.setY(i, p.getY(i) - (hb - hf));
+    geo.computeVertexNormals();
+    shell = new THREE.Mesh(geo, m);
+    shell.position.y = hb / 2;
+    shell.castShadow = shell.receiveShadow = true;
+  } else {
+    const t = 0.4, under = (z) => yTop(z) - t, y0 = floor ? t : 0;
+    // a box over x0..x1, z0..z1 whose bottom follows lo(z) and top follows hi(z)
+    const slab = (x0, x1, z0, z1, lo, hi) => {
+      const geo = new THREE.BoxGeometry(x1 - x0, 1, z1 - z0);
+      const p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const z = (z0 + z1) / 2 + p.getZ(i);
+        p.setY(i, p.getY(i) > 0 ? hi(z) : lo(z)); p.setX(i, p.getX(i) + (x0 + x1) / 2); p.setZ(i, z);
+      }
+      geo.computeVertexNormals();
+      const mesh = new THREE.Mesh(geo, m);
+      mesh.castShadow = mesh.receiveShadow = true;
+      return mesh;
+    };
+    shell = group();
+    for (const [a, b] of open ? [[-d / 2, open[0]], [open[1], d / 2]] : [[-d / 2, d / 2]]) if (b - a > 0.01) shell.add(slab(-w / 2, w / 2, a, b, under, yTop));
+    if (floor) shell.add(slab(-w / 2, w / 2, -d / 2, d / 2, () => 0, () => t));
+    shell.add(slab(-w / 2, -w / 2 + t, -d / 2 + t, d / 2 - t, () => y0, under), slab(w / 2 - t, w / 2, -d / 2 + t, d / 2 - t, () => y0, under));
+    shell.add(slab(-w / 2, w / 2, -d / 2, -d / 2 + t, () => y0, under), slab(-w / 2, w / 2, d / 2 - t, d / 2, () => y0, under));
+  }
   g.add(shell);
   const slope = Math.atan2(hb - hf, d);
   let keys = null;
@@ -79,7 +106,8 @@ export function ledOn(m, on, color = 0xff2a1a) {
 export function mainboard(w, d, spec, parts, pcbMat = M.pcb) {
   const b = board(w, d, { m: pcbMat });
   for (const s of spec) {
-    s.obj.position.set(s.x, 0.16, s.z);
+    // a bare mesh keeps its own height offset (box(..., y = h/2) stands on the board instead of sinking into it)
+    s.obj.position.set(s.x, 0.16 + (s.obj.isMesh ? s.obj.position.y : 0), s.z);
     if (s.ry) s.obj.rotation.y = s.ry;
     tag(s.obj, { part: s.name });
     parts[s.name] = s.obj;

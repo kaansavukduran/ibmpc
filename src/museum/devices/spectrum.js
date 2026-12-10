@@ -357,7 +357,7 @@ function build({ scr }) {
   spec.add(pcb);
   const mk = (name, obj, x, z) => { obj.position.set(x, 0.42, z); tag(obj, { part: name }); parts[name] = obj; pcb.add(obj); return obj; };
   mk("cpu", dip(40, "Z80A"), -1.5, -2.5);
-  mk("ula", group(box(3.2, 0.5, 3.2, M.chip, 0, 0.25, 0, 0.1), label("ULA", 2, 0.8, { fg: "#ccc", font: "700 40px monospace" })), 4, -3.8);
+  mk("ula", group(box(3.2, 0.5, 3.2, M.chip, 0, 0.25, 0, 0.1), label("ULA", 2, 0.8, { fg: "#ccc", font: "700 40px monospace" })), 4, -3.3); // clear of the membrane connector
   parts.ula.children[1].rotation.x = -Math.PI / 2; parts.ula.children[1].position.y = 0.51;
   mk("rom", dip(28, "ROM 16K"), -1.5, 0.2);
   const ramL = group(); for (let i = 0; i < 8; i++) { const c = dip(16, "4116"); c.position.set(-6 + i * 1.5, 0, 0); c.rotation.y = Math.PI / 2; ramL.add(c); }

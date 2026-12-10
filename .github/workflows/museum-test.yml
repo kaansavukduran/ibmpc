@@ -34,3 +34,7 @@ jobs:
           sleep 5
           node tools/museum-test.mjs
           node tools/museum-a11y.mjs
+      - name: 3D physics audit (exploded-3d rules) on every device model
+        run: |
+          curl -sf http://localhost:4173/ >/dev/null || { npx vite preview --port 4173 & sleep 5; }
+          BASE=http://localhost:4173 node tools/museum-3d-audit.mjs

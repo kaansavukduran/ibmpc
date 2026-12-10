@@ -103,8 +103,9 @@ function build({ scr }) {
     { name: "rom", obj: chipRow(6, 24, "ROM", 2, true), x: 6, z: 3 },
     { name: "ram", obj: group(chipRow(8, 16, "4116", 1.3), (() => { const r = chipRow(8, 16, "4116", 1.3); r.position.z = 2.2; return r; })(), (() => { const r = chipRow(8, 16, "4116", 1.3); r.position.z = 4.4; return r; })()), x: -6, z: 6 },
     { name: "slots", obj: group(...Array.from({ length: 8 }, (_, i) => box(0.6, 1, 8, mat(0x6b5133, 0.6), -10 + i * 2.8, 0.5, 0, 0.1))), x: 0, z: -7 },
-    { name: "diskcard", obj: group(box(0.2, 6, 7.5, M.pcb, 0, 3.4, 0, 0.05), (() => { const c = dip(20, "P5"); c.rotation.z = Math.PI / 2; c.position.set(0.3, 3.6, 0); return c; })()), x: 6.8, z: -7 },
-    { name: "speaker", obj: cyl(3, 1.2, mat(0x333333, 0.6), 24, 0, 0.6, 0), x: 13, z: 7 },
+    // the card stands on top of slot 6 (x = -10 + 6 * 2.8)
+    { name: "diskcard", obj: group(box(0.2, 5.6, 7.5, M.pcb, 0, 3.8, 0, 0.05), (() => { const c = dip(20, "P5"); c.rotation.z = Math.PI / 2; c.position.set(0.3, 4.0, 0); return c; })()), x: 6.8, z: -7 },
+    { name: "speaker", obj: cyl(3, 1.2, mat(0x333333, 0.6), 24, 0, 0.6, 0), x: 14, z: 8.5 },
     { name: "psu", obj: box(7, 6.5, 22, mat(0x8e959a, 0.35, 0.7), 0, 3.25, 0, 0.3), x: -14.5, z: -1 },
   ], parts);
   brd.position.set(0, 0.6, -6);
@@ -123,7 +124,15 @@ function build({ scr }) {
   root.add(drv.obj);
   return {
     root, parts, screen: mon.screen, power: sw,
-    lid: (p) => { lidPivot.rotation.x = -p * 1.4; lidPivot.position.y = 7.6 + p * 0.5; },
+    // the monitor is first set down on the desk to the left, then the lid (it only snaps on) is lifted off
+    // and laid flat on the desk behind the computer
+    lid: (p) => {
+      const c = (x) => Math.max(0, Math.min(1, x)), m = c(p * 3), a = c(p * 3 - 1), q = c(p * 3 - 2);
+      mon.obj.position.set(-m * 40, 7.6 * (1 - m), -8);
+      lidPivot.position.set(0, 7.6 + a * 3 - q * (7.6 + 3 - 0.35), -20 - q * 28);
+    },
+    // a bus slot comes out only after the card standing in it
+    outFirst: { slots: ["diskcard"] },
     onPower: (on) => { ledOn(pled, on, 0xffffff); },
   };
 }

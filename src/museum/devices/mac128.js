@@ -47,10 +47,10 @@ function build(scr) {
   for (let i = 0; i < 16; i++) { const c = dip(16, "4164"); c.rotation.y = Math.PI / 2; c.position.set(-7 + (i % 8) * 1.6, 0, Math.floor(i / 8) * 2.6); ram.add(c); }
   put("ram", ram, 1.5, 4);
   put("rom", group((() => { const c = dip(28, "ROM H"); c.position.z = -1; return c; })(), (() => { const c = dip(28, "ROM L"); c.position.z = 1; return c; })()), 6, -6);
-  put("iwm", group(dip(28, "IWM")), -6, 7);
+  put("iwm", group(dip(28, "IWM")), -6, 10); // in front of the memory rows
   root.add(lb);
   const fd = group(box(10, 3, 14, mat(0x777777, 0.4, 0.6), 0, 1.5, 0, 0.2));
-  fd.position.set(4.5, 9.5, 4);
+  fd.position.set(4.5, 9.5, 3.8); // just behind the front bezel
   tag(fd, { part: "floppy" }); parts.floppy = fd;
   root.add(fd);
   // keyboard and mouse
@@ -79,6 +79,8 @@ function build(scr) {
   root.add(disk);
   let diskIn = false;
   return {
+    // the CRT sits over the board and the drive over the memory: those come out first
+    outFirst: { floppy: ["crt"], ram: ["floppy", "crt"], iwm: ["crt", "floppy"], cpu: ["crt", "floppy"], rom: ["crt", "floppy"] },
     root, parts, screen, power: pw,
     lid: (p) => { rear.position.set(0, p * 2, -p * 34); },
     onPower: () => {},

@@ -70,7 +70,9 @@ function card(len, hgt, text, color = M.pcb, extra) {
  * Returns group; fills parts.
  */
 export function pcBoard(era, parts, { cpu = "CPU", ram = "RAM", gpu = "VGA", w = 30, d = 30 } = {}) {
-  const b = board(w, d, { m: M.pcb, chips: 6, seed: era.length });
+  // support chips at fixed free spots (random ones landed under the CPU or the slots)
+  const b = board(w, d, { m: M.pcb });
+  [[-9, -12, 16], [-3, -12, 20], [3, -12, 14], [w / 2 - 3, 0, 16], [w / 2 - 3, 3.5, 14]].forEach(([x, z, n]) => { const c = dip(n); c.position.set(x, 0.16, z); b.add(c); });
   const put = (name, obj, x, z, ry = 0) => { obj.position.set(x, 0.16, z); obj.rotation.y = ry; tag(obj, { part: name }); parts[name] = obj; b.add(obj); };
   const old = era === "386" || era === "486";
   // CPU
@@ -92,15 +94,16 @@ export function pcBoard(era, parts, { cpu = "CPU", ram = "RAM", gpu = "VGA", w =
   const ramG = group();
   if (old) for (let i = 0; i < 4; i++) { const s = box(10, 2.4, 0.15, M.pcb, 0, 1.2, i * 1.2, 0.02); for (let k = 0; k < 8; k++) s.add(box(0.9, 0.7, 0.3, M.chip, -4.2 + k * 1.2, 0.2, 0, 0.02)); ramG.add(s); }
   else for (let i = 0; i < (era === "modern" ? 2 : 2); i++) { const s = box(13.3, 3.1, 0.15, era === "modern" ? mat(0x222222, 0.4) : M.pcb, 0, 1.6, i * 1.6, 0.02); for (let k = 0; k < 8; k++) s.add(box(1, 0.9, 0.3, M.chip, -5.6 + k * 1.6, 0.1, 0, 0.02)); ramG.add(s); }
-  put("ram", ramG, 7, -8);
+  put("ram", ramG, Math.min(7, w / 2 - 6.9), -8);
   // video card in a slot
   const gpuLen = era === "modern" ? 26 : era === "p4" ? 17 : 15;
   const gcard = card(gpuLen, era === "modern" ? 10 : 8, gpu, era === "modern" ? mat(0x222428, 0.4, 0.4) : M.pcb, (g) => {
     if (era === "modern" || era === "p4") { const f = cyl(3.2, 0.6, mat(0x111111, 0.6), 24, -gpuLen * 0.2, 5, 0.6); f.rotation.x = Math.PI / 2; g.add(f); if (era === "modern") { const f2 = f.clone(); f2.position.x = gpuLen * 0.2; g.add(f2); } }
   });
-  put("gpu", gcard, 0, 6);
-  // slots
-  for (let i = 0; i < 4; i++) b.add(box(13, 1, 0.7, mat(old ? 0x222222 : 0xeeeeee, 0.5), 0, 0.6, 3 + i * 2.4, 0.05));
+  // slots; the card's gold fingers rest on the second slot
+  for (let i = 0; i < 4; i++) b.add(box(13, 1, 0.7, mat(old ? 0x222222 : 0xeeeeee, 0.5), 0, 0.66, 3 + i * 2.4, 0.05));
+  put("gpu", gcard, 0, 5.4);
+  gcard.position.y = 1.16 - 0.05;
   // CMOS battery
   const bat = era === "386" ? box(2, 2.6, 1.2, mat(0x2050c0, 0.5), 0, 1.3, 0, 0.3) : cyl(1.1, 0.35, mat(0xc8c8c8, 0.3, 0.8), 24, 0, 0.3, 0);
   put("battery", group(bat), 10, 10);
@@ -130,59 +133,74 @@ export function buildPC(scr, o) {
   const CW = tower ? 19 : 42, CH = tower ? 42 : 15, CD = tower ? 44 : 40;
   const cs = group();
   const shell = mat(color, 0.6);
-  // floor, back, front, far side and top as separate panels so the near side can be removed
-  cs.add(box(CW, 0.6, CD, shell, 0, 0.3, 0, 0.2));
-  cs.add(box(CW, CH, 0.8, shell, 0, CH / 2, -CD / 2 + 0.4, 0.2));
-  const front = box(CW, CH, 1.4, shell, 0, CH / 2, CD / 2 - 0.7, 0.5);
-  cs.add(front);
-  cs.add(box(0.6, CH, CD, shell, -CW / 2 + 0.3, CH / 2, 0, 0.2));
-  if (tower) cs.add(box(CW, 0.8, CD, shell, 0, CH - 0.4, 0, 0.3));
-  // board inside
-  const b = pcBoard(o.era, parts, { cpu: o.cpu, ram: o.ram, gpu: o.gpu, w: tower ? 30 : 30, d: tower ? 32 : 30 });
-  if (tower) { b.rotation.z = -Math.PI / 2; b.position.set(-CW / 2 + 1.2, CH - 17.5, -3); }
-  else b.position.set(-4, 0.7, -3);
+  // The case is a shell of panels (exploded-3d: nothing buried in a solid box). Inside: x ±IX, y FL..TOP, z BK..FR.
+  const FL = 0.6, TT = tower ? 0.8 : 0.6, FT = 1.4, BT = 0.8, ST = 0.6;
+  const IX = CW / 2 - ST, TOP = CH - TT, BK = -CD / 2 + BT, FR = CD / 2 - FT;
+  cs.add(box(CW, FL, CD, shell, 0, FL / 2, 0, 0.2));
+  cs.add(box(CW, TOP - FL, BT, shell, 0, (FL + TOP) / 2, -CD / 2 + BT / 2, 0.2));
+  cs.add(box(ST, TOP - FL, CD, shell, -CW / 2 + ST / 2, (FL + TOP) / 2, 0, 0.2));
+  if (tower) cs.add(box(CW, TT, CD, shell, 0, CH - TT / 2, 0, 0.3));
+  else cs.add(box(ST, TOP - FL, CD, shell, CW / 2 - ST / 2, (FL + TOP) / 2, 0, 0.2));
+  // board: flat on the floor (desktop) or on the left wall (tower)
+  const BW = tower ? 30 : 24, BD = tower ? 32 : 26;
+  const b = pcBoard(o.era, parts, { cpu: o.cpu, ram: o.ram, gpu: o.gpu, w: BW, d: BD });
+  if (tower) { b.rotation.z = -Math.PI / 2; b.position.set(-IX, 17.4, -5); }
+  else b.position.set(-IX + BW / 2 + 0.4, FL, BK + BD / 2 + 1.2);
   cs.add(b);
-  // power supply
+  // power supply: top back (tower) or back right (desktop); its fan faces the back panel
   const psu = group(box(15, 8.6, 14, mat(0x9aa0a5, 0.35, 0.75), 0, 4.3, 0, 0.2));
-  const pf = cyl(3.5, 0.3, mat(0x222222, 0.6), 24, 0, 4.3, -7.05); pf.rotation.x = Math.PI / 2; psu.add(pf);
+  const pf = cyl(3.5, 0.3, mat(0x222222, 0.6), 24, 0, 4.3, -6.85); pf.rotation.x = Math.PI / 2; psu.add(pf);
   tag(psu, { part: "psu" }); parts.psu = psu;
-  if (tower) psu.position.set(1.2, CH - 9.4, -CD / 2 + 8.2); else psu.position.set(12.5, 0.6, -CD / 2 + 8);
+  if (tower) psu.position.set(IX - 7.5, TOP - 8.6, BK + 7); else psu.position.set(IX - 7.5, FL, BK + 7);
   cs.add(psu);
-  // drives
-  const drv = group();
-  let dy = tower ? CH - 5 : CH - 4.2;
-  const fronts = [];
+  // drive bay: a column of drives behind openings in the front panel, the hard disk below them
+  const bayX = tower ? 0 : IX - 7.5, bayL = bayX - 7.5, bayR = bayX + 7.5;
+  let dy = TOP;
+  const holes = [];
+  const driveZ = FR + FT - 0.3 - 9.3; // so the drive's face sits flush in the front panel
   for (const d of o.drives || ["fd35", "hdd"]) {
     if (d === "hdd") continue;
     const h = d === "fd35" ? 2.6 : 4.2;
-    const body = box(tower ? 15 : 15, h, 18, mat(0xbfc3c7, 0.4, 0.6), 0, 0, 0, 0.1);
-    const face = box(tower ? 15 : 15, h, 0.6, mat(color, 0.55), 0, 0, 9.3, 0.15);
+    const body = box(15, h, 18, mat(0xbfc3c7, 0.4, 0.6), 0, 0, 0, 0.1);
+    const face = box(15, h, 0.6, mat(color, 0.55), 0, 0, 9.3, 0.15);
     face.add(box(d === "cd" ? 12 : 8, d === "cd" ? 0.3 : 0.5, 0.3, M.slot, 0, d === "cd" ? 0.6 : 0, 0.3, 0.05));
     const dv = group(body, face);
-    dv.position.set(tower ? 0 : -10, dy - h / 2, CD / 2 - 10);
+    dv.position.set(bayX, dy - h / 2, driveZ);
     tag(dv, { part: d });
     parts[d] = dv;
     cs.add(dv);
-    fronts.push(dv);
+    holes.push([dy - h, dy]);
     dy -= h + 0.6;
   }
+  // the bay's inner wall carries the drives (desktop: between the board and the bay)
+  if (!tower) cs.add(box(0.2, TOP - FL, 18, mat(0x9aa0a5, 0.4, 0.6), bayL - 0.1, (FL + TOP) / 2, driveZ, 0.02));
   if ((o.drives || ["hdd"]).includes("hdd")) {
-    const h = hddObj(o.era === "modern");
-    if (tower) h.position.set(0, 3, CD / 2 - 10); else h.position.set(-10, 1, CD / 2 - 12);
-    if (o.era === "modern") { h.position.set(tower ? -CW / 2 + 1.7 : 0, tower ? 18 : 1, tower ? 0 : 0); if (tower) h.rotation.z = -Math.PI / 2; }
+    const ssd = o.era === "modern";
+    const h = hddObj(ssd);
+    if (ssd) { b.add(h); h.position.set(6, 0.16, -14); } // an M.2 stick on the board
+    // tower: bottom of the bay, behind its own opening; desktop: lying crosswise in front of the board
+    else if (tower) { h.position.set(bayX, FL, FR - 7.3); cs.add(h); holes.push([FL, FL + 2.6]); }
+    else { h.rotation.y = Math.PI / 2; h.position.set(-IX + 7.4, FL, FR - 5.1); cs.add(h); }
     tag(h, { part: "hdd" }); parts.hdd = h;
-    cs.add(h);
   }
-  // removable panels: top (desktop) or right side (tower)
-  const lidObj = tower ? box(0.6, CH, CD, shell, 0, CH / 2, 0, 0.2) : box(CW, 0.6, CD, shell, 0, CH, 0, 0.2);
-  if (tower) lidObj.position.x = CW / 2 - 0.3;
+  // front panel, cut around the drive openings
+  const fz = CD / 2 - FT / 2, fm = shell;
+  const fbox = (x0, x1, y0, y1) => { if (x1 - x0 > 0.01 && y1 - y0 > 0.01) cs.add(box(x1 - x0, y1 - y0, FT, fm, (x0 + x1) / 2, (y0 + y1) / 2, fz, Math.min(0.3, (x1 - x0) * 0.4, (y1 - y0) * 0.4))); };
+  fbox(-CW / 2, bayL, FL, TOP); fbox(bayR, CW / 2, FL, TOP);
+  let y = FL;
+  for (const [h0, h1] of holes.sort((a, c) => a[0] - c[0])) { fbox(bayL, bayR, y, h0); y = Math.max(y, h1); }
+  fbox(bayL, bayR, y, TOP);
+  // removable panel: the top (desktop) or the right side (tower)
+  const lidObj = tower ? box(ST, TOP - FL, CD, shell, 0, 0, 0, 0.2) : box(CW, TT, CD, shell, 0, 0, 0, 0.2);
+  const lidHome = tower ? new THREE.Vector3(CW / 2 - ST / 2, (FL + TOP) / 2, 0) : new THREE.Vector3(0, CH - TT / 2, 0);
+  lidObj.position.copy(lidHome);
   tag(lidObj, { action: "lid" });
   cs.add(lidObj);
   // power button and LEDs
-  const pb = tower ? box(2.4, 2.4, 0.8, mat(0x333333, 0.4), 0, 8, CD / 2 + 0.1, 0.4) : box(2.6, 1.6, 0.8, mat(0x333333, 0.4), CW / 2 - 4, CH / 2, CD / 2 + 0.1, 0.3);
+  const pb = tower ? box(2.4, 2.4, 0.8, mat(0x333333, 0.4), 0, 8, CD / 2 + 0.4, 0.4) : box(2.6, 1.6, 0.8, mat(0x333333, 0.4), -3, CH / 2, CD / 2 + 0.4, 0.3);
   tag(pb, { action: "power" });
   cs.add(pb);
-  const led = cyl(0.35, 0.3, mat(0x330000, 0.3), 12, tower ? -4 : CW / 2 - 8, tower ? 8 : CH / 2, CD / 2 + 0.05); led.rotation.x = Math.PI / 2;
+  const led = cyl(0.35, 0.3, mat(0x330000, 0.3), 12, tower ? -4 : -8, tower ? 8 : CH / 2, CD / 2 + 0.15); led.rotation.x = Math.PI / 2;
   const hled = led.clone(); hled.position.x += 1.6;
   cs.add(led, hled);
   if (o.label) { const l = label(o.label, 9, 1.4, { fg: "#555", font: "700 34px Arial" }); l.position.set(tower ? 0 : -CW / 2 + 8, tower ? 14 : 2.4, CD / 2 + 0.02); cs.add(l); }
@@ -196,6 +214,7 @@ export function buildPC(scr, o) {
     mon.obj.position.set(tower ? -4 : 0, tower ? 0 : CH, tower ? -10 : -2);
   }
   if (tower) cs.position.set(38, 0, -4); else cs.position.set(0, 0, -4);
+  const monHome = mon.obj.position.clone(), monW = o.monitor === "lcd" ? (o.sw || 40) + 4 : o.sw ? o.sw + 8 : 38;
   root.add(cs, mon.obj);
   if (mon.power) tag(mon.power, { action: "power" });
   // keyboard + mouse
@@ -211,9 +230,25 @@ export function buildPC(scr, o) {
   let isOn = false;
   return {
     root, parts, screen: mon.screen, power: pb,
+    // Opening the case: the desktop's monitor is first set down beside it, then the panel comes off and is put
+    // down out of the way (desktop: on the desk to the left; tower: standing behind the case).
     lid: (p) => {
-      if (tower) { lidObj.position.set(CW / 2 - 0.3 + p * 26, CH / 2 + p * 2, p * 6); lidObj.rotation.y = p * 0.3; }
-      else { lidObj.position.set(0, CH + p * 4, p * 46); lidObj.rotation.x = p * 0.15; }
+      const c = (x) => Math.max(0, Math.min(1, x));
+      if (tower) {
+        const a = c(p * 2), q = c(p * 2 - 1);
+        lidObj.position.set(lidHome.x + a * 3, lidHome.y, lidHome.z - q * (CD + 4)); // behind the case, out of view
+      } else {
+        const m = c(p * 3), a = c(p * 3 - 1), q = c(p * 3 - 2);
+        mon.obj.position.set(monHome.x + m * (CW / 2 + monW / 2 + 3), monHome.y * (1 - m), monHome.z);
+        lidObj.position.set(lidHome.x - q * (CW + 3), lidHome.y + a * 4 - q * (lidHome.y + 4 - TT / 2), lidHome.z);
+      }
+    },
+    // parts leave along the board's normal (tower: out of the open side); drives slide out of the front
+    outDir: (name) => {
+      const q = cs.getWorldQuaternion(new THREE.Quaternion());
+      if (["fd35", "fd525", "cd"].includes(name) || (name === "hdd" && tower && o.era !== "modern")) return { dir: new THREE.Vector3(0, 0, 1).applyQuaternion(q), dist: 20 };
+      if (name === "kbd") return null;
+      return { dir: new THREE.Vector3(tower ? 1 : 0, tower ? 0 : 1, 0).applyQuaternion(q), dist: 22 };
     },
     onPower: (on) => { isOn = on; ledOn(led, on, 0x33ff55); },
     tick: (dt) => {
@@ -242,10 +277,10 @@ export function buildLaptop(scr, o = {}) {
   const put = (name, obj, x, z) => { obj.position.set(x, Hb * 0.5 + 0.16, z); tag(obj, { part: name }); parts[name] = obj; inside.add(obj); };
   put("cpu", group(squareChip(3.2, o.cpu || "SoC", mat(0x2a2a2a, 0.35), 0.3), (() => { const p = box(8, 0.3, 2, mat(0xb87333, 0.3, 0.8), 3.5, 0.5, 0, 0.05); return p; })()), -W * 0.2, -D * 0.2);
   put("ram", group(o.soldered ? squareChip(2.2, "LPDDR", M.chip, 0.25) : box(6.8, 0.25, 3, M.pcb, 0, 0.15, 0, 0.02)), -W * 0.02, -D * 0.12);
-  put("ssd", group(box(8, 0.25, 2.2, mat(0x1b1b1b, 0.5), 0, 0.15, 0, 0.05)), -W * 0.05, -D * 0.32);
+  put("ssd", group(box(8, 0.25, 2.2, mat(0x1b1b1b, 0.5), 0, 0.15, 0, 0.05)), 0, -D * 0.32); // clear of the SoC and its heat pipe
   put("battery", group(box(W * 0.7, 0.7, D * 0.36, mat(0x2a2a30, 0.6), 0, 0.35, 0, 0.2)), 0, D * 0.22);
   if (!o.fanless) { const f = group(cyl(2.4, 0.6, mat(0x111111, 0.6), 24, 0, 0.3, 0)); put("fan", f, W * 0.3, -D * 0.25); }
-  if (o.npu) put("npu", group(squareChip(1.6, "NPU", M.chip, 0.2)), -W * 0.2 + 4, -D * 0.06);
+  if (o.npu) put("npu", group(squareChip(1.6, "NPU", M.chip, 0.2)), -W * 0.2, -D * 0.02); // in front of the SoC, clear of the memory
   base.add(inside);
   // deck: keyboard + touchpad + lid
   const deck = group(box(W, Hb * 0.5, D, shell, 0, Hb * 0.75, 0, 0.6));
