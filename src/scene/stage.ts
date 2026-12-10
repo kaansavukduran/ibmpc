@@ -26,10 +26,29 @@ export function webglAvailable(): boolean {
   }
 }
 
+/** Low-detail mode (PLAN §15 v0.23): for weak phones. Kept in localStorage; a new stage reads it. */
+export const LOW_KEY = "pctopla.lowDetail";
+export function lowDetail(): boolean {
+  try {
+    return localStorage.getItem(LOW_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+export function setLowDetail(on: boolean) {
+  try {
+    localStorage.setItem(LOW_KEY, on ? "1" : "0");
+  } catch {
+    /* private mode */
+  }
+}
+
 export function createStage(host: HTMLElement): Stage {
-  const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
-  renderer.shadowMap.enabled = true;
+  const low = lowDetail();
+  // Low detail: no anti-aliasing, pixel ratio 1, no shadows, at most about 30 frames a second.
+  const renderer = new THREE.WebGLRenderer({ antialias: !low, preserveDrawingBuffer: true });
+  renderer.setPixelRatio(low ? 1 : Math.min(devicePixelRatio, 1.75));
+  renderer.shadowMap.enabled = !low;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -100,9 +119,12 @@ export function createStage(host: HTMLElement): Stage {
   });
 
   let raf = 0;
+  let last = 0;
   const loop = () => {
     raf = requestAnimationFrame(loop);
     const t = performance.now() / 1000;
+    if (low && t - last < 1 / 31) return;
+    last = t;
     for (const cb of frames) cb(t);
     controls.update();
     renderer.render(scene, camera);

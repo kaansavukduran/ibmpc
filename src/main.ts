@@ -33,6 +33,15 @@ const DEFAULT_STATE = { ...state } as Choices;
 const fromLink = typeof location === "undefined" ? null : decodeChoices(location.hash, DEFAULT_STATE);
 if (fromLink) Object.assign(state, fromLink);
 const store = () => (typeof localStorage === "undefined" ? undefined : localStorage);
+// Same key as scene/stage.ts (kept here so that the first render does not load three.js).
+const isLow = () => store()?.getItem("pctopla.lowDetail") === "1";
+const setLow = (on: boolean) => {
+  try {
+    store()?.setItem("pctopla.lowDetail", on ? "1" : "0");
+  } catch {
+    /* private mode */
+  }
+};
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 document.documentElement.lang = getLang();
@@ -66,6 +75,7 @@ function render() {
     <header>
       <h1>${t("app.title")}</h1>
       <p>${t("app.tagline")}</p>
+      <button id="low" type="button" aria-pressed="${isLow()}" title="${pick({ tr: "Zayıf telefonlar için: gölge ve kenar yumuşatma kapanır", en: "For weak phones: shadows and anti-aliasing turn off" })}">${pick({ tr: "Düşük detay", en: "Low detail" })}${isLow() ? " ✓" : ""}</button>
       <button id="lang" type="button">${t("lang.switch")}</button>
     </header>
     <main>
@@ -76,6 +86,7 @@ function render() {
         <section class="guide"><h2>${t("eras.title")}</h2><button id="eras-open" type="button" class="primary">${t("eras.open")}</button><p class="note">${t("eras.note")}</p></section>
         <section id="guide" class="guide" aria-live="polite"></section>
         <section class="guide" id="saved"></section>
+        <section class="guide"><h2>${pick({ tr: "A4 kontrol listesi", en: "A4 checklist" })}</h2><a class="btnlink" id="print-open" href="?print=checklist" target="_blank" rel="noopener">${pick({ tr: "Kontrol listesini aç (yazdır / PDF)", en: "Open the checklist (print / PDF)" })}</a><p class="note">${pick({ tr: "Bu PC için adımlar, kutucuklar ve ön panel pin haritası. A4'e yazdır veya PDF olarak kaydet.", en: "Steps with tick boxes for this PC and the front-panel pin map. Print on A4 or save as PDF." })} ${pick({ tr: "Hazır PDF (örnek PC)", en: "Ready PDF (sample PC)" })}: <a href="${import.meta.env.BASE_URL}pctopla-checklist-tr.pdf">TR</a> · <a href="${import.meta.env.BASE_URL}pctopla-checklist-en.pdf">EN</a></p></section>
         <section class="guide"><h2>BIOS</h2><button id="bios-open" type="button" class="primary">${t("bios.open")}</button><p class="note">${t("bios.note")}</p></section>
         <section class="guide"><h2>Benchmark</h2><button id="bench-open" type="button" class="primary">${t("bench.open")}</button><p class="note">${t("bench.note")}</p></section>
         <section class="guide"><h2>${t("lab.title")}</h2><button id="lab-open" type="button" class="primary">${t("lab.open")}</button><p class="note">${t("lab.note")}</p></section>
@@ -146,6 +157,12 @@ function render() {
     if (eras && !eras.closed) eras.close();
     eras = new ErasView(app.querySelector<HTMLElement>("#scene")!);
   });
+  app.querySelector("#low")!.addEventListener("click", () => {
+    setLow(!isLow());
+    stage?.dispose();
+    stage = null;
+    render();
+  });
   app.querySelector("#lang")!.addEventListener("click", () => {
     bios?.close();
     bios = null;
@@ -175,6 +192,10 @@ function render() {
       sceneRoot.add(findMarks);
     }
     glide(objs, 0.8);
+  });
+  // The checklist link carries this build.
+  app.querySelector<HTMLAnchorElement>("#print-open")!.addEventListener("click", (e) => {
+    (e.currentTarget as HTMLAnchorElement).href = `?print=checklist&lang=${getLang()}#pc=${encodeChoices({ ...state } as Choices)}`;
   });
   renderSaved();
   on("socket", (v) => (state.socket = v));
@@ -1082,4 +1103,31 @@ function update() {
   drawBench();
 }
 
-render();
+// ?print=checklist (with the #pc=... of a build): the A4 checklist instead of the app.
+if (new URLSearchParams(location.search).get("print") === "checklist") void printChecklist();
+else render();
+
+async function printChecklist() {
+  const [{ checklistHtml }, { steps }] = await Promise.all([import("./print/checklist"), import("./assembly/guide")]);
+  normalise();
+  const b = build();
+  const g = gpu();
+  const m = MONITORS.find((x) => x.id === state.monitor) ?? MONITORS[0]!;
+  const P = (tr: string, en: string) => pick({ tr, en });
+  const rows: [string, string][] = [
+    [t("pick.cpu"), cpu().name],
+    [t("pick.chipset"), `${chipset().name} · ${state.form}`],
+    ["RAM", `${state.mem}-${state.mts} · 2 × ${P("modül", "modules")}`],
+    [P("Ekran kartı", "Graphics card"), g ? g.name : t("gpu.none")],
+    [t("pick.case"), t(("case." + state.caseKind) as Key)],
+    [t("pick.cooler"), t(("cooler." + state.coolerKind) as Key)],
+    [t("pick.psu"), `${state.psuW} W · ${state.psuStd}`],
+    [P("Monitör", "Monitor"), `${m.w}×${m.h} ${m.hz} Hz · ${state.cable}`],
+    [P("İşletim sistemi", "Operating system"), ({ win11: "Windows 11", win10: "Windows 10", linux: "Linux" })[state.os]],
+  ];
+  const findings = check(b).map((f) => ({ level: t(("level." + f.level) as Key), text: pick(f.msg) }));
+  const html = checklistHtml(getLang() === "en" ? "en" : "tr", { rows, findings }, steps(guideCtx()), new Date().toISOString().slice(0, 10));
+  document.open();
+  document.write(html);
+  document.close();
+}

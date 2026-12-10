@@ -27,8 +27,13 @@ export interface Pose {
   s?: THREE.Vector3;
 }
 
+/** Users who ask the system for less motion get short animations (the end pose is the same). */
+const SLOW = typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches ? 0.15 : 1;
+
 /** Move o from its current pose to `to` over dur seconds, after delay. */
 export function tween(o: THREE.Object3D, to: Pose, dur = 0.6, delay = 0, done?: () => void) {
+  dur *= SLOW;
+  delay *= SLOW;
   for (let i = list.length - 1; i >= 0; i--) if (list[i]!.o === o) list.splice(i, 1);
   list.push({
     o, t0: now() + delay, dur,
