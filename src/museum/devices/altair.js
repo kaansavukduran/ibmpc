@@ -398,19 +398,19 @@ const dev = {
   ],
   firstSteps: [
     { t: "Açma anahtarı panelin <b>sol altında</b> (OFF/ON). Ona ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },
-    { t: "Işıklar rastgele: bellek açılışta karışık değerlerle doludur. <b>RESET</b> anahtarına bas (sağdan üçüncü, yukarı).", target: "act:reset", check: (S) => S.reset >= 1,
+    { t: "Işıklar rastgele: bellek açılışta karışık değerlerle doludur. <b>RESET</b> anahtarına bas (sağdan üçüncü, yukarı).", target: "act:reset", check: (S) => S.reset >= 1, doIt: (os) => os.action("reset"),
       why: "RESET işlemcinin adres sayacını 0 yapar. Adres ışıkları (A15-A0) hepsi söner." },
   ],
   lessons: [
     { title: "Belleğe bak: EXAMINE", steps: [
-      { t: "Alttaki 16 anahtar bir <b>adres</b> yazar: aşağı = 0, yukarı = 1. Hepsi aşağıyken <b>EXAMINE</b>'e bas.", target: "act:exam", check: (S) => S.examined.has(0),
+      { t: "Alttaki 16 anahtar bir <b>adres</b> yazar: aşağı = 0, yukarı = 1. Hepsi aşağıyken <b>EXAMINE</b>'e bas.", target: "act:exam", check: (S) => S.examined.has(0), doIt: (os) => { os.setSwitches(0); os.action("exam"); },
         why: "Veri ışıkları (D7-D0) o adresteki baytı ikili sayı olarak gösterir. Yanan ışık 1, sönük ışık 0." },
-      { t: "<b>EXAMINE NEXT</b> ile bir sonraki adrese geç. İki kez bas.", target: "act:examnext", check: (S) => S.examNext >= 2 },
-      { t: "Sağdaki ilk anahtarı (<b>A0</b>) yukarı kaldır, adres 1 olur. Sonra <b>EXAMINE</b>.", target: "act:sw:0", check: (S) => S.examined.has(1) && (S.sw & 1) === 1 },
-      { t: "A0'ı geri indir.", target: "act:sw:0", check: (S) => (S.sw & 1) === 0 },
+      { t: "<b>EXAMINE NEXT</b> ile bir sonraki adrese geç. İki kez bas.", target: "act:examnext", check: (S) => S.examNext >= 2, doIt: (os) => { os.action("examnext"); os.action("examnext"); } },
+      { t: "Sağdaki ilk anahtarı (<b>A0</b>) yukarı kaldır, adres 1 olur. Sonra <b>EXAMINE</b>.", target: "act:sw:0", check: (S) => S.examined.has(1) && (S.sw & 1) === 1, doIt: (os) => { os.setSwitches(1); os.action("exam"); } },
+      { t: "A0'ı geri indir.", target: "act:sw:0", check: (S) => (S.sw & 1) === 0, doIt: (os) => os.setSwitches(0) },
     ] },
     { title: "Bayt yaz: DEPOSIT", steps: [
-      { t: "<b>RESET</b>'e bas: adres 0'a dön.", target: "act:reset", check: (S) => S.reset >= 2 },
+      { t: "<b>RESET</b>'e bas: adres 0'a dön.", target: "act:reset", check: (S) => S.reset >= 2, doIt: (os) => os.action("reset") },
       { t: "İlk komut <b>3A</b> (LDA: bellekten oku). İkilik: 00111010. A5, A4, A3 ve A1'i yukarı kaldır, sonra <b>DEPOSIT</b>.",
         target: "act:dep", check: (S) => S.mem[0] === 0x3a, doIt: (os) => { os.action("reset"); os.setSwitches(0x3a); os.action("dep"); },
         why: "Her komut bir sayıdır. 8080'de 3A 'şu adresteki baytı A yazmacına al' demek." },
@@ -421,8 +421,8 @@ const dev = {
         doIt: (os) => { os.setSwitches(0x80); os.action("exam"); os.setSwitches(5); os.action("dep"); os.setSwitches(7); os.action("depnext"); os.setSwitches(0); os.action("reset"); } },
     ] },
     { title: "Çalıştır ve sonucu oku", steps: [
-      { t: "<b>RESET</b>, sonra <b>RUN</b> (STOP/RUN anahtarını aşağı).", target: "act:run", check: (S) => S.ran >= 1 },
-      { t: "Işıklar titreşiyor: işlemci saniyede yüz binlerce kez çalışıyor. <b>STOP</b>'a bas.", target: "act:stop", check: (S) => S.stops >= 1 },
+      { t: "<b>RESET</b>, sonra <b>RUN</b> (STOP/RUN anahtarını aşağı).", target: "act:run", check: (S) => S.ran >= 1, doIt: (os) => { os.action("reset"); os.action("run"); } },
+      { t: "Işıklar titreşiyor: işlemci saniyede yüz binlerce kez çalışıyor. <b>STOP</b>'a bas.", target: "act:stop", check: (S) => S.stops >= 1, doIt: (os) => os.action("stop") },
       { t: "Sonucu oku: adres <b>82</b>'yi (10000010) gir ve <b>EXAMINE</b>. Veri ışıkları 00001100 = <b>12</b> göstermeli.",
         target: "act:exam", check: (S) => S.examined.has(0x82) && S.mem[0x82] === 12, doIt: (os) => { os.setSwitches(0x82); os.action("exam"); },
         why: "5 + 7 = 12. İkilik 1100: 8 + 4. Ekran yok, sonucu ışıklardan okursun." },
@@ -458,9 +458,9 @@ const dev = {
     ], recap: "Assembly, makine kodunun okunabilir hâlidir: her satır bir komuttur ve assembler onu bayta çevirir. Döngü, karşılaştırma ve atlama ile işlemci 'akıllı' görünen her şeyi yapar." },
     { title: "Işık yürüten program", steps: [
       { t: "<b>⚡ Benim yerime yap</b>: ışık yürüten programı belleğe yükle.", check: (S) => S.mem[0] === 0x11 && S.mem[0x1c] === 0x00 && S.mem[0x1a] === 0xc3, doIt: (os) => { os.load(CHASE); os.action("reset"); } },
-      { t: "<b>RUN</b>'a bas ve adres ışıklarını izle: bir ışık soldan sağa kayar.", target: "act:run", check: (S) => S.ran >= 2, why: "Program aynı adresi çok sık okur; o adresin ışığı parlak yanar. Adresi her seferinde iki katına çıkarır, ışık kayar." },
-      { t: "<b>STOP</b>.", target: "act:stop", check: (S) => S.stops >= 2 },
-      { t: "<b>RESET</b>, sonra <b>SINGLE STEP</b>'e 5 kez bas: her basışta tek komut çalışır, adres ışıkları ilerler.", target: "act:step", check: (S) => S.steps >= 5 },
+      { t: "<b>RUN</b>'a bas ve adres ışıklarını izle: bir ışık soldan sağa kayar.", target: "act:run", check: (S, os) => os.running, doIt: (os) => os.action("run"), why: "Program aynı adresi çok sık okur; o adresin ışığı parlak yanar. Adresi her seferinde iki katına çıkarır, ışık kayar." },
+      { t: "<b>STOP</b>.", target: "act:stop", check: (S, os) => !os.running, doIt: (os) => os.action("stop") },
+      { t: "<b>RESET</b>, sonra <b>SINGLE STEP</b>'e 5 kez bas: her basışta tek komut çalışır, adres ışıkları ilerler.", target: "act:step", check: (S) => S.steps >= 5, doIt: (os) => { os.action("reset"); for (let i = 0; i < 5; i++) os.action("step"); } },
     ] },
   ],
 };

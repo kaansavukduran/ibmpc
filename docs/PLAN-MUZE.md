@@ -334,3 +334,4 @@ Riskler: sıfır sayfa/mutlak adres seçiminin iki geçişte boyut değiştirmes
 - 4.0 · 2026-12-10 · F5.5: beş makinede 'Kendi programın: assembly' dersi (TR/EN). Faz 5 tamamlandı.
 - 4.1 · 2026-12-10 · F4.2 elle adımlar: çözücünün tüm cihaz taramasında bulunan adımlara 'Benim yerime yap/yaz' (pencere taşı/kapat, çiz, nota çal, BIOS önyükleme sırası, RAM/kartuş/hafıza kartı sök-tak, Spectrum telif ekranı, TRS-80 MEMORY SIZE?). Oynatıcı derslere `os.museum` (güç ve parça) açar. Çözücü: elle sayma eşiği 20 sn, takılma sınırı 45 sn.
 - 4.2 · 2026-12-10 · Daha fazla yardımcı: Mayın Tarlası'nda bir oyunu bitir, arka plan seç (uygulamanın kendi tıklama yolu), Yılan'da iki yeme kadar otopilot (yalnız yön verir).
+- 4.3 · 2026-12-10 · Altair ön panel adımlarının hepsine yardımcı (anahtarlar, EXAMINE, RUN/STOP, SINGLE STEP); ışık yürüten dersin RUN/STOP kontrolü sayaç yerine makinenin gerçek durumuna bakar. Altair kursu çözücüde 0 hata, 0 elle adım.
