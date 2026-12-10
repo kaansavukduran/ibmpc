@@ -433,7 +433,7 @@ const dev = {
   ],
   firstSteps: [
     { t: "Spectrum'un açma düğmesi yoktu: <b>fişi tak</b>. Fişe ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },
-    { t: "Ekranın altında <b>© 1982 Sinclair Research Ltd</b> yazısını gör. Sonra herhangi bir tuşa bas.", target: "screen", check: (S) => S.started, why: "Bu yazı ROM'daki programın çalıştığını gösterir. Tuşa basınca BASIC komut bekler." },
+    { t: "Ekranın altında <b>© 1982 Sinclair Research Ltd</b> yazısını gör. Sonra herhangi bir tuşa bas.", target: "screen", check: (S) => S.started, doIt: (os) => os.key({ key: "Enter", ctrl: false, alt: false, shift: false }), why: "Bu yazı ROM'daki programın çalıştığını gösterir. Tuşa basınca BASIC komut bekler." },
     { t: "Alttaki yanıp sönen <b>K</b> imleci komut bekliyor demek. K = Keyword (komut). Bunu gördüysen hazırsın.", ack: "Gördüm" },
   ],
   lessons: [

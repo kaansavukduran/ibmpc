@@ -159,8 +159,8 @@ const spec = {
   lessons: [
     { title: "Çoklu görev: aynı anda iki iş", steps: [
       { t: "<b>Top (çoklu görev)</b> simgesine iki kez tıkla: zıplayan top açılır.", check: (S) => S.ball, doIt: (os) => os.open("ball") },
-      { t: "Top zıplarken <b>Çizim</b>'i aç ve bir şey çiz. Top durmuyor: iki program aynı anda çalışıyor.", check: (S) => S.drew, doIt: (os) => os.open("paint"), why: "1985'te ev bilgisayarlarında bu nadirdi. Amiga'nın işletim sistemi, programlar arasında saniyede yüzlerce kez geçiş yapardı (önleyici çoklu görev)." },
-      { t: "<b>Müzik</b>'i aç, A S D F tuşlarıyla çal. Paula yongası 4 sesi aynı anda çalabilir.", check: (S) => (S.played || 0) >= 3, doIt: (os) => os.open("piano") },
+      { t: "Top zıplarken <b>Çizim</b>'i aç ve bir şey çiz. Top durmuyor: iki program aynı anda çalışıyor.", check: (S) => S.drew, doIt: (os) => os.scribble(), why: "1985'te ev bilgisayarlarında bu nadirdi. Amiga'nın işletim sistemi, programlar arasında saniyede yüzlerce kez geçiş yapardı (önleyici çoklu görev)." },
+      { t: "<b>Müzik</b>'i aç, A S D F tuşlarıyla çal. Paula yongası 4 sesi aynı anda çalabilir.", check: (S) => (S.played || 0) >= 3, doIt: (os) => os.playNotes(4) },
     ] },
   ],
   simNote: "Görsel simülasyon: Kickstart ve Workbench disket istemleri, mavi-turuncu Workbench ve çoklu görev aslına göre canlandırıldı; özgün Kickstart görseli ve zıplayan top demosunun kendisi kullanılmadı, benzer fikirde özgün bir demo çizildi.",

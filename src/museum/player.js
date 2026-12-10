@@ -824,6 +824,12 @@ function run(dev) {
   if (lang === "en" && !sessionStorage.getItem("muze-dilnot")) { sessionStorage.setItem("muze-dilnot", "1"); toast(t("dilnot"), 5000); }
   // test hook: advance one step exactly as a passed step does (used by tools/museum-solve.mjs for hand-only steps)
   const skipStep = () => { prog.s++; if (prog.s >= LESSONS[prog.l].steps.length && !prog.done.includes(prog.l)) prog.done.push(prog.l); saveProg(); startStep(); };
+  // lesson helpers ("Do it for me") for steps that need the museum itself: power and the parts on the table
+  os.museum = {
+    setPower, setCase, startTour, endTour, setPartOut,
+    // power off, take a part out (or put it back), power on again: what the visitor does by hand in the tour
+    swapPart(name, out) { setPower(false); setPartOut(name, out); setTimeout(() => setPower(true), 500); },
+  };
   window.__dev = { skipStep, P, os, LESSONS, tourStops, setSwap, setPower, setCase, setPartOut, startTour, setSharp, tourGo, S, prog, built, camera, controls };
 }
 

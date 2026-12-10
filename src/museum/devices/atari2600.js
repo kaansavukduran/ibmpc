@@ -56,8 +56,8 @@ export default consoleDevice({
   bootHint: "Açılış ekranı yok: konsol doğrudan kartuştaki oyunu çalıştırır.",
   lessons: [
     { title: "Kartuşu çıkar", steps: [
-      { t: "Konsolu kapat, <b>İçini aç</b> ile turu aç ve kartuşu <b>Sök</b>. Sonra konsolu aç: ne görüyorsun?", check: (S) => S.on && S.removedCount > 0, why: "2600'ün içinde işletim sistemi yoktu. Kartuş yoksa çalıştırılacak tek bir komut bile yok: ekran boş kalır." },
-      { t: "Kartuşu <b>Yerine tak</b>.", check: (S) => S.removedCount === 0 },
+      { t: "Konsolu kapat, <b>İçini aç</b> ile turu aç ve kartuşu <b>Sök</b>. Sonra konsolu aç: ne görüyorsun?", check: (S) => S.on && S.removedCount > 0, offOk: true, doIt: (os) => os.museum?.swapPart("cart", true), why: "2600'ün içinde işletim sistemi yoktu. Kartuş yoksa çalıştırılacak tek bir komut bile yok: ekran boş kalır." },
+      { t: "Kartuşu <b>Yerine tak</b>.", check: (S) => S.removedCount === 0, offOk: true, doIt: (os) => os.museum?.swapPart("cart", false) },
     ] },
   ],
   simNote: "Görsel simülasyon: 2600 tarzı renkli bloklarla çizilmiş özgün mini oyunlar (Yıldız avcısı, Raket). Gerçek Atari oyunları ve logosu kullanılmadı.",

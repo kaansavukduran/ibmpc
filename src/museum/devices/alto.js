@@ -56,7 +56,7 @@ export default pcDevice({
   tourOrder: ["cpu", "ram", "gpu", "hdd", "kbd"],
   lessons: [
     { title: "Her şeyin başladığı yer", steps: [
-      { t: "Masaüstünde iki pencere aç ve birini diğerinin üstüne sürükle.", check: (S) => S.opened.length >= 2 && S.moved, doIt: (os) => { os.open("notes"); os.open("paint"); }, why: "Üst üste binen pencereler, fare ve simgeler Alto'da Smalltalk ile denendi. Steve Jobs 1979'da PARC'ı ziyaret etti; Lisa ve Macintosh bu fikirlerden etkilendi. Windows da sonra aynı yolu izledi." },
+      { t: "Masaüstünde iki pencere aç ve birini diğerinin üstüne sürükle.", check: (S) => S.opened.length >= 2 && S.moved, doIt: (os) => { os.open("notes"); os.open("paint"); os.moveTop(-80, 40); }, why: "Üst üste binen pencereler, fare ve simgeler Alto'da Smalltalk ile denendi. Steve Jobs 1979'da PARC'ı ziyaret etti; Lisa ve Macintosh bu fikirlerden etkilendi. Windows da sonra aynı yolu izledi." },
     ] },
   ],
   simNote: "Görsel simülasyon: Alto'nun dikey siyah-beyaz ekranı ve Smalltalk tarzı üst üste binen pencereleri yeniden çizildi. Alto'nun gerçek yazılımı (Smalltalk, Bravo) çalışmaz. Xerox logosu kullanılmadı.",

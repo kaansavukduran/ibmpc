@@ -1003,6 +1003,20 @@ export function desktopOS(ctx, cfg) {
     },
     next() { if (phase === "pre") { startSplash(); } },
     open, close, wins: () => wins, get phase() { return phase; },
+    // lesson helpers ("Do it for me"): they go through the same paths as the mouse and keyboard
+    moveTop(dx = 60, dy = 30) { const w = activeWin(); if (!w || (T.tiled)) return; w.x = Math.round(w.x + dx); w.y = Math.round(Math.max(top(), w.y + dy)); state.moved = true; },
+    closeTop() { const w = activeWin(); if (w) close(w); },
+    scribble() {
+      const w = wins.find((x) => x.app === "paint") || open("paint"); if (!w) return;
+      focus(w);
+      const p = (t, x, y) => w.inst.pointer(t, x, y, w.w, w.h);
+      p("down", 40, 80); for (let i = 1; i <= 12; i++) p("move", 40 + i * 12, 80 + Math.round(Math.sin(i / 2) * 30)); p("up", 190, 80);
+    },
+    playNotes(n = 5) {
+      const w = wins.find((x) => x.app === "piano") || open("piano"); if (!w) return;
+      focus(w);
+      "asdfghjk".slice(0, n).split("").forEach((k, i) => setTimeout(() => w.inst.key({ key: k }), i * 220));
+    },
     get term() { return phase === "text" ? textTerm : term; },
     typeLine(text) {
       const t = phase === "text" ? textTerm : term;
@@ -1010,7 +1024,19 @@ export function desktopOS(ctx, cfg) {
       if (phase === "desktop") open("term");
       t.submit(text);
     },
-    enterSetup() { if (phase === "post" && bios) { phase = "setup"; state.setupSeen = true; } },
+    enterSetup() {
+      if (!bios) return;
+      if (phase !== "post" && phase !== "setup") api.boot(); // the helper restarts the machine, like pressing the key during POST
+      phase = "setup"; state.setupSeen = true;
+    },
+    // lesson helper: in setup, set the boot order to entry i (0 = factory order) and save with F10
+    setupBoot(i) {
+      if (!bios) return;
+      if (phase !== "setup") api.enterSetup();
+      bios.sel = Math.max(0, bios.items.findIndex((x) => x.k === "boot"));
+      bios.set.boot = i % bios.boot.length; bios.changed = true;
+      key({ key: "F10", ctrl: false, alt: false, shift: false });
+    },
     get bios() { return bios; },
   };
   return api;

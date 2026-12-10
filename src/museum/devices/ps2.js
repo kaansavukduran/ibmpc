@@ -51,7 +51,7 @@ export default consoleDevice({
   tourOrder: ["disc", "cpu", "gpu", "ram", "memcard"],
   lessons: [
     { title: "Kartsız kayıt", steps: [
-      { t: "Konsolu kapat, <b>İçini aç</b> ile hafıza kartını <b>Sök</b>, kapağı kapat ve konsolu aç.", check: (S) => S.on && S.removedCount > 0 },
+      { t: "Konsolu kapat, <b>İçini aç</b> ile hafıza kartını <b>Sök</b>, kapağı kapat ve konsolu aç.", check: (S) => S.on && S.removedCount > 0, offOk: true, doIt: (os) => os.museum?.swapPart("memcard", true) },
       { t: "Bir oyunda rekor yap: oyun bitince kayıt denenir ama kart yok.", check: (S) => S.saveFailed, doIt: (os) => { os.play("labirent"); os.cheat(9); os.end(); }, why: "Konsolun kendi diski yoktu: kart takılı değilse ilerleme kaybolurdu. Xbox, içine sabit disk koyarak bu sorunu ortadan kaldırdı." },
     ] },
   ],

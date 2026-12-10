@@ -188,7 +188,7 @@ const dev = {
   ],
   firstSteps: [
     { t: "Açma düğmesi klavyenin <b>arkasında, sağda</b>. Ona ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },
-    { t: "<b>MEMORY SIZE?</b> soruyor. Hiçbir şey yazmadan <b>ENTER</b>'a bas: tüm belleği kullanır.", target: "screen", check: (S) => S.started,
+    { t: "<b>MEMORY SIZE?</b> soruyor. Hiçbir şey yazmadan <b>ENTER</b>'a bas: tüm belleği kullanır.", target: "screen", check: (S) => S.started, type: "\n",
       why: "Programcılar bazen belleğin bir kısmını makine diliyle yazdıkları programlar için ayırırdı." },
   ],
   lessons: [...basicLessons({ enter: "ENTER", stop: "BREAK (Esc)" }), {

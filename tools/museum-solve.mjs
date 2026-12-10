@@ -41,13 +41,14 @@ async function solve(d) {
       const key = `${st.l}.${st.s}`;
       if (key !== last) { last = key; since = Date.now(); tries = 0; }
       const stuck = Date.now() - since;
-      if ((!st.btn && (!st.hasCheck || stuck > 3000)) || (st.btn === "[data-ack]" && st.hasCheck && tries > 0)) {
+      if ((!st.btn && (!st.hasCheck || stuck > 20000)) || (st.btn === "[data-ack]" && st.hasCheck && tries > 0)) {
         // nothing the card can do for the visitor: count it as a manual step and move on
         manual.push(`${d.id} ${st.l + 1}.${st.s + 1}: ${st.text}`);
         await page.evaluate(() => window.__dev.skipStep());
         continue;
       }
-      if (stuck > 25000) { fails.push(`${d.id} ${st.l + 1}.${st.s + 1}: did not pass after ${st.btn} · ${st.text}`); if (process.env.V) console.log("FAIL " + fails.at(-1)); await page.evaluate(() => window.__dev.skipStep()); continue; }
+      if (stuck > 45000) {  // 45 s: the DynaTAC battery lesson really takes 30 s
+        fails.push(`${d.id} ${st.l + 1}.${st.s + 1}: did not pass after ${st.btn} · ${st.text}`); if (process.env.V) console.log("FAIL " + fails.at(-1)); await page.evaluate(() => window.__dev.skipStep()); continue; }
       if (tries === 0 || (st.btn !== "[data-type]" && stuck > tries * 4000)) {
         // during the hardware tour the tour card covers the guide card, so press the button through the DOM
         await page.evaluate((q) => document.querySelector(q)?.click(), `#guide ${st.btn}`);

@@ -125,7 +125,7 @@ const spec = {
   lessons: [
     { title: "Müzik bilgisayarı: MIDI", steps: [
       { t: "<b>MIDI Müzik</b>'i aç.", check: (S) => S.opened.includes("piano"), doIt: (os) => os.open("piano") },
-      { t: "A S D F G H J K tuşlarıyla bir melodi çal (en az 5 nota).", check: (S) => (S.played || 0) >= 5, why: "Gerçek bir ST'de bu notalar MIDI kablosundan bir sentezleyiciye giderdi. 1980'lerin pop müziğinin bir kısmı ST'lerde düzenlendi." },
+      { t: "A S D F G H J K tuşlarıyla bir melodi çal (en az 5 nota).", check: (S) => (S.played || 0) >= 5, doIt: (os) => os.playNotes(6), why: "Gerçek bir ST'de bu notalar MIDI kablosundan bir sentezleyiciye giderdi. 1980'lerin pop müziğinin bir kısmı ST'lerde düzenlendi." },
     ] },
   ],
   simNote: "Görsel simülasyon: ROM'dan hızlı açılış, GEM masaüstü ve menüleri yeniden çizildi; özgün simgeler kullanılmadı. Müzik uygulaması, MIDI'nin yaptığını tarayıcı sesiyle canlandırır.",

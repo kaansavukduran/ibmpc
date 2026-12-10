@@ -24,8 +24,8 @@ export function desktopLessons(spec) {
       { t: "Bilgisayarı aç ve ekranı izle. İlk yazılar <b>BIOS</b>'tan gelir: işlemciyi tanır, belleği sayar, diskleri arar. Bu kontrolün adı <b>POST</b> (açılış öz testi).", target: "power", check: (S) => S.posted || S.setupSeen, why: "BIOS anakarttaki küçük bir yongadaki programdır. İşletim sisteminden önce çalışır ve donanımı hazırlar." },
       ...(setupName ? [
         { t: `Yeniden başlat (kapat-aç) ve yazılar akarken <b>${setupName}</b> tuşuna bas. BIOS kurulum ekranı açılır.`, check: (S) => S.setupSeen, doIt: (os) => os.enterSetup(), why: "Kurulum (setup) ekranında saat, önyükleme sırası gibi ayarlar CMOS denen küçük bir belleğe kaydedilir. Pil bu belleği canlı tutar." },
-        { t: "<b>Önyükleme sırası</b> satırına gel (↑↓) ve Enter ile değiştir. Sonra <b>F10</b> ile kaydet.", check: (S) => S.setupSaved, why: "Önyükleme sırası: bilgisayar işletim sistemini hangi aygıtta arayacak. Yanlış seçilirse sistem bulunamaz." },
-        { t: "Sistem açılmadıysa nedenini ekranda oku. Tekrar kuruluma girip sırayı düzelt, kaydet. Masaüstüne kadar aç.", check: (S) => S.desktop || (S.started && !S.bootFail), why: "Gerçek hayatta da 'Disk bulunamadı' hatalarının çoğu yanlış önyükleme sırasından gelir." },
+        { t: "<b>Önyükleme sırası</b> satırına gel (↑↓) ve Enter ile değiştir. Sonra <b>F10</b> ile kaydet.", check: (S) => S.setupSaved, doIt: (os) => os.setupBoot?.(1), why: "Önyükleme sırası: bilgisayar işletim sistemini hangi aygıtta arayacak. Yanlış seçilirse sistem bulunamaz." },
+        { t: "Sistem açılmadıysa nedenini ekranda oku. Tekrar kuruluma girip sırayı düzelt, kaydet. Masaüstüne kadar aç.", check: (S) => S.desktop || (S.started && !S.bootFail), doIt: (os) => { if (os.state.bootFail || os.phase === "setup") os.setupBoot?.(0); }, why: "Gerçek hayatta da 'Disk bulunamadı' hatalarının çoğu yanlış önyükleme sırasından gelir." },
       ] : []),
     ] });
   }
@@ -41,8 +41,8 @@ export function desktopLessons(spec) {
       { t: `Masaüstü geldi. Bir simgeye <b>iki kez tıkla</b> (dokunmatikte: önce seç, sonra bir kez daha dokun). Ya da ${o.theme === "mac1" || o.theme === "gem" || o.theme === "aqua" || o.theme === "macos" ? "sol üstteki menüden" : o.theme === "win3" ? "Program Yöneticisi'nden" : "Başlat menüsünden"} bir uygulama aç.`, check: (S) => S.opened.length > 0 && S.desktop, doIt: (os) => os.open("notes") },
       o.theme === "win1"
         ? { t: "İkinci bir uygulama aç. Windows 1.0 pencereleri üst üste bindirmez: ekranı paylaştırıp <b>yan yana dizer</b>.", check: (S) => S.opened.length >= 2, doIt: (os) => os.open("calc"), why: "Üst üste binen pencereler o yıllarda Apple ile hukuki tartışma konusuydu; Windows 2.0'da geldi." }
-        : { t: "Pencereyi <b>başlık çubuğundan</b> tutup sürükle.", check: (S) => S.moved, why: "Başlık çubuğu pencerenin tutma yeri. Bu fikir 1970'lerin Xerox Alto araştırmalarından gelir." },
-      { t: "Pencereyi kapat: başlık çubuğundaki <b>kapat düğmesine</b> bas.", check: (S) => S.closed },
+        : { t: "Pencereyi <b>başlık çubuğundan</b> tutup sürükle.", check: (S) => S.moved, doIt: (os) => { if (!os.wins().length) os.open("notes"); os.moveTop(); }, why: "Başlık çubuğu pencerenin tutma yeri. Bu fikir 1970'lerin Xerox Alto araştırmalarından gelir." },
+      { t: "Pencereyi kapat: başlık çubuğundaki <b>kapat düğmesine</b> bas.", check: (S) => S.closed, doIt: (os) => { if (!os.wins().length) os.open("notes"); os.closeTop(); } },
     ] });
     L.push({ title: "Dosya: yaz ve kaydet", steps: [
       { t: `<b>${o.names?.notes || APP_NAMES.notes}</b> uygulamasını aç.`, check: (S) => S.opened.includes("notes"), doIt: (os) => os.open("notes") },
@@ -66,8 +66,8 @@ export function desktopLessons(spec) {
   }
   if (o.post) {
     L.push({ title: "Laboratuvar: kır ve düzelt", steps: [
-      { t: "Bilgisayarı kapat. <b>İçini aç</b> ve turda <b>bellek</b>ı (RAM) sök. Kapağı kapat, aç.", check: (S) => !!S.fatal, why: "Bellek olmadan BIOS ekranı bile çizemez: bip sesleriyle uyarır. Teknisyenler bu bip kodlarını dinleyerek arızayı bulurdu." },
-      { t: "Kapat, belleği yerine tak (<b>Yerine tak</b>), tekrar aç. Masaüstüne kadar gelsin.", check: (S) => !S.fatal && (S.desktop || S.started) },
+      { t: "Bilgisayarı kapat. <b>İçini aç</b> ve turda <b>bellek</b>ı (RAM) sök. Kapağı kapat, aç.", check: (S) => !!S.fatal, offOk: true, doIt: (os) => os.museum?.swapPart("ram", true), why: "Bellek olmadan BIOS ekranı bile çizemez: bip sesleriyle uyarır. Teknisyenler bu bip kodlarını dinleyerek arızayı bulurdu." },
+      { t: "Kapat, belleği yerine tak (<b>Yerine tak</b>), tekrar aç. Masaüstüne kadar gelsin.", check: (S) => !S.fatal && (S.desktop || S.started), offOk: true, doIt: (os) => os.museum?.swapPart("ram", false) },
     ] });
   }
   return L.concat(spec.lessons || []);

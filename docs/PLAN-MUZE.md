@@ -332,3 +332,4 @@ Riskler: sıfır sayfa/mutlak adres seçiminin iki geçişte boyut değiştirmes
 - 3.8 · 2026-12-10 · Faz 5 planı (bölüm 16). F5.1 kendi 6502 assembler'ımız; F5.2 Apple II, C64 ve PET'in CPU penceresinde assembly kutusu.
 - 3.9 · 2026-12-10 · F5.3 kendi Z80 assembler'ımız; F5.4 Spectrum ve TRS-80'de assembly kutusu.
 - 4.0 · 2026-12-10 · F5.5: beş makinede 'Kendi programın: assembly' dersi (TR/EN). Faz 5 tamamlandı.
+- 4.1 · 2026-12-10 · F4.2 elle adımlar: çözücünün tüm cihaz taramasında bulunan adımlara 'Benim yerime yap/yaz' (pencere taşı/kapat, çiz, nota çal, BIOS önyükleme sırası, RAM/kartuş/hafıza kartı sök-tak, Spectrum telif ekranı, TRS-80 MEMORY SIZE?). Oynatıcı derslere `os.museum` (güç ve parça) açar. Çözücü: elle sayma eşiği 20 sn, takılma sınırı 45 sn.

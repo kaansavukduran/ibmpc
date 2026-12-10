@@ -568,6 +568,14 @@ export function handheldOS(ctx, cfg) {
       cfg.onAction?.(a, api);
     },
     open, home, unlock,
+    // lesson helper: draws a short wave through the sketch app's own pen events
+    scribble() {
+      if (appName !== "sketch") open("sketch");
+      const y0 = LH * 0.55;
+      app.tap(LW * 0.2, y0);
+      for (let i = 1; i <= 12; i++) app.move(LW * 0.2 + i * LW * 0.05, y0 + Math.sin(i / 2) * LH * 0.08);
+      app.up();
+    },
     get app() { return app; }, get appName() { return appName; }, get phase() { return phase; },
     get T() { return T; }, get R() { return R; }, get fs() { return fs; }, get top() { return top; }, LW, LH, FG, BG, mono,
     typeText(t) { for (const ch of t) app?.key?.({ key: ch }); },
