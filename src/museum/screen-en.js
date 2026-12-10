@@ -309,6 +309,7 @@ export const SCREEN_EN = {
 const ABOUT_KEYS = { "Ağırlık": "Weight", "Depolama": "Storage", "Hafıza kartı": "Memory card", "Pil": "Battery", "Uygulama": "Apps", "Bellek": "Memory", "Boş bellek": "Free memory", "Yüklü RAM": "Installed RAM", "İşlemci": "Processor", "Yonga": "Chip", "Ekran": "Display", "Görüntü": "Graphics", "Ses": "Sound", "Mimari": "Architecture", "Masaüstü": "Desktop", "Çekirdek": "Kernel", "Üretim": "Made on", "Sistem türü": "System type" };
 // Strings with numbers or names inside: [regex, replacement]
 export const SCREEN_PATTERNS = [
+  [/^([\d.]+) bayt boş \((\d+) KB bellek kartı\)$/, "$1 bytes free ($2 KB memory card)"],
   [/^Bellek testi : (\d+)K( ?)Tamam$/, "Memory test : $1K$2OK"],
   [/^Bellek testi : (-?\d+)K$/, "Memory test : $1K"],
   [/^Gönderiliyor(\.\.\.)? %(\d+)$/, "Sending$1 $2%"],

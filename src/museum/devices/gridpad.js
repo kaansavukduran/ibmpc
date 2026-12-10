@@ -70,7 +70,7 @@ export default handDevice({
         const run = (c) => {
           const u = c.trim().toUpperCase();
           const out = {
-            "": [], DIR: [" C:\\ dizini", "FORM     EXE    48120", "KALEM    SYS     6211", "VERI     DAT   102400", "        3 dosya"],
+            "": [], DIR: [" C:\\ dizini", "FORM     EXE    48120", "KALEM    SYS     6211", "VERI     DAT   102400", "        3 dosya", `${(((ctx.swap?.("storage") === "512" ? 512 : 256) * 1024) - 156731).toLocaleString("tr-TR")} bayt boş (${ctx.swap?.("storage") === "512" ? 512 : 256} KB bellek kartı)`],
             VER: ["MS-DOS Sürüm 3.30"], MEM: ["1024K bellek, 640K kullanılabilir"], YARDIM: ["DIR  VER  MEM  CLS  FORM  CIK"], HELP: ["DIR  VER  MEM  CLS  FORM  CIK"],
           }[u];
           if (u === "CLS") { lines.length = 0; return; }
@@ -96,6 +96,13 @@ export default handDevice({
         return self;
       },
     }),
+  },
+  // S1: GRiDPad 1900'ün iki bellek kartı yuvası 256K ve 512K kart alıyordu (kaynak: hyperlogos.org GRiDPad sayfası).
+  swaps: {
+    storage: [
+      { id: "256", name: "256 KB bellek kartı", t: "Pille beslenen yarı iletken kart. DIR'da yaklaşık 105 KB boş yer kalır." },
+      { id: "512", name: "512 KB bellek kartı", t: "İki kat kapasite: DIR'daki boş yer yaklaşık 359 KB olur. Kart pilsiz kalırsa veri silinir." },
+    ],
   },
   tour: {
     soc: { name: "Intel 80C86, 10 MHz", t: "IBM PC'deki 8086'nın az enerji harcayan CMOS sürümü. Yani içi bir PC'ydi.", like: "PC beyni, tutumlu sürüm." },

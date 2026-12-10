@@ -923,4 +923,8 @@ export const TOUR_EN = {
   "48K Spectrum: BASIC için yaklaşık 41 500 bayt boş.": "48K Spectrum: about 41,500 bytes free for BASIC.",
   "16K model (üst bellek yuvası boş)": "16K model (upper memory sockets empty)",
   "1982'de daha ucuz 16K model de satılıyordu: aynı anakart, üst bellek yongaları takılmamış. BASIC'e yaklaşık 8 900 bayt kalır; büyük program yazınca '4 Out of memory' çıkar. Sahipleri sonradan 32K yükseltme kiti takabiliyordu.": "In 1982 a cheaper 16K model was sold too: the same board without the upper memory chips. About 8,900 bytes remain for BASIC; a big program gives '4 Out of memory'. Owners could later fit a 32K upgrade kit.",
+  "256 KB bellek kartı": "256 KB memory card",
+  "512 KB bellek kartı": "512 KB memory card",
+  "Pille beslenen yarı iletken kart. DIR'da yaklaşık 105 KB boş yer kalır.": "A battery-backed solid-state card. DIR shows about 105 KB free.",
+  "İki kat kapasite: DIR'daki boş yer yaklaşık 359 KB olur. Kart pilsiz kalırsa veri silinir.": "Twice the capacity: DIR shows about 359 KB free. If the card loses its battery, the data is gone.",
 };

@@ -2,7 +2,8 @@
 // Then: node tools/museum-test.mjs [deviceId ...]   (BASE=http://... to point elsewhere)
 // For every device: the page loads, the lesson list exists, the device powers on and draws, the English mode loads,
 // and no page error is thrown. The English pass runs at phone size (390x844) and also checks the layout: no sideways
-// overflow, no visible control off screen, the lesson card inside the screen. Also checks the home page and the workshop.
+// overflow, no visible control off screen, the lesson card inside the screen. Home, workshop and IBM PC pages get the
+// same phone check. SHOTS=dir keeps a phone screenshot of each page.
 import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
@@ -28,7 +29,41 @@ async function open(url, lang = "tr", phone = false) {
   return { page, errs };
 }
 
+// Phone layout: nothing scrolls sideways, no visible button or link is cut off at the screen edge, the lesson card fits.
+async function layout(page) {
+  return page.evaluate(() => {
+    const W = innerWidth, H = innerHeight, out = [];
+    const vis = (el) => el && el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true });
+    if (document.documentElement.scrollWidth > W + 1) out.push(`sideways overflow ${document.documentElement.scrollWidth}px`);
+    for (const el of document.querySelectorAll("button, a")) {
+      if (!vis(el)) continue;
+      if (el.closest(".special, .l-scroll")) continue; // swipe row and wide tables scroll sideways on purpose
+      const q = el.getBoundingClientRect();
+      if (q.width && (q.right > W + 1 || q.left < -1)) out.push(`off screen: "${el.textContent.trim().slice(0, 20)}"`);
+    }
+    const g = document.querySelector("#guide");
+    if (vis(g)) { const q = g.getBoundingClientRect(); if (q.bottom > H + 1 || q.top < 0) out.push("lesson card leaves the screen"); }
+    return out;
+  });
+}
+// SHOTS=dir saves a phone screenshot of every page checked (for a person to look over).
+async function shot(page, name) {
+  if (!process.env.SHOTS) return;
+  const { mkdirSync } = await import("node:fs");
+  mkdirSync(process.env.SHOTS, { recursive: true });
+  await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` });
+}
+
 if (!only.length) {
+  for (const url of ["/index.html", "/lab.html", "/ibm-pc.html"]) {
+    const { page, errs } = await open(url, "en", true);
+    await page.waitForTimeout(1500);
+    const bad = await layout(page);
+    check(!bad.length, `${url}: phone layout ${bad.join(" | ")}`);
+    check(!errs.length, `${url} (phone): page errors ${errs.join(" | ")}`);
+    await shot(page, url.slice(1, -5));
+    await page.close();
+  }
   const { page, errs } = await open("/index.html");
   await page.waitForSelector(".m-card");
   check(await page.$$eval(".m-card", (c) => c.length) === DEVICES.length, `home: ${DEVICES.length} device cards`);
@@ -57,21 +92,9 @@ for (const d of DEVICES.filter((x) => !x.page && (!only.length || only.includes(
       } else {
         await page.evaluate(() => window.__dev.setPower(true));
         await page.waitForTimeout(1500);
-        const bad = await page.evaluate(() => {
-          const W = innerWidth, H = innerHeight, out = [];
-          const vis = (el) => el && el.checkVisibility({ visibilityProperty: true, contentVisibilityAuto: true });
-          if (document.documentElement.scrollWidth > W + 1) out.push(`sideways overflow ${document.documentElement.scrollWidth}px`);
-          for (const el of document.querySelectorAll("button, a")) {
-            if (!vis(el)) continue;
-            if (el.closest(".special")) continue; // swipe row: scrolls sideways on purpose
-            const q = el.getBoundingClientRect();
-            if (q.width && (q.right > W + 1 || q.left < -1)) out.push(`off screen: "${el.textContent.trim().slice(0, 20)}"`);
-          }
-          const g = document.querySelector("#guide");
-          if (vis(g)) { const q = g.getBoundingClientRect(); if (q.bottom > H + 1 || q.top < 0) out.push("lesson card leaves the screen"); }
-          return out;
-        });
+        const bad = await layout(page);
         check(!bad.length, `${d.id}: phone layout ${bad.join(" | ")}`);
+        await shot(page, d.id);
       }
     } catch (e) { fails.push(`${d.id}/${lang}: ${e.message.split("\n")[0]}`); }
     check(!errs.length, `${d.id}/${lang}: page errors ${errs.join(" | ")}`);
