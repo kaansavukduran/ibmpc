@@ -1,6 +1,6 @@
 # PC Topla · Plan v0.2
 
-Tarih: 2026-12-10 · Uygulama sürümü: 0.19.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
+Tarih: 2026-12-10 · Uygulama sürümü: 0.19.1 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
 
 ## v0.2 kararları (Kaan, 2026-12-09, CONFIRMED)
 
@@ -35,6 +35,7 @@ Ek karar (Kaan, 2026-12-09, CONFIRMED): **Dönemler katmanı** eklenir. Zaman ç
 | 15 · v0.17 Kablolar | Bitti (v0.17.0) | `src/scene/parts/cables.ts`: 24 pin, EPS, PCIe (ekran kartına), ön panel ve kasa fanı kabloları güç kaynağından tablaya, oradan fişe tüp eğrisiyle gider; takılınca uçtan uca büyüyerek çizilir. Yollar genel düzen (ASSUMED). Yeni 3B tanıtım: ön panel başlığı (2 × 5 pin, yaygın Intel düzeni; fişler iner, düğmeye basılır, ışıklar yanar). Kablo adımı kendi onay düğmesini aldı. |
 | 15 · v0.18 Açılış ve arızalar 3B | Bitti (v0.18.0) | 3B monitör (canvas ekran), monitör kablosu, kasa güç düğmesi, anakartta debug LED (CPU/DRAM/VGA/BOOT), açılış sırası, POST ekranı; rehber 21 adım (monitör, şalter, güç düğmesi); arıza laboratuvarında '3B sahnede göster': arızalı PC toplanır, açılır, arıza yeri kırmızı işaretlenir |
 | 16 · v0.19 Kurs izle dersleri (1. dilim) | Bitti (v0.19.0) | Derslerde ▶ izleme: yakın plan kamera turu (parça, bölüm seçimi, ayırma, çalışma, altyazı) ve rehberli toplamanın kendi kendine oynaması (adım altyazısı, duraklat); Bölüm 1, 3, 4 tam; 25 ders, 5 bölüm |
+| 17 · v0.19 Kurs izle dersleri (2. dilim) | Bitti (v0.19.1) | 52 ders, 10 bölüm (PLAN §9); her derste ▶ izleme: yakın plan tur, kendi kendine toplama, sökme izleme (önce PC toplanır, sonra sökme oynar) veya arıza 3B'de; Bölüm 10 Dönemler ekranına bağlanır |
 | 2 · 3B kit | Başladı | `src/scene/kit.ts`, `src/scene/parts/motherboard.ts`. Yerleşim testi: parçalar kart içinde ve çakışmıyor (`tests/board-layout.test.ts`). |
 
 v0.5.0: form faktör boyutları ve yuva sayısı SOURCED (Wikipedia "ATX" rev 1389040985, "Variants" tablosu). Not: Wikipedia bu bölümü "doğruluğu tartışmalı" olarak işaretli; ATX belirtim belgesi okunmadı. Yuva aralığı ve DIMM çentik konumları hâlâ ASSUMED (JEDEC belgeleri okunmadı).

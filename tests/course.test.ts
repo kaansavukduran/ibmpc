@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CHAPTERS, LESSONS, loadProgress, saveProgress } from "../src/course/lessons";
 import { MODELS } from "../src/explore/models";
 import { POWER } from "../src/data/classes";
-import { Guide, steps } from "../src/assembly/guide";
+import { Guide, removalSteps, steps } from "../src/assembly/guide";
 import { FAULTS } from "../src/lab/faults";
 import { shotSeconds } from "../src/explore/view";
 
@@ -27,11 +27,18 @@ describe("course", () => {
     expect(psu.real.en).toContain(`${POWER.pcie8W.value} W`);
   });
 
-  it("has a 3D watch in every lesson of chapters 1, 3 and 4, and the watches point at real things", () => {
+  it("has 51 or more lessons in the 10 chapters of PLAN §9", () => {
+    expect(LESSONS.length).toBeGreaterThanOrEqual(51);
+    expect(new Set(LESSONS.map((x) => x.chapter))).toEqual(new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]));
+    // Chapter order, so "next lesson" walks the course in order.
+    expect(LESSONS.map((x) => x.chapter)).toEqual([...LESSONS.map((x) => x.chapter)].sort((a, b) => a - b));
+  });
+
+  it("has a 3D watch in every lesson, and the watches point at real things", () => {
     const comps = new Map(MODELS.map((m) => [m.id, new Set(m.build().comps.map((c) => c.id))]));
     const ids = new Set([...steps({ dimmSlots: 4, cooler: "tower", hasGpu: true }), ...steps({ dimmSlots: 2, cooler: "aio240", hasGpu: false })].map((s) => s.id));
     for (const x of LESSONS) {
-      if ([1, 3, 4].includes(x.chapter)) expect(!!(x.tour || x.build || x.fault), x.id).toBe(true);
+      expect(!!(x.tour || x.build || x.unbuild || x.fault), x.id).toBe(true);
       for (const s of x.tour ?? []) {
         expect(comps.get(s.m), `${x.id} ${s.m}`).toBeDefined();
         if (s.sel) expect(comps.get(s.m)!.has(s.sel), `${x.id} ${s.m}.${s.sel}`).toBe(true);
@@ -39,16 +46,18 @@ describe("course", () => {
         expect(shotSeconds(s)).toBeGreaterThanOrEqual(4.5);
       }
       if (x.build) for (const id of x.build) expect(ids.has(id), `${x.id} ${id}`).toBe(true);
+      if (x.unbuild) for (const id of x.unbuild) expect(removalSteps({ dimmSlots: 4, cooler: "tower", hasGpu: true }).map((s) => s.id), `${x.id} ${id}`).toContain(id);
       if (x.fault) expect(FAULTS.map((f) => f.id), x.id).toContain(x.fault);
     }
   });
 
   it("plays a build watch from its first step to its last", () => {
     // Same walk as the scene: jump to `from`, then click the first pending target until `to` is done.
-    for (const x of LESSONS.filter((y) => y.build)) {
-      const g = new Guide({ dimmSlots: 4, cooler: "tower", hasGpu: true }, "build");
+    for (const x of LESSONS.filter((y) => y.build || y.unbuild)) {
+      const g = new Guide({ dimmSlots: 4, cooler: "tower", hasGpu: true }, x.build ? "build" : "remove");
       const list = g.list.map((s) => s.id);
-      const [a, b] = [list.indexOf(x.build![0]), list.indexOf(x.build![1])];
+      const range = (x.build ?? x.unbuild)!;
+      const [a, b] = [list.indexOf(range[0]), list.indexOf(range[1])];
       expect(a, x.id).toBeGreaterThanOrEqual(0);
       expect(b, x.id).toBeGreaterThanOrEqual(a);
       let n = 0;

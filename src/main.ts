@@ -642,19 +642,28 @@ function onPick(part: string) {
 // ---------------------------------------------------------------- watch: the guided build plays by itself
 /** A lesson's "watch" run: the build guide goes to step `from` at once, then plays until step `to` is done. */
 let watching: { end: number; paused: boolean; timer: number; title: string } | null = null;
-function watchBuild(from: string, to: string, title: string) {
+function watchBuild(from: string, to: string, title: string, mode: GuideMode = "build") {
   if (!stage) return;
   startGuide("build", true);
-  const g = guide!;
+  let g = guide!;
+  const jump = (upto: number) => {
+    while (g.step && g.index < upto) {
+      const r = g.step.confirm ? g.confirm() : g.click(g.pending[0]!);
+      if (r.kind !== "ok") continue;
+      for (const i of r.install) {
+        if (!i.remove) installedParts.push(i);
+        else installedParts = installedParts.filter((x) => !(x.part === i.part && x.at === i.at));
+      }
+    }
+  };
+  // Take-apart: build the whole PC at once first.
+  if (mode === "remove") (jump(g.list.length), (guide = g = new Guide(guideCtx(), "remove")));
   const ids = g.list.map((s) => s.id);
   // A lesson step this PC does not have (e.g. the graphics card step without a card): use the nearest one before it.
   const start = Math.max(0, ids.indexOf(from));
   let end = ids.indexOf(to);
   if (end < 0) end = start;
-  while (g.step && g.index < start) {
-    const r = g.step.confirm ? g.confirm() : g.click(g.pending[0]!);
-    if (r.kind === "ok") for (const i of r.install) if (!i.remove) installedParts.push(i);
-  }
+  jump(start);
   shown = "";
   focused = "";
   update();
@@ -763,12 +772,14 @@ function openCourse() {
   if (course && !course.closed) course.close();
   course = new CourseView(app.querySelector<HTMLElement>("#scene")!, (a) => {
     if (a.startsWith("show:")) void openExplore(a.slice(5));
-    else if (a.startsWith("tour:") || a.startsWith("build:") || a.startsWith("fault:")) {
+    else if (a === "eras") app.querySelector<HTMLElement>("#eras-open")?.click();
+    else if (/^(tour|build|unbuild|fault):/.test(a)) {
       const ls = LESSONS.find((x) => x.id === a.split(":")[1]);
       if (!ls) return;
       const title = pick(ls.title);
       if (a.startsWith("tour:") && ls.tour) void openExplore(ls.tour[0]!.m).then((x) => x.play(ls.tour!, title));
       else if (a.startsWith("build:") && ls.build) watchBuild(ls.build[0], ls.build[1], title);
+      else if (a.startsWith("unbuild:") && ls.unbuild) watchBuild(ls.unbuild[0], ls.unbuild[1], title, "remove");
       else if (ls.fault) showFault(ls.fault);
     }
     else if (a === "bios") openBios();

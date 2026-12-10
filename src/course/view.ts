@@ -12,6 +12,7 @@ const ACTION_LABEL: Record<Exclude<Action, "none">, L> = {
   bios: l("BIOS'ta dene", "Try it in the BIOS"),
   bench: l("Benchmark'ta dene", "Try it in the benchmark"),
   lab: l("Arıza laboratuvarında dene", "Try it in the fault lab"),
+  eras: l("Dönemler ekranını aç", "Open the Eras screen"),
 };
 
 export class CourseView {
@@ -53,7 +54,7 @@ export class CourseView {
     if (k === "open") this.openLesson(Number(arg));
     else if (k === "back") this.open = null;
     else if (k === "next" && this.open !== null) this.openLesson((this.open + 1) % LESSONS.length);
-    else if (k === "act" || k === "show" || k === "tour" || k === "build" || k === "fault") {
+    else if (k === "act" || k === "show" || k === "tour" || k === "build" || k === "unbuild" || k === "fault") {
       this.close();
       return this.onAction(k === "act" ? (arg as string) : `${k}:${arg}`);
     }
@@ -80,7 +81,8 @@ export class CourseView {
     // Watch first: the lesson plays in 3D by itself. "Show in 3D" only when there is no tour.
     const watch = [
       ls.build ? `<button type="button" class="primary" data-c="build:${ls.id}">▶ ${pick(l("Kurulumda izle", "Watch it in the build"))}</button>` : "",
-      ls.tour ? `<button type="button" class="${ls.build ? "" : "primary"}" data-c="tour:${ls.id}">▶ ${pick(l("Yakından izle", "Watch up close"))}</button>` : "",
+      ls.unbuild ? `<button type="button" class="primary" data-c="unbuild:${ls.id}">▶ ${pick(l("Sökmede izle", "Watch it in the take-apart"))}</button>` : "",
+      ls.tour ? `<button type="button" class="${ls.build || ls.unbuild ? "" : "primary"}" data-c="tour:${ls.id}">▶ ${pick(l("Yakından izle", "Watch up close"))}</button>` : "",
       ls.fault ? `<button type="button" class="primary" data-c="fault:${ls.id}">▶ ${pick(l("Arızayı 3B'de izle", "Watch the fault in 3D"))}</button>` : "",
     ].join("");
     const show = watch || (ls.show ? `<button type="button" class="primary" data-c="show:${ls.show}">${pick(l("3B'de göster", "Show in 3D"))}</button>` : "");
