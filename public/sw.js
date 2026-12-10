@@ -2,7 +2,7 @@
 // Pages: network first, then the cache. /assets/ (names with a hash): cache first.
 const CACHE = 'tk-v2';
 // the lab image (/lab/): names without a hash, so a new image needs a new cache name
-const LAB = 'tk-lab-1';
+const LAB = 'tk-lab-2';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './manifest.webmanifest', './favicon.svg'])).then(() => self.skipWaiting()));
