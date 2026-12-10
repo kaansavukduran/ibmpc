@@ -82,3 +82,10 @@ body.museum { margin: 0; background: var(--bg); color: var(--text); font: 15px/1
 .m-badge a { color: var(--accent); font-size: 13px; font-weight: 600; text-decoration: none; }
 .m-badge a:hover { text-decoration: underline; }
 .m-src { font-size: 12px; color: var(--dim); margin: 0 0 8px !important; } .m-src a { color: #9cc8ff; }
+
+/* S4 serbest terminal */
+.ft-scr { display: block; width: 100%; max-width: 760px; background: #0b0b0b; border: 1px solid var(--line); border-radius: 8px; cursor: text; }
+.ft-scr:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.ft-bar { display: flex; gap: 6px; max-width: 760px; margin-top: 6px; }
+.ft-bar input { flex: 1; min-width: 0; font: 14px ui-monospace, Menlo, monospace; padding: 8px; background: #111; color: var(--text); border: 1px solid var(--line); border-radius: 6px; }
+.ft-bar button { font: 500 13px var(--sans); padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: rgba(255,255,255,.08); color: var(--text); cursor: pointer; }

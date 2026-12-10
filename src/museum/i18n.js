@@ -44,6 +44,7 @@ const EN = {
   "lab2": "Change the boot order, remove disks, turn Secure Boot on and off, kill the CMOS battery. Then restart and see the result.",
   "lab3": "Five basic jobs in six different eras. Open the device from the link in the header and try the task there.",
   "lab4": "Windows 95: MS-DOS prompt", "lab5": "Write a program in BASIC:", "lab6": "In machine language:", "lab7": "Altair 8800 (8080, front panel switches)", "lab8": "Real DOS:",
+  "lab9": "Pick a shell from an era and type freely. Each shell's files are kept in this browser; they are still there when you come back.",
   "PC toplama": "PC builder", "BIOS / UEFI laboratuvarı": "BIOS / UEFI lab", "Zaman yolculuğu": "Time travel", "Serbest terminal ve kendi programın": "Free terminal and your own program",
 };
 

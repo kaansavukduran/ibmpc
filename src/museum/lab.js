@@ -3,6 +3,7 @@ import "./museum.css";
 import { deviceUrl, DEVICES } from "./catalog.js";
 import { lang, applyStatic, langButton } from "./i18n.js";
 import { LAB_EN } from "./lab-en.js";
+import { freeTerminal } from "./freeterm.js";
 
 applyStatic();
 document.querySelector("#lang")?.append(langButton());
@@ -170,3 +171,6 @@ function renderTime() {
 $("#time").addEventListener("change", (e) => { const k = e.target.dataset.t; if (!k) return; const d = store.get("time", {}); d[k] = e.target.checked; store.set("time", d); renderTime(); });
 
 renderBuilder(); renderBios(); renderTime();
+
+// ---------------- S4 · Free terminal ----------------
+freeTerminal($("#freeterm"), { en: EN, store: { get: (k, d) => store.get("term-" + k, d), set: (k, v) => store.set("term-" + k, v) } });

@@ -12,7 +12,8 @@
     "test:6502": "node tools/test-6502.mjs",
     "test:z80": "node tools/test-z80.mjs",
     "solve:museum": "node tools/museum-solve.mjs",
-    "test:a11y": "node tools/museum-a11y.mjs"
+    "test:a11y": "node tools/museum-a11y.mjs",
+    "test:tk": "vitest run tests/tk"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.1",
@@ -24,6 +25,7 @@
   },
   "devDependencies": {
     "axe-core": "^4.14.1",
-    "vite": "^8.4.2"
+    "vite": "^8.4.2",
+    "vitest": "^3.2.7"
   }
 }
