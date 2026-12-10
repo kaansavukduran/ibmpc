@@ -1,5 +1,8 @@
 // Tandy TRS-80 Model I (1977) with Level II BASIC, its video monitor and cassette recorder.
 import { THREE, M, mat, box, cyl, group, label, dip, tag } from "../kit3d.js";
+import { z80Machine } from "../kits/zxcode.js";
+import { emuCpuPanel } from "../kits/emupanel.js";
+import { BasicError } from "../kits/basic.js";
 import { crtMonitor, wedgeCase, datasette, mainboard, chipRow, ledOn } from "../kits/retro3d.js";
 import { msComputer } from "../kits/msbasic.js";
 import { basicLessons } from "../kits/lessons8.js";
@@ -25,11 +28,44 @@ function createOS(ctx) {
       if (level1()) { stage = 1; b.ts.print("READY"); b.ts.newline(); b.ts.print(">"); b.state.started = true; return; }
       stage = 0; b.ts.print("MEMORY SIZE? ");
     },
-    cmd: (b, name) => {
+    cmd: (b, name, args) => {
       if (name === "LOAD" || name === "SAVE") { b.ts.newline(); b.ts.print("(KASET CALARDA BANT YOK)"); b.ts.newline(); }
+      if (name === "POKE") zx.poke(Math.floor(Number(args[0]) || 0) & 0xffff, Math.floor(Number(args[1]) || 0));
     },
   };
   const bc = msComputer(ctx, o);
+  // plan F4.4: machine code on a real Z80 core. Video memory $3C00-$3FFF is 64 x 16 characters, row after row;
+  // RAM starts at $4000. USR's address is POKEd into 16526/16527 (Level II); the routine gets the argument in HL
+  // and returns HL by jumping to $0A9A. CALL $0033 prints the character in A.
+  const ramTop = () => 0x4000 + (TRS_RAM[ctx.swap("ram")] ?? 16384) - 1;
+  const zx = z80Machine({
+    ramStart: 0x3c00, ramTop,
+    onWrite: (a, v) => {
+      if (a < 0x3c00 || a > 0x3fff) return;
+      const off = a - 0x3c00, r = off >> 6, c = off & 63;
+      let code = v & 0x7f; if (code < 32) code += 64;
+      if (r < bc.ts.rows) bc.ts.cells[r][c] = { ch: String.fromCharCode(code), fg: bc.ts.fg, bg: bc.ts.bg };
+    },
+    setup: (c, arg) => { c.HL = arg & 0xffff; },
+    result: (c) => ((c.HL << 16) >> 16),
+    traps: {
+      0x0033: (c) => { if (c.A === 13) bc.ts.newline(); else if (c.A >= 32 && c.A < 128) bc.io.print(String.fromCharCode(c.A)); },
+      0x0a7f: () => {}, // CVINT: the argument is already in HL
+      0x0a9a: () => "end", // back to BASIC with HL
+    },
+  });
+  bc.zx = zx;
+  bc.cpuKind = "z80t";
+  bc.emuHost = () => zx.host;
+  bc.state.usr = 0;
+  bc.io.peek = (a) => zx.peek(a);
+  bc.io.usr = (arg) => {
+    if (level1()) throw new BasicError("SN"); // Level I had no USR
+    bc.state.usr++;
+    return zx.usr(zx.peek(16526) | (zx.peek(16527) << 8), arg);
+  };
+  const baseBoot = bc.boot.bind(bc);
+  bc.boot = () => { zx.reset(); zx.st.start = 0x7000; return baseBoot(); };
   const origEnter = bc.enter.bind(bc);
   bc.enter = () => {
     if (stage === 0) {
@@ -115,7 +151,9 @@ export default {
   screen: { w: 416 * S, h: 224 * S, size: [28, 21], aspect: 4 / 3 },
   build,
   createOS,
-  simNote: "Görsel simülasyon: MEMORY SIZE? sorusu, Level II BASIC açılışı, READY ve > istemi ile kısa hata kodları (?SN ERROR) aslına göre canlandırıldı. BASIC'i yazdığımız bir yorumlayıcı çalıştırır.",
+  panel: emuCpuPanel,
+  simNote: "Görsel simülasyon: MEMORY SIZE? sorusu, Level II BASIC açılışı, READY ve > istemi ile kısa hata kodları (?SN ERROR) aslına göre canlandırıldı. BASIC'i yazdığımız bir yorumlayıcı çalıştırır. POKE ile yazılıp <b>USR</b> ile çalıştırılan makine kodu ise gerçek emülasyondur: müzenin kendi Z80 çekirdeği baytları komut komut yürütür; CALL $0033 gibi ROM giriş noktaları aynı işi yapan küçük tuzaklardır. Ekran belleğine ($3C00) POKE edilen bayt ekranda karakter olur.",
+  simNoteEn: "Visual simulation: the MEMORY SIZE? question, the Level II BASIC start-up, READY and the > prompt with the short error codes (?SN ERROR) are recreated to match the original. BASIC runs on an interpreter we wrote. Machine code you POKE and start with <b>USR</b> is real emulation: the museum's own Z80 core runs the bytes instruction by instruction; ROM entry points such as CALL $0033 are small traps that do the same job. A byte POKEd into video memory ($3C00) shows on screen as a character.",
   views: {
     genel: { pos: [44, 62, 104], target: [0, 12, 0] },
     ekran: { pos: [0, 20, 30], target: [0, 17, -10] },
@@ -145,5 +183,23 @@ export default {
     { t: "<b>MEMORY SIZE?</b> soruyor. Hiçbir şey yazmadan <b>ENTER</b>'a bas: tüm belleği kullanır.", target: "screen", check: (S) => S.started,
       why: "Programcılar bazen belleğin bir kısmını makine diliyle yazdıkları programlar için ayırırdı." },
   ],
-  lessons: basicLessons({ enter: "ENTER", stop: "BREAK (Esc)" }),
+  lessons: [...basicLessons({ enter: "ENTER", stop: "BREAK (Esc)" }), {
+    title: "Makine dili: USR ve Z80", steps: [
+      { t: "Ekran belleğine doğrudan yaz: <code>CLS: POKE 15904,42</code>. Ekranın ortasında * belirir.", type: "CLS: POKE 15904,42\n",
+        check: (S, os) => os.zx.peek(15904) === 42,
+        why: "Ekran belleği 15360'ta ($3C00) başlar. TRS-80 ekranı 64 × 16 karakterdir; her karakter bir bayttır, satır satır sıralanır: 15360 + 8 × 64 + 32 = 15904, 9. satırın ortası. 42, * karakterinin kodu." },
+      { t: "USR'nin nereye gideceğini söyle: <code>POKE 16526,0: POKE 16527,112</code> (adres 112 × 256 = 28672).", type: "POKE 16526,0: POKE 16527,112\n",
+        check: (S, os) => os.zx.peek(16526) === 0 && os.zx.peek(16527) === 112,
+        why: "Level II BASIC, USR'nin adresini bu iki baytta tutar: önce düşük, sonra yüksek bayt. 28672 ($7000), 16 KB'lık makinede BASIC programından uzak, güvenli bir yer." },
+      { t: "Yükleyiciyi yaz: <code>10 FOR I=0 TO 10: READ B: POKE 28672+I,B: NEXT</code>", type: "10 FOR I=0 TO 10: READ B: POKE 28672+I,B: NEXT\n", check: (S) => S.lines >= 1 },
+      { t: "Baytlar: <code>20 DATA 62,65,205,51,0,33,42,0,195,154,10</code>", type: "20 DATA 62,65,205,51,0,33,42,0,195,154,10\n", check: (S) => S.lines >= 2,
+        why: "62,65 = LD A,65 ('A'). 205,51,0 = CALL $0033 (ROM'un ekrana yazma yordamı). 33,42,0 = LD HL,42. 195,154,10 = JP $0A9A (HL'yi BASIC'e sonuç olarak ver)." },
+      { t: "Çalıştır: <code>RUN</code>, sonra <code>PRINT USR(0)</code>. Önce <b>A</b>, sonra <b>42</b> yazılır.", type: "RUN\nPRINT USR(0)\n",
+        check: (S) => S.usr >= 1 && S.printed.some((p) => /42/.test(p)),
+        why: "USR(0): 0 argümanı HL yazmacına gider. Rutin bittiğinde HL'deki sayı USR'nin değeri olur." },
+      { t: "Üst çubukta <b>CPU penceresi</b>'ni aç ve <b>Tek komut</b> ile rutini adım adım yürüt.", check: (S, os) => os.zx.st.steps >= 3,
+        doIt: (os) => { for (let i = 0; i < 3; i++) os.zx.host.step(); },
+        why: "TRS-80'in işlemcisi Z80, saniyede yaklaşık 1,77 milyon çevrim çalışır. Pencere her komutun ne yaptığını açıklar." },
+    ], recap: "Level II BASIC'in kendisi de Z80 makine dilinde yazılmıştı. USR, BASIC'ten makine diline açılan kapıdır." },
+  ],
 };

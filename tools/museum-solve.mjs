@@ -55,16 +55,17 @@ async function solve(d) {
     }
     const done = await page.evaluate(() => window.__dev.prog.done.length);
     if (done === total) solved++; else fails.push(`${d.id}: ${done} / ${total} lessons marked done`);
+    // report each device as soon as it is finished, so a long run can be followed and a timeout loses nothing
+    for (const m of manual.filter((x) => x.startsWith(d.id + " "))) console.log("MANUAL " + m);
+    for (const f of fails.filter((x) => x.startsWith(d.id + " ") || x.startsWith(d.id + ":"))) console.log("FAIL " + f);
+    console.log(`DONE ${d.id} ${done}/${total}`);
   } catch (e) { fails.push(`${d.id}: ${e.message.split("\n")[0]}`); }
   if (errs.length) fails.push(`${d.id}: page errors ${[...new Set(errs)].join(" | ")}`);
   await page.close();
-  process.stdout.write(".");
 }
 
 const queue = DEVICES.filter((x) => !x.page && (!only.length || only.includes(x.id)));
 await Promise.all(Array.from({ length: JOBS }, async () => { while (queue.length) await solve(queue.shift()); }));
 await browser.close();
 console.log(`\n${solved} devices solved end to end, ${fails.length} failures, ${manual.length} manual steps`);
-for (const m of manual) console.log("MANUAL " + m);
-for (const f of fails) console.log("FAIL " + f);
 process.exit(fails.length ? 1 : 0);

@@ -28,7 +28,7 @@ export const DEVICES = [
   { id: "pet", sources: [["Wikipedia: Commodore PET", "https://en.wikipedia.org/wiki/Commodore_PET"]], year: 1977, name: "Commodore PET 2001", kind: "pc",
     specs: ["MOS 6502, 1 MHz", "4 KB RAM", "Ekran, klavye ve kaset tek gövdede"],
     story: "Monitörü, klavyesi ve kaset çaları tek parça olan hepsi bir arada bilgisayar." },
-  { id: "trs80", sources: [["Wikipedia: TRS-80", "https://en.wikipedia.org/wiki/TRS-80"]], year: 1977, name: "TRS-80 Model I", kind: "pc",
+  { id: "trs80", mon: true, sources: [["Wikipedia: TRS-80", "https://en.wikipedia.org/wiki/TRS-80"]], year: 1977, name: "TRS-80 Model I", kind: "pc",
     specs: ["Zilog Z80, 1,77 MHz", "4 KB RAM", "Kaset ile program saklama"],
     story: "Radio Shack mağazalarında satıldı; 1977'nin en çok satan bilgisayarı oldu." },
   { id: "atari2600", sources: [["Wikipedia: Atari 2600", "https://en.wikipedia.org/wiki/Atari_2600"]], year: 1977, name: "Atari 2600", kind: "konsol",

@@ -10,7 +10,7 @@ const KWS = [...KW].sort((a, b) => b.length - a.length);
 const FUNCS = new Set(["INT", "ABS", "SQR", "SIN", "COS", "TAN", "ATN", "LOG", "EXP", "SGN", "RND", "LEN", "LEFT$", "RIGHT$", "MID$",
   "CHR$", "ASC", "STR$", "VAL", "PEEK", "CODE", "FRE", "POS", "TAB", "SPC", "USR"]);
 
-class BasicError extends Error {
+export class BasicError extends Error {
   constructor(code) { super(code); this.code = code; }
 }
 
