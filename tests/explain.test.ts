@@ -64,3 +64,20 @@ it('Nushell: pipelines of tables, two-word commands, conditions, closures', () =
   expect(nk('ls | each { |f| $f.name | str upcase }')).toBe('ls:cmd |:op each:cmd { |f| $f.name | str upcase }:arg');
   expect(explainNu('ls | each { |f| $f.name }')[3].info.en).toContain('closure');
 });
+
+import { modulesFor, loadAllLessons } from '../src/lessons/curriculum';
+import { fill } from '../src/lessons/engine';
+// names the lessons define themselves (functions, aliases) or typos that the lessons type on purpose
+const OWN = new Set(['selam', 'lss', 'LS', 'foo', 'sehir', 'dirh', 'ikile', 'l', 'kare', 'Get-Dat', 'dri', 'count)', 'tur', 'elma']);
+it('every command in the lessons has a text in the dictionary of its shell', async () => {
+  await loadAllLessons();
+  const miss = new Set<string>();
+  for (const tr of ['linux', 'macos', 'windows', 'cmd', 'sh', 'fish', 'nu', 'wsl', 'gitbash', 'arch', 'fedora', 'freebsd', 'tcsh', 'openbsd', 'alpine']) {
+    const f = tr === 'windows' ? explainPwsh : tr === 'cmd' ? explainCmd : tr === 'nu' ? explainNu : explainLine;
+    for (const m of modulesFor(tr as any)) for (const l of m.lessons) for (const s of l.steps as any[]) {
+      const cmds: string[] = s.kind === 'type' || s.kind === 'demo' ? [s.cmd] : s.kind === 'task' ? s.solution.split('\n') : [];
+      for (const c of cmds) for (const p of f(fill(c, { user: 'kaan', host: 'h', home: '/home/kaan', os: 'linux' } as any))) if (p.kind === 'unknown' && !OWN.has(p.text)) miss.add(`${tr}: ${p.text}`);
+    }
+  }
+  expect([...miss]).toEqual([]);
+});

@@ -11,10 +11,13 @@ import { loadEngine, E } from '../engines';
 import type { Lesson, Module } from '../lessons/types';
 import { LessonRunner, md, fill } from '../lessons/engine';
 import { explainError, familyOf } from '../lessons/errhelp';
-import { explainLine, explainPwsh, explainCmd, explainNu } from '../lessons/explain';
+import { explainLine, explainPwsh, explainCmd, explainNu, type Part } from '../lessons/explain';
+import { note, entries, asText } from '../lessons/notebook';
 import { Settings, Track, save, clearAll, loadFs, saveFs, dropFs, exportBackup, importBackup } from './store';
 import { onboarding } from './onboarding';
 import { h } from './dom';
+
+type Fam = 'posix' | 'pwsh' | 'cmd' | 'nu';
 
 /** first module for each level (0 = beginner) */
 const levelStart = (track: Track, level: number) => (track === 'windows' ? ['w0', 'w4', 'w6'] : track === 'cmd' ? ['c0', 'c3', 'c6'] : track === 'sh' ? ['s0', 's2', 's4'] : track === 'fish' ? ['f0', 'f2', 'f4'] : track === 'nu' ? ['n0', 'n2', 'n4'] : track === 'gitbash' ? ['g0', 'g1', 'g2'] : track === 'wsl' ? ['wsl0', 'm4', 'm7'] : track === 'arch' ? ['arch0', 'm4', 'm7'] : track === 'freebsd' ? ['bsd0', 'bsd1', 'bsd2'] : track === 'tcsh' ? ['tc0', 'tc1', 'tc2'] : track === 'openbsd' ? ['ob0', 'ob1', 'ob2'] : track === 'alpine' ? ['al0', 'al1', 'al2'] : track === 'fedora' ? ['fed0', 'm4', 'm7'] : ['m0', 'm4', 'm7'])[level];
@@ -108,8 +111,27 @@ export class App {
     return this.runner ? `${this.runner.lesson.id}:${this.runner.stepIdx}` : '';
   }
 
+  /** narrow screens: the boxes are below the terminal; this line under the terminal says that one is there */
+  private peek = h('button', { class: 'peek', type: 'button', hidden: true, onclick: () => this.peekTarget()?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }) as HTMLButtonElement;
+
+  private peekTarget(): HTMLElement | null {
+    return !this.helpBox.hidden && this.helpBox.isConnected ? this.helpBox : !this.lineBox.hidden && this.lineBox.isConnected ? this.lineBox : null;
+  }
+
+  private peekKind: 'peekErr' | 'peekLine' | null = null;
+
+  private setPeek(kind: 'peekErr' | 'peekLine' | null, text = '') {
+    this.peekKind = kind;
+    const plain = text.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
+    const first = plain.match(/^.*?[.!?](\s|$)/)?.[0].trim() ?? plain;
+    this.peek.hidden = !kind;
+    this.peek.textContent = kind ? t(kind).replace('{s}', first.length > 90 ? first.slice(0, 89) + '…' : first) : '';
+  }
+
   private showHelp(text: string | null) {
     this.helpKey = this.panelKey();
+    if (text) this.setPeek('peekErr', text);
+    else if (this.peekKind === 'peekErr') this.setPeek(null);
     this.helpBox.hidden = !text;
     this.helpBox.replaceChildren(...(text ? [h('strong', {}, t('errHelpHead')), h('div', { class: 'md', html: md(text) })] : []));
   }
@@ -117,8 +139,15 @@ export class App {
   /** sandbox: what the last line did, part by part (POSIX-style shells) */
   private lineBox = h('div', { class: 'linehelp', hidden: true });
 
-  private showLine(line: string | null, fam: 'posix' | 'pwsh' | 'cmd' | 'nu' = 'posix') {
-    const parts = line ? (fam === 'pwsh' ? explainPwsh : fam === 'cmd' ? explainCmd : fam === 'nu' ? explainNu : explainLine)(line).slice(0, 14) : [];
+  private explainer(fam: Fam): (line: string) => Part[] {
+    return fam === 'pwsh' ? explainPwsh : fam === 'cmd' ? explainCmd : fam === 'nu' ? explainNu : explainLine;
+  }
+
+  private showLine(line: string | null, fam: Fam = 'posix') {
+    const parts = line ? this.explainer(fam)(line).slice(0, 14) : [];
+    const c = parts.find((p) => p.kind === 'cmd');
+    if (c) this.setPeek('peekLine', `${c.text}: ${tx(c.info)}`);
+    else if (this.helpBox.hidden) this.setPeek(null);
     this.lineBox.hidden = !parts.length;
     this.lineBox.replaceChildren(
       ...(parts.length
@@ -186,7 +215,7 @@ export class App {
     const drawer = h('div', { class: 'drawer hidden' });
     const keys = h('div', { class: 'keybar' });
     this.els = { top, panel, desk, win, title, termHost, drawer, keys };
-    this.root.replaceChildren(top, h('main', { class: 'main' }, panel, h('section', { class: 'stage' }, desk, this.labHost, keys)), drawer);
+    this.root.replaceChildren(top, h('main', { class: 'main' }, panel, h('section', { class: 'stage' }, desk, this.labHost, this.peek, keys)), drawer);
     this.renderChrome();
     this.session = new TermSession(termHost, this.profile, { os: this.os, user: this.s.user }, {
       onTitle: (tt) => (title.textContent = tt),
@@ -209,6 +238,8 @@ export class App {
         this.showHelp(x ? tx(x.text) : null);
         const fam = E.nu && sh instanceof E.nu.NuShell ? 'nu' : familyOf(sh);
         if (this.s.mode === 'sandbox') this.showLine(!x && r.code === 0 ? r.line : null, fam);
+        // the notebook keeps the commands the learner ran, not the ones a demo typed
+        if (!x && r.code === 0 && !(sh as any).demo && r.line.trim() && note((this.s.notebook ??= {}), this.track, r.line, this.explainer(fam)(r.line)).length) this.persist();
       },
       onConsole: (look) => {
         this.look = look;
@@ -304,6 +335,7 @@ export class App {
       h('label', { class: 'field' }, h('span', {}, t('path')), pathSel),
       h('label', { class: 'field' }, h('span', {}, t('terminal')), profSel),
       h('button', { class: 'btn ghost small', type: 'button', onclick: () => this.toggleLang() }, lang() === 'tr' ? 'EN' : 'TR'),
+      h('button', { class: 'btn ghost small', type: 'button', onclick: () => this.notebook() }, t('notebook')),
       h('button', { class: 'btn ghost small', type: 'button', onclick: () => this.roadmap() }, t('roadmap')),
       h('button', { class: 'btn ghost small', type: 'button', onclick: () => this.settings() }, t('settings')),
     );
@@ -447,6 +479,7 @@ export class App {
   private openLab() {
     if (this.labOn) return;
     this.labOn = true;
+    this.setPeek(null);
     this.els.desk.hidden = true;
     this.els.keys.hidden = true;
     this.labHost.hidden = false;
@@ -530,6 +563,7 @@ export class App {
   private enterMode() {
     this.runner?.dispose();
     this.runner = null;
+    this.setPeek(null);
     if (this.s.mode === 'sandbox') this.startSandbox();
     else this.openLesson(this.s.current[this.track] ?? this.modules[0].lessons[0].id);
   }
@@ -1078,6 +1112,35 @@ export class App {
       h('h3', {}, t('terminals')),
       h('ul', { class: 'rm' }, ...[...PROFILES].sort((a, b) => a.rank - b.rank).map((p) => h('li', {}, h('span', {}, p.name), chip(p.status === 'ready', p.release)))),
       ...(NEXT_MODULES.length ? [h('h3', {}, t('soonModules')), h('ul', { class: 'rm plain' }, ...NEXT_MODULES.map((n) => h('li', {}, tx(n))))] : []),
+    );
+  }
+
+  /** the learner's own commands on this path, with what each one does and an example */
+  private notebook() {
+    const tr = this.track;
+    const fam: Fam = tr === 'nu' ? 'nu' : tr === 'cmd' ? 'cmd' : tr === 'windows' ? 'pwsh' : 'posix';
+    const list = entries(this.s.notebook ?? {}, tr);
+    const meaning = (name: string, ex: string) => tx(this.explainer(fam)(ex).find((p) => p.text === name && p.kind === 'cmd')?.info ?? { tr: '', en: '' });
+    const copy = h('button', {
+      class: 'btn ghost small', type: 'button',
+      onclick: async () => {
+        const text = asText(this.s.notebook ?? {}, tr, (n) => meaning(n, this.s.notebook![tr][n].ex).replace(/`/g, ''));
+        try { await navigator.clipboard.writeText(text); this.toast(t('copied')); } catch { this.toast(t('copyFail')); }
+      },
+    }, t('nbCopy'));
+    this.modal(
+      t('notebook'),
+      h('p', {}, t('nbIntro')),
+      list.length
+        ? h('div', {},
+            h('p', { class: 'p-note' }, t('nbCount').replace('{n}', String(list.length))),
+            h('dl', { class: 'nb' }, ...list.flatMap(([name, e]) => [
+              h('dt', {}, h('code', {}, name), h('small', {}, ` · ${t('nbTimes').replace('{n}', String(e.n))}`)),
+              h('dd', {}, h('div', { class: 'md', html: md(meaning(name, e.ex)) }), h('pre', {}, h('code', {}, e.ex))),
+            ])),
+            h('div', { class: 'p-actions' }, copy, h('button', { class: 'btn ghost small', type: 'button', onclick: () => window.print() }, t('nbPrint'))),
+          )
+        : h('p', { class: 'p-note' }, t('nbEmpty')),
     );
   }
 
