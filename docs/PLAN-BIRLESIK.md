@@ -357,6 +357,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 | B3.3 | Bitti | `pc-topla.html` uygulamayı çalıştırır (ortak menü üstte, sayfa kaymaz); PC Topla e2e 11/11 müze adresinde, CI'da; axe 0 ciddi (TR, EN) |
 | B3.5 | Bitti | İki yön: ana sayfada 11 PC cihazında 'Bu dönemin PC'sini topla' (`pc-topla.html?view=eras&era=`); PC Topla dönemlerinde 'Müzede' cihaz bağlantıları; e2e 11/11 |
 | O1 | Bitti (4.11) | Ana sayfa üç bölüm (Bilgisayardan önce: 6 çağ, 39 durak listesi; Bilgisayar çağı; PC'yi kendin topla: PC Topla `eras.ts`'ten 5 dönem). Menü zaman sırasında, `disliler.html` kalktı (içerik ana sayfada ve E6'da Atölye'de). `src/shared/theme.css`. Ana sayfa giriş paketi 4,70 → 5,48 kB gzip (metin + çizim kodu); istasyon ve dönem verisi ayrı parçada (5,97 + 3,16 kB). 532 test, axe 0 ciddi, 390 px taşma yok |
+| E0 | Bitti (4.12) | `docs/PLAN-ONCESI.md`: iki deponun durumu, kararlar (motor TS, cihaz JS, `mech` seviyesi, kaynak etiketleri), 39 istasyonun dağılımı (10 başyapıt = 13 istasyon, 26 hafif) |
 | B0.6 | Bitti | `terminal.html`, `pc-topla.html`, `disliler.html` iskelet ("Hazırlanıyor") + vite girişleri; a11y taramasında |
 
 ## Değişiklik geçmişi

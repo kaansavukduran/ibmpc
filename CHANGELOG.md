@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.12.0 · 2026-12-10
+- TR: E0: GearsGears envanteri ve karar kaydı (`docs/PLAN-ONCESI.md`).
+- EN: E0: GearsGears inventory and decision record (`docs/PLAN-ONCESI.md`).
+
 ## 4.11.0 · 2026-12-10
 - TR: Omurga: ana sayfa üç bölüm (Bilgisayardan önce · Bilgisayar çağı · PC'yi kendin topla); menü zaman sırasında; ortak renkler `src/shared/theme.css`.
 - EN: Backbone: the home page has three wings (Before computers · The computer age · Build a PC yourself); the menu follows the timeline; shared colours in `src/shared/theme.css`.

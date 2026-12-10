@@ -361,3 +361,4 @@ Terminal Kadıköy, PC Topla ve GearsGears bu depoya, bu müzenin yapısında bi
 - 4.9 · 2026-12-10 · PC Topla müzede: geçmişiyle `src/apps/pctopla` altında, `pc-topla.html` tam uygulama (3D montaj, BIOS, kıyas, 55 ders, dönemler); dil ve menü müzeyle ortak; 152 test ve 11 e2e geçer. Kaan'ın yönü planda: Dişliler → müze → PC Topla tek zaman çizgisi, Terminal her çağın parçası.
 - 4.10 · 2026-12-10 · Müze ve PC Topla iki yönlü bağlı (dönem şeridi ↔ cihazlar). Baştan sona tamamlama planı: PLAN-BIRLESIK 1.2.
 - 4.11 · 2026-12-10 · Omurga: ana sayfa üç bölüm (Bilgisayardan önce, Bilgisayar çağı, PC'yi kendin topla), menü zaman sırasında, ortak renkler. `package.json` sürümü müzeyle aynı (4.11.0), `CHANGELOG.md` iki dilli.
+- 4.12 · 2026-12-10 · E0: GearsGears envanteri ve karar kaydı (`docs/PLAN-ONCESI.md`): motorlar TS, cihazlar JS, tek oynatıcı, `mech` gerçeklik seviyesi.
