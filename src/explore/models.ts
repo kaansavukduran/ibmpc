@@ -195,6 +195,7 @@ const ram: PartModel = {
 };
 
 import { MORE } from "./more";
+import { MORE2 } from "./more2";
 import { RETRO } from "./retro";
 
-export const MODELS: PartModel[] = [ssd, gpu, cpu, ram, ...MORE, ...RETRO];
+export const MODELS: PartModel[] = [ssd, gpu, cpu, ram, ...MORE, ...MORE2, ...RETRO];

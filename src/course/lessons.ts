@@ -213,6 +213,12 @@ const RAW: Lesson[] = [
     real: l("Cam kapağı yumuşak bir yere dik koyun. Cam düşerse kırılabilir.", "Stand the glass panel on a soft surface. Glass can break if it falls."),
     action: "guide",
     build: ["prep", "case"],
+    tour: [
+      sh("case", l("Bir orta kule kasa. Cam kapak arkadaki vidalarla tutulur.", "A mid-tower case. The glass panel is held by screws at the back."), { sel: "glass" }),
+      sh("case", l("Kapağı kaldıralım: anakart sarı ayakçıklı tepsiye vidalanacak.", "Let us lift the panel: the board will screw onto the tray with the brass standoffs."), { ex: true, sel: "tray" }),
+      sh("case", l("Güç kaynağı altta, örtünün içinde durur.", "The power supply sits at the bottom, inside the cover."), { ex: true, sel: "shroud" }),
+      sh("case", l("Arkada G/Ç açıklığı ve yuva kapakları var; ekran kartı için kapak sökülür.", "At the back are the I/O opening and the slot covers; a cover comes off for the graphics card."), { sel: "rear", turn: 150 }),
+    ],
   },
   {
     id: "c3-cpu", show: "cpu", chapter: 3, title: l("İşlemciyi soketlemek", "Seating the CPU"),
@@ -336,6 +342,10 @@ const RAW: Lesson[] = [
     action: "guide",
     build: ["power", "power"],
     tour: [
+      sh("cables", l("Önce fişleri tanıyalım. En büyüğü 24 pin ana güç fişi.", "First, meet the plugs. The biggest is the 24-pin main power plug."), { sel: "atx24" }),
+      sh("cables", l("EPS 8 pin işlemci içindir; kablosunda \"CPU\" yazar ve 4+4 ayrılır.", "The EPS 8-pin is for the CPU; its cable says \"CPU\" and it splits as 4+4."), { sel: "eps" }),
+      sh("cables", l("PCIe 6+2 pin ekran kartı içindir. Benzer görünür, ama EPS'nin yerine girmez.", "The PCIe 6+2-pin is for the graphics card. It looks similar, but it does not fit in place of the EPS."), { sel: "pcie8" }),
+      sh("cables", l("12V-2x6: güçlü kartlar için tek fiş; dört küçük algılama pini vardır.", "12V-2x6: one plug for strong cards; it has four small sense pins."), { sel: "h12v2x6" }),
       sh("board", l("24 pin ana güç girişi: anakartın kendisi ve yuvalar buradan beslenir.", "The 24-pin main power input: the board itself and its slots are fed here."), { sel: "atx24" }),
       sh("board", l("EPS 8 pin: işlemcinin güç devresi buradan beslenir.", "EPS 8-pin: the CPU's power stage is fed here."), { sel: "eps" }),
       sh("board", l("Güç devresi (VRM) 12 V'u işlemcinin istediği yaklaşık 1–1,4 V'a çevirir.", "The power stage (VRM) turns 12 V into the roughly 1–1.4 V the CPU wants."), { sel: "vrm", work: true }),
@@ -375,6 +385,25 @@ const RAW: Lesson[] = [
       sh("casefan", l("Bir kasa fanı. Kollar motoru çerçeveye bağlar; bu taraf hava çıkışıdır.", "A case fan. The struts hold the motor in the frame; this side is the air outlet."), { sel: "motor" }),
       sh("casefan", l("Kanatlar döndükçe havayı bir yüzden alır, öbür yüzden verir.", "As the blades turn, they take air in on one face and push it out of the other."), { sel: "blades", work: true }),
       sh("casefan", l("4 pin PWM kablo: anakart fan hızını sıcaklığa göre ayarlar.", "4-pin PWM cable: the board sets fan speed by temperature."), { sel: "cable" }),
+      sh("case", l("Kasada: ön fanlar serin havayı içeri alır.", "In the case: the front fans bring cool air in."), { sel: "front", work: true }),
+      sh("case", l("Sıcak hava yükselir; üst ve arka fanlar onu dışarı atar.", "Warm air rises; the top and rear fans push it out."), { sel: "top", work: true }),
+    ],
+  },
+  {
+    id: "c4-plugs", show: "cables", chapter: 4, title: l("Disk, fan ve ışık fişleri", "Drive, fan and lighting plugs"),
+    goal: l("SATA güç, SATA veri, fan ve ışık fişlerini ayırt edebilmek.", "Tell the SATA power, SATA data, fan and lighting plugs apart."),
+    steps: [
+      l("SATA disk iki kablo ister: geniş güç fişi ve dar veri fişi.", "A SATA drive needs two cables: the wide power plug and the narrow data plug."),
+      l("Fan fişindeki kılavuz, başlıktaki çıkıntıya denk gelir.", "The guide on the fan plug lines up with the ridge on the header."),
+      l("ARGB (5 V, 3 pin) ve RGB (12 V, 4 pin) başlıklarını karıştırmayın.", "Do not mix up the ARGB (5 V, 3-pin) and RGB (12 V, 4-pin) headers."),
+    ],
+    real: l("ARGB fişini 12 V başlığa takmak LED'leri yakabilir. Başlığın yanındaki yazıyı okuyun.", "Plugging an ARGB plug into a 12 V header can burn the LEDs. Read the label next to the header."),
+    action: "guide",
+    tour: [
+      sh("cables", l("SATA güç: yassı, L biçimli, 15 pin. Ters girmez.", "SATA power: flat, L-shaped, 15 pins. It fits one way only."), { sel: "satapower" }),
+      sh("cables", l("SATA veri: dar, kırmızı, 7 pin. Güç taşımaz.", "SATA data: narrow, red, 7 pins. It carries no power."), { sel: "satadata" }),
+      sh("cables", l("Fan 4 pin: yandaki kılavuz yönü belirler.", "Fan 4-pin: the guide on the side sets the direction."), { sel: "fan4" }),
+      sh("cables", l("Solda ARGB (3 pin, bir boşluk), sağda RGB 12 V (4 pin).", "Left: ARGB (3 pins, one gap). Right: RGB 12 V (4 pins)."), { sel: "rgb" }),
     ],
   },
   {
