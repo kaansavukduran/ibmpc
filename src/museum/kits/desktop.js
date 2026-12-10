@@ -1,5 +1,6 @@
 // A small window manager that plays every desktop era: BIOS POST and setup, DOS/Unix text mode,
 // boot splash, then a desktop with windows, menus and a handful of working apps sharing one file system.
+import { pcFont } from "./pcfont.js";
 import { ShellSession, TermBuf } from "./terminal.js";
 import { VFS } from "../../vendor/tk/shell/vfs.ts";
 import { THEMES, drawFrame, titleButtons, clientRect, fillSpec, drawIcon, bevel } from "./themes.js";
@@ -733,7 +734,7 @@ export function desktopOS(ctx, cfg) {
   function drawText(buf) {
     g.fillStyle = "#000"; g.fillRect(0, 0, LW, LH);
     const cw = LW / buf.cols, chh = LH / buf.rows;
-    buf.draw(g, 0, 0, cw, chh, `${Math.round(chh * 1.05)}px "VT323", monospace`, { blink: true });
+    buf.draw(g, 0, 0, cw, chh, pcFont(chh * 1.05), { blink: true });
   }
 
   // ---------- phases ----------

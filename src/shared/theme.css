@@ -1,10 +1,24 @@
-/* Shared look of the museum and its apps (PLAN-BIRLESIK B5.6). The museum is the skeleton: these are its colours. */
+/* The museum's look: a 1981 IBM technical reference manual (Kaan's design brief, 2026-12-10; PLAN-BIRLESIK D1).
+   Cream paper, black text, numbered sections, tables for technical values. 8 px grid, 0-2 px corners, thin straight rules,
+   no shadows and no gradients. One accent from the CGA palette (cyan), used as a fill under dark text, never as text on paper.
+   No IBM logo and no advertising characters. Colours are PROPOSED approximations, not measured from a real 5150. */
+@import "./fonts.css";
 :root {
-  --bg: #17181b; --text: #e9e5da; --dim: #a7a294; --line: rgba(255,255,255,.09); --accent: #6fd58f;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  /* the three wings of the timeline */
-  --wing-pre: #d9a55b;   /* before computers (gears, levers, clocks) */
-  --wing-pc: #6fd58f;    /* the computer age (museum devices) */
-  --wing-build: #4fa3ff; /* build it yourself (PC Topla) */
-  color-scheme: dark;
+  --paper: #E8E2D0;      /* page: 5150 case beige (approx.) */
+  --paper-2: #F1ECDF;    /* card surface, a lighter sheet */
+  --ink: #1F1F1D;        /* text */
+  --ink-2: #4A4A46;      /* secondary text, rules (key grey) */
+  --rule: #4A4A46;
+  --rule-soft: #BDB5A1;  /* thin separators between cards */
+  --crt: #0A0F0A;        /* screen background */
+  --phosphor: #33FF66;   /* screen text (MDA green, approx.) */
+  --cga: #55FFFF;        /* the one accent (CGA cyan): fill only */
+  --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px;
+  --r: 2px;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --screen-font: "PxPlus IBM VGA 8x16", "VT323", monospace;
+  /* names kept for older rules */
+  --bg: var(--paper); --text: var(--ink); --dim: var(--ink-2); --line: var(--rule-soft); --accent: var(--ink);
+  color-scheme: light;
 }

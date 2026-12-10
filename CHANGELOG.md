@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.14.0 · 2026-12-10
+- TR: D1a: 1981 teknik kılavuz görünüşü (krem kâğıt, IBM Plex, CGA cyan vurgu, numaralı bölümler); PC ekranlarında PxPlus IBM VGA 8x16.
+- EN: D1a: the look of a 1981 technical manual (cream paper, IBM Plex, one CGA cyan accent, numbered sections); PxPlus IBM VGA 8x16 on PC screens.
+
 ## 4.13.0 · 2026-12-10
 - TR: E2: GearsGears hesap motorları ve verisi müzede (`src/museum/pre`), 46 test geçer.
 - EN: E2: GearsGears engines and data in the museum (`src/museum/pre`); 46 tests pass.

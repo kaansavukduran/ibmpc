@@ -19,7 +19,8 @@ export const BOOT_UEFI = [
   { label: "Ağdan önyükleme (PXE)", ok: false },
 ];
 
-const FONT = (px) => `${px}px "VT323", monospace`;
+import { pcFont } from "./pcfont.js";
+const FONT = (px) => pcFont(px);
 
 /**
  * cfg.post: { style: "text" | "uefi", vendor, cpu, memKB, lines[], setupKey, setupKeyName, boot: BOOT_*, modern }

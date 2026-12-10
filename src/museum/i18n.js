@@ -26,6 +26,7 @@ const EN = {
   "Aç ve kullan →": "Open and use →", "Bu dönemin PC'sini topla →": "Build a PC of this era →", "Hazırlanıyor": "Coming soon",
   "foot1": "<b>Real emulation</b>: real software runs inside. <b>Visual simulation</b>: the picture and behavior match the original, but no real code runs.",
   "foot2": "Source code under the MIT license. Trademarks belong to their owners; this site is not affiliated with them.",
+  "foot3": "Fonts: IBM Plex Sans and Plex Mono (SIL OFL 1.1); on the screens PxPlus IBM by VileR, <a href=\"https://int10h.org/oldschool-pc-fonts/\">The Ultimate Oldschool PC Font Pack</a> (CC BY-SA 4.0).",
   "dilnot": "Everything is in English, including the texts inside the device screens. Only what you type yourself stays as you wrote it.",
   // player
   "‹ Müze": "‹ Museum", "Müzeye dön": "Back to the museum", "Yükleniyor…": "Loading…",
