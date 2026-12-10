@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.16.0 · 2026-12-10
+- TR: D1c: PC Topla müzede kılavuz görünüşünde (ayrı deri dosyası `src/museum/pctopla-skin.css`; uygulama klasörü ve tek başına sürüm değişmedi). BIOS ekranı koyu kalır; metin kipi PxPlus ile. Grafik serisi renkleri kâğıt için yeniden seçildi (≥ 3:1).
+- EN: D1c: PC Topla in the manual look inside the museum (a separate skin, `src/museum/pctopla-skin.css`; the app folder and the standalone app are unchanged). The BIOS screen stays dark; its text mode uses PxPlus. Chart series colours re-chosen for paper (>= 3:1).
+
 ## 4.15.0 · 2026-12-10
 - TR: D1b: cihaz oynatıcısı ve IBM PC sayfası kılavuz görünüşünde (kâğıt kartlar, mürekkep yazı, cyan "Buraya tıkla", yazma çubuğu fosfor ekranda PxPlus); İngilizce durum satırındaki Türkçe kalıntılar giderildi.
 - EN: D1b: the device player and the IBM PC page in the manual look (paper cards, ink text, a cyan "Click here", the typing bar as a phosphor screen in PxPlus); leftover Turkish in the English status line fixed.

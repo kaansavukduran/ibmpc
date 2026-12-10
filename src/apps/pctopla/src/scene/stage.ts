@@ -55,7 +55,9 @@ export function createStage(host: HTMLElement): Stage {
   host.append(renderer.domElement);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x15181c);
+  // The museum page sets --scene-bg (paper tone); the standalone app keeps its dark stage.
+  const bgVar = typeof getComputedStyle === "function" ? getComputedStyle(document.documentElement).getPropertyValue("--scene-bg").trim() : "";
+  scene.background = new THREE.Color(bgVar || 0x15181c);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 

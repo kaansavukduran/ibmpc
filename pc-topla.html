@@ -7,9 +7,9 @@
   <title>PC Topla</title>
   <style>
     /* The app fills the screen under the shared museum menu. */
+    :root { --scene-bg: #D9D2BE; } /* read by the 3D stage when it starts (D1c) */
     body.app-page { display: flex; flex-direction: column; height: 100dvh; }
     body.app-page > #app { flex: 1; min-height: 0; height: auto; }
-    body.app-page > .app-nav { max-width: none; width: 100%; padding: 6px 16px 4px; border-bottom: 1px solid #2a3038; background: #0f1215; --ink: #e6e8eb; --paper-2: #181c21; --rule: #2a3038; }
     @media (max-width: 700px) { body.app-page { height: auto; min-height: 100dvh; } }
   </style>
 </head>
@@ -18,6 +18,7 @@
   <script type="module">
     import { mountNav } from "./src/shared/nav.ts";
     import "./src/apps/pctopla/src/main.ts";
+    import "./src/museum/pctopla-skin.css"; // the museum look, after the app's own CSS (D1c)
     // PC Topla has its own TR/EN button (it switches without a reload); it writes the shared key.
     mountNav("pctopla", { langButton: false });
   </script>
