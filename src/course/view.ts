@@ -53,9 +53,9 @@ export class CourseView {
     if (k === "open") this.openLesson(Number(arg));
     else if (k === "back") this.open = null;
     else if (k === "next" && this.open !== null) this.openLesson((this.open + 1) % LESSONS.length);
-    else if (k === "act" || k === "show") {
+    else if (k === "act" || k === "show" || k === "tour" || k === "build" || k === "fault") {
       this.close();
-      return this.onAction(k === "show" ? `show:${arg}` : (arg as string));
+      return this.onAction(k === "act" ? (arg as string) : `${k}:${arg}`);
     }
     this.render();
     if (!this.el.contains(document.activeElement)) this.el.focus({ preventScroll: true });
@@ -73,11 +73,17 @@ export class CourseView {
         })
         .join("");
       this.el.innerHTML = `${head}<div class="course-in"><h2>${pick(l("Kurs", "Course"))} <span class="tag">${this.done.size} / ${LESSONS.length}</span></h2>
-        <p class="note">${pick(l("Her ders: hedef, adımlar, gerçekte nasıl olduğu, 3B gösterim ve uygulamada deneme. Sınav yok. Açtığın dersler ✓ ile işaretlenir.", "Each lesson: goal, steps, how it is in real life, a 3D view and a try in the app. No test. Lessons you open get a ✓."))}</p>${chapters}</div>`;
+        <p class="note">${pick(l("Her ders: hedef, adımlar, gerçekte nasıl olduğu ve 3B izleme. ▶ düğmesi dersi sahnede oynatır: kamera parçaya gider, parça takılır veya çalışır. Sınav yok. Açtığın dersler ✓ ile işaretlenir.", "Each lesson: goal, steps, how it is in real life and a 3D watch. The ▶ button plays the lesson in the scene: the camera goes to the part, the part is fitted or works. No test. Lessons you open get a ✓."))}</p>${chapters}</div>`;
       return;
     }
     const ls = LESSONS[this.open]!;
-    const show = ls.show ? `<button type="button" class="primary" data-c="show:${ls.show}">${pick(l("3B'de göster", "Show in 3D"))}</button>` : "";
+    // Watch first: the lesson plays in 3D by itself. "Show in 3D" only when there is no tour.
+    const watch = [
+      ls.build ? `<button type="button" class="primary" data-c="build:${ls.id}">▶ ${pick(l("Kurulumda izle", "Watch it in the build"))}</button>` : "",
+      ls.tour ? `<button type="button" class="${ls.build ? "" : "primary"}" data-c="tour:${ls.id}">▶ ${pick(l("Yakından izle", "Watch up close"))}</button>` : "",
+      ls.fault ? `<button type="button" class="primary" data-c="fault:${ls.id}">▶ ${pick(l("Arızayı 3B'de izle", "Watch the fault in 3D"))}</button>` : "",
+    ].join("");
+    const show = watch || (ls.show ? `<button type="button" class="primary" data-c="show:${ls.show}">${pick(l("3B'de göster", "Show in 3D"))}</button>` : "");
     this.el.innerHTML = `${head}<div class="course-in">
       <p><button type="button" data-c="back">← ${pick(l("Ders listesi", "Lesson list"))}</button></p>
       <h2>${ls.chapter}. ${esc(pick(CHAPTERS[ls.chapter]!))}: ${esc(pick(ls.title))}</h2>

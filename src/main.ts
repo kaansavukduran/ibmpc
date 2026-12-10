@@ -10,6 +10,7 @@ import { BiosView } from "./bios/view";
 import { renderBench, type Run } from "./bench/view";
 import { LabView } from "./lab/view";
 import { FAULTS } from "./lab/faults";
+import { LESSONS } from "./course/lessons";
 import { CourseView } from "./course/view";
 import { ErasView } from "./eras/view";
 import { bench } from "./engine/perf";
@@ -62,7 +63,7 @@ function render() {
       <div id="scene" role="img" aria-label="${t("scene.label")}"><div class="msg">${t("scene.loading")}</div></div>
       <aside>
         <section class="guide"><h2>${t("explore.title")}</h2><button id="explore-open" type="button" class="primary">${t("explore.open")}</button><p class="note">${t("explore.note")}</p></section>
-        <section class="guide"><h2>${t("nav.course")}</h2><button id="course-open" type="button" class="primary">${t("course.open")}</button><p class="note">${t("course.note")}</p></section>
+        <section class="guide"><h2>${t("nav.course")}</h2><button id="course-open" type="button" class="primary">${t("course.open")}</button><p class="note">${t("course.note").replace("{n}", String(LESSONS.length)).replace("{c}", String(new Set(LESSONS.map((x) => x.chapter)).size))}</p></section>
         <section class="guide"><h2>${t("eras.title")}</h2><button id="eras-open" type="button" class="primary">${t("eras.open")}</button><p class="note">${t("eras.note")}</p></section>
         <section id="guide" class="guide" aria-live="polite"></section>
         <section class="guide"><h2>BIOS</h2><button id="bios-open" type="button" class="primary">${t("bios.open")}</button><p class="note">${t("bios.note")}</p></section>
@@ -271,7 +272,8 @@ const guideCtx = () => ({ dimmSlots: boardLayout(state.form, state.mem).dimmCoun
 const guideKey = () => (guide || faultShown ? `|g|${state.coolerKind}|${!!gpu()}|${state.caseKind}|${faultShown ?? ""}` : "");
 // A part change during disassembly restarts the build guide (the parts on the board no longer match).
 
-function startGuide(mode: GuideMode = "build") {
+function startGuide(mode: GuideMode = "build", keepWatch = false) {
+  if (!keepWatch) stopWatch();
   faultShown = null;
   guide = new Guide(guideCtx(), mode);
   gmsg = null;
@@ -288,6 +290,7 @@ function startGuide(mode: GuideMode = "build") {
 }
 
 function stopGuide() {
+  stopWatch();
   faultShown = null;
   guide = null;
   installedParts = [];
@@ -476,6 +479,7 @@ function lift(part: string, at: string, dy: number) {
 
 /** Build the whole PC in the case, put the fault in, and press the power button. */
 function showFault(id: string) {
+  stopWatch();
   const fault = FAULTS.find((f) => f.id === id);
   if (!fault || !stage) return;
   const g = new Guide(guideCtx(), "build");
@@ -628,18 +632,110 @@ const EXPLORE_OF = (part: string): string | null => {
 };
 let pickedExplore: string | null = null;
 function onPick(part: string) {
+  if (watching) return; // the build plays by itself: clicks would race it
   if (guide && guide.step && !guide.step.confirm) return onResult(guide.click(part));
   gmsg = { kind: "info", text: pick(partName(part)) };
   pickedExplore = EXPLORE_OF(part);
   renderGuide();
 }
 
+// ---------------------------------------------------------------- watch: the guided build plays by itself
+/** A lesson's "watch" run: the build guide goes to step `from` at once, then plays until step `to` is done. */
+let watching: { end: number; paused: boolean; timer: number; title: string } | null = null;
+function watchBuild(from: string, to: string, title: string) {
+  if (!stage) return;
+  startGuide("build", true);
+  const g = guide!;
+  const ids = g.list.map((s) => s.id);
+  // A lesson step this PC does not have (e.g. the graphics card step without a card): use the nearest one before it.
+  const start = Math.max(0, ids.indexOf(from));
+  let end = ids.indexOf(to);
+  if (end < 0) end = start;
+  while (g.step && g.index < start) {
+    const r = g.step.confirm ? g.confirm() : g.click(g.pending[0]!);
+    if (r.kind === "ok") for (const i of r.install) if (!i.remove) installedParts.push(i);
+  }
+  shown = "";
+  focused = "";
+  update();
+  watching = { end, paused: false, timer: 0, title };
+  gmsg = null;
+  renderWatch();
+  renderGuide();
+  watchNext(2.6);
+}
+
+function watchNext(sec: number) {
+  if (!watching) return;
+  clearTimeout(watching.timer);
+  watching.timer = window.setTimeout(watchTick, sec * 1000);
+}
+
+function watchTick() {
+  if (!watching || watching.paused) return;
+  const g = guide;
+  if (!g?.step || g.index > watching.end) return finishWatch();
+  const before = g.index;
+  const id = g.step.id;
+  onResult(g.step.confirm ? g.confirm() : g.click(g.pending[0]!));
+  renderWatch();
+  if (g.finished || g.index > watching.end) return watchNext(id === "poweron" ? 5 : 2.4);
+  // A new step: time to read it while the camera moves; the same step: the next click soon.
+  const s = g.step!;
+  watchNext(g.index !== before ? 2.2 + Math.min(4, s.how.reduce((n, h) => n + pick(h).length, 0) / 40) : 1.5);
+}
+
+function finishWatch() {
+  if (!watching) return;
+  clearTimeout(watching.timer);
+  watching = { ...watching, paused: true, end: -1 };
+  renderWatch();
+}
+
+function stopWatch() {
+  if (watching) clearTimeout(watching.timer);
+  watching = null;
+  app.querySelector(".wcap")?.remove();
+}
+
+/** Caption over the scene while a build plays: the step and its instructions, with pause and stop. */
+function renderWatch() {
+  const host = app.querySelector<HTMLElement>("#scene");
+  if (!host || !watching) return;
+  let el = host.querySelector<HTMLDivElement>(".wcap");
+  if (!el) {
+    el = document.createElement("div");
+    el.className = "wcap";
+    el.setAttribute("aria-live", "polite");
+    el.addEventListener("click", (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLElement>("[data-w]")?.dataset.w;
+      if (!a || !watching) return;
+      if (a === "stop") return stopWatch();
+      if (a === "pause") {
+        watching.paused = !watching.paused;
+        if (!watching.paused) watchNext(0.6);
+        else clearTimeout(watching.timer);
+      }
+      renderWatch();
+    });
+    host.append(el);
+  }
+  const done = watching.end < 0;
+  const s = guide?.step;
+  const body = done || !s
+    ? `<p>${pick({ tr: "İzleme bitti. Aynı adımları şimdi kendin tıklayarak yapabilirsin: sol paneldeki rehber devam ediyor.", en: "The watch is over. You can now do the same steps by clicking: the guide in the left panel goes on." })}</p>`
+    : `<p><b>${esc(pick(s.title))}</b> <span class="tag">${guide!.index + 1} / ${guide!.list.length}</span></p><ol>${s.how.map((h) => `<li>${esc(pick(h))}</li>`).join("")}</ol>`;
+  el.innerHTML = `<p class="wtitle">▶ ${esc(watching.title)}</p>${body}${gmsg && !done ? `<p class="gmsg g-${gmsg.kind}">${esc(gmsg.text)}</p>` : ""}
+    <div class="row">${done ? "" : `<button type="button" data-w="pause">${watching.paused ? pick({ tr: "Devam", en: "Play" }) : pick({ tr: "Duraklat", en: "Pause" })}</button>`}<button type="button" data-w="stop">${done ? pick({ tr: "Kapat", en: "Close" }) : pick({ tr: "İzlemeyi bitir", en: "End the watch" })}</button></div>`;
+}
+
 // ---------------------------------------------------------------- parts up close (3D, loaded on demand)
-let explore: { close(): void; closed: boolean } | null = null;
+let explore: import("./explore/view").ExploreView | null = null;
 async function openExplore(part?: string) {
   if (explore && !explore.closed) explore.close();
   const { ExploreView } = await import("./explore/view");
   explore = new ExploreView(app.querySelector<HTMLElement>("#scene")!, part);
+  return explore;
 }
 
 // ---------------------------------------------------------------- BIOS
@@ -667,6 +763,14 @@ function openCourse() {
   if (course && !course.closed) course.close();
   course = new CourseView(app.querySelector<HTMLElement>("#scene")!, (a) => {
     if (a.startsWith("show:")) void openExplore(a.slice(5));
+    else if (a.startsWith("tour:") || a.startsWith("build:") || a.startsWith("fault:")) {
+      const ls = LESSONS.find((x) => x.id === a.split(":")[1]);
+      if (!ls) return;
+      const title = pick(ls.title);
+      if (a.startsWith("tour:") && ls.tour) void openExplore(ls.tour[0]!.m).then((x) => x.play(ls.tour!, title));
+      else if (a.startsWith("build:") && ls.build) watchBuild(ls.build[0], ls.build[1], title);
+      else if (ls.fault) showFault(ls.fault);
+    }
     else if (a === "bios") openBios();
     else if (a === "bench") openBench();
     else if (a === "lab") openLab();

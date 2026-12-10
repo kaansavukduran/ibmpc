@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 import { CHAPTERS, LESSONS, loadProgress, saveProgress } from "../src/course/lessons";
 import { MODELS } from "../src/explore/models";
 import { POWER } from "../src/data/classes";
+import { Guide, steps } from "../src/assembly/guide";
+import { FAULTS } from "../src/lab/faults";
+import { shotSeconds } from "../src/explore/view";
 
 describe("course", () => {
   it("has unique lessons in known chapters, with no quiz", () => {
@@ -22,6 +25,36 @@ describe("course", () => {
   it("states the same cable power as the power model", () => {
     const psu = LESSONS.find((x) => x.id === "c2-psu")!;
     expect(psu.real.en).toContain(`${POWER.pcie8W.value} W`);
+  });
+
+  it("has a 3D watch in every lesson of chapters 1, 3 and 4, and the watches point at real things", () => {
+    const comps = new Map(MODELS.map((m) => [m.id, new Set(m.build().comps.map((c) => c.id))]));
+    const ids = new Set([...steps({ dimmSlots: 4, cooler: "tower", hasGpu: true }), ...steps({ dimmSlots: 2, cooler: "aio240", hasGpu: false })].map((s) => s.id));
+    for (const x of LESSONS) {
+      if ([1, 3, 4].includes(x.chapter)) expect(!!(x.tour || x.build || x.fault), x.id).toBe(true);
+      for (const s of x.tour ?? []) {
+        expect(comps.get(s.m), `${x.id} ${s.m}`).toBeDefined();
+        if (s.sel) expect(comps.get(s.m)!.has(s.sel), `${x.id} ${s.m}.${s.sel}`).toBe(true);
+        expect(s.cap.tr && s.cap.en, x.id).toBeTruthy();
+        expect(shotSeconds(s)).toBeGreaterThanOrEqual(4.5);
+      }
+      if (x.build) for (const id of x.build) expect(ids.has(id), `${x.id} ${id}`).toBe(true);
+      if (x.fault) expect(FAULTS.map((f) => f.id), x.id).toContain(x.fault);
+    }
+  });
+
+  it("plays a build watch from its first step to its last", () => {
+    // Same walk as the scene: jump to `from`, then click the first pending target until `to` is done.
+    for (const x of LESSONS.filter((y) => y.build)) {
+      const g = new Guide({ dimmSlots: 4, cooler: "tower", hasGpu: true }, "build");
+      const list = g.list.map((s) => s.id);
+      const [a, b] = [list.indexOf(x.build![0]), list.indexOf(x.build![1])];
+      expect(a, x.id).toBeGreaterThanOrEqual(0);
+      expect(b, x.id).toBeGreaterThanOrEqual(a);
+      let n = 0;
+      while (g.step && g.index <= b && n++ < 100) expect(g.step.confirm ? g.confirm() : g.click(g.pending[0]!), x.id).toMatchObject({ kind: "ok" });
+      expect(g.index, x.id).toBe(b + 1);
+    }
   });
 
   it("keeps progress and ignores unknown ids", () => {
