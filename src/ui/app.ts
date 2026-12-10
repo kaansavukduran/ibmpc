@@ -7,10 +7,11 @@ import { PROFILES, profileById, defaultProfile, SHELLS, Profile } from '../term/
 import { createFs, addSampleFiles, homeOf, hostName, OsId } from '../shell/setup';
 import { VFS } from '../shell/vfs';
 import { modulesFor, loadLessons, NEXT_MODULES } from '../lessons/curriculum';
-import { loadEngine } from '../engines';
+import { loadEngine, E } from '../engines';
 import type { Lesson, Module } from '../lessons/types';
 import { LessonRunner, md, fill } from '../lessons/engine';
-import { explainError } from '../lessons/errhelp';
+import { explainError, familyOf } from '../lessons/errhelp';
+import { explainLine } from '../lessons/explain';
 import { Settings, Track, save, clearAll, loadFs, saveFs, dropFs, exportBackup, importBackup } from './store';
 import { onboarding } from './onboarding';
 import { h } from './dom';
@@ -113,6 +114,22 @@ export class App {
     this.helpBox.replaceChildren(...(text ? [h('strong', {}, t('errHelpHead')), h('div', { class: 'md', html: md(text) })] : []));
   }
 
+  /** sandbox: what the last line did, part by part (POSIX-style shells) */
+  private lineBox = h('div', { class: 'linehelp', hidden: true });
+
+  private showLine(line: string | null) {
+    const parts = line ? explainLine(line).slice(0, 14) : [];
+    this.lineBox.hidden = !parts.length;
+    this.lineBox.replaceChildren(
+      ...(parts.length
+        ? [
+            h('strong', {}, t('lineHelpHead')),
+            h('dl', {}, ...parts.flatMap((p) => [h('dt', { class: `k-${p.kind}` }, h('code', {}, p.text)), h('dd', { class: 'md', html: md(tx(p.info)) })])),
+          ]
+        : []),
+    );
+  }
+
   private help(): HTMLElement {
     if (this.helpKey !== this.panelKey()) this.showHelp(null);
     return this.helpBox;
@@ -190,6 +207,8 @@ export class App {
       onExec: (r, sh) => {
         const x = explainError(r, sh);
         this.showHelp(x ? tx(x.text) : null);
+        const posix = familyOf(sh) === 'posix' && !(E.nu && sh instanceof E.nu.NuShell);
+        if (this.s.mode === 'sandbox') this.showLine(!x && posix && r.code === 0 ? r.line : null);
       },
       onConsole: (look) => {
         this.look = look;
@@ -656,6 +675,7 @@ export class App {
         h('div', { class: 'p-head' }, h('h2', {}, t('sandbox'))),
         h('div', { class: 'p-body md', html: md(t(this.track === 'cmd' ? 'sandboxIntroCmd' : this.track === 'sh' ? 'sandboxIntroSh' : this.track === 'fish' ? 'sandboxIntroFish' : this.track === 'nu' ? 'sandboxIntroNu' : this.track === 'wsl' ? 'sandboxIntroWsl' : this.track === 'gitbash' ? 'sandboxIntroGitBash' : this.track === 'arch' ? 'sandboxIntroArch' : this.track === 'freebsd' ? 'sandboxIntroFreeBsd' : this.track === 'tcsh' ? 'sandboxIntroTcsh' : this.track === 'openbsd' ? 'sandboxIntroOpenBsd' : this.track === 'alpine' ? 'sandboxIntroAlpine' : this.track === 'fedora' ? 'sandboxIntroFedora' : this.os === 'windows' ? 'sandboxIntroWin' : 'sandboxIntro')) }),
         this.help(),
+        this.lineBox,
         h('p', { class: 'p-note' }, t('simNote')),
         h('p', { class: 'p-note' }, t('browserKeys')),
         h(

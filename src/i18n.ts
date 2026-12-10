@@ -120,6 +120,7 @@ const S = {
   reviewTaskWrong: { tr: 'Çözümü gördün veya görevi geçtin. Bu görev yarın geri gelir.', en: 'You saw the solution or skipped the task. This task comes back tomorrow.' },
   challengeTask: { tr: 'Görev: kendin dene', en: 'Task: try it yourself' },
   challengeNote: { tr: 'İpucu {n} denemeden sonra açılır. Bir komut yaz ve sonucuna bak.', en: 'The hint opens after {n} more tries. Type a command and look at its result.' },
+  lineHelpHead: { tr: 'Bu satır ne yaptı?', en: 'What did this line do?' },
   errHelpHead: { tr: 'Hata ne diyor?', en: 'What the error says' },
   reviewSkip: { tr: 'Bilmiyorum, geç', en: "I don't know, skip" },
   reviewEnd: { tr: 'Tekrar bitti: {r} / {n} doğru.', en: 'Review finished: {r} / {n} correct.' },
