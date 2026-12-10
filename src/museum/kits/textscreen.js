@@ -111,11 +111,13 @@ export class BasicComputer {
     // break
     if ((k.key === "Escape" || (k.ctrl && (k.key === "c" || k.key === "C"))) && (b.running || this.inputCb)) {
       this.inputCb = null;
+      this.keys.length = 0;
       if (!b.running) { b.running = true; }
       b.breakIn();
       return true;
     }
-    if (b.running && !this.inputCb) {
+    // Tamponda bekleyen tuş varsa yenisi de sıraya girer; yoksa harfler yer değiştirir (ASVE).
+    if ((b.running || (this.keys.length && !k.replay)) && !this.inputCb) {
       if (k.key.length === 1) this.keys.push(this.cfg.upper ? k.key.toUpperCase() : k.key);
       if (k.key === "Enter") this.keys.push("\r");
       return true;
@@ -157,6 +159,12 @@ export class BasicComputer {
     if (b.running && !this.inputCb) {
       const r = b.step(this.cfg.speed || 400);
       if (r === "done" && !b.running) this.cfg.dialect.onFinish ? null : this.prompt();
+    } else if (this.ready && !b.running && !this.inputCb && this.keys.length) {
+      // Klavye tamponu: makine meşgulken (disk, LOAD, program) basılan tuşlar hazır olunca
+      // işlenir. Gerçek C64/PET de böyle bir tampon tutar (C64'te 10 tuş).
+      const q = this.keys.splice(0, 80);
+      this.keys.length = 0;
+      for (const ch of q) this.key({ key: ch === "\r" ? "Enter" : ch, replay: true });
     }
     this.draw(now);
   }

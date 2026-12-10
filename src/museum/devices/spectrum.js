@@ -180,12 +180,14 @@ class SpectrumOS {
     const brk = k.key === "Escape" || (k.ctrl && /^[cC]$/.test(k.key)) || (k.shift && k.key === " " && b.running);
     if (brk && (b.running || this.inputCb || this.loading)) {
       if (this.loading) { this.loading = null; this.border = this.state.border; b.waiting = false; }
-      this.inputCb = null;
+      this.inputCb = null; this.keys.length = 0;
       b.running = true; b.breakIn();
       return true;
     }
-    if (b.running && !this.inputCb) {
+    // Program ya da kaset meşgulken basılan tuşlar sıraya girer, hazır olunca yazılır.
+    if ((b.running || (this.keys.length && !k.replay)) && !this.inputCb) {
       if (k.key.length === 1) this.keys.push(k.key.toUpperCase());
+      if (k.key === "Enter") this.keys.push("\r");
       return true;
     }
     if (this.mode === "report") { this.mode = "edit"; if (k.key === "Enter") return true; }
@@ -220,6 +222,11 @@ class SpectrumOS {
       if (now - this.loading.t0 > this.loading.dur) this.tapeDone();
       else if (Math.random() < 0.3) noise(0.03, 0.015);
     } else if (b.running && !this.inputCb) b.step(300);
+    else if (!b.running && !this.inputCb && this.keys.length && this.mode !== "copyright") {
+      const q = this.keys.splice(0, 80);
+      this.keys.length = 0;
+      for (const ch of q) this.key({ key: ch === "\r" ? "Enter" : ch, replay: true });
+    }
     // border (tape stripes while loading)
     if (this.loading) {
       const t = now - this.loading.t0;
@@ -466,9 +473,9 @@ const dev = {
       { t: 'Kendi programını kasete kaydet: <code>SAVE "BENIM"</code>', type: 'SAVE "BENIM"\n', check: (S) => S.saved >= 1, why: "Kayıt bu tarayıcıda saklanır. Sonra LOAD \"BENIM\" ile geri yükleyebilirsin." },
     ] },
     { title: "Makine kodu: Z80'in içi", steps: [
-      { t: "Bir yükleyici yaz: <code>10 FOR I=0 TO 6: READ B: POKE 32768+I,B: NEXT I</code>", type: "10 FOR I=0 TO 6: READ B: POKE 32768+I,B: NEXT I\n", check: (S) => S.lines >= 1,
+      { t: "Önce eski programı sil (<code>NEW</code>), sonra bir yükleyici yaz: <code>10 FOR I=0 TO 6: READ B: POKE 32768+I,B: NEXT I</code>", type: "NEW\n10 FOR I=0 TO 6: READ B: POKE 32768+I,B: NEXT I\n", check: (S, os) => /POKE\s*32768/.test(os.basic?.prog.get(10) || "") && !os.basic.prog.has(30),
         why: "Spectrum'da monitör yoktu: makine kodu sayılar hâlinde DATA satırına yazılır, POKE ile belleğe tek tek konurdu. 32768, 48K modelde BASIC'in dokunmadığı güvenli bir adres." },
-      { t: "Baytlar: <code>20 DATA 62,65,215,1,42,0,201</code>", type: "20 DATA 62,65,215,1,42,0,201\n", check: (S) => S.lines >= 2,
+      { t: "Baytlar: <code>20 DATA 62,65,215,1,42,0,201</code>", type: "20 DATA 62,65,215,1,42,0,201\n", check: (S, os) => /^\s*DATA\s*62/.test(os.basic?.prog.get(20) || ""),
         why: "62,65 = LD A,65 (A yazmacına 'A' harfinin kodu). 215 = RST 16 (ROM'un yazdırma yordamı). 1,42,0 = LD BC,42. 201 = RET (BASIC'e dön)." },
       { t: "Çalıştır: <code>RUN</code>. Baytlar belleğe yazılır.", type: "RUN\n", check: (S, os) => [62, 65, 215, 1, 42, 0, 201].every((b, i) => os.zx.peek(32768 + i) === b) },
       { t: "Belleğe bak: <code>PRINT PEEK 32768</code>. 62 çıkmalı.", type: "PRINT PEEK 32768\n", check: (S) => S.printed.includes("62"),

@@ -48,7 +48,8 @@ async function solve(d) {
         continue;
       }
       if (stuck > 45000) {  // 45 s: the DynaTAC battery lesson really takes 30 s
-        fails.push(`${d.id} ${st.l + 1}.${st.s + 1}: did not pass after ${st.btn} · ${st.text}`); if (process.env.V) console.log("FAIL " + fails.at(-1)); await page.evaluate(() => window.__dev.skipStep()); continue; }
+        fails.push(`${d.id} ${st.l + 1}.${st.s + 1}: did not pass after ${st.btn} · ${st.text}`); if (process.env.V) console.log("FAIL " + fails.at(-1));
+        if (process.env.DUMP) console.log(await page.evaluate(() => { const o = window.__dev.os, ts = o.ts || o.up; return ts?.cells ? ts.cells.map((r) => r.map((c) => c?.ch ?? " ").join("").trimEnd()).filter(Boolean).join("\n") : ""; })); await page.evaluate(() => window.__dev.skipStep()); continue; }
       if (tries === 0 || (st.btn !== "[data-type]" && stuck > tries * 4000)) {
         // during the hardware tour the tour card covers the guide card, so press the button through the DOM
         await page.evaluate((q) => document.querySelector(q)?.click(), `#guide ${st.btn}`);

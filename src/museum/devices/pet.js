@@ -172,9 +172,9 @@ const dev = {
     { t: "<b>*** COMMODORE BASIC ***</b> ve <b>READY.</b>: PET komut bekliyor.", target: "screen", ack: "Gördüm" },
   ],
   lessons: [...basicLessons({ enter: "RETURN", stop: "STOP (Esc)" }), { title: "Makine dili: SYS ve 6502", steps: [
-    { t: "Yükleyici: <code>10 FOR I=0 TO 5: READ B: POKE 826+I,B: NEXT</code>", type: "10 FOR I=0 TO 5: READ B: POKE 826+I,B: NEXT\n", check: (S) => S.lines >= 1,
+    { t: "Önce eski programı sil (<code>NEW</code>), sonra yükleyiciyi yaz: <code>10 FOR I=0 TO 5: READ B: POKE 826+I,B: NEXT</code>", type: "NEW\n10 FOR I=0 TO 5: READ B: POKE 826+I,B: NEXT\n", check: (S, os) => /POKE\s*826/.test(os.basic?.prog.get(10) || "") && !os.basic.prog.has(30),
       why: "826, ikinci kaset sürücüsünün tamponu: tek kasetle çalışan PET'te boş kalan 192 bayt. Kısa makine kodları buraya konurdu." },
-    { t: "Baytlar: <code>20 DATA 169,65,32,210,255,96</code>", type: "20 DATA 169,65,32,210,255,96\n", check: (S) => S.lines >= 2,
+    { t: "Baytlar: <code>20 DATA 169,65,32,210,255,96</code>", type: "20 DATA 169,65,32,210,255,96\n", check: (S, os) => /^\s*DATA\s*169/.test(os.basic?.prog.get(20) || ""),
       why: "169,65 = LDA #65 ('A'). 32,210,255 = JSR $FFD2 (ekrana karakter basan ROM yordamı). 96 = RTS (BASIC'e dön)." },
     { t: "Belleğe yükle: <code>RUN</code>", type: "RUN\n", check: (S, os) => [169, 65, 32, 210, 255, 96].every((b, i) => os.sys.peek(826 + i) === b) },
     { t: "Çalıştır: <code>SYS 826</code>. Ekrana <b>A</b> yazılır.", type: "SYS 826\n", check: (S) => S.sys >= 1 && S.printed.some((p) => p.includes("A")),

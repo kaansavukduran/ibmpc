@@ -667,9 +667,15 @@ function run(dev) {
   function showGuideBtn(on) { $("#btn-lessons").setAttribute("aria-pressed", !on); }
   function typeText(txt) {
     if (!P.on) { toast(t("Önce cihazı aç.")); return; }
+    // Aynı metin hâlâ yazılıyorsa ikinci tık yok sayılır; farklı metin öncekini keser.
+    // İki yazım iç içe geçerse harfler karışır (SAVE "SBAEVNEI M"...).
+    if (typeText.busy === txt) return;
+    const tok = (typeText.tok = (typeText.tok || 0) + 1);
+    typeText.busy = txt;
     let i = 0;
     const step = () => {
-      if (i >= txt.length) return;
+      if (tok !== typeText.tok) return;
+      if (i >= txt.length) { typeText.busy = null; return; }
       const ch = txt[i++];
       os.key?.(normKey(ch === "\n" ? "Enter" : ch));
       setTimeout(step, 45);

@@ -285,9 +285,9 @@ const dev = {
       { t: 'Kendi programını kaydet: <code>SAVE "BENIM",8</code>', type: 'SAVE "BENIM",8\n', check: (S) => S.saved >= 1 },
     ] },
     { title: "Makine dili: SYS ve 6502", steps: [
-      { t: "Yükleyici: <code>10 FOR I=0 TO 10: READ B: POKE 49152+I,B: NEXT</code>", type: "10 FOR I=0 TO 10: READ B: POKE 49152+I,B: NEXT\n", check: (S) => S.lines >= 1,
+      { t: "Önce eski programı sil (<code>NEW</code>), sonra yükleyiciyi yaz: <code>10 FOR I=0 TO 10: READ B: POKE 49152+I,B: NEXT</code>", type: "NEW\n10 FOR I=0 TO 10: READ B: POKE 49152+I,B: NEXT\n", check: (S, os) => /POKE\s*49152/.test(os.basic?.prog.get(10) || "") && !os.basic.prog.has(30),
         why: "49152 ($C000), C64'te BASIC'in kullanmadığı 4 KB'lık boş alanın başı. Makine kodu çoğunlukla buraya konurdu." },
-      { t: "Baytlar: <code>20 DATA 169,1,141,32,208,169,65,32,210,255,96</code>", type: "20 DATA 169,1,141,32,208,169,65,32,210,255,96\n", check: (S) => S.lines >= 2,
+      { t: "Baytlar: <code>20 DATA 169,1,141,32,208,169,65,32,210,255,96</code>", type: "20 DATA 169,1,141,32,208,169,65,32,210,255,96\n", check: (S, os) => /^\s*DATA\s*169/.test(os.basic?.prog.get(20) || ""),
         why: "169,1 = LDA #1 (beyaz). 141,32,208 = STA $D020 (çerçeve rengi yazmacı). 169,65 = LDA #65 ('A'). 32,210,255 = JSR $FFD2 (KERNAL'ın karakter basma yordamı, CHROUT). 96 = RTS." },
       { t: "Belleğe yükle: <code>RUN</code>", type: "RUN\n", check: (S, os) => [169, 1, 141, 32, 208, 169, 65, 32, 210, 255, 96].every((b, i) => os.sys.peek(49152 + i) === b) },
       { t: "Çalıştır: <code>SYS 49152</code>. Çerçeve beyaz olur ve <b>A</b> yazılır.", type: "SYS 49152\n", check: (S) => S.sys >= 1 && S.border === 1,
