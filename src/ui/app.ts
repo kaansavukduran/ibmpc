@@ -653,9 +653,9 @@ export class App {
         'button',
         { class: 'crumb', type: 'button', onclick: () => this.openDrawer(), title: t('lessons') },
         h('span', { class: 'ico ico-list', 'aria-hidden': 'true' }),
-        `${t('module')} ${found.mi + 1} · ${tx(found.mod.title)}`,
+        `${t('module')} ${found.mi + 1} · ${this.title(found.mod.title)}`,
       ),
-      h('h2', {}, tx(r.lesson.title)),
+      h('h2', {}, this.title(r.lesson.title)),
       h(
         'div',
         { class: 'prog' },
@@ -767,6 +767,11 @@ export class App {
     );
   }
 
+  /** a lesson or module title: some titles have {{linux|mac}} variants */
+  private title(x: { tr: string; en: string }) {
+    return fill(tx(x), this.vars);
+  }
+
   // ---------------------------------------------------------------- spaced review
   /** the due questions of this path; lessons finished before v1.19 join the review now */
   private dueReview(): ReviewItem[] {
@@ -821,7 +826,7 @@ export class App {
     const card = this.s.review[it.key];
     const parts: (Node | null)[] = [];
     if (rv.i === 0 && rv.pick === null) parts.push(h('p', {}, t('reviewIntro')));
-    parts.push(h('p', { class: 'lbl' }, `${t('reviewFrom')} ${tx(it.lesson.title)}`), h('div', { class: 'md', html: md(fillT(st.text)) }));
+    parts.push(h('p', { class: 'lbl' }, `${t('reviewFrom')} ${this.title(it.lesson.title)}`), h('div', { class: 'md', html: md(fillT(st.text)) }));
     parts.push(
       h(
         'div',
@@ -904,7 +909,7 @@ export class App {
           h(
             'section',
             { class: 'mod' },
-            h('h3', {}, h('span', { class: 'mod-n' }, String(mi + 1)), tx(m.title)),
+            h('h3', {}, h('span', { class: 'mod-n' }, String(mi + 1)), this.title(m.title)),
             h(
               'ol',
               {},
@@ -916,7 +921,7 @@ export class App {
                     'button',
                     { type: 'button', class: `les${l.id === cur ? ' cur' : ''}${this.s.done[`${this.track}:${l.id}`] ? ' ok' : ''}`, onclick: () => this.openLesson(l.id) },
                     h('span', { class: 'chk', 'aria-hidden': 'true' }),
-                    tx(l.title),
+                    this.title(l.title),
                   ),
                 ),
               ),
