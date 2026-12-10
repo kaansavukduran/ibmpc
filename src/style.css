@@ -371,3 +371,4 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 1
 .errhelp strong { display: block; margin-bottom: 4px; }
 .errhelp .md p { margin: 0; }
 .errhelp code { background: rgba(0,0,0,.3); padding: 0 4px; border-radius: 4px; }
+.chal-note { color: var(--fg2); font-size: 13px; margin: 6px 0 0; }

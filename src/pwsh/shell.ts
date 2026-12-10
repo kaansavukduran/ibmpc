@@ -1552,7 +1552,8 @@ export function bind(def: CmdletDef, args: ArgVal[], flavor: PsFlavor): Bound {
     const p = posParams.shift();
     if (p) {
       if (p.rest) {
-        named.set(p.name, [v]);
+        // "a, b" is one argument that is an array: its items are the values
+        named.set(p.name, Array.isArray(v) ? [...v] : [v]);
         posParams.unshift(p);
         (p as any)._collect = true;
         continue;
@@ -1560,7 +1561,7 @@ export function bind(def: CmdletDef, args: ArgVal[], flavor: PsFlavor): Bound {
       named.set(p.name, v);
     } else {
       const collector = def.params.find((x) => x.rest && named.has(x.name));
-      if (collector) (named.get(collector.name) as unknown[]).push(v);
+      if (collector) (named.get(collector.name) as unknown[]).push(...(Array.isArray(v) ? v : [v]));
       else rest.push(v);
     }
   }

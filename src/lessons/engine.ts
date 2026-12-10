@@ -71,6 +71,9 @@ function longRunning(line: string) {
 
 export type Feedback = { kind: 'ok' | 'err' | 'info'; text: string } | null;
 
+/** tries before the hints of a task in a practice lesson open */
+export const TRIES = 3;
+
 export class LessonRunner {
   stepIdx = 0;
   runs: ExecRecord[] = [];
@@ -100,6 +103,12 @@ export class LessonRunner {
 
   get step(): Step {
     return this.lesson.steps[this.stepIdx];
+  }
+
+  /** practice lesson: tries left before the hints open (0 = open) */
+  get triesLeft(): number {
+    if (!this.lesson.challenge || this.step?.kind !== 'task' || this.stepDone) return 0;
+    return Math.max(0, TRIES - this.runs.filter((r) => r.line.trim()).length);
   }
 
   text(t: T) {

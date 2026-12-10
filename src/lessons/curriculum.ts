@@ -66,6 +66,10 @@ const LOG = `2026-12-01 09:00:01 INFO  server started
 const NAMES = 'Ayşe\nMehmet\nZeynep\nAyşe\nAli\nMehmet\nElif\nAyşe\nCan\nZeynep\n';
 
 // ================================================================ MODULES
+// the log files of the practice lesson m8.c1
+const LOG_WEB = '09:00 INFO start\n09:05 ERROR disk full\n09:10 INFO user login\n09:15 ERROR timeout\n09:20 ERROR disk full\n';
+const LOG_DB = '10:00 INFO start\n10:30 ERROR lock wait\n';
+
 export const CURRICULUM: Module[] = [
   // ------------------------------------------------------------ 0
   {
@@ -498,6 +502,63 @@ export const CURRICULUM: Module[] = [
           ),
         ],
       },
+      {
+        id: 'm3.c1',
+        title: t('Uygulama: dağınık indirilenler klasörü', 'Practice: a messy downloads folder'),
+        challenge: true,
+        setup: (fs, home) => files(fs, home, { 'indirilenler/tatil.jpg': 'jpg', 'indirilenler/deniz.jpg': 'jpg', 'indirilenler/fatura.pdf': 'pdf', 'indirilenler/ozgecmis.pdf': 'pdf', 'indirilenler/kurulum.tmp': 'tmp', 'indirilenler/notlar.txt': 'Toplantı: Cuma 10:00\nKonu: bütçe\n' }),
+        steps: [
+          ex(
+            'Bu bir **uygulama** dersi. Yeni komut yok. Önceki derslerdeki komutlarla gerçek bir işi kendin yaparsın.\n\nKomutları sen seçersin. Doğru olan, sonuçtur: hangi yoldan gidersen git, sonuç doğruysa görev tamamlanır. İpucu düğmesi 3 denemeden sonra açılır. Önce kendin dene: hatırlamaya çalışmak, öğrendiğini kalıcı yapar.',
+            'This is a **practice** lesson. There is no new command. You do a real job yourself with the commands of the earlier lessons.\n\nYou choose the commands. The result is what counts: if the result is correct, the task is complete, whatever way you use. The hint button opens after 3 tries. Try first yourself: the effort to remember makes what you learned stay.',
+          ),
+          ty('ls indirilenler', 'Önce bak: `indirilenler` klasöründe resimler, belgeler ve gereksiz bir dosya karışık duruyor.', 'Look first: in the `indirilenler` folder, pictures, documents and a file you do not need are mixed.'),
+          task(
+            '`indirilenler` klasörünün içinde iki klasör oluştur: `resimler` ve `belgeler`.',
+            'In the `indirilenler` folder, create two folders: `resimler` and `belgeler`.',
+            (c) => c.isDir('indirilenler/resimler') && c.isDir('indirilenler/belgeler'),
+            [['Önce `cd indirilenler` ile klasöre gir.', 'First go into the folder with `cd indirilenler`.'], ['`mkdir` bir komutta birden çok ad alır.', '`mkdir` takes many names in one command.']],
+            'cd ~/indirilenler\nmkdir resimler belgeler',
+          ),
+          task(
+            'İki `.jpg` dosyasını `resimler` klasörüne taşı.',
+            'Move the two `.jpg` files into the `resimler` folder.',
+            (c) => c.exists('indirilenler/resimler/tatil.jpg') && c.exists('indirilenler/resimler/deniz.jpg') && !c.exists('indirilenler/tatil.jpg') && !c.exists('indirilenler/deniz.jpg'),
+            [['Taşımak için `mv` kullan. Son argüman hedef klasördür.', 'Use `mv` to move. The last argument is the target folder.'], ['`mv tatil.jpg deniz.jpg resimler`', '`mv tatil.jpg deniz.jpg resimler`']],
+            'cd ~/indirilenler\nmv tatil.jpg deniz.jpg resimler',
+          ),
+          task(
+            'İki `.pdf` dosyasını `belgeler` klasörüne taşı.',
+            'Move the two `.pdf` files into the `belgeler` folder.',
+            (c) => c.exists('indirilenler/belgeler/fatura.pdf') && c.exists('indirilenler/belgeler/ozgecmis.pdf') && !c.exists('indirilenler/fatura.pdf') && !c.exists('indirilenler/ozgecmis.pdf'),
+            [['Bir önceki görevle aynı yol.', 'The same way as the task before.'], ['`mv fatura.pdf ozgecmis.pdf belgeler`', '`mv fatura.pdf ozgecmis.pdf belgeler`']],
+            'cd ~/indirilenler\nmv fatura.pdf ozgecmis.pdf belgeler',
+          ),
+          task(
+            'Gereksiz `kurulum.tmp` dosyasını sil. Başka bir şeyi silme.',
+            'Remove the file `kurulum.tmp` that you do not need. Do not remove anything else.',
+            (c) => !c.exists('indirilenler/kurulum.tmp') && c.exists('indirilenler/notlar.txt') && c.isDir('indirilenler/resimler') && c.isDir('indirilenler/belgeler'),
+            [['Silmek için `rm` kullan. Geri alma yoktur: adı dikkatli yaz.', 'Use `rm` to remove. There is no undo: write the name carefully.'], ['`rm kurulum.tmp`', '`rm kurulum.tmp`']],
+            'cd ~/indirilenler\nrm kurulum.tmp',
+          ),
+          task(
+            '`notlar.txt` dosyasının bir kopyasını ev klasörüne `toplanti.txt` adıyla koy. Asıl dosya yerinde kalsın.',
+            'Put a copy of `notlar.txt` into the home folder with the name `toplanti.txt`. The original file stays where it is.',
+            (c) => c.read('toplanti.txt') === 'Toplantı: Cuma 10:00\nKonu: bütçe\n' && c.exists('indirilenler/notlar.txt'),
+            [['Kopyalamak için `cp`. Ev klasörünün kısa adı `~`.', 'Use `cp` to copy. The short name of the home folder is `~`.'], ['`cp notlar.txt ~/toplanti.txt`', '`cp notlar.txt ~/toplanti.txt`']],
+            'cd ~/indirilenler\ncp notlar.txt ~/toplanti.txt',
+          ),
+          ty('ls -R ~/indirilenler', 'Sonuca bak: her dosya kendi klasöründe.', 'Look at the result: each file is in its own folder.'),
+          quiz(
+            '`mv tatil.jpg deniz.jpg resimler` komutunda `resimler` nedir?',
+            'In `mv tatil.jpg deniz.jpg resimler`, what is `resimler`?',
+            [['Dosyaların gideceği hedef klasör', 'The target folder that the files go to'], ['Yeni bir dosya adı', 'A new file name'], ['Silinecek klasör', 'A folder to remove']],
+            0,
+            '`mv` ve `cp` komutlarında son argüman hedeftir. Birden çok dosya verirsen hedef bir klasör olmalı.',
+            'In `mv` and `cp`, the last argument is the target. If you give many files, the target must be a folder.',
+          ),
+        ],
+      },
     ],
   },
   // ------------------------------------------------------------ 4
@@ -796,6 +857,57 @@ export const CURRICULUM: Module[] = [
             1,
             "Tek tırnak içinde hiçbir şey açılmaz. Çift tırnak içinde değişken açılır: `\"Merhaba $isim\"`.",
             "Nothing expands in single quotes. In double quotes the variable expands: `\"Merhaba $isim\"`.",
+          ),
+        ],
+      },
+      {
+        id: 'm8.c1',
+        title: t('Uygulama: kayıt dosyalarında hata ara', 'Practice: find errors in log files'),
+        challenge: true,
+        setup: (fs, home) => files(fs, home, { 'kayitlar/web.log': LOG_WEB, 'kayitlar/db.log': LOG_DB, 'kayitlar/notlar.txt': 'Pazartesi yedek al.\n' }),
+        cwd: 'kayitlar',
+        steps: [
+          ex(
+            'Bu bir **uygulama** dersi. Bir sunucunun kayıt (log) dosyalarında hataları bul. `grep`, yönlendirme (`>`), boru (`|`) ve joker (`*`) kullanırsın.\n\nKomutları sen seçersin. İpucu düğmesi 3 denemeden sonra açılır.',
+            'This is a **practice** lesson. Find the errors in the log files of a server. You use `grep`, redirection (`>`), the pipe (`|`) and wildcards (`*`).\n\nYou choose the commands. The hint button opens after 3 tries.',
+          ),
+          ty('ls', 'Bu klasörde iki kayıt dosyası ve bir not var.', 'This folder has two log files and a note.'),
+          task(
+            'Bir `arsiv` klasörü oluştur. Sonra **yalnız** `.log` dosyalarını tek bir `cp` komutuyla oraya kopyala.',
+            'Create a folder `arsiv`. Then copy **only** the `.log` files into it with one `cp` command.',
+            (c) => c.exists('kayitlar/arsiv/web.log') && c.exists('kayitlar/arsiv/db.log') && !c.exists('kayitlar/arsiv/notlar.txt') && c.runs.some((r) => /\*/.test(r.line) && /^\s*cp\b/.test(r.line)),
+            [['Joker `*` her adla eşleşir. `*.log`, `.log` ile biten bütün adları seçer.', 'The wildcard `*` matches any name. `*.log` selects all names that end in `.log`.'], ['`mkdir arsiv`, sonra `cp *.log arsiv`', '`mkdir arsiv`, then `cp *.log arsiv`']],
+            'cd ~/kayitlar\nmkdir -p arsiv\ncp *.log arsiv',
+          ),
+          task(
+            '`web.log` içinde `ERROR` geçen satırları say. Sayıyı `hata-sayisi.txt` dosyasına yaz.',
+            'Count the lines with `ERROR` in `web.log`. Write the number into the file `hata-sayisi.txt`.',
+            (c) => (c.read('kayitlar/hata-sayisi.txt') ?? '').trim() === '3',
+            [['`grep -c` eşleşen satırları sayar. `>` çıktıyı bir dosyaya yazar.', '`grep -c` counts the matching lines. `>` writes the output into a file.'], ['`grep -c ERROR web.log > hata-sayisi.txt`', '`grep -c ERROR web.log > hata-sayisi.txt`']],
+            'cd ~/kayitlar\ngrep -c ERROR web.log > hata-sayisi.txt',
+          ),
+          task(
+            'İki `.log` dosyasındaki bütün `ERROR` satırlarını tek bir `hatalar.txt` dosyasına yaz.',
+            'Write all the `ERROR` lines of the two `.log` files into one file `hatalar.txt`.',
+            (c) => (c.read('kayitlar/hatalar.txt') ?? '').split('\n').filter((l) => l.includes('ERROR')).length === 4,
+            [['`grep` birden çok dosya alır. Joker burada da çalışır.', '`grep` takes many files. The wildcard works here too.'], ['`grep ERROR *.log > hatalar.txt`', '`grep ERROR *.log > hatalar.txt`']],
+            'cd ~/kayitlar\ngrep ERROR *.log > hatalar.txt',
+          ),
+          ty('cat hatalar.txt', 'Sonuca bak. Birden çok dosyada `grep`, her satırın önüne dosyanın adını yazar.', 'Look at the result. With many files, `grep` writes the file name before each line.'),
+          task(
+            'Hangi hata en çok tekrar ediyor? `web.log` içindeki `disk full` satırlarını `grep` ve `wc -l` ile, bir boru (`|`) kullanarak say.',
+            'Which error repeats most? Count the `disk full` lines in `web.log` with `grep` and `wc -l`, with a pipe (`|`).',
+            (c) => c.runs.some((r) => /grep\b.*disk full.*\|\s*wc\s+-l/.test(r.line) && r.code === 0 && r.out.trim() === '2'),
+            [['Boşluklu bir aramayı tırnak içine al: `"disk full"`.', 'Put a search with a space in quotes: `"disk full"`.'], ['`grep "disk full" web.log | wc -l`', '`grep "disk full" web.log | wc -l`']],
+            'cd ~/kayitlar\ngrep "disk full" web.log | wc -l',
+          ),
+          quiz(
+            '`grep ERROR *.log > hatalar.txt` komutunda `*.log` neyi seçer?',
+            'In `grep ERROR *.log > hatalar.txt`, what does `*.log` select?',
+            [['Bu klasörde adı `.log` ile biten bütün dosyaları', 'All files in this folder whose name ends in `.log`'], ['Yalnız `*.log` adında bir dosyayı', 'Only a file named `*.log`'], ['Alt klasörlerdeki bütün dosyaları', 'All files in the subfolders']],
+            0,
+            'Kabuk joker karakterini komut çalışmadan önce açar: `grep` artık `web.log` ve `db.log` adlarını görür. Joker alt klasörlere inmez.',
+            'The shell expands the wildcard before the command runs: `grep` sees the names `web.log` and `db.log`. The wildcard does not go into subfolders.',
           ),
         ],
       },

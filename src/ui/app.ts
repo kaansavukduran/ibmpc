@@ -745,7 +745,8 @@ export class App {
       parts.push(h('p', { class: 'lbl' }, t('pressKey')), kbd(fill(s.label, this.vars)));
     }
     if (s.kind === 'task') {
-      parts.push(h('p', { class: 'lbl task' }, t('task')));
+      parts.push(h('p', { class: 'lbl task' }, t(r.lesson.challenge ? 'challengeTask' : 'task')));
+      if (r.triesLeft > 0) parts.push(h('p', { class: 'chal-note' }, t('challengeNote').replace('{n}', String(r.triesLeft))));
       for (let i = 0; i < r.hintIdx; i++) parts.push(h('div', { class: 'hint md', html: md(r.text(s.hints[i])) }));
       if (r.showSolution) {
         parts.push(
@@ -785,9 +786,10 @@ export class App {
     const actions: (Node | null)[] = [];
     if (r.stepIdx > 0) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.prev() }, t('back')));
     if (s.kind === 'type' && !r.stepDone) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.playDemo() }, t('showMe')));
-    if (s.kind === 'task' && !r.stepDone) {
+    if (s.kind === 'task' && !r.stepDone && r.triesLeft === 0) {
       if (r.hintIdx < s.hints.length) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.hint() }, t('hint')));
-      if (!r.showSolution) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.solution() }, t('solution')));
+      // practice lesson: the solution only after all hints
+      if (!r.showSolution && (!r.lesson.challenge || r.hintIdx >= s.hints.length)) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.solution() }, t('solution')));
     }
     actions.push(h('span', { class: 'spacer' }));
     actions.push(h('button', { class: 'btn primary', type: 'button', disabled: !r.stepDone, onclick: () => r.next() }, t('next')));
