@@ -10,6 +10,7 @@ import { modulesFor, loadLessons, NEXT_MODULES } from '../lessons/curriculum';
 import { loadEngine } from '../engines';
 import type { Lesson, Module } from '../lessons/types';
 import { LessonRunner, md, fill } from '../lessons/engine';
+import { explainError } from '../lessons/errhelp';
 import { Settings, Track, save, clearAll, loadFs, saveFs, dropFs, exportBackup, importBackup } from './store';
 import { onboarding } from './onboarding';
 import { h } from './dom';
@@ -95,6 +96,28 @@ export class App {
   private labState: { s: LabState | 'idle'; info?: string } = { s: 'idle' };
   private labHost = h('div', { class: 'lab-host', hidden: true });
   /** the open review: its questions, the current one, the picked option, the right answers */
+  /** the error explainer: one box that each panel view shows below its text */
+  private helpBox = h('div', { class: 'errhelp', role: 'status', 'aria-live': 'polite', hidden: true });
+  /** the panel view the shown help belongs to; another view hides it */
+  private helpKey = '';
+
+  private panelKey(): string {
+    if (this.s.mode === 'sandbox') return 'sandbox';
+    if (this.rev) return `rev:${this.rev.i}`;
+    return this.runner ? `${this.runner.lesson.id}:${this.runner.stepIdx}` : '';
+  }
+
+  private showHelp(text: string | null) {
+    this.helpKey = this.panelKey();
+    this.helpBox.hidden = !text;
+    this.helpBox.replaceChildren(...(text ? [h('strong', {}, t('errHelpHead')), h('div', { class: 'md', html: md(text) })] : []));
+  }
+
+  private help(): HTMLElement {
+    if (this.helpKey !== this.panelKey()) this.showHelp(null);
+    return this.helpBox;
+  }
+
   private rev: {
     items: ReviewItem[];
     i: number;
@@ -163,6 +186,10 @@ export class App {
         const zone = back ? this.els.top : this.els.panel;
         const first = zone.querySelector<HTMLElement>('button:not([disabled]), select, a[href], input, [tabindex="0"]');
         (first ?? zone).focus();
+      },
+      onExec: (r, sh) => {
+        const x = explainError(r, sh);
+        this.showHelp(x ? tx(x.text) : null);
       },
       onConsole: (look) => {
         this.look = look;
@@ -628,6 +655,7 @@ export class App {
       panel.replaceChildren(
         h('div', { class: 'p-head' }, h('h2', {}, t('sandbox'))),
         h('div', { class: 'p-body md', html: md(t(this.track === 'cmd' ? 'sandboxIntroCmd' : this.track === 'sh' ? 'sandboxIntroSh' : this.track === 'fish' ? 'sandboxIntroFish' : this.track === 'nu' ? 'sandboxIntroNu' : this.track === 'wsl' ? 'sandboxIntroWsl' : this.track === 'gitbash' ? 'sandboxIntroGitBash' : this.track === 'arch' ? 'sandboxIntroArch' : this.track === 'freebsd' ? 'sandboxIntroFreeBsd' : this.track === 'tcsh' ? 'sandboxIntroTcsh' : this.track === 'openbsd' ? 'sandboxIntroOpenBsd' : this.track === 'alpine' ? 'sandboxIntroAlpine' : this.track === 'fedora' ? 'sandboxIntroFedora' : this.os === 'windows' ? 'sandboxIntroWin' : 'sandboxIntro')) }),
+        this.help(),
         h('p', { class: 'p-note' }, t('simNote')),
         h('p', { class: 'p-note' }, t('browserKeys')),
         h(
@@ -717,7 +745,8 @@ export class App {
       parts.push(h('p', { class: 'lbl' }, t('pressKey')), kbd(fill(s.label, this.vars)));
     }
     if (s.kind === 'task') {
-      parts.push(h('p', { class: 'lbl task' }, t('task')));
+      parts.push(h('p', { class: 'lbl task' }, t(r.lesson.challenge ? 'challengeTask' : 'task')));
+      if (r.triesLeft > 0) parts.push(h('p', { class: 'chal-note' }, t('challengeNote').replace('{n}', String(r.triesLeft))));
       for (let i = 0; i < r.hintIdx; i++) parts.push(h('div', { class: 'hint md', html: md(r.text(s.hints[i])) }));
       if (r.showSolution) {
         parts.push(
@@ -757,16 +786,17 @@ export class App {
     const actions: (Node | null)[] = [];
     if (r.stepIdx > 0) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.prev() }, t('back')));
     if (s.kind === 'type' && !r.stepDone) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.playDemo() }, t('showMe')));
-    if (s.kind === 'task' && !r.stepDone) {
+    if (s.kind === 'task' && !r.stepDone && r.triesLeft === 0) {
       if (r.hintIdx < s.hints.length) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.hint() }, t('hint')));
-      if (!r.showSolution) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.solution() }, t('solution')));
+      // practice lesson: the solution only after all hints
+      if (!r.showSolution && (!r.lesson.challenge || r.hintIdx >= s.hints.length)) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.solution() }, t('solution')));
     }
     actions.push(h('span', { class: 'spacer' }));
     actions.push(h('button', { class: 'btn primary', type: 'button', disabled: !r.stepDone, onclick: () => r.next() }, t('next')));
 
     panel.replaceChildren(
       head,
-      h('div', { class: `p-body step-${s.kind}` }, ...parts),
+      h('div', { class: `p-body step-${s.kind}` }, ...parts, s.kind === 'task' || s.kind === 'type' ? this.help() : null),
       h('div', { class: 'p-actions' }, ...actions),
       h(
         'div',
@@ -945,7 +975,7 @@ export class App {
     }
     panel.replaceChildren(
       head,
-      h('div', { class: `p-body step-${it.kind}` }, ...parts),
+      h('div', { class: `p-body step-${it.kind}` }, ...parts, it.kind === 'task' ? this.help() : null),
       h(
         'div',
         { class: 'p-actions' },

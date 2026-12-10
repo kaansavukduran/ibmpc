@@ -343,7 +343,7 @@ def({
   kind: 'Function',
   module: '',
   synopsis: 'Creates a new directory (a short form of New-Item -ItemType Directory).',
-  params: [{ name: 'Path', pos: 0, rest: true }, { name: 'Name' }, { name: 'Force', sw: true }],
+  params: [{ name: 'Path', pos: 0, type: 'System.String[]', rest: true }, { name: 'Name' }, { name: 'Force', sw: true }],
   // mkdir is a function that calls New-Item, so its errors name New-Item
   run: (b, c) => CMDLETS.get('new-item')!.run(bound({ Path: b.get('Path'), ItemType: 'Directory', ...(b.has('Name') ? { Name: b.get('Name') } : {}), Force: b.sw('Force') }), { ...c, error: (e) => c.sh.emitError(e, 'New-Item', c.ctx, c.sh.ps === '7' ? 'New-Item' : c.typed) }),
 });

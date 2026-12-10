@@ -32,6 +32,8 @@ export interface Lesson {
   setup?: (fs: VFS, home: string, os: OsId) => void;
   /** start directory relative to home ('' = home) */
   cwd?: string;
+  /** a practice lesson: the hints of a task open only after some tries */
+  challenge?: boolean;
   steps: Step[];
 }
 
