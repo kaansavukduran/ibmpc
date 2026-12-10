@@ -56,13 +56,13 @@ Kaynak: Kaan'ın 2026-12-10 devir talimatı. GearsGears deposunda aynı metin `d
 | # | Aşama | Kabul ölçütü | Durum |
 |---|---|---|---|
 | E0 | Bu belge | İki deponun durumu tabloda, dil kararı gerekçeli | Bitti (4.12) |
-| E1 | Katalog: `mekanik` türü, 39 istasyon kartı (TR/EN, tarih, yer, mekanizma, 'bilgisayardaki karşılığı', kaynaklar, durum), 6 çağ başlığı, 'Hazırlanıyor' | İki dil, konsol 0 hata, 390 px taşma yok | |
+| E1 | Katalog: `mekanik` türü, 39 istasyon kartı (TR/EN, tarih, yer, mekanizma, 'bilgisayardaki karşılığı', kaynaklar, durum), 6 çağ başlığı, 'Hazırlanıyor' | İki dil, konsol 0 hata, 390 px taşma yok | Bitti (4.17) |
 | E2 | Motorlar + testler (`tests/pre`) | GearsGears testlerinin hepsi müzede geçer, tip denetimi temiz | Bitti (4.13): içerik, motor, başyapıt, yapım testleri 46/46. Arayüz testleri (SVG dişli figürü 3, i18n sözlüğü 5, yedek kodu 3, gecikmeli yükleme 2, kit biçimi 2) taşınmadı: o arayüz taşınmıyor. Yedek kodu (GG1-) gerekirse E6'da |
-| E3 | Pascaline cihazı | 999 + 1 = 1000 elde zinciri 3B'de; dersler kendiliğinden; parça sökülünce açıklanan arıza; 3B denetim 0 | |
-| E4 | 9 başyapıt | Her biri GearsGears PLAN ölçütüyle; 3B denetim 0 | |
+| E3 | Pascaline cihazı, exploded-3d standardında (PLAN-BIRLESIK X0, X1 önce) | 999 + 1 = 1000 elde zinciri 3B'de; dersler kendiliğinden; parça sökülünce açıklanan arıza; exploded-3d denetimi 0, beş görüntü | Hazırlık (4.18): motor `broken` parametresi, oynatıcıda `mech` |
+| E4 | 9 başyapıt | Her biri GearsGears PLAN ölçütüyle; exploded-3d denetimi 0 | |
 | E5 | 26 istasyon | 39'un hepsi açılır, kaynak listeli | |
 | E6 | Atölye 'Dişli tezgâhı' | 5 parçalı düzenek, oran ve yön doğru, kilitlenme uyarısı | |
-| E7 | Oynatıcıda klavye, PNG, parçalara ayırma | Gerileme yok | |
+| E7 | Oynatıcıda klavye, PNG (parçalara ayırma X0'a taşındı) | Gerileme yok | |
 | E8 | GearsGears sitesinin geleceği | Kaan karar verir (PLAN-BIRLESIK K1) | |
 | E9 | Son denetim: 50 + 39 cihaz, a11y, kontrast, 390 px, TBT | Ölçümler yazılı | |
 

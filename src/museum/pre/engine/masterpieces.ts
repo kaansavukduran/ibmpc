@@ -10,15 +10,17 @@ export type CarryStep = { digits: number[]; carryFrom: number | null };
  * `place` hanesine `amount` diş ekler. Her diş tek tek ilerler.
  * Bir çark 9'dan 0'a geçince elde kolu (sautoir) düşer ve bir üst haneyi 1 ilerletir.
  * En üst haneden taşan elde kaybolur (makine sıfıra döner).
+ * `broken`: elde kolu eksik haneler; o haneden elde aktarılmaz.
  */
-export function pascalAdd(digits: number[], place: number, amount: number): CarryStep[] {
+export function pascalAdd(digits: number[], place: number, amount: number, broken?: ReadonlySet<number>): CarryStep[] {
   const d = [...digits];
   const steps: CarryStep[] = [];
   for (let k = 0; k < amount; k++) {
     let i = place;
     d[i] = (d[i]! + 1) % 10;
     steps.push({ digits: [...d], carryFrom: null });
-    while (d[i] === 0 && i + 1 < d.length) {
+    // broken: hanes whose carry lever is missing (museum model, E3): the wheel passes 9 -> 0, nothing is passed on
+    while (d[i] === 0 && i + 1 < d.length && !broken?.has(i)) {
       d[i + 1] = (d[i + 1]! + 1) % 10;
       steps.push({ digits: [...d], carryFrom: i });
       i++;

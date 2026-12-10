@@ -34,9 +34,9 @@ async function start() {
   document.title = `${meta.name} · ${t("Bilgisayar Müzesi")}`;
   $("#dev-name").textContent = meta.name;
   // honesty label: what actually runs inside this device (plan section 5)
-  const lv = meta.level === "emu" ? ["Gerçek emülasyon", "lv-emu"] : meta.level === "cpu" ? ["Gerçek işlemci emülasyonu", "lv-emu"]
+  const lv = meta.level === "mech" ? ["M · Mekanizma modeli", "lv-mech"] : meta.level === "emu" ? ["Gerçek emülasyon", "lv-emu"] : meta.level === "cpu" ? ["Gerçek işlemci emülasyonu", "lv-emu"]
     : meta.rom ? ["Simülasyon + gerçek emülasyon (ROM)", "lv-mix"] : meta.mon ? ["Simülasyon + gerçek işlemci (makine kodu)", "lv-mix"] : ["Öğretici simülasyon", "lv-sim"];
-  const tip = { "lv-emu": "Gerçek makine kodu çalışır.", "lv-mix": meta.mon ? "BASIC ve ekran simülasyon; yazdığın makine kodu (Apple II'de CALL -151 monitörü, Commodore'larda SYS, Spectrum ve TRS-80'de USR) gerçek bir işlemci çekirdeğinde çalışır." : "Menü ve mini oyunlar simülasyon; Demo ROM ve senin ROM dosyan gerçek emülasyonla çalışır.", "lv-sim": "Ekran ve davranış aslına göre canlandırıldı; içinde özgün yazılım çalışmaz. Terminaller ve BASIC'ler müzenin kendi motorlarıdır, yazdığın komutlar gerçekten çalışır." }[lv[1]];
+  const tip = { "lv-mech": "Dişli oranları ve elde zinciri gerçekten hesaplanır; aşınma ve boşluk (oynama) yok, düzen sadeleştirildi.", "lv-emu": "Gerçek makine kodu çalışır.", "lv-mix": meta.mon ? "BASIC ve ekran simülasyon; yazdığın makine kodu (Apple II'de CALL -151 monitörü, Commodore'larda SYS, Spectrum ve TRS-80'de USR) gerçek bir işlemci çekirdeğinde çalışır." : "Menü ve mini oyunlar simülasyon; Demo ROM ve senin ROM dosyan gerçek emülasyonla çalışır.", "lv-sim": "Ekran ve davranış aslına göre canlandırıldı; içinde özgün yazılım çalışmaz. Terminaller ve BASIC'ler müzenin kendi motorlarıdır, yazdığın komutlar gerçekten çalışır." }[lv[1]];
   const badge = document.createElement("span");
   badge.className = "lvl " + lv[1]; badge.textContent = t(lv[0]); badge.title = t(tip);
   $("#dev-name").after(badge);
@@ -130,6 +130,8 @@ function run(dev) {
     redraw: () => (dirty = true),
   };
   const os = dev.createOS ? dev.createOS(ctx) : { state: {} };
+  // a mechanical device (E3: Pascaline and the stations before computers) has no power switch and no screen
+  if (dev.mechanical) for (const b of ["#btn-power", "#btn-use"]) { const e = $(b); if (e) e.hidden = true; }
   let dirty = true;
 
   // ---------- views ----------
@@ -829,7 +831,7 @@ function run(dev) {
 
   saveProg();
   startStep();
-  setStatus(t("Kapalı"));
+  setStatus(t(dev.mechanical ? "Mekanik · elektrik gerekmez" : "Kapalı"));
   if (lang === "en" && !sessionStorage.getItem("muze-dilnot")) { sessionStorage.setItem("muze-dilnot", "1"); toast(t("dilnot"), 5000); }
   // test hook: advance one step exactly as a passed step does (used by tools/museum-solve.mjs for hand-only steps)
   const skipStep = () => { prog.s++; if (prog.s >= LESSONS[prog.l].steps.length && !prog.done.includes(prog.l)) prog.done.push(prog.l); saveProg(); startStep(); };

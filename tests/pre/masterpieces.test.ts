@@ -22,6 +22,18 @@ describe("Pascaline", () => {
   it("9'a tümleyen", () => {
     expect(digitsValue(ninesComplement(toDigits(1234, 4)))).toBe(8765);
   });
+  it("elde kolu eksik hane eldeyi aktarmaz (müze E3): 999 + 1 = 990", () => {
+    const steps = pascalAdd(toDigits(999, 4), 0, 1, new Set([0]));
+    expect(digitsValue(steps.at(-1)!.digits)).toBe(990);
+    expect(steps.map((s) => s.carryFrom)).toEqual([null]);
+    // the onlar lever missing: the chain stops after one carry
+    expect(digitsValue(pascalAdd(toDigits(999, 4), 0, 1, new Set([1])).at(-1)!.digits)).toBe(900);
+  });
+  it("42 − 17, 9'a tümleyen ile: 57 + 17 = 74, tümleyeni 25", () => {
+    const v = digitsValue(pascalAdd(pascalAdd(toDigits(57, 2), 0, 7).at(-1)!.digits, 1, 1).at(-1)!.digits);
+    expect(v).toBe(74);
+    expect(digitsValue(ninesComplement(toDigits(v, 2)))).toBe(25);
+  });
 });
 
 describe("Fark Makinesi", () => {

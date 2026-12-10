@@ -64,4 +64,5 @@ body:not(.on) .typebar { display: none; }
 .lvl.lv-emu { background: var(--cga); }
 .lvl.lv-mix { background: var(--paper); border-bottom: 3px solid var(--cga); }
 .lvl.lv-sim { background: var(--paper); border-style: dashed; }
+.lvl.lv-mech { background: #d9a55b; color: #111; }
 @media (max-width: 640px) { .lvl { font-size: 10px; padding: 0 5px; } }

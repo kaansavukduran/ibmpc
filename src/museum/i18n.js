@@ -8,7 +8,7 @@ const EN = {
   "Gerçek işlemci emülasyonu": "Real CPU emulation",
   "gerçek işlemci emülasyonu": "real CPU emulation",
   "Simülasyon + gerçek emülasyon (ROM)": "Simulation + real emulation (ROM)",
-  "Öğretici simülasyon": "Teaching simulation",
+  "Öğretici simülasyon": "Teaching simulation", "M · Mekanizma modeli": "M · Mechanism model", "Dişli oranları ve elde zinciri gerçekten hesaplanır; aşınma ve boşluk (oynama) yok, düzen sadeleştirildi.": "Gear ratios and the carry chain are really computed; no wear and no play, and the layout is simplified.", "Mekanik · elektrik gerekmez": "Mechanical · needs no power",
   "Gerçek makine kodu çalışır.": "Real machine code runs.",
   "Menü ve mini oyunlar simülasyon; Demo ROM ve senin ROM dosyan gerçek emülasyonla çalışır.": "The menu and mini games are simulated; the Demo ROM and your own ROM file run under real emulation.",
   "Ekran ve davranış aslına göre canlandırıldı; içinde özgün yazılım çalışmaz. Terminaller ve BASIC'ler müzenin kendi motorlarıdır, yazdığın komutlar gerçekten çalışır.": "The screen and behavior are re-created after the original; no original software runs inside. The terminals and BASICs are the museum's own engines, so the commands you type really run.",
