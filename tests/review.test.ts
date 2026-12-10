@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { enroll, grade, dueItems, order, DAY, INTERVALS, cardKey, type ReviewState } from '../src/lessons/review';
 import { modulesFor } from '../src/lessons/curriculum';
+import { REVIEW_TASKS } from '../src/lessons/review-tasks';
 
 const ALL = ['linux', 'macos', 'windows', 'cmd', 'sh', 'fish', 'nu', 'wsl', 'gitbash', 'arch', 'fedora', 'freebsd', 'tcsh', 'openbsd', 'alpine'] as const;
 
@@ -27,7 +28,7 @@ describe('spaced review', () => {
     const st: ReviewState = {};
     const l = withQuiz[0];
     const n = enroll(st, 'linux', l, 1000);
-    expect(n).toBe(l.steps.filter((s) => s.kind === 'quiz').length);
+    expect(n).toBe(l.steps.filter((s, i) => s.kind === 'quiz' || (s.kind === 'task' && REVIEW_TASKS.has(`${l.id}:${i}`))).length);
     for (const c of Object.values(st)) expect(c).toEqual({ b: 0, d: 1000 });
     // again: nothing changes
     expect(enroll(st, 'linux', l, 5000)).toBe(0);
@@ -59,11 +60,21 @@ describe('spaced review', () => {
     for (const it of due) {
       expect(it.key.startsWith('linux:')).toBe(true);
       expect(st[it.key].d).toBeLessThanOrEqual(3);
-      expect(it.step.kind).toBe('quiz');
+      expect(it.step.kind).toBe(it.kind);
+      if (it.kind === 'task') expect(REVIEW_TASKS.has(it.key.slice('linux:'.length))).toBe(true);
     }
     expect(dueItems(st, 'linux', mods, -1)).toEqual([]);
     const ds = dueItems(st, 'linux', mods, 1e9).map((i) => st[i.key].d);
     expect([...ds].sort((a, b) => a - b)).toEqual(ds);
+  });
+
+  it('tasks that work from the start of their lesson come back too', () => {
+    const st: ReviewState = {};
+    for (const l of mods.flatMap((m) => m.lessons)) enroll(st, 'linux', l, 0);
+    const kinds = new Set(dueItems(st, 'linux', mods, 1, 1000).map((i) => i.kind));
+    expect([...kinds].sort()).toEqual(['quiz', 'task']);
+    // m2.l1: `mkdir proje` works from the start
+    expect(REVIEW_TASKS.has('m2.l1:2')).toBe(true);
   });
 
   it('the option order is a fixed permutation and not always the same', () => {

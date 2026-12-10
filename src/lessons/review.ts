@@ -1,7 +1,9 @@
-// Spaced review (PLAN 3.2, step 6): the quiz questions of finished lessons come back after some days.
+// Spaced review (PLAN 3.2, step 6): the quiz questions and the tasks of finished lessons come back after some days.
+// A task comes back only if it works from the start state of its lesson (see review-tasks.ts).
 // Leitner boxes: a right answer moves the question to the next box (a longer wait);
 // a wrong answer moves it back to the first box (tomorrow).
 import type { Lesson, Module, Step } from './types';
+import { REVIEW_TASKS } from './review-tasks';
 
 export const DAY = 24 * 60 * 60 * 1000;
 /** the wait in days after a right answer, by box */
@@ -16,21 +18,25 @@ export interface Card {
 }
 export type ReviewState = Record<string, Card>;
 
-/** a question: key = `${track}:${lessonId}:${stepIndex}` */
-export interface ReviewItem {
-  key: string;
-  lesson: Lesson;
-  step: Extract<Step, { kind: 'quiz' }>;
+/** a question or a task: key = `${track}:${lessonId}:${stepIndex}` */
+export type ReviewItem =
+  | { key: string; lesson: Lesson; kind: 'quiz'; step: Extract<Step, { kind: 'quiz' }> }
+  | { key: string; lesson: Lesson; kind: 'task'; step: Extract<Step, { kind: 'task' }> };
+
+/** can this step come back in the review? */
+export function reviewable(lesson: Lesson, i: number): boolean {
+  const s = lesson.steps[i];
+  return s?.kind === 'quiz' || (s?.kind === 'task' && REVIEW_TASKS.has(`${lesson.id}:${i}`));
 }
 
 export const cardKey = (track: string, lessonId: string, step: number) => `${track}:${lessonId}:${step}`;
 
-/** a finished lesson: its questions start in the first box; `due` is the first time they come back */
+/** a finished lesson: its questions and tasks start in the first box; `due` is the first time they come back */
 export function enroll(state: ReviewState, track: string, lesson: Lesson, due: number): number {
   let n = 0;
-  lesson.steps.forEach((s, i) => {
+  lesson.steps.forEach((_s, i) => {
     const k = cardKey(track, lesson.id, i);
-    if (s.kind === 'quiz' && !state[k]) {
+    if (reviewable(lesson, i) && !state[k]) {
       state[k] = { b: 0, d: due };
       n++;
     }
@@ -45,7 +51,7 @@ export function grade(state: ReviewState, key: string, right: boolean, now: numb
   state[key] = { b, d: now + (right ? INTERVALS[b] : INTERVALS[0]) * DAY };
 }
 
-/** the questions of this path that are due now, the oldest first, at most `max` */
+/** the questions and tasks of this path that are due now, the oldest first, at most `max` */
 export function dueItems(state: ReviewState, track: string, modules: Module[], now: number, max = PER_SESSION): ReviewItem[] {
   const byId = new Map<string, Lesson>();
   for (const m of modules) for (const l of m.lessons) byId.set(l.id, l);
@@ -56,10 +62,12 @@ export function dueItems(state: ReviewState, track: string, modules: Module[], n
     const rest = key.slice(pre.length);
     const cut = rest.lastIndexOf(':');
     const lesson = byId.get(rest.slice(0, cut));
-    const step = lesson?.steps[Number(rest.slice(cut + 1))];
+    const i = Number(rest.slice(cut + 1));
+    const step = lesson?.steps[i];
     // a question that a later version removed or changed is left out
-    if (!lesson || !step || step.kind !== 'quiz') continue;
-    out.push({ item: { key, lesson, step }, d: c.d });
+    if (!lesson || !step || !reviewable(lesson, i)) continue;
+    const item = step.kind === 'quiz' ? { key, lesson, kind: 'quiz' as const, step } : { key, lesson, kind: 'task' as const, step: step as Extract<Step, { kind: 'task' }> };
+    out.push({ item, d: c.d });
   }
   out.sort((a, b) => a.d - b.d || (a.item.key < b.item.key ? -1 : 1));
   return out.slice(0, max).map((o) => o.item);

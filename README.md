@@ -6,6 +6,7 @@ An interactive web app that teaches the terminal step by step, in a real-looking
 - **Sürüm 1 / Release 1:** Linux (bash, Ubuntu 24.04) ve macOS (zsh).
 - **Sürüm 1.1 / Release 1.1:** Windows: PowerShell 7.6 (Windows Terminal) ve Windows PowerShell 5.1 (Windows Terminal veya mavi konsol).
 - **Sürüm 1.2 / Release 1.2:** Windows Komut İstemi / Command Prompt (cmd), Windows Terminal veya klasik siyah konsol (conhost) içinde: 9 modül, 20 ders.
+- **Sürüm 1.23 / Release 1.23:** tekrarda terminal görevleri: bitirdiğin derslerin görevleri de geri gelir ve komutu kendin yazarsın / the review also brings back tasks that you solve in the terminal.
 - **Sürüm 1.22 / Release 1.22:** bütün yollardaki her derste artık en az bir soru var; tekrar bütün yollarda çalışır / every lesson of every path now has a question.
 - **Sürüm 1.21 / Release 1.21:** temel Unix derslerinin her birinde artık bir soru var (Linux yolunda tekrar için 62 soru) / every core Unix lesson now has a question.
 - **Sürüm 1.20 / Release 1.20:** PowerShell ve cmd yollarının her dersinde artık bir soru var (tekrar için 22 ve 20 soru) / every PowerShell and cmd lesson now has a question.
@@ -72,7 +73,7 @@ npm run build      # dist/
 
 ## Yol haritası / Roadmap
 
-Yaygınlık sırası / in order of popularity: ~~v1.1 PowerShell + Windows Terminal~~ · ~~v1.2 cmd + Windows Console~~ · ~~v1.3 sh (dash), fish~~ · ~~v1.4 Nushell~~ · ~~v1.5 WSL, Git Bash~~ · ~~v1.6 Arch, Fedora~~ · ~~v1.7 FreeBSD, tcsh~~ · ~~v1.8 OpenBSD ksh, Alpine~~ · ~~v1.9 SSH, tmux, VS Code~~ · ~~v1.10 süreçler, sed/awk, arşivler, vim, git~~ · ~~v1.11 ağ (curl, wget, ping), kabuk karşılaştırma~~ · ~~v1.12 tmux bölmeleri, screen, Zellij~~ · ~~v1.13 metin konsolu, paket yöneticileri~~ · ~~v1.14 PWA, erişilebilirlik, seviye testi~~ · ~~v1.15 gerçek Linux laboratuvarı~~ · ~~v1.16 uygulamalı dağıtım farkları~~ · ~~v1.17 hızlı açılış~~ · ~~v1.18 laboratuvar pencere boyutu~~ · ~~v1.19 aralıklı tekrar~~ · ~~v1.20 Windows soruları~~ · ~~v1.21 Unix soruları~~ · ~~v1.22 her derste soru~~ (yapıldı / done).
+Yaygınlık sırası / in order of popularity: ~~v1.1 PowerShell + Windows Terminal~~ · ~~v1.2 cmd + Windows Console~~ · ~~v1.3 sh (dash), fish~~ · ~~v1.4 Nushell~~ · ~~v1.5 WSL, Git Bash~~ · ~~v1.6 Arch, Fedora~~ · ~~v1.7 FreeBSD, tcsh~~ · ~~v1.8 OpenBSD ksh, Alpine~~ · ~~v1.9 SSH, tmux, VS Code~~ · ~~v1.10 süreçler, sed/awk, arşivler, vim, git~~ · ~~v1.11 ağ (curl, wget, ping), kabuk karşılaştırma~~ · ~~v1.12 tmux bölmeleri, screen, Zellij~~ · ~~v1.13 metin konsolu, paket yöneticileri~~ · ~~v1.14 PWA, erişilebilirlik, seviye testi~~ · ~~v1.15 gerçek Linux laboratuvarı~~ · ~~v1.16 uygulamalı dağıtım farkları~~ · ~~v1.17 hızlı açılış~~ · ~~v1.18 laboratuvar pencere boyutu~~ · ~~v1.19 aralıklı tekrar~~ · ~~v1.20 Windows soruları~~ · ~~v1.21 Unix soruları~~ · ~~v1.22 her derste soru~~ · ~~v1.23 tekrarda görevler~~ (yapıldı / done).
 Ayrıntı / details: [PLAN.md](PLAN.md).
 
 ## Lisanslar / Licenses

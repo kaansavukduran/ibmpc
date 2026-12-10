@@ -362,3 +362,4 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 1
 .lab-src a { overflow-wrap: anywhere; }
 /* spaced review: the note under the lesson title */
 .rev-note { margin-top: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border-radius: 6px; background: var(--bg2); border: 1px solid var(--line); color: var(--fg); font-size: 13px; }
+.rev-from { margin: 0 0 8px; font-size: 12px; color: var(--fg2); }
