@@ -2,6 +2,7 @@
 import type { Module, Step, CheckCtx } from './types';
 import type { T } from '../i18n';
 import type { VFS } from '../shell/vfs';
+import { logsPractice } from './practice';
 
 const t = (tr: string, en: string): T => ({ tr, en });
 const ex = (tr: string, en: string): Step => ({ kind: 'explain', text: t(tr, en) });
@@ -789,3 +790,21 @@ export const CMD: Module[] = [
     ],
   },
 ];
+CMD.find((m) => m.id === 'c4')!.lessons.push(
+  logsPractice('c4.c1', {
+    shell: 'cmd',
+    tools: { tr: '`findstr`, `find`, yönlendirme (`>`, `<`), boru (`|`) ve joker (`*`)', en: '`findstr`, `find`, redirection (`>`, `<`), the pipe (`|`) and wildcards (`*`)' },
+    crlf: true,
+    cd: 'cd /d %USERPROFILE%\\kayitlar',
+    archive: { hint: { tr: '`copy` jokeri anlar: `*.log`, `.log` ile biten bütün adları seçer.', en: '`copy` understands wildcards: `*.log` selects all names that end in `.log`.' }, sol: 'md arsiv\ncopy *.log arsiv' },
+    count: { hint: { tr: '`find /c` eşleşen satırları sayar. `<` dosyayı girdi yapar, `>` çıktıyı dosyaya yazar.', en: '`find /c` counts the matching lines. `<` makes the file the input, `>` writes the output into a file.' }, sol: 'find /c "ERROR" < web.log > hata-sayisi.txt' },
+    all: { hint: { tr: '`findstr` jokerle birden çok dosyada arar.', en: '`findstr` searches many files with a wildcard.' }, sol: 'findstr ERROR *.log > hatalar.txt' },
+    pipe: { hint: { tr: '`type` dosyayı yazar. Boruyla `find /c` içine gönder.', en: '`type` prints the file. Send it through the pipe into `find /c`.' }, sol: 'type web.log | find /c "disk full"', ok: (o) => o.trim() === '2' },
+    quiz: {
+      text: { tr: '`find /c "ERROR" < web.log` ne yazar?', en: 'What does `find /c "ERROR" < web.log` print?' },
+      options: [{ tr: '`ERROR` geçen satırların sayısını', en: 'The number of lines with `ERROR`' }, { tr: '`ERROR` geçen satırları', en: 'The lines with `ERROR`' }, { tr: 'Dosyanın adını', en: 'The name of the file' }],
+      answer: 0,
+      explain: { tr: '`/c` (count) yalnız sayıyı yazar. `<` ile dosyayı girdi yaptığın için `find` dosya adını da yazmaz.', en: '`/c` (count) prints only the number. Because `<` makes the file the input, `find` does not print the file name.' },
+    },
+  }),
+);
