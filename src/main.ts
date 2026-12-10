@@ -1060,7 +1060,12 @@ async function mountScene() {
   stage = createStage(host);
   stage.onPick(onPick);
   // Test hook (only with ?test in the address): lets browser tests click a board feature by name.
-  if (new URLSearchParams(location.search).has("test")) (window as unknown as { __pick: typeof onPick }).__pick = onPick;
+  if (new URLSearchParams(location.search).has("test"))
+    Object.assign(window, {
+      __pick: onPick,
+      // End-to-end tests read the guide's current step to drive a full build and take-apart (e2e/run.cjs).
+      __guide: () => (guide ? { step: guide.step?.id ?? null, confirm: !!guide.step?.confirm, pending: guide.pending, finished: guide.finished, mode: guide.mode } : null),
+    });
   let lastT = 0;
   stage.onFrame((tt) => {
     am.step(tt);

@@ -1,6 +1,6 @@
 # PC Topla · Plan v0.2
 
-Tarih: 2026-12-10 · Uygulama sürümü: 0.27.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
+Tarih: 2026-12-10 · Uygulama sürümü: 0.28.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
 
 ## v0.2 kararları (Kaan, 2026-12-09, CONFIRMED)
 
@@ -43,6 +43,7 @@ Ek karar (Kaan, 2026-12-09, CONFIRMED): **Dönemler katmanı** eklenir. Zaman ç
 | v0.25.0 · BIOS EZ ve izleme | Bitti | EZ modu (tek sayfa: bellek profili, önyükleme sırası, Windows 11 hazırlığı, fan profili), F7 ile gelişmiş mod; canlı donanım izleme (sıcaklık, güç, fan, ses; yük seçimi; fan eğrisi grafiği; 95 °C sınırında throttling); BIOS ayarları tarayıcıda kalır. Isı modeli ASSUMED öğretim modeli. |
 | v0.26.0 · Benchmark: sistem | Bitti | Benchmark'a sistem bölümü: tam yükte güç (işlemci, ekran kartı, diğer; güç kaynağı çizgisi; sıcaklık, ses, throttling), 50 GB oyunu okuma süresi (NVMe 5/4/3, SATA SSD, HDD; bu PC işaretli), işlemci–ekran kartı dengesi (katalog yüzdeliği). FPS yok. Palet doğrulandı (koyu yüzey). Değerler ASSUMED. |
 | v0.27.0 · BIOS: metin teması, bellek eğitimi | Bitti | Eski metin BIOS görünümü (mavi zemin, gri çubuklar; F8 ile geçiş, tarayıcıda kalır; genel görünüm, üretici kopyası değil). XMP/EXPO resmî hızın ≥ 1,15 katıysa ilk açılışta uzun bellek eğitimi: DRAM ışığı uzun yanar, uyarı metni çıkar; aynı kurulumda bir kez. Eşik ASSUMED. |
+| v0.28.0 · Uçtan uca denetim | Bitti | `npm run e2e`: gerçek tarayıcıda 8 denetim — 25 adımlı tam kurulum ve tam sökme (Faz 5), BIOS POST/EZ/gelişmiş/kaydet, 16 3B parça, kurs izle, Dönemler → eski ATX, benchmark sistem bölümü, 390 px denetimi (adsız düğme 0, etiketsiz giriş 0; Faz 11), kare hızı bilgisi. Gerçek telefonda FPS: UNKNOWN (burada yazılım çizimi). |
 | 2 · 3B kit | Başladı | `src/scene/kit.ts`, `src/scene/parts/motherboard.ts`. Yerleşim testi: parçalar kart içinde ve çakışmıyor (`tests/board-layout.test.ts`). |
 
 v0.5.0: form faktör boyutları ve yuva sayısı SOURCED (Wikipedia "ATX" rev 1389040985, "Variants" tablosu). Not: Wikipedia bu bölümü "doğruluğu tartışmalı" olarak işaretli; ATX belirtim belgesi okunmadı. Yuva aralığı ve DIMM çentik konumları hâlâ ASSUMED (JEDEC belgeleri okunmadı).

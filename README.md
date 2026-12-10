@@ -27,6 +27,7 @@ npm ci
 npm run dev     # yerel sunucu / local server
 npm test        # testler / tests
 npm run build   # dist/ (GitHub Pages)
+npm run e2e     # tarayıcıda uçtan uca denetim (Playwright + Chromium gerekir; önce build) / end-to-end browser checks
 ```
 
 `main` dalına her push GitHub Actions ile GitHub Pages'e yayınlanır.
