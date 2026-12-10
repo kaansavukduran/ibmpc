@@ -1,6 +1,6 @@
 # Birleşik müze planı: ibmpc + Terminal Kadıköy + PC Topla + GearsGears
 
-Sürüm 0.3 · 2026-12-10 · Sahibi: Kaan · Yazan: Claude (plan, uygulama Kaan'ın 'onay bekleme, devam et' yetkisiyle)
+Sürüm 1.0 · 2026-12-10 · Sahibi: Kaan · Yazan: Claude (plan, uygulama Kaan'ın 'onay bekleme, devam et' yetkisiyle)
 
 ## 1. Amaç
 
@@ -21,6 +21,122 @@ Bundan çıkan kurallar (bütün B aşamalarına uygulanır):
 2. **Uygulama adası yok.** Her uygulama ana sayfanın zaman çizgisinden, kavram yollarından ve cihaz sayfalarından girilir. Her uygulamada 'öncesi' ve 'sonrası' bağlantısı vardır (ör. PC Topla 1995 kartı ← IBM PC/AT; Dişliler Curta → Altair).
 3. **İskelet ibmpc'dir.** Ortak katman (`src/shared`: dil, menü, ilerleme, tema, 3D kiti) ibmpc'nin yaklaşımını izler. Uygulamalar müzenin renklerini, menüsünü, rozet sistemini ve 3D kurallarını (exploded-3d) alır; kendi görünümlerini müzeninkine yaklaştırır (B5.6).
 4. **Öğretici.** Her yeni bağlantı bir şey öğretir: 'neden bu sonra geldi?' sorusuna bir cümle ve bir görsel (3D, animasyon ya da kart).
+
+### 1.2 Baştan sona tamamlama planı (sürüm 1.0, 2026-12-10)
+
+Bu bölüm bütün işin tek sıralı planıdır. Aşağıdaki B tabloları ayrıntıdır. Sıra çelişirse bu bölüm geçerlidir. Kaynaklar şunlardır:
+
+- Kaan'ın yönü (1.1).
+- PC Topla devam planı: `src/apps/pctopla/docs/DEVAM-PLANI.md`.
+- GearsGears devir talimatı (Kaan'ın 2026-12-10 mesajı, E0–E9): ayrıntısı `docs/PLAN-ONCESI.md` içinde, E0'da yazılır.
+- Müzenin kendi planı: `docs/PLAN-MUZE.md`.
+
+#### Hedef: ziyaretçinin göreceği bütün
+
+```
+BİLGİSAYARDAN ÖNCE          BİLGİSAYAR ÇAĞI                     PC'Yİ KENDİN TOPLA
+(GearsGears içeriği)        (müze: 50 cihaz, 1972–2026)          (PC Topla, 1995–2026)
+kaldıraç → Pascaline →      Alto, Altair → IBM PC → Windows →    ATX → DDR2/3 → bugün
+Fark Makinesi → Curta       iPhone → Panther Lake                3B montaj, BIOS, kıyas
+        └──────────── Komut satırı katmanı (Terminal Kadıköy): her çağın terminali ────────────┘
+```
+
+**Bitiş ölçütü (bütünün kabulü):** ziyaretçi ana sayfadan başlar. Kaldıraçtan Panther Lake'e kadar her durağa ulaşır. Her durakta şu üçü vardır:
+- 'öncesi' bağlantısı;
+- 'sonrası' bağlantısı;
+- bir görsel öğretim (3B, animasyon ya da kart).
+
+Tek dil ayarı, tek menü, tek rozet kaydı vardır. Hiçbir yerde başka bir siteye geçilmez. Bütün testler ve denetimler CI'da yeşildir.
+
+#### Değişmez kurallar (bütün aşamalar)
+
+1. **İskelet ibmpc'dir.** Yeni içerik müzenin kalıplarını kullanır:
+   - katalog kaydı;
+   - `device.html` + `player.js`;
+   - cihaz sözleşmesi: `build`, `createOS`, `tour`, `lessons`, `check(S)`;
+   - `i18n.js` düzeni;
+   - `muze-*` anahtarları.
+
+   Bir uygulama ancak bütün bir araç ise (PC Topla montaj tezgâhı, Terminal Kadıköy ders uygulaması) kendi sayfasında yaşar. O zaman da müze menüsü, dili ve renkleri ondadır.
+2. **Dürüstlük.**
+   - Her sayı ve tarih kaynaklıdır ve etiketlidir: SOURCED / CONFIRMED, ASSUMED / ESTIMATED, UNKNOWN; GearsGears'ta ayrıca DISPUTED ve rivayet.
+   - Yapılmayan şey yapıldı diye yazılmaz. Ölçülmeyen kazanç iddia edilmez.
+3. **Kaynak erişimi.**
+   - Wikipedia'ya `oldid` ile erişilir; istekler arasında en az 15 sn beklenir.
+   - TechPowerUp kullanılmaz.
+   - Intel 403'ü aşılmaz.
+   - Üretici verisi, P7 kararı gelmeden kopyalanmaz.
+4. **Lisans.**
+   - Kod MIT'tir. PC Topla `data/` CC BY-SA 4.0'dır. Terminal Kadıköy lab dosyaları GPL/LGPL'dir.
+   - Logo ya da marka kopyası, ticari ROM ve GPL test dosyası depoya girmez.
+5. **3B fizik.** Her model exploded-3d kurallarına uyar. Denetim (`museum-3d-audit`) CI'da 0 hata verir.
+6. **PC Topla'da sınav yok.** Puan ve quiz yoktur; gösterilir ve denenir. Müzenin cihaz dersleri durumdan kendiliğinden tamamlanır, bu da sınav değildir.
+7. **Her adım bir sürüm.**
+   - Müze sürümü artar (PLAN-MUZE değişiklik geçmişi). `package.json` sürümü müze sürümüyle aynı olur (4.10.0'dan başlar).
+   - `CHANGELOG.md` dosyasına iki dilli bir satır eklenir.
+   - PC Topla kendi numarasını da sürdürür (1.0.x, 1.1…).
+8. **Her adımın denetimi:** derleme, tip denetimi, `npm test`, müze duman testi, a11y, 3B denetim, ilgili e2e. Ayrıca masaüstü ve 390 px ekran görüntüsü alınır, açılıp bakılır. Konsol hatası 0 olur.
+9. **Git.** Kaan'ın verdiği yetkiyle `claude/admiring-cannon-hhoamx` ve `main` dallarına doğrudan gönderilir. GearsGears talimatındaki 'her aşama ayrı PR' maddesi Kaan isterse uygulanır (karar K6). Force-push yapılmaz.
+10. **Eski depolara bu oturumdan yazılmaz.** Terminal Kadıköy, PC Topla ve GearsGears salt okunurdur.
+
+#### Sıralı aşamalar
+
+Aynı anda tek aşama açık tutulur. Her satır bir ya da birkaç sürümdür. Büyüklük göreli tahmindir (ASSUMED): S küçük, M orta, L büyük.
+
+| Sıra | Kimlik | İş | Kabul ölçütü | Büyüklük | Bağımlılık |
+|---|---|---|---|---|---|
+| ✓ | B1 | 3B fizik: 49 cihazda iç içe geçme yok | Denetim 0 hata, CI'da | — | Bitti (4.7) |
+| ✓ | B0 | Ortak dil, menü, ilerleme, TS, Vitest 5, iskelet sayfalar | 380 test, axe 0 ciddi | — | Bitti (4.8) |
+| ✓ | B3.1–B3.5 | PC Topla geçmişiyle müzede; `pc-topla.html`; iki yönlü dönem bağlantıları | 152 test, e2e 11/11, CI'da | — | Bitti (4.9, 4.10) |
+| 1 | O1 | **Omurga.** Ana sayfa üç bölüm: 'Bilgisayardan önce' (şimdilik 6 çağ başlığı + 'Hazırlanıyor'), 'Bilgisayar çağı' (bugünkü onyıllar), 'PC'yi kendin topla' (PC Topla dönem şeridi). Menüde 'Dişliler' yerine 'Bilgisayardan önce'. `src/shared/theme.css` renk ve yazı belirteçleri; `package.json` 4.10.0; `CHANGELOG.md` | Ana sayfa iki dilde, 390 px taşma yok, ana sayfa paketi büyümez (ölçülür) | S | yok |
+| 2 | E0 | GearsGears envanteri ve karar kaydı: `docs/PLAN-ONCESI.md`. Dil kararı: motorlar `.ts` kalır (müze zaten TS derliyor, tip denetimi ve Vitest hazır), cihaz modülleri JS | İki deponun durumu tabloda, her varsayım ASSUMED | S | O1 |
+| 3 | E1 | Katalog: `mekanik` türü (renk kontrastı ≥ 4,5:1), 39 istasyon TR/EN, 6 çağ başlığı, MÖ tarihleri onluğa bölünmez, filtre düğmesi, kaynak listesi ve durum etiketi | 39 kart iki dilde; hazır olmayan 'Hazırlanıyor'; konsol 0 hata | M | E0 |
+| 4 | E2 | Saf motorlar `src/museum/pre/engine/` (model, solve, masterpieces, check, presets) ve GearsGears'ın 62 testi | Testler müzede geçer; tip denetimi temiz | S | E1 |
+| 5 | E3 | Şablon cihaz Pascaline (`devices/pascaline.js`): 3B model (0,1 ölçek, müze kiti), tur ≥ 8 parça, 3 ders, parça sökülünce açıklanan arıza; gerçeklik seviyesi 'M · Mekanizma modeli' oynatıcıya eklenir | 999 + 1 = 1000 elde zinciri 3B'de; dersler kendiliğinden tamamlanır; 3B denetim 0 hata | M | E2 |
+| 6 | P6 | PC Topla küçük işler: M.2'siz kartta M.2 yuvası yok, rehberde SATA adımı; iGPU boşlukları yalnız kaynakla; ortak kart fiş seçimi; `?fps` göstergesi (P5 için) | PC Topla testleri + e2e; 1.0.1 | S | yok |
+| 7 | E4 | Kalan 9 başyapıt (her biri bir sürüm): Antikythera, Güneyi gösteren araba, Fark Makinesi, Diferansiyel Analizör, fuze saat, kademeli silindir (Leibniz → Curta), Jacquard, müzik kutusu, Kelvin gelgit | Her birinde GearsGears PLAN ölçütü (ör. MÖ 208 Ay tutulması doğru Saros hücresinde); 3B denetim 0 hata | L | E3 |
+| 8 | P1.1–P1.4 | PC Topla Katman B, birinci yarı: LGA1155, LGA1150, AM3/AM3+, FM1/FM2 (+ yonga setleri, IPC katsayıları kaynaklı ya da ASSUMED) | Her sürümde soket boşluğu 0, her kayıt kaynaklı, eski kayıtlar değişmez | L | P6 |
+| 9 | E5 | Kalan 26 istasyon: hafif cihaz sayfası (model + kısa tur + 1 ders). Gerekçe: oynatıcı tek kalır, her istasyon aynı yerden açılır | 39 istasyonun hepsi açılır, her birinde kaynak listesi | L | E4 |
+| 10 | P1.5–P1.8 | Katman B ikinci yarı: LGA1156, LGA775 (DDR2/DDR3), AM2/AM2+, ekran kartları 2006–2015; 2006–2015 dönem kartı 'planlı'dan 'bu uygulamada'ya geçer | Aynı ölçüt; müzedeki core ve athlon64 cihazları doğru döneme bağlanır | L | P1.1–1.4 |
+| 11 | E6 | Atölye 'Dişli tezgâhı' (GearsGears dişli editörü, `lab.html` içinde, müze kartı düzeninde) | 5 parçalı düzenek, oran ve yön doğru, kilitlenme uyarısı | M | E2 |
+| 12 | E7 | Oynatıcıya genel özellikler: klavyeyle döndürme, PNG görüntü, parçalara ayırma (bütün 50 + 39 cihaz kazanır) | Eski cihazlarda gerileme yok, konsol 0 hata, 3B denetim 0 | M | E4 |
+| 13 | P2 | 1995–2005 ATX dönemi: Slot 1, Socket 7/A, SDRAM/DDR, AGP, IDE + jumper 3B; 'ATX dönemi' kurs bölümü (4–6 ders). Müzedeki pentium, win95, winxp, athlon64 cihazlarıyla tek anlatım | 1981–2026 her yılda 3B ya da müze bağlantısı, kopuk yıl yok | M | P1 |
+| 14 | B3.2 / B3.4 / B3.6 | Tek 3B kiti (`src/shared/kit3d`), Atölye PC toplama 2006 ve 2026'yı PC Topla verisiyle yapar, 'Bir PC toplayabilirim' rozeti (montaj + POST) | Görsel fark yok (ekran görüntüsü karşılaştırması); rozet ana sayfada | M | P2 |
+| 15 | B2 | Terminal Kadıköy: `git subtree` (o günkü son sürüm), Vite 6→8, Vitest 3→5, `src/vendor/tk` kalkar, `terminal.html`, `public/tk-lab/`, PWA kapsamı yalnız `terminal.html`, cihaz terminallerinde 'Bu kabuğu derslerle öğren' | TK testlerinin hepsi + e2e yeni yerde; müze çözücüsü linux, macosx, win95, win11, steamdeck'te 0 hata | L | Terminal Kadıköy oturumunun durulması ya da Kaan'ın kararı (K5) |
+| 16 | F1 | **Öğretici bütün.** Kavram yolları üç bölümü bağlar: 'Hesaplamanın tarihi' (Pascaline → Jacquard → Fark Makinesi → Altair → IBM PC), 'Komut satırı' (müze terminalleri → Terminal Kadıköy dersleri), 'PC toplama' (1981 Atölye → 1993 → ATX → 2006 → bugün). Her durakta 'neden sonra geldi' tek cümle + görsel. Uygulama rozetleri ana sayfada | Her yol durağı gerçek bir derse ya da cihaza gider (duman testi) | M | E5, P2, B2 |
+| 17 | B5 | Kalite ve yayın: tek CI (tip, birim, eşlik, duman, a11y, 3B, e2e'ler, boyut bütçesi), `docs/LISANSLAR.md`, B1.6 kalan estetik görüntüler, son tarama 50 + 39 cihaz, 4× CPU yavaşlatma ile TBT ölçümü, kontrast ≥ 4,5:1 | CI yeşil; ölçümler PLAN'a yazılı | M | hepsi |
+| 18 | E8 / B5.5 | Eski siteler: 'Müzeye taşındı' notu ya da birlikte yaşama | **Kaan karar verir** (K1); not eski depoya Kaan yazar | S | K1 |
+
+**Sıranın gerekçesi:**
+- **O1 önce:** 'tek bütün' ilk bakışta görünür olur. Sonraki her iş bu iskelete takılır.
+- **GearsGears ile PC Topla dönüşümlü:** P1, Wikipedia'ya 15 sn arayla erişir ve uzun sürer. Bekleme zamanları başka işle değerlendirilir.
+- **Terminal Kadıköy sonra:** başka bir oturumda hâlâ değişiyor (v1.25 → v1.27 aynı gün). Erken almak çift bakım yaratır.
+
+#### Kaan'ın kararları (varsayılan, cevap gelene kadar uygulanır)
+
+| No | Karar | Varsayılan |
+|---|---|---|
+| K1 | Eski siteler (GearsGears E8, PC Topla, Terminal Kadıköy) | Açık kalır, değişmez; yönlendirme Kaan'ın onayıyla |
+| K2 | P5 telefon FPS ölçümü | `?fps` hazırlanır; ölçümü Kaan yapar |
+| K3 | P7 AMD/Intel kullanım koşulları | Okunana kadar üretici verisi yok |
+| K4 | P4 kalibrasyon kaynağı | Kaynak yok; 'model tahmini' etiketi kalır |
+| K5 | Terminal Kadıköy ne zaman alınır | Sıra 15'te, o günkü son sürümle |
+| K6 | Her aşama ayrı PR mı | Hayır; doğrudan `main` (bugünkü yetki). Kaan isterse PR akışına geçilir |
+| K7 | GearsGears PDF'leri | Derlemede yok; baskı sayfası tarayıcıda üretir |
+
+#### Riskler (ek)
+
+| Risk | Erken işaret | Karşılık |
+|---|---|---|
+| Ana sayfa paketi büyür (39 istasyon + PC Topla) | Derleme çıktısı ölçümü | İstasyon metni tembel yüklenir; boyut bütçesi CI'da |
+| İki 3B ölçeği karışır (GearsGears mm, müze cm) | 3B denetimde dev ya da minik parça | Tek ölçek fonksiyonu; denetim her cihazda |
+| Wikipedia 429 | P1 sırasında 429 | Dur, bekle, kaydedilmiş sayfayı yeniden kullan |
+| Terminal Kadıköy'ün uzak değişiklikleri | Üst akışta yeni commit | `git subtree pull` ile alınır; yerel değişiklik az tutulur |
+| Uzun iş, bağlam kaybı | — | Her adım sonunda bu tablo ve 11. bölüm güncellenir |
+
+#### İlk uygulanabilir adım
+
+O1: ana sayfayı üç bölüme ayır, menüde 'Bilgisayardan önce', `theme.css`, `package.json` 4.10.0, `CHANGELOG.md`.
 
 ## 2. Mevcut durum (gözlenen, 2026-12-10)
 
@@ -239,7 +355,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 | B0.5 | Bitti | `src/shared/progress.ts`: `muze-ilerleme` (rozet + uygulama başına tamamlanan iş), `muze-rozet`ten taşıma, `muze:progress` olayı; ana sayfa uygulama rozetlerini canlı gösterir |
 | B3.1 | Bitti | `git subtree add --prefix=src/apps/pctopla` (pctopla main 5652e10, 42 commit; geçmiş `git log 9b9b73d^2`); 152 test kökten geçer, tip denetimi temiz |
 | B3.3 | Bitti | `pc-topla.html` uygulamayı çalıştırır (ortak menü üstte, sayfa kaymaz); PC Topla e2e 11/11 müze adresinde, CI'da; axe 0 ciddi (TR, EN) |
-| B3.5 | Kısmen | Dönem kartlarının IBM PC bağlantıları aynı siteye göreli (`IBMPC_SITE = './'`); müze → PC Topla yönü sırada |
+| B3.5 | Bitti | İki yön: ana sayfada 11 PC cihazında 'Bu dönemin PC'sini topla' (`pc-topla.html?view=eras&era=`); PC Topla dönemlerinde 'Müzede' cihaz bağlantıları; e2e 11/11 |
 | B0.6 | Bitti | `terminal.html`, `pc-topla.html`, `disliler.html` iskelet ("Hazırlanıyor") + vite girişleri; a11y taramasında |
 
 ## Değişiklik geçmişi
@@ -248,4 +364,5 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
   - Kaynak: üç deponun incelemesi (pctopla 23fbcbd, gearsgears d5a182c, terminalkadikoy 640a7b9) ve ibmpc 4.5.
   - 3D fizik denetiminin ilk sonucu.
 - 0.2 · 2026-12-10 · B1 (B1.6 hariç) ve B0 bitti; gerçek ilerleme tablosu güncellendi.
+- 1.0 · 2026-12-10 · Baştan sona tamamlama planı (1.2): GearsGears devir talimatı (E0–E9) ve PC Topla devam planı tek sıraya alındı; B4 yerine E aşamaları (GearsGears arayüzü taşınmaz, içerik ve motorlar müze iskeletine girer).
 - 0.3 · 2026-12-10 · Kaan'ın yönü (1.1 Tek bütün) ve PC Topla devam planının eşlemesi eklendi; B3, B2'den önceye alındı (gerekçe bölüm 6); B5.6 görünüm birliği.
