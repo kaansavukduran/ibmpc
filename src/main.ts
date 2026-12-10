@@ -17,7 +17,7 @@ import { ErasView } from "./eras/view";
 import { bench, igpuScore } from "./engine/perf";
 import { balance, driveOf, systemLoad } from "./engine/system";
 import { effects, loadSettings, post, postLines, saveSettings, type BiosSettings } from "./bios/model";
-import { CABLES, CASES, COOLERS, MONITORS, PSU_WATTS, RAM_HEIGHT_MM, psuPreset, type Cable, type CaseKind, type CoolerKind, type Lighting, type Os, type PsuStd } from "./data/classes";
+import { CABLES, CASES, COOLERS, MONITORS, gpuPlug, PSU_WATTS, RAM_HEIGHT_MM, psuPreset, type Cable, type CaseKind, type CoolerKind, type Lighting, type Os, type PsuStd } from "./data/classes";
 
 const SPEEDS: Record<MemType, number[]> = { DDR2: [800], DDR3: [1600], DDR4: [2666, 3200, 3600], DDR5: [4800, 5600, 6000, 6400] };
 
@@ -46,6 +46,13 @@ const setLow = (on: boolean) => {
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 document.documentElement.lang = getLang();
+/** The card's power plug in words, with an ASSUMED tag when it is a rule of thumb. */
+function plugText(g: Gpu): string {
+  const p = gpuPlug(g);
+  const txt = p.kind === "none" ? pick({ tr: "Yok (yuvadan 75 W yeter)", en: "None (the slot's 75 W is enough)" }) : p.kind === "pcie" ? `${p.count} × PCIe 8 pin` : `1 × ${p.kind} (16 pin)`;
+  return esc(txt) + (p.status === "ASSUMED" ? ` <span class="tag" title="${esc(p.basis)}">${t("cpu.assumed")}</span>` : "");
+}
+
 /** iGPU figures under the name: shaders, clock and FP32, with the status of the FP32 figure. */
 function igpuLine(c: Cpu): string {
   const sc = igpuScore(c);
@@ -71,7 +78,11 @@ function normalise() {
   if (!chips.some((c) => c.id === state.chipsetId)) state.chipsetId = chips[0]!.id;
   const mems = socketMems(state.socket);
   if (!mems.includes(state.mem)) state.mem = mems[0]!;
-  if (state.gpuVendor !== "none" && !gpusOf(state.gpuVendor).some((g) => g.id === state.gpuId)) state.gpuId = gpusOf(state.gpuVendor)[0]!.id;
+  if (state.gpuVendor !== "none" && !gpusOf(state.gpuVendor).some((g) => g.id === state.gpuId)) {
+    // Saved links from before v0.32 name a card without its memory size: take the first size of that card.
+    const sized = gpusOf(state.gpuVendor).find((g) => state.gpuId && g.id.startsWith(state.gpuId + "-") && /-\d+gb$/.test(g.id));
+    state.gpuId = (sized ?? gpusOf(state.gpuVendor)[0]!).id;
+  }
   if (!SPEEDS[state.mem].includes(state.mts)) state.mts = SPEEDS[state.mem]![SPEEDS[state.mem]!.length - 1]!;
 }
 
@@ -375,6 +386,7 @@ function panels() {
       [t("gpu.bandwidth"), `${Math.round(gpuBandwidthGBs(g))} GB/s`],
       [t("gpu.pcie"), `${g.pcieGen}.0 x${g.pcieLanes}` + gm("pcieGen") + gm("pcieLanes")],
       [t("gpu.power"), `${g.boardPowerW} W`],
+      [pick({ tr: "Güç fişi", en: "Power plug" }), plugText(g)],
       [t("gpu.rt"), g.rayTracing ? t("yes") : t("no")],
       [t("cpu.released"), g.released + gm("released")],
       ...(g.launchUsd ? [[t("cpu.price"), `$${g.launchUsd}`] as [string, string]] : []),

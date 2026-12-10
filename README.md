@@ -8,7 +8,7 @@ Plan: [docs/PLAN.md](docs/PLAN.md) · Veri kaynakları / data sources: [docs/res
 ## Durum / Status
 
 - 3B çalışma masası, parametrik anakart (E-ATX, ATX, mATX, ITX; DDR2–DDR5), TR + EN.
-- 451 masaüstü işlemci, Athlon dahil, yerel grafik değerleriyle (AM4, AM5, LGA1151, LGA1200, LGA1700, LGA1851) ve 135 masaüstü ekran kartı (NVIDIA, AMD, Intel; 2016–2026), her biri Wikipedia sürüm bağlantısı ile.
+- 451 masaüstü işlemci, Athlon dahil, yerel grafik değerleriyle (AM4, AM5, LGA1151, LGA1200, LGA1700, LGA1851) ve 152 masaüstü ekran kartı (bellek sürümleri ayrı) (NVIDIA, AMD, Intel; 2016–2026), her biri Wikipedia sürüm bağlantısı ile.
 - Uyumluluk motoru: 17 kural, canlı panel.
 - 62 yonga seti (AM4, AM5, LGA1151, LGA1200, LGA1700, LGA1851): hız aşırtma, PCIe, işlemci desteği ve BIOS güncellemesi gereği.
 - Kasa, soğutucu ve güç kaynağı sınıfları; tepe güç tahmini.

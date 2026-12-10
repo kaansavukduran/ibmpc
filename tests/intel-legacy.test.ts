@@ -69,3 +69,24 @@ describe("integrated graphics and Athlon (v0.31)", async () => {
     expect(bench({ ...b, gpu: GPUS[0] }, 5200).igpu).toBeUndefined();
   });
 });
+
+describe("graphics card memory sizes and power plugs (v0.32)", async () => {
+  const { gpuPlug, psuPreset } = await import("../src/data/classes");
+  const gpu = (id: string) => GPUS.find((g) => g.id === id)!;
+  it("splits one table row into one card per memory size", () => {
+    expect([gpu("amd-radeon-rx-9060-xt-8gb").boardPowerW, gpu("amd-radeon-rx-9060-xt-16gb").boardPowerW]).toEqual([150, 160]);
+    expect([gpu("amd-radeon-rx-9060-xt-8gb").launchUsd, gpu("amd-radeon-rx-9060-xt-16gb").launchUsd]).toEqual([299, 349]);
+    expect([gpu("amd-radeon-rx-480-4gb").memGbps, gpu("amd-radeon-rx-480-8gb").memGbps]).toEqual([7, 8]);
+    expect(GPUS.some((g) => g.id === "amd-radeon-rx-9060-xt")).toBe(false);
+  });
+  it("names the power plug", () => {
+    expect(gpuPlug(gpu("nvidia-geforce-rtx-5090")).kind).toBe("12V-2x6");
+    expect(gpuPlug(gpu("amd-radeon-rx-9060-xt-16gb"))).toMatchObject({ kind: "pcie", count: 1 });
+    expect(gpuPlug(gpu("amd-radeon-rx-550-2gb")).kind).toBe("none");
+  });
+  it("a 16-pin card on a PSU without the 16-pin cable gets the adapter note", () => {
+    const old = { ...psuPreset(1000, "ATX12V 2.x"), std: "ATX12V 2.x" as const };
+    expect(ids({ gpu: gpu("nvidia-geforce-rtx-5080"), psu: old } as Build)).toContain("psuPlugs:info");
+    expect(ids({ gpu: gpu("nvidia-geforce-rtx-5080"), psu: psuPreset(1000, "ATX 3.x") } as Build)).not.toContain("psuPlugs:info");
+  });
+});

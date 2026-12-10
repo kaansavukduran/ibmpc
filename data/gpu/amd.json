@@ -1,8 +1,8 @@
 [
  {
-  "id": "amd-radeon-rx-460",
+  "id": "amd-radeon-rx-460-2gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 460",
+  "name": "AMD Radeon RX 460 2 GB",
   "family": "radeon-400",
   "vendor": "AMD",
   "chip": "Baffin",
@@ -31,6 +31,39 @@
   ],
   "released": "2016-08",
   "launchUsd": 109.0
+ },
+ {
+  "id": "amd-radeon-rx-460-4gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 460 4 GB",
+  "family": "radeon-400",
+  "vendor": "AMD",
+  "chip": "Baffin",
+  "arch": "GCN 4",
+  "shaders": 896,
+  "boostMHz": 1200.0,
+  "vramGB": 4.0,
+  "memType": "GDDR5",
+  "busBits": 128,
+  "memGbps": 7.0,
+  "pcieGen": 3,
+  "pcieLanes": 8,
+  "boardPowerW": 75.0,
+  "rayTracing": false,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2016-08",
+  "launchUsd": 139.0
  },
  {
   "id": "amd-radeon-rx-470d",
@@ -65,9 +98,9 @@
   "released": "2016-10"
  },
  {
-  "id": "amd-radeon-rx-470",
+  "id": "amd-radeon-rx-470-4gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 470",
+  "name": "AMD Radeon RX 470 4 GB",
   "family": "radeon-400",
   "vendor": "AMD",
   "chip": "Ellesmere Pro",
@@ -98,9 +131,42 @@
   "launchUsd": 179.0
  },
  {
-  "id": "amd-radeon-rx-480",
+  "id": "amd-radeon-rx-470-8gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 480",
+  "name": "AMD Radeon RX 470 8 GB",
+  "family": "radeon-400",
+  "vendor": "AMD",
+  "chip": "Ellesmere Pro",
+  "arch": "GCN 4",
+  "shaders": 2048,
+  "boostMHz": 1206.0,
+  "vramGB": 8.0,
+  "memType": "GDDR5",
+  "busBits": 256,
+  "memGbps": 6.59,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "boardPowerW": 120.0,
+  "rayTracing": false,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2016-08",
+  "launchUsd": 179.0
+ },
+ {
+  "id": "amd-radeon-rx-480-4gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 480 4 GB",
   "family": "radeon-400",
   "vendor": "AMD",
   "chip": "Ellesmere XT",
@@ -131,9 +197,42 @@
   "launchUsd": 199.0
  },
  {
-  "id": "amd-radeon-rx-550",
+  "id": "amd-radeon-rx-480-8gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 550",
+  "name": "AMD Radeon RX 480 8 GB",
+  "family": "radeon-400",
+  "vendor": "AMD",
+  "chip": "Ellesmere XT",
+  "arch": "GCN 4",
+  "shaders": 2304,
+  "boostMHz": 1266.0,
+  "vramGB": 8.0,
+  "memType": "GDDR5",
+  "busBits": 256,
+  "memGbps": 8.0,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "boardPowerW": 150.0,
+  "rayTracing": false,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2016-06",
+  "launchUsd": 239.0
+ },
+ {
+  "id": "amd-radeon-rx-550-2gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 550 2 GB",
   "family": "radeon-500",
   "vendor": "AMD",
   "chip": "Polaris 12",
@@ -164,9 +263,42 @@
   "launchUsd": 79.0
  },
  {
-  "id": "amd-radeon-rx-550-640sp",
+  "id": "amd-radeon-rx-550-4gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 550 640SP",
+  "name": "AMD Radeon RX 550 4 GB",
+  "family": "radeon-500",
+  "vendor": "AMD",
+  "chip": "Polaris 12",
+  "arch": "GCN 4",
+  "shaders": 512,
+  "boostMHz": 1183.0,
+  "vramGB": 4.0,
+  "memType": "GDDR5",
+  "busBits": 128,
+  "memGbps": 7.0,
+  "pcieGen": 3,
+  "pcieLanes": 8,
+  "boardPowerW": 50.0,
+  "rayTracing": false,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2017-04",
+  "launchUsd": 79.0
+ },
+ {
+  "id": "amd-radeon-rx-550-640sp-2gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 550 640SP 2 GB",
   "family": "radeon-500",
   "vendor": "AMD",
   "chip": "Polaris 11",
@@ -197,9 +329,42 @@
   "launchUsd": 79.0
  },
  {
-  "id": "amd-radeon-rx-550x",
+  "id": "amd-radeon-rx-550-640sp-4gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 550X",
+  "name": "AMD Radeon RX 550 640SP 4 GB",
+  "family": "radeon-500",
+  "vendor": "AMD",
+  "chip": "Polaris 11",
+  "arch": "GCN 4",
+  "shaders": 640,
+  "boostMHz": 1071.0,
+  "vramGB": 4.0,
+  "memType": "GDDR5",
+  "busBits": 128,
+  "memGbps": 6.0,
+  "pcieGen": 3,
+  "pcieLanes": 8,
+  "boardPowerW": 60.0,
+  "rayTracing": false,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2017-04",
+  "launchUsd": 79.0
+ },
+ {
+  "id": "amd-radeon-rx-550x-2gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 550X 2 GB",
   "family": "radeon-500",
   "vendor": "AMD",
   "chip": "Polaris 12",
@@ -230,9 +395,42 @@
   "launchUsd": 79.0
  },
  {
-  "id": "amd-radeon-rx-550x-640sp",
+  "id": "amd-radeon-rx-550x-4gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 550X 640SP",
+  "name": "AMD Radeon RX 550X 4 GB",
+  "family": "radeon-500",
+  "vendor": "AMD",
+  "chip": "Polaris 12",
+  "arch": "GCN 4",
+  "shaders": 512,
+  "boostMHz": 1287.0,
+  "vramGB": 4.0,
+  "memType": "GDDR5",
+  "busBits": 128,
+  "memGbps": 7.0,
+  "pcieGen": 3,
+  "pcieLanes": 8,
+  "boardPowerW": 50.0,
+  "rayTracing": false,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2018-04",
+  "launchUsd": 79.0
+ },
+ {
+  "id": "amd-radeon-rx-550x-640sp-2gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 550X 640SP 2 GB",
   "family": "radeon-500",
   "vendor": "AMD",
   "chip": "Polaris 11",
@@ -262,9 +460,41 @@
   "released": "2018-04"
  },
  {
-  "id": "amd-radeon-rx-560d",
+  "id": "amd-radeon-rx-550x-640sp-4gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 560D",
+  "name": "AMD Radeon RX 550X 640SP 4 GB",
+  "family": "radeon-500",
+  "vendor": "AMD",
+  "chip": "Polaris 11",
+  "arch": "GCN 4",
+  "shaders": 640,
+  "boostMHz": 1071.0,
+  "vramGB": 4.0,
+  "memType": "GDDR5",
+  "busBits": 128,
+  "memGbps": 6.0,
+  "pcieGen": 3,
+  "pcieLanes": 8,
+  "boardPowerW": 60.0,
+  "rayTracing": false,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2018-04"
+ },
+ {
+  "id": "amd-radeon-rx-560d-2gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 560D 2 GB",
   "family": "radeon-500",
   "vendor": "AMD",
   "chip": "Polaris 21",
@@ -294,9 +524,41 @@
   "released": "2017-07"
  },
  {
-  "id": "amd-radeon-rx-560",
+  "id": "amd-radeon-rx-560d-4gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 560",
+  "name": "AMD Radeon RX 560D 4 GB",
+  "family": "radeon-500",
+  "vendor": "AMD",
+  "chip": "Polaris 21",
+  "arch": "GCN 4",
+  "shaders": 896,
+  "boostMHz": 1175.0,
+  "vramGB": 4.0,
+  "memType": "GDDR5",
+  "busBits": 128,
+  "memGbps": 6.0,
+  "pcieGen": 3,
+  "pcieLanes": 8,
+  "boardPowerW": 65.0,
+  "rayTracing": false,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2017-07"
+ },
+ {
+  "id": "amd-radeon-rx-560-2gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 560 2 GB",
   "family": "radeon-500",
   "vendor": "AMD",
   "chip": "Polaris 21",
@@ -327,9 +589,42 @@
   "launchUsd": 99.0
  },
  {
-  "id": "amd-radeon-rx-560-xt",
+  "id": "amd-radeon-rx-560-4gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 560 XT",
+  "name": "AMD Radeon RX 560 4 GB",
+  "family": "radeon-500",
+  "vendor": "AMD",
+  "chip": "Polaris 21",
+  "arch": "GCN 4",
+  "shaders": 1024,
+  "boostMHz": 1275.0,
+  "vramGB": 4.0,
+  "memType": "GDDR5",
+  "busBits": 128,
+  "memGbps": 7.0,
+  "pcieGen": 3,
+  "pcieLanes": 8,
+  "boardPowerW": 60.0,
+  "rayTracing": false,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2017-04",
+  "launchUsd": 99.0
+ },
+ {
+  "id": "amd-radeon-rx-560-xt-4gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 560 XT 4 GB",
   "family": "radeon-500",
   "vendor": "AMD",
   "chip": "Polaris 10/20",
@@ -359,9 +654,41 @@
   "released": "2019-03"
  },
  {
-  "id": "amd-radeon-rx-570",
+  "id": "amd-radeon-rx-560-xt-8gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 570",
+  "name": "AMD Radeon RX 560 XT 8 GB",
+  "family": "radeon-500",
+  "vendor": "AMD",
+  "chip": "Polaris 10/20",
+  "arch": "GCN 4",
+  "shaders": 1792,
+  "boostMHz": 1073.0,
+  "vramGB": 8.0,
+  "memType": "GDDR5",
+  "busBits": 256,
+  "memGbps": 6.59,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "boardPowerW": 150.0,
+  "rayTracing": false,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2019-03"
+ },
+ {
+  "id": "amd-radeon-rx-570-4gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 570 4 GB",
   "family": "radeon-500",
   "vendor": "AMD",
   "chip": "Polaris 20",
@@ -392,9 +719,42 @@
   "launchUsd": 169.0
  },
  {
-  "id": "amd-radeon-rx-580-2048sp",
+  "id": "amd-radeon-rx-570-8gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 580 2048SP",
+  "name": "AMD Radeon RX 570 8 GB",
+  "family": "radeon-500",
+  "vendor": "AMD",
+  "chip": "Polaris 20",
+  "arch": "GCN 4",
+  "shaders": 2048,
+  "boostMHz": 1244.0,
+  "vramGB": 8.0,
+  "memType": "GDDR5",
+  "busBits": 256,
+  "memGbps": 7.0,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "boardPowerW": 150.0,
+  "rayTracing": false,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2017-04",
+  "launchUsd": 169.0
+ },
+ {
+  "id": "amd-radeon-rx-580-2048sp-4gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 580 2048SP 4 GB",
   "family": "radeon-500",
   "vendor": "AMD",
   "chip": "Polaris 20",
@@ -424,9 +784,41 @@
   "released": "2018-10"
  },
  {
-  "id": "amd-radeon-rx-580",
+  "id": "amd-radeon-rx-580-2048sp-8gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 580",
+  "name": "AMD Radeon RX 580 2048SP 8 GB",
+  "family": "radeon-500",
+  "vendor": "AMD",
+  "chip": "Polaris 20",
+  "arch": "GCN 4",
+  "shaders": 2048,
+  "boostMHz": 1284.0,
+  "vramGB": 8.0,
+  "memType": "GDDR5",
+  "busBits": 256,
+  "memGbps": 7.0,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "boardPowerW": 150.0,
+  "rayTracing": false,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2018-10"
+ },
+ {
+  "id": "amd-radeon-rx-580-4gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 580 4 GB",
   "family": "radeon-500",
   "vendor": "AMD",
   "chip": "Polaris 20",
@@ -455,6 +847,39 @@
   ],
   "released": "2017-04",
   "launchUsd": 199.0
+ },
+ {
+  "id": "amd-radeon-rx-580-8gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 580 8 GB",
+  "family": "radeon-500",
+  "vendor": "AMD",
+  "chip": "Polaris 20",
+  "arch": "GCN 4",
+  "shaders": 2304,
+  "boostMHz": 1340.0,
+  "vramGB": 8.0,
+  "memType": "GDDR5",
+  "busBits": 256,
+  "memGbps": 8.0,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "boardPowerW": 185.0,
+  "rayTracing": false,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2017-04",
+  "launchUsd": 229.0
  },
  {
   "id": "amd-radeon-rx-590-gme",
@@ -750,9 +1175,9 @@
   "released": "2019-10"
  },
  {
-  "id": "amd-radeon-rx-5500-xt",
+  "id": "amd-radeon-rx-5500-xt-4gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 5500 XT",
+  "name": "AMD Radeon RX 5500 XT 4 GB",
   "family": "radeon-rx-5000",
   "vendor": "AMD",
   "chip": "Navi 14",
@@ -781,6 +1206,39 @@
   ],
   "released": "2019-12",
   "launchUsd": 169.0
+ },
+ {
+  "id": "amd-radeon-rx-5500-xt-8gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 5500 XT 8 GB",
+  "family": "radeon-rx-5000",
+  "vendor": "AMD",
+  "chip": "Navi 14",
+  "arch": "RDNA",
+  "shaders": 1408,
+  "boostMHz": 1845.0,
+  "vramGB": 8.0,
+  "memType": "GDDR6",
+  "busBits": 128,
+  "memGbps": 14.0,
+  "pcieGen": 4,
+  "pcieLanes": 8,
+  "boardPowerW": 130.0,
+  "rayTracing": false,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2019-12",
+  "launchUsd": 199.0
  },
  {
   "id": "amd-radeon-rx-5600",
@@ -1012,9 +1470,9 @@
   "launchUsd": 159.0
  },
  {
-  "id": "amd-radeon-rx-6500-xt",
+  "id": "amd-radeon-rx-6500-xt-4gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 6500 XT",
+  "name": "AMD Radeon RX 6500 XT 4 GB",
   "family": "radeon-rx-6000",
   "vendor": "AMD",
   "chip": "Navi 24",
@@ -1043,6 +1501,39 @@
   ],
   "released": "2022-01",
   "launchUsd": 199.0
+ },
+ {
+  "id": "amd-radeon-rx-6500-xt-8gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 6500 XT 8 GB",
+  "family": "radeon-rx-6000",
+  "vendor": "AMD",
+  "chip": "Navi 24",
+  "arch": "RDNA 2",
+  "shaders": 1024,
+  "boostMHz": 2815.0,
+  "vramGB": 8.0,
+  "memType": "GDDR6",
+  "busBits": 64,
+  "memGbps": 18.0,
+  "pcieGen": 4,
+  "pcieLanes": 4,
+  "boardPowerW": 113.0,
+  "rayTracing": true,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2022-01",
+  "launchUsd": 219.0
  },
  {
   "id": "amd-radeon-rx-6600",
@@ -1768,9 +2259,9 @@
   "launchUsd": 999.0
  },
  {
-  "id": "amd-radeon-rx-9050",
+  "id": "amd-radeon-rx-9050-4gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 9050",
+  "name": "AMD Radeon RX 9050 4 GB",
   "family": "radeon-rx-9000",
   "vendor": "AMD",
   "chip": "Navi 44",
@@ -1780,6 +2271,39 @@
   "vramGB": 4.0,
   "memType": "GDDR6",
   "busBits": 64,
+  "memGbps": 18.0,
+  "pcieGen": 5,
+  "pcieLanes": 16,
+  "boardPowerW": 92.0,
+  "rayTracing": true,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2026-07",
+  "launchUsd": 279.0
+ },
+ {
+  "id": "amd-radeon-rx-9050-8gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 9050 8 GB",
+  "family": "radeon-rx-9000",
+  "vendor": "AMD",
+  "chip": "Navi 44",
+  "arch": "RDNA 4",
+  "shaders": 1024,
+  "boostMHz": 2600.0,
+  "vramGB": 8.0,
+  "memType": "GDDR6",
+  "busBits": 128,
   "memGbps": 18.0,
   "pcieGen": 5,
   "pcieLanes": 16,
@@ -1833,9 +2357,9 @@
   "released": "2025-08"
  },
  {
-  "id": "amd-radeon-rx-9060-xt",
+  "id": "amd-radeon-rx-9060-xt-8gb",
   "kind": "gpu",
-  "name": "AMD Radeon RX 9060 XT",
+  "name": "AMD Radeon RX 9060 XT 8 GB",
   "family": "radeon-rx-9000",
   "vendor": "AMD",
   "chip": "Navi 44",
@@ -1864,6 +2388,39 @@
   ],
   "released": "2025-06",
   "launchUsd": 299.0
+ },
+ {
+  "id": "amd-radeon-rx-9060-xt-16gb",
+  "kind": "gpu",
+  "name": "AMD Radeon RX 9060 XT 16 GB",
+  "family": "radeon-rx-9000",
+  "vendor": "AMD",
+  "chip": "Navi 44",
+  "arch": "RDNA 4",
+  "shaders": 2048,
+  "boostMHz": 3130.0,
+  "vramGB": 16.0,
+  "memType": "GDDR6",
+  "busBits": 128,
+  "memGbps": 20.0,
+  "pcieGen": 5,
+  "pcieLanes": 16,
+  "boardPowerW": 160.0,
+  "rayTracing": true,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "List of AMD graphics processing units",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=List_of_AMD_graphics_processing_units&oldid=1390148462",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1390148462
+   }
+  ],
+  "released": "2025-06",
+  "launchUsd": 349.0
  },
  {
   "id": "amd-radeon-rx-9070-gre",

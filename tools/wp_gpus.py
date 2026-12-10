@@ -76,66 +76,74 @@ def parse(df, fam, title, rev, skipped):
         ratio = re.search(r"(\d[\d,]*)\s*:\s*\d", cfg_txt)
         shaders = [float(ratio.group(1).replace(",", ""))] if ratio else nums(r[i_cfg])
         clocks = nums(r[i_clock])
-        size = num(r[i_size])
-        bw = num(r[i_bw])
-        tdp = num(r[i_tdp])
-        width_txt = clean(r[i_width]) if i_width is not None else ""
-        width = None
-        m = re.search(r"(\d+)\s*-?\s*bit", width_txt, re.I)
-        width = float(m.group(1)) if m else num(width_txt)
-        missing = [k for k, v in {"shaders": shaders, "clock": clocks, "memory": size, "bandwidth": bw, "power": tdp, "bus width": width}.items() if not v]
-        if missing:
-            skipped.append(f"{fam['id']}: {name}: missing {', '.join(missing)}")
-            continue
-        if "mb" in clean(r[i_size]).lower() and "gb" not in clean(r[i_size]).lower():
-            size = size / 1024
-        mem_type = clean(r[i_type]) if i_type is not None else ""
-        if not mem_type:
-            m = re.search(r"(G?DDR\d\w*|HBM\d?e?)", width_txt)
-            mem_type = m.group(1) if m else ""
-        m = re.search(r"(G?DDR\d\w*|HBM\d?e?)", mem_type)
-        mem_type = m.group(1) if m else (mem_type or "unknown")
-        bus = clean(r[i_bus]) if i_bus is not None else ""
-        gen = re.search(r"PCIe\s*(\d)", bus, re.I)
-        lanes = re.search(r"[x×]\s*(\d+)", bus)
-        rel = date(r[i_date]) if i_date is not None else None
-        rec = {
-            "id": None,
-            "kind": "gpu",
-            "name": name if name.startswith(fam["vendorName"]) else f"{fam['vendorName']} {name}",
-            "family": fam["id"],
-            "vendor": fam["vendor"],
-            "chip": chip_of(clean(r[i_code])) if i_code is not None else (chip_paren.group(1) if chip_paren else ""),
-            "arch": fam["arch"],
-            "shaders": int(shaders[0]),
-            "boostMHz": max(clocks),
-            "vramGB": size,
-            "memType": mem_type,
-            "busBits": int(width),
-            "memGbps": round(bw * 8 / width, 2),
-            "pcieGen": int(gen.group(1)) if gen else fam.get("pcieGen", 3),
-            "pcieLanes": int(lanes.group(1)) if lanes and int(lanes.group(1)) in (4, 8, 16) else 16,
-            "boardPowerW": tdp,
-            "rayTracing": fam["rayTracing"],
-            "status": "SOURCED",
-            "sources": [wp_source(title, rev, 2026)],
-        }
-        fs = {}
-        if not gen:
-            fs["pcieGen"] = "ASSUMED"
-        if not (lanes and int(lanes.group(1)) in (4, 8, 16)):
-            fs["pcieLanes"] = "ASSUMED"
-        if rel is None:
-            rel, fs["released"] = str(fam["year"]), "ASSUMED"
-        rec["released"] = rel
-        price_txt = clean(r[i_price]) if i_price is not None else (clean(r[i_date]) if i_date is not None else "")
-        if "$" in price_txt:
-            p = num(price_txt.split("$", 1)[1])
-            if p:
-                rec["launchUsd"] = p
-        if fs:
-            rec["fieldStatus"] = fs
-        out.append(rec)
+        sizes, bws, tdps = nums(r[i_size]) or [None], nums(r[i_bw]) or [None], nums(r[i_tdp]) or [None]
+        if re.search(r"\d\s*[-–]\s*\d", clean(r[i_tdp])):
+            tdps = tdps[:1]  # "60-80 W" is a range for the model, not one value per memory size
+        # One cell can list several memory sizes ("4 GB 8 GB"): one record per size; bandwidth and power
+        # pair by position when the cell lists the same number of values, else the single value is shared.
+        pick = lambda vals, k: vals[k] if len(vals) == len(sizes) else vals[0]  # noqa: E731
+        for k in range(len(sizes)):
+            size, bw, tdp = sizes[k], pick(bws, k), pick(tdps, k)
+            width_txt = clean(r[i_width]) if i_width is not None else ""
+            width = None
+            wl = re.findall(r"(\d+)\s*-?\s*bit", width_txt, re.I)
+            width = float(pick(wl, k)) if wl else num(width_txt)
+            missing = [k for k, v in {"shaders": shaders, "clock": clocks, "memory": size, "bandwidth": bw, "power": tdp, "bus width": width}.items() if not v]
+            if missing:
+                skipped.append(f"{fam['id']}: {name}: missing {', '.join(missing)}")
+                break
+            if "mb" in clean(r[i_size]).lower() and "gb" not in clean(r[i_size]).lower():
+                size = size / 1024
+            mem_type = clean(r[i_type]) if i_type is not None else ""
+            if not mem_type:
+                m = re.search(r"(G?DDR\d\w*|HBM\d?e?)", width_txt)
+                mem_type = m.group(1) if m else ""
+            m = re.search(r"(G?DDR\d\w*|HBM\d?e?)", mem_type)
+            mem_type = m.group(1) if m else (mem_type or "unknown")
+            bus = clean(r[i_bus]) if i_bus is not None else ""
+            gen = re.search(r"PCIe\s*(\d)", bus, re.I)
+            lanes = re.search(r"[x×]\s*(\d+)", bus)
+            rel = date(r[i_date]) if i_date is not None else None
+            rec = {
+                "id": None,
+                "kind": "gpu",
+                "name": name if name.startswith(fam["vendorName"]) else f"{fam['vendorName']} {name}",
+                "family": fam["id"],
+                "vendor": fam["vendor"],
+                "chip": chip_of(clean(r[i_code])) if i_code is not None else (chip_paren.group(1) if chip_paren else ""),
+                "arch": fam["arch"],
+                "shaders": int(shaders[0]),
+                "boostMHz": max(clocks),
+                "vramGB": size,
+                "memType": mem_type,
+                "busBits": int(width),
+                "memGbps": round(bw * 8 / width, 2),
+                "pcieGen": int(gen.group(1)) if gen else fam.get("pcieGen", 3),
+                "pcieLanes": int(lanes.group(1)) if lanes and int(lanes.group(1)) in (4, 8, 16) else 16,
+                "boardPowerW": tdp,
+                "rayTracing": fam["rayTracing"],
+                "status": "SOURCED",
+                "sources": [wp_source(title, rev, 2026)],
+            }
+            fs = {}
+            if not gen:
+                fs["pcieGen"] = "ASSUMED"
+            if not (lanes and int(lanes.group(1)) in (4, 8, 16)):
+                fs["pcieLanes"] = "ASSUMED"
+            if rel is None:
+                rel, fs["released"] = str(fam["year"]), "ASSUMED"
+            rec["released"] = rel
+            price_txt = clean(r[i_price]) if i_price is not None else (clean(r[i_date]) if i_date is not None else "")
+            if "$" in price_txt:
+                p = num(price_txt.split("$", 1)[1])
+                if p:
+                    rec["launchUsd"] = p
+            per_size = {float(g): float(p) for p, g in re.findall(r"\$\s*(\d+)\s*(?:USD)?\s*\(\s*(\d+)\s*GB", price_txt)}
+            if size in per_size:
+                rec["launchUsd"] = per_size[size]
+            if fs:
+                rec["fieldStatus"] = fs
+            out.append(rec)
     return out
 
 

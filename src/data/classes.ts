@@ -26,6 +26,28 @@ export const POWER = {
   headroom: { value: 1.3, status: "ASSUMED", basis: "PLAN §5 rule 11: 30 % headroom, to verify" },
 } satisfies Record<string, Sourced<number>>;
 
+/** Power plug on a graphics card. Partner cards may differ from the reference design. */
+export interface GpuPlug {
+  kind: "none" | "pcie" | "12VHPWR" | "12V-2x6";
+  /** Number of PCIe 8-pin plugs (kind "pcie"). */
+  count: number;
+  status: Status;
+  basis: string;
+}
+
+const PLUG_SRC = "Wikipedia '12VHPWR' rev 1390586741";
+
+/** Plug of the reference design, by family; PCIe plug count from board power (ASSUMED: count is not in the source tables). */
+export function gpuPlug(g: { family?: string; boardPowerW: number; vendor: string }): GpuPlug {
+  if (g.family === "geforce-rtx-50")
+    return { kind: "12V-2x6", count: 0, status: "SOURCED", basis: `${PLUG_SRC}: 'The GeForce RTX 50 series use the new 12V-2x6 socket instead of the 12VHPWR.'` };
+  if (g.family === "geforce-rtx-40")
+    return { kind: "12VHPWR", count: 0, status: "ASSUMED", basis: `${PLUG_SRC}: 'The connector first appeared in the Nvidia RTX 40 GPUs.' Not every RTX 40 card has it; small partner cards often use 8-pin.` };
+  const cable = Math.max(0, g.boardPowerW - POWER.slotW.value);
+  if (cable === 0) return { kind: "none", count: 0, status: "ASSUMED", basis: "Board power within the slot's 75 W: no plug needed (some cards still have a 6-pin)." };
+  return { kind: "pcie", count: Math.ceil(cable / POWER.pcie8W.value), status: "ASSUMED", basis: "8-pin count = (board power − 75 W slot) / 150 W, rounded up. Real cards often add one more plug for headroom." };
+}
+
 export type PsuStd = "ATX12V 2.x" | "ATX 3.x";
 
 export interface PsuSpec {

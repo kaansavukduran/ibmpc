@@ -2,7 +2,7 @@
 import { cpuMemMax, type Chipset, type Cpu, type FormFactor, type Gpu, type L, type MemType, type PcieGen } from "../data/schema";
 import { cpuGen } from "../data/catalog";
 import { boardFitsCase } from "../data/formfactors";
-import { COOLER_FANS, GPU_PORTS, LINK_GBPS, OLD_KIT_SOCKETS, RAM_CLEARANCE_MM, WIN11, modeGbps, portOf, type Cable, type Lighting, type MonitorClass, type Os, POWER, type CoolerSpec, type PsuSpec } from "../data/classes";
+import { COOLER_FANS, GPU_PORTS, gpuPlug, LINK_GBPS, OLD_KIT_SOCKETS, RAM_CLEARANCE_MM, WIN11, modeGbps, portOf, type Cable, type Lighting, type MonitorClass, type Os, POWER, type CoolerSpec, type PsuSpec } from "../data/classes";
 import { boardClass } from "../data/boards";
 
 export type Level = "error" | "warning" | "info";
@@ -194,6 +194,9 @@ export const RULES: Record<string, Rule> = {
       const n8 = Math.ceil(need / POWER.pcie8W.value);
       if (need > 0 && have < need)
         out.push(f("psuPlugs", "error", `Kart ${gpu.boardPowerW} W çeker. Yuva ${POWER.slotW.value} W verir; kalan ${need} W kablodan gelir. Bunun için en az ${n8} × PCIe 8 pin veya 1 × 12V-2x6 gerekir.`, `The card draws ${gpu.boardPowerW} W. The slot gives ${POWER.slotW.value} W; the other ${need} W comes through cables. That needs at least ${n8} × PCIe 8-pin or 1 × 12V-2x6.`, ["pcie16-0", "psu"]));
+      const plug = gpuPlug(gpu);
+      if ((plug.kind === "12VHPWR" || plug.kind === "12V-2x6") && psu.h12v2x6 === 0 && have >= need)
+        out.push(f("psuPlugs", "info", `Kartta 16 pinli ${plug.kind} fişi var; güç kaynağında bu kablo yok. Kartla gelen çevirici, birkaç 8 pinli kabloyu tek 16 pinli fişe bağlar. Çeviriciyi sonuna kadar itin: yarım takılan 16 pinli fiş ısınıp eriyebilir.`, `The card has a 16-pin ${plug.kind} plug; the power supply has no such cable. The adapter in the card's box joins several 8-pin cables into one 16-pin plug. Push the adapter fully in: a half-seated 16-pin plug can heat up and melt.`, ["pcie16-0", "psu"]));
     }
     return out;
   },
