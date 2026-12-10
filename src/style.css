@@ -129,6 +129,31 @@ button.primary { background: var(--accent); color: #0b0d10; border-color: var(--
 .bios .bmon .warn, .bios .ezc .warn { color: #ff9a9a; }
 @media (prefers-reduced-motion: reduce) { .bios .bfan { animation: none; } .bios .gauge i { transition: none; } }
 @media (max-width: 700px) { .bios .bmon-live { grid-template-columns: 1fr; } }
+/* BIOS: old text-mode look (blue screen, grey bars, no rounded corners). Generic, not one maker's layout. */
+.bios.classic { background: #0000a8; color: #d0d0d0; font-family: "Courier New", ui-monospace, monospace; }
+.bios.classic * { border-radius: 0 !important; }
+.bios.classic .bh, .bios.classic .bf { background: #a8a8a8; color: #000; border-color: #a8a8a8; }
+.bios.classic .bh b { color: #0000a8; }
+.bios.classic .btabs { background: #a8a8a8; border-color: #a8a8a8; padding-top: 0; }
+.bios.classic .btabs button { color: #0000a8; border-bottom: 0; }
+.bios.classic .btabs button.on { background: #0000a8; color: #fff; }
+.bios.classic .brow { color: #fff; }
+.bios.classic .brow .bv { color: #ffff55; }
+.bios.classic .brow.sel { background: #a8a8a8; border-color: #a8a8a8; color: #0000a8; }
+.bios.classic .brow.sel .bv { color: #0000a8; }
+.bios.classic .brow.lock { color: #8080c0; }
+.bios.classic .bhelp { background: #0000a8; border: 3px double #d0d0d0; margin: 8px; }
+.bios.classic .bhelp h4 { color: #ffff55; }
+.bios.classic .bf button, .bios.classic .bdlg button, .bios.classic .bmon button { background: #a8a8a8; color: #000; border: 1px solid #000; }
+.bios.classic .bf button.primary { background: #00a8a8; }
+.bios.classic .bdlg { background: #a80000; border: 3px double #fff; color: #fff; box-shadow: 8px 8px 0 #000; }
+.bios.classic .bios-x { color: #000; border-color: #000; background: #a8a8a8; }
+.bios.classic .gauge { border-color: #d0d0d0; }
+.bios.classic .gauge i { background: #00a8a8; }
+.bios.classic .bcurve .cv { stroke: #ffff55; }
+.bios.classic .bfan { fill: #d0d0d0; }
+.bios.classic .hint { color: #c8c8c8; }
+.bios.classic .warn { color: #ffff55; }
 @media (max-width: 700px) { .bios { position: fixed; z-index: 50; } .bios .bbody { grid-template-columns: 1fr; } .bios .bhelp { border-left: 0; border-top: 1px solid #1f3348; } }
 /* Benchmark overlay. Series colours: categorical slots 1–2 (dark), validated on the panel surface. */
 .bench { position: absolute; inset: 0; z-index: 4; overflow: auto; background: var(--bg); padding: 16px 20px; outline: none; --s1: #338ced; --s2: #e76624; --s3: #00a888; }

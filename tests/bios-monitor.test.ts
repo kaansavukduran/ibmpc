@@ -55,3 +55,14 @@ describe("hardware monitor model", () => {
     expect(loadSettings(st)).toEqual(DEFAULTS);
   });
 });
+
+describe("memory training", () => {
+  it("a profile far above the official speed trains on first start; JEDEC does not", async () => {
+    const { effects } = await import("../src/bios/model");
+    const cs = (await import("../src/data/catalog")).CHIPSETS.find((c) => c.id === "amd-b850")!;
+    const x: Build = { cpu: cpu("amd-ryzen-7-9700x"), board: { socket: "AM5", mem: "DDR5", form: "ATX", dimmSlots: 4, pcieGen: 4, chipset: cs }, ram: { type: "DDR5", modules: 2, mts: 7200, slots: [1, 3] } };
+    expect(effects(x, { ...DEFAULTS, xmp: true }).training).not.toBeNull();
+    expect(effects(x, DEFAULTS).training).toBeNull();
+    expect(effects({ ...x, ram: { ...x.ram!, mts: 5600 } }, { ...DEFAULTS, xmp: true }).training).toBeNull();
+  });
+});

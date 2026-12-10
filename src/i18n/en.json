@@ -11,7 +11,7 @@
   "scene.label": "3D workbench: motherboard on an antistatic mat",
   "board.label": "Form factor",
   "board.size": "Size",
-  "status.dev": "v0.26.0: Benchmark: power, drive and balance",
+  "status.dev": "v0.27.0: BIOS text theme and memory training",
   "note.model": "Benchmark results are model estimates, not real measurements.",
   "note.brand": "This project is not affiliated with Intel, AMD, NVIDIA or any motherboard maker.",
   "pick.socket": "Socket",

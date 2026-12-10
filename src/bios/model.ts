@@ -213,8 +213,13 @@ export interface Effects {
   rebarActive: boolean;
   /** Result of the boot attempt after POST. */
   boot: { ok: boolean; msg: L };
+  /** The memory profile runs well above the CPU's official speed: the first start trains the memory for a long time. */
+  training: L | null;
   notes: L[];
 }
+
+/** Profile speed over official speed from which the first start shows a long memory training (ASSUMED). */
+export const TRAINING_OVER = 1.15;
 
 export function effects(b: Build, s: BiosSettings): Effects {
   const kit = b.ram?.mts ?? 0;
@@ -252,7 +257,11 @@ export function effects(b: Build, s: BiosSettings): Effects {
         ? { ok: false, msg: l("İşletim sistemi UEFI (GPT) diskte, ama CSM eski modda arıyor. CSM'yi kapat.", "The operating system is on a UEFI (GPT) disk, but CSM looks in legacy mode. Disable CSM.") }
         : { ok: true, msg: l(s.boot === "usb-ssd" ? "USB takılı değil; bilgisayar sıradaki M.2 SSD'den açıldı." : "İşletim sistemi M.2 SSD'den açıldı.", s.boot === "usb-ssd" ? "No USB is plugged in; the computer started from the next device, the M.2 SSD." : "The operating system started from the M.2 SSD.") };
 
-  return { memMts, memNote, win11: { ok: missing.length === 0, missing }, rebarActive, boot, notes };
+  const training =
+    xmp && kit >= official * TRAINING_OVER
+      ? l("Bellek eğitimi: kart yeni hızı dener. İlk açılış bir dakikadan uzun sürebilir; ekran siyah kalır, DRAM ışığı yanık durur. Bekleyin, gücü kesmeyin. Eğitim tutmazsa çoğu kart güvenli hıza döner.", "Memory training: the board tries the new speed. The first start can take more than a minute; the screen stays black and the DRAM light stays on. Wait; do not cut the power. If training fails, most boards go back to a safe speed.")
+      : null;
+  return { memMts, memNote, win11: { ok: missing.length === 0, missing }, rebarActive, boot, notes, training };
 }
 
 // ---------------------------------------------------------------- power-on self test

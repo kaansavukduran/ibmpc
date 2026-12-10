@@ -6,6 +6,17 @@ import type { L } from "../data/schema";
 import { DEFAULTS, FAN_CURVES, THROTTLE_C, effects, fanAt, post, postLines, tabs, thermal, type BiosSettings, type DebugLed, type FanMode, type Item, type Thermal } from "./model";
 
 type Phase = "post" | "fail" | "setup" | "save" | "boot";
+const THEME_KEY = "pctopla.bios.theme";
+function readTheme(): "uefi" | "classic" {
+  try {
+    return localStorage.getItem(THEME_KEY) === "classic" ? "classic" : "uefi";
+  } catch {
+    return "uefi";
+  }
+}
+
+/** Memory set-ups already trained in this visit. */
+const TRAINED = new Set<string>();
 const LEDS: DebugLed[] = ["CPU", "DRAM", "VGA", "BOOT"];
 const l = (tr: string, en: string): L => ({ tr, en });
 const LOADS: [number, L][] = [[0, l("Boşta", "Idle")], [0.6, l("Oyun", "Gaming")], [1, l("Tam yük", "Full load")]];
@@ -28,6 +39,10 @@ export class BiosView {
   /** The temperature shown, moving toward the steady state. */
   private shownC = 0;
   private monTimer = 0;
+  /** Look of the setup screen: graphical UEFI, or the blue text-mode look of older boards. */
+  private theme = readTheme();
+  /** This start trains the memory (shown on the POST screen). */
+  private training = false;
   closed = false;
   private onKey = (e: KeyboardEvent) => this.key(e);
 
@@ -57,7 +72,19 @@ export class BiosView {
     this.postStep = 0;
     clearInterval(this.timer);
     const res = post(this.getBuild(), this.flash.updated);
+    // Long memory training (profile far above the official speed): the DRAM light holds for extra ticks.
+    // Boards keep the trained values, so only the first start with a new CPU, kit or speed trains.
+    const bb = this.getBuild();
+    const key = `${bb.cpu?.id}|${bb.ram?.mts}|${bb.ram?.modules}`;
+    let hold = res.ok && effects(bb, this.settings).training && !TRAINED.has(key) ? 6 : 0;
+    if (hold) TRAINED.add(key);
+    this.training = hold > 0;
     this.timer = window.setInterval(() => {
+      if (this.postStep === 1 && hold > 0) {
+        hold--;
+        this.render();
+        return;
+      }
       this.postStep++;
       // LEDs light in order CPU → DRAM → VGA → BOOT; a failure stops at its LED.
       const failAt = res.ok ? 99 : LEDS.indexOf(res.led!);
@@ -94,12 +121,15 @@ export class BiosView {
   }
 
   private draw() {
+    this.el.classList.toggle("classic", this.theme === "classic");
     const b = this.getBuild();
     const close = `<button class="bios-x" data-act="close" type="button" aria-label="${t("bios.close")}">×</button>`;
     if (this.phase === "post" || this.phase === "fail" || this.phase === "boot") {
       const res = post(b, this.flash.updated);
       const lines = this.phase === "post" ? postLines(b, this.settings).slice(0, Math.max(0, this.postStep - 1)) : this.phase === "boot" ? postLines(b, this.settings) : [];
       let body = `<div class="post"><div class="mark">UEFI</div><pre>${esc(lines.join("\n"))}</pre>`;
+      const tr = effects(b, this.settings).training;
+      if (this.phase === "post" && this.training && this.postStep <= 1 && tr) body += `<p class="warn">${esc(pick(tr))}</p>`;
       if (this.phase === "post") body += `<p class="hint">${t("bios.pressDel")}</p><button data-act="setup" type="button">DEL · ${t("bios.enter")}</button>`;
       if (this.phase === "fail")
         body += `<div class="fail"><h3>${t("bios.noPost")}</h3><p>${esc(pick(res.why!))}</p>${res.beep ? `<p>${t("bios.beep")}: ${esc(pick(res.beep))}</p>` : ""}
@@ -121,7 +151,7 @@ export class BiosView {
     const tab = ts[this.tab]!;
     const item = tab.items[this.sel]!;
     const e = effects(b, this.draft);
-    const head = `<header class="bh"><b>UEFI Setup</b><span>${esc(b.cpu?.name ?? "")}</span><span>${e.memMts} MT/s</span><span>${t("bios.win11")}: ${e.win11.ok ? "✓" : "✗"}</span></header>`;
+    const head = `<header class="bh"><b>${this.theme === "classic" ? pick(l("BIOS Kurulumu (metin modu)", "BIOS Setup (text mode)")) : "UEFI Setup"}</b><span>${esc(b.cpu?.name ?? "")}</span><span>${e.memMts} MT/s</span><span>${t("bios.win11")}: ${e.win11.ok ? "✓" : "✗"}</span></header>`;
     const tabsHtml = `<nav class="btabs" role="tablist">${ts.map((x, i) => `<button role="tab" type="button" data-tab="${i}" aria-selected="${i === this.tab}" class="${i === this.tab ? "on" : ""}">${esc(pick(x.label))}</button>`).join("")}</nav>`;
     const rows = tab.items
       .map((it, i) => {
@@ -138,8 +168,9 @@ export class BiosView {
       dialog = `<div class="bdlg" role="alertdialog"><h3>${t("bios.saveQ")}</h3>${ch.length ? `<ul>${ch.map((c) => `<li>${esc(c)}</li>`).join("")}</ul>` : `<p>${t("bios.noChanges")}</p>`}
         <button data-act="save" type="button" class="primary">${t("bios.yes")}</button> <button data-act="nosave" type="button">${t("bios.no")}</button></div>`;
     }
-    const foot = `<footer class="bf"><button data-act="mode" type="button">F7 · ${pick(this.mode === "ez" ? l("Gelişmiş mod", "Advanced mode") : l("EZ mod", "EZ mode"))}</button><button data-act="defaults" type="button">F5 · ${t("bios.defaults")}</button>`;
-    if (this.mode === "ez") {
+    const classic = this.theme === "classic";
+    const foot = `<footer class="bf">${classic ? "" : `<button data-act="mode" type="button">F7 · ${pick(this.mode === "ez" ? l("Gelişmiş mod", "Advanced mode") : l("EZ mod", "EZ mode"))}</button>`}<button data-act="theme" type="button" aria-pressed="${classic}">F8 · ${pick(classic ? l("UEFI görünümü", "UEFI look") : l("Eski metin görünümü", "Old text look"))}</button><button data-act="defaults" type="button">F5 · ${t("bios.defaults")}</button>`;
+    if (this.mode === "ez" && !classic) {
       this.el.innerHTML = `${close}<header class="bh"><b>UEFI · EZ</b><span>${esc(b.cpu?.name ?? "")}</span><span>${e.memMts} MT/s</span><span>${t("bios.win11")}: ${e.win11.ok ? "✓" : "✗"}</span></header>${this.ezHtml()}
       ${foot}<button data-act="ask" type="button" class="primary">F10 · ${t("bios.saveExit")}</button><button data-act="discard" type="button">Esc · ${t("bios.discard")}</button></footer>${dialog}`;
       return;
@@ -248,6 +279,14 @@ export class BiosView {
   private act(a: string) {
     if (a === "close") return this.finish();
     if (a === "mode") this.mode = this.mode === "ez" ? "adv" : "ez";
+    else if (a === "theme") {
+      this.theme = this.theme === "classic" ? "uefi" : "classic";
+      try {
+        localStorage.setItem(THEME_KEY, this.theme);
+      } catch {
+        /* storage off: the look lasts for this visit */
+      }
+    }
     else if (a === "setup") {
       clearInterval(this.timer);
       this.phase = "setup";
@@ -311,8 +350,9 @@ export class BiosView {
       if (k === "Escape") this.finish();
       return;
     }
-    if (k === "F7") return (e.preventDefault(), this.act("mode"));
-    if (this.mode === "ez") {
+    if (k === "F8") return (e.preventDefault(), this.act("theme"));
+    if (k === "F7" && this.theme !== "classic") return (e.preventDefault(), this.act("mode"));
+    if (this.mode === "ez" && this.theme !== "classic") {
       if (k === "F10") return (e.preventDefault(), this.act("ask"));
       if (k === "F5") return (e.preventDefault(), this.act("defaults"));
       if (k === "Escape") return this.act("discard");
