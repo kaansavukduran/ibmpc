@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Patlatılmış 3B model: yap ve birleştir</title>
+<!-- exploded-3d-q starter. Replace TITLE, PARTS (with their make data) and the build functions. Keep the engine below the "ENGINE" line unchanged unless a feature needs it. -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+<style>
+  :root { --bg:#15171a; --panel:#1c1f23; --card:#22262b; --line:#33373d; --fg:#e8e6e1; --dim:#9aa0a6; --acc:#f2b84b;
+          --diy:#2a9d8f; --mod:#e9c46a; --buy:#4895ef; }
+  * { box-sizing: border-box; }
+  html, body { margin:0; background:var(--bg); color:var(--fg); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  #stage { position:relative; height:62vh; min-height:340px; overflow:hidden; border-bottom:1px solid var(--line); }
+  canvas { display:block; width:100%; height:100%; touch-action:none; cursor:grab; }
+  canvas:active { cursor:grabbing; }
+  header { position:absolute; left:16px; top:12px; pointer-events:none; right:16px; }
+  header h1 { margin:0; font-size:18px; font-weight:650; }
+  header p { margin:2px 0 0; color:var(--dim); font-size:13px; }
+  #bar { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); display:flex; gap:8px; align-items:center;
+         background:rgba(31,34,38,.92); border:1px solid var(--line); border-radius:12px; padding:8px 10px; }
+  #bar label { white-space:nowrap; color:var(--dim); font-size:13px; display:flex; gap:6px; align-items:center; }
+  #bar input[type=range] { width:150px; accent-color:var(--acc); }
+  button { white-space:nowrap; font:inherit; color:var(--fg); background:#2a2e33; border:1px solid var(--line); border-radius:8px; padding:6px 10px; cursor:pointer; }
+  button:hover { border-color:#555b63; }
+  button[aria-pressed=true], button[aria-selected=true] { background:#3b3424; border-color:var(--acc); }
+  button:focus-visible, input:focus-visible, summary:focus-visible { outline:2px solid var(--acc); outline-offset:2px; }
+  button:disabled { opacity:.4; cursor:default; }
+  #toCard { position:absolute; right:14px; top:14px; display:none; }
+  #stepBadge { position:absolute; left:16px; top:62px; display:none; background:rgba(31,34,38,.92); border:1px solid var(--acc);
+               border-radius:8px; padding:4px 10px; font-size:13px; }
+  #tip { position:fixed; pointer-events:none; background:#000c; padding:3px 8px; border-radius:6px; font-size:13px; }
+  .lbl { position:absolute; transform:translate(-50%,-100%); pointer-events:none; font-size:12px; white-space:nowrap;
+         background:rgba(21,23,26,.85); border:1px solid var(--line); border-radius:6px; padding:1px 6px; transition:opacity .2s; }
+
+  /* lower panel: part list + explanation */
+  #learn { display:grid; grid-template-columns: 290px 1fr; max-width:1280px; margin:0 auto; }
+  #partsCol { border-right:1px solid var(--line); padding:10px 8px 24px; }
+  #partsCol h2 { font-size:13px; color:var(--dim); text-transform:uppercase; letter-spacing:.04em; margin:6px 6px 4px; font-weight:600; }
+  #summary { margin:0 6px 8px; font-size:13px; color:var(--dim); }
+  #parts { list-style:none; margin:0; padding:0; }
+  #parts li { display:flex; align-items:center; gap:8px; padding:1px 0; }
+  #parts .sw { width:12px; height:12px; border-radius:3px; flex:none; }
+  #parts button.name { flex:1; text-align:left; background:none; border:0; padding:5px 6px; display:flex; justify-content:space-between; gap:6px; }
+  #parts button.name[aria-current=true] { background:#2d3137; }
+  #parts input { accent-color:var(--acc); }
+  #parts .grp { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.04em; padding:10px 6px 2px; }
+  .tag { font-size:11px; font-weight:650; border-radius:5px; padding:1px 6px; color:#15171a; white-space:nowrap; align-self:center; }
+  .tag.diy { background:var(--diy); } .tag.mod { background:var(--mod); } .tag.buy { background:var(--buy); }
+
+  #main { padding:12px 20px 40px; min-width:0; }
+  #tabs { display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px; }
+  .pane[hidden] { display:none; }
+  #card h2 { margin:0; font-size:22px; display:flex; align-items:center; gap:10px; flex-wrap:wrap; }
+  #card .meta { color:var(--dim); font-size:13px; margin:4px 0 14px; display:flex; gap:14px; flex-wrap:wrap; }
+  #card section { background:var(--card); border:1px solid var(--line); border-radius:10px; padding:12px 14px; margin:0 0 12px; }
+  #card section h3 { margin:0 0 8px; font-size:15px; }
+  #card p { margin:0 0 8px; }
+  #card .like { color:var(--dim); }
+  #card .without { border-left:3px solid var(--acc); padding-left:8px; }
+  #card ul, #card ol { margin:0; padding-left:22px; }
+  #card li { margin:2px 0; }
+  #card .two { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+  #card .two > div h4 { margin:0 0 4px; font-size:13px; color:var(--dim); font-weight:600; }
+  #card .safety { border-color:#d62828; }
+  #card .safety h3 { color:#ff8a80; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:4px 0 8px; }
+  .chip { font-size:13px; background:#2a2e33; border:1px solid var(--line); border-radius:999px; padding:3px 10px; }
+  button.chip { cursor:copy; }
+  #card .nav { display:flex; justify-content:space-between; gap:8px; margin-top:6px; }
+  #card a { color:#8ecae6; }
+  table { border-collapse:collapse; width:100%; font-size:14px; }
+  th, td { text-align:left; padding:7px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--dim); font-weight:600; font-size:13px; }
+  tr.pick { cursor:pointer; } tr.pick:hover { background:#262a2f; }
+  #steps { list-style:none; margin:0; padding:0; counter-reset: s; }
+  #steps li { border:1px solid var(--line); border-radius:10px; padding:10px 12px; margin:0 0 8px; background:var(--card); cursor:pointer; }
+  #steps li[aria-current=true] { border-color:var(--acc); }
+  #steps li b { margin-right:6px; }
+  #steps li .j { color:var(--dim); font-size:14px; margin-top:2px; }
+  .stepnav { display:flex; gap:8px; margin:0 0 12px; flex-wrap:wrap; align-items:center; }
+  .muted { color:var(--dim); }
+
+  @media (max-width: 820px) {
+    #stage { height:52vh; }
+    #learn { grid-template-columns:minmax(0,1fr); }
+    #partsCol { min-width:0; }
+    #partsCol { border-right:0; border-bottom:1px solid var(--line); }
+    #parts { display:flex; flex-wrap:nowrap; gap:6px; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x proximity; }
+    #parts li { flex:0 0 auto; scroll-snap-align:start; }
+    #parts li.grp { display:none; }
+    #parts input { display:none; }
+    #parts button.name { border:1px solid var(--line); border-radius:8px; }
+    #card .two { grid-template-columns:1fr; }
+    #main { padding:12px 12px 40px; }
+    #bar { bottom:8px; flex-wrap:wrap; justify-content:center; width:calc(100% - 16px); gap:6px; padding:6px; }
+    #bar input[type=range] { width:100px; }
+    #bar button { padding:5px 8px; font-size:13px; }
+  }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="c" aria-label="Döndürülebilir 3B model. Parçaları aşağıdaki listeden de seçebilirsin."></canvas>
+  <header><h1 id="title"></h1><p>Sürükle: döndür · Tekerlek/iki parmak: yakınlaştır · Tıkla: parçayı aç (açıklama aşağıda)</p></header>
+  <div id="stepBadge"></div>
+  <button id="toCard">Açıklamaya in</button>
+  <div id="bar" role="toolbar" aria-label="Görünüm">
+    <label>Parçalara ayır <input id="explode" type="range" min="0" max="1" step="0.01" value="0" aria-label="Parçalara ayırma miktarı"></label>
+    <button id="btnExplode" aria-pressed="false" title="E">Ayır</button>
+    <button id="btnColor" aria-pressed="false" title="C">Renk kodu</button>
+    <button id="btnLabels" aria-pressed="true" title="L">Etiketler</button>
+    <button id="btnIsolate" aria-pressed="false" title="I">Sadece seçili</button>
+    <button id="btnMotion" aria-pressed="false" title="M" hidden>Hareket</button>
+    <button id="btnReset" title="R">Sıfırla</button>
+  </div>
+  <div id="labels"></div>
+</div>
+<div id="learn">
+  <nav id="partsCol" aria-label="Parçalar">
+    <h2>Parçalar</h2>
+    <p id="summary"></p>
+    <ul id="parts"></ul>
+  </nav>
+  <main id="main">
+    <div id="tabs" role="tablist">
+      <button role="tab" id="tabPart" aria-selected="true" aria-controls="card">Parça</button>
+      <button role="tab" id="tabBom" aria-selected="false" aria-controls="bom">Malzeme listesi</button>
+      <button role="tab" id="tabBuild" aria-selected="false" aria-controls="build">Montaj sırası</button>
+    </div>
+    <div id="card" class="pane" role="tabpanel" aria-live="polite"></div>
+    <div id="bom" class="pane" role="tabpanel" hidden></div>
+    <div id="build" class="pane" role="tabpanel" hidden></div>
+  </main>
+</div>
+<div id="tip" hidden></div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+
+/* =====================================================================
+   CONTENT: change this part for each new object.
+   Units: cm. y up. The object sits on y = 0. The viewer looks from +z.
+   ===================================================================== */
+const TITLE = "Örümcek temizlik robotu: kendin yap rehberi";
+
+const matCache = new Map();
+function mat(color, roughness = 0.6, metalness = 0, extra = {}) {
+  const k = `${color}|${roughness}|${metalness}|${JSON.stringify(extra)}`;
+  if (!matCache.has(k)) matCache.set(k, new THREE.MeshStandardMaterial({ color, roughness, metalness, ...extra }));
+  return matCache.get(k);
+}
+const shade = (o) => { o.castShadow = o.receiveShadow = true; return o; };
+function box(w, h, d, m, x = 0, y = 0, z = 0, r = 0.15) {
+  const rr = Math.min(r, w / 2 - 0.001, h / 2 - 0.001, d / 2 - 0.001);
+  const g = rr > 0.01 ? new RoundedBoxGeometry(w, h, d, 2, rr) : new THREE.BoxGeometry(w, h, d);
+  const o = shade(new THREE.Mesh(g, m)); o.position.set(x, y, z); return o;
+}
+function cyl(r, h, m, x = 0, y = 0, z = 0, seg = 32, rTop = r) {
+  const o = shade(new THREE.Mesh(new THREE.CylinderGeometry(rTop, r, h, seg), m)); o.position.set(x, y, z); return o;
+}
+// closed profile [r, y] turned around the y axis: first and last points on the axis, so the solid is closed
+function lathe(profile, m, seg = 64) { return shade(new THREE.Mesh(new THREE.LatheGeometry(profile.map(([r, y]) => new THREE.Vector2(r, y)), seg), m)); }
+function group(...kids) { const g = new THREE.Group(); kids.forEach((k) => k && g.add(k)); return g; }
+const polar = (r, deg, y = 0) => new THREE.Vector3(r * Math.cos(deg * Math.PI / 180), y, r * Math.sin(deg * Math.PI / 180));
+
+const WHITE = mat(0xe9e7e1, 0.45), GREY = mat(0x8d939a, 0.4, 0.5), DARK = mat(0x202226, 0.5), SERVO = mat(0x1b1c1f, 0.55);
+const ALU = mat(0xb9bec4, 0.35, 0.75), RUBBER = mat(0x111111, 0.95), PCB = mat(0x1f5a3a, 0.55), CHIP = mat(0x151517, 0.45);
+
+// ---- geometry (cm). Floor y = 0, front of the robot = +z (towards the viewer). ----
+const PLATE_R = 8, PLATE_TOP = 8.0, PLATE_T = 0.4;    // chassis disc
+const R_ATTACH = 9.2;                                 // coxa (hip) yaw axis distance from the centre
+const H = 10.2;                                       // femur (thigh) joint height
+const COXA = 3, FEMUR = 7, TIBIA = 12, FOOT_R = 0.6;  // link lengths; foot = rubber ball
+const REACH = 7;                                      // neutral horizontal distance femur joint -> foot
+const STRIDE = 6, LIFT = 2.5;                         // body advance per gait cycle, foot lift in swing
+// Tripod gait: legs of one tripod are on the floor while the other tripod swings.
+const LEGS = [
+  { id: "legR1", name: "Sağ ön bacak", ang: 40, tri: 0, color: "#9b5de5" },
+  { id: "legR2", name: "Sağ orta bacak", ang: 0, tri: 1, color: "#b388eb" },
+  { id: "legR3", name: "Sağ arka bacak", ang: -40, tri: 0, color: "#7b2cbf" },
+  { id: "legL1", name: "Sol ön bacak", ang: 140, tri: 1, color: "#c77dff" },
+  { id: "legL2", name: "Sol orta bacak", ang: 180, tri: 0, color: "#8e7dbe" },
+  { id: "legL3", name: "Sol arka bacak", ang: 220, tri: 1, color: "#a06cd5" },
+];
+const rig = new Map(); // leg id -> { coxa, femur, tibia }
+
+function buildLeg(L) {
+  const a = L.ang * Math.PI / 180;
+  const legRoot = new THREE.Group();                  // local +x points outward from the body
+  legRoot.position.set(R_ATTACH * Math.cos(a), 0, R_ATTACH * Math.sin(a));
+  legRoot.rotation.y = -a;
+  legRoot.add(box(2.4, 2, 2, SERVO, 0, PLATE_TOP + 1, 0, 0.12)); // hip servo, screwed on the chassis tab
+  const coxa = new THREE.Group(); coxa.position.y = PLATE_TOP + 2; legRoot.add(coxa);
+  coxa.add(box(COXA + 1.2, 0.4, 1.4, ALU, COXA / 2, 0.2, 0, 0.08));            // hip bracket on the servo horn
+  const femur = new THREE.Group(); femur.position.set(COXA, H - (PLATE_TOP + 2), 0); coxa.add(femur);
+  femur.add(cyl(0.75, 1.6, SERVO, 0, 0, 0, 24).rotateX(Math.PI / 2));          // thigh servo
+  femur.add(box(FEMUR, 1.0, 1.0, ALU, FEMUR / 2, 0, 0, 0.12));                 // thigh link
+  const tibia = new THREE.Group(); tibia.position.x = FEMUR; femur.add(tibia);
+  tibia.add(cyl(0.7, 1.5, SERVO, 0, 0, 0, 24).rotateX(Math.PI / 2));           // knee servo
+  const shin = cyl(0.55, TIBIA - FOOT_R, WHITE, 0, 0, 0, 24, 0.32); shin.rotation.z = -Math.PI / 2; shin.position.x = (TIBIA - FOOT_R) / 2;
+  tibia.add(shin);
+  const foot = shade(new THREE.Mesh(new THREE.SphereGeometry(FOOT_R, 24, 16), RUBBER)); foot.position.x = TIBIA; foot.userData.foot = true;
+  tibia.add(foot);
+  rig.set(L.id, { coxa, femur, tibia, a });
+  return legRoot;
+}
+
+// Inverse kinematics: put the foot centre at p (body frame). Link lengths never change: the links are rigid.
+function solveLeg(id, p) {
+  const { coxa, femur, tibia, a } = rig.get(id);
+  const ax = R_ATTACH * Math.cos(a), az = R_ATTACH * Math.sin(a);
+  const dx = p.x - ax, dz = p.z - az;
+  let yaw = Math.atan2(dz, dx) - a; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+  coxa.rotation.y = -yaw;
+  const h = Math.hypot(dx, dz) - COXA, v = H - p.y;
+  const D = Math.min(Math.max(Math.hypot(h, v), Math.abs(FEMUR - TIBIA) + 0.01), FEMUR + TIBIA - 0.01);
+  const t1 = Math.atan2(-v, h) + Math.acos((FEMUR * FEMUR + D * D - TIBIA * TIBIA) / (2 * FEMUR * D)); // knee up
+  const kx = FEMUR * Math.cos(t1), ky = FEMUR * Math.sin(t1);
+  femur.rotation.z = t1;
+  tibia.rotation.z = Math.atan2(-v - ky, h - kx) - t1;
+}
+const neutral = (L) => polar(R_ATTACH + COXA + REACH, L.ang, FOOT_R);
+
+let brushSpin = null;
+const PARTS = [
+  { id: "lidar", name: "Lidar (lazer tarayıcı)", group: "Algılama", color: "#4cc9f0", explode: [0, 14, 0], stage: 0, mass: 0.17,
+    plain: "Dönen bir lazerle çevredeki engellerin uzaklığını ölçer ve odanın haritasını çıkarır.", like: "Karanlık odada her yöne uzatılan bir baston, ama çok hızlı.",
+    detail: "Lazer ışığı gider, engelden yansır, geri döner. Dönüş süresinden uzaklık hesaplanır. Tarayıcı döndükçe 360° bir mesafe haritası oluşur.",
+    without: "Robot nerede olduğunu bilemez. Temizlik rastgele olur; bazı yerler hiç temizlenmez.",
+    build: () => group(cyl(2, 0.8, DARK, 0, 12.0, 0), cyl(1.8, 0.6, mat(0x0d1b2a, 0.2, 0.3), 0, 12.7, 0), cyl(1.85, 0.25, mat(0x4cc9f0, 0.3, 0, { emissive: 0x0a3a4a }), 0, 12.5, 0)) },
+  { id: "sensor", name: "Ön mesafe sensörü", group: "Algılama", color: "#4895ef", explode: [0, 0, 6], stage: 1, mass: 0.01,
+    plain: "Ses dalgası gönderir ve yankının dönüş süresinden öndeki engelin uzaklığını ölçer.", like: "Yarasaların yön bulması.",
+    detail: "Ultrasonik sensör insan kulağının duymadığı yüksek frekansta ses kullanır. Lidarın göremediği alçak ya da cam engelleri yakalar.",
+    without: "Robot alçak engelleri ve camı fark etmez; çarpar.",
+    build: () => group(box(4, 1.6, 1, DARK, 0, PLATE_TOP + 0.8, 8.1, 0.1),
+      cyl(0.6, 0.4, GREY, -1, PLATE_TOP + 0.8, 8.8).rotateX(Math.PI / 2), cyl(0.6, 0.4, GREY, 1, PLATE_TOP + 0.8, 8.8).rotateX(Math.PI / 2)) },
+  { id: "shell", name: "Üst kapak", group: "Gövde", color: "#adb5bd", explode: [0, 7, 0], stage: 1, mass: 0.12,
+    plain: "Elektroniği tozdan ve darbeden korur.", like: "Kaplumbağanın kabuğu.",
+    detail: "İçi boş bir kubbe. Alt kenarı şasinin üstüne oturur; lidar onun tepesinde durur.",
+    without: "Toz ve kıl kartlara girer; kısa devre riski artar.",
+    build: () => lathe([[0, 11.6], [5.5, 11.42], [7.2, 10.6], [7.6, 9.6], [7.6, PLATE_TOP], [7.2, PLATE_TOP], [7.2, 9.5], [6.8, 10.3], [5.4, 11.0], [0, 11.2]],
+      mat(0xe9e7e1, 0.4, 0, { side: THREE.DoubleSide })) },
+  { id: "chassis", name: "Şasi (gövde plakası)", group: "Gövde", color: "#8d99ae", explode: [0, 0, 0], stage: 0, mass: 0.18,
+    plain: "Bütün parçaların bağlandığı sert plaka. Altı bacağın kalça motorları kulakçıklarına vidalıdır.", like: "Evin taşıyıcı tabanı.",
+    detail: "Ağırlık bacaklardan şasiye, şasiden de yerdeki ayaklara geçer. Bu yüzden şasi eğilmeyecek kadar sert olmalıdır.",
+    without: "Bacaklar bir yere bağlanamaz; robot dağılır.",
+    build: () => {
+      const g = group(cyl(PLATE_R, PLATE_T, GREY, 0, PLATE_TOP - PLATE_T / 2, 0, 64));
+      for (const L of LEGS) { const t = box(3.2, PLATE_T, 2.6, GREY, 0, 0, 0, 0.05); const p = polar(8.8, L.ang, PLATE_TOP - PLATE_T / 2); t.position.copy(p); t.rotation.y = -L.ang * Math.PI / 180; g.add(t); }
+      g.add(box(2.6, PLATE_T, 1.2, GREY, 0, PLATE_TOP - PLATE_T / 2, 8.2, 0.05)); // sensor tab
+      return g; } },
+  { id: "controller", name: "Ana kontrol kartı", group: "Elektronik", color: "#f4a261", explode: [-1.5, 3.5, 0], stage: 2, mass: 0.02,
+    plain: "Robotun beyni. Sensörleri okur, haritayı tutar, bacaklara hangi adımı atacaklarını söyler.", like: "Orkestra şefi.",
+    detail: "Küçük bir mikrodenetleyici ya da tek kartlı bilgisayar olabilir. Yürüyüş açılarını hesaplar ve servo kartına gönderir.",
+    without: "Hiçbir parça ne yapacağını bilmez; robot kıpırdamaz.",
+    build: () => group(box(4.5, 0.16, 5, PCB, -2.75, PLATE_TOP + 0.08, 0, 0.03), box(1.8, 0.3, 1.8, CHIP, -2.75, PLATE_TOP + 0.31, 0, 0.05)) },
+  { id: "driver", name: "Servo sürücü kartı", group: "Elektronik", color: "#e76f51", explode: [1.5, 3.5, 0], stage: 2, mass: 0.03,
+    plain: "18 servo motora ayrı ayrı açı sinyali gönderir.", like: "Şefin talimatını her müzisyene ileten yardımcı.",
+    detail: "Her bacakta 3 servo var: 6 × 3 = 18. Çoğu küçük kontrol kartında bu kadar sinyal çıkışı yoktur; bu kart o işi üstlenir.",
+    without: "Kontrol kartı bütün motorları süremez; bacaklar hareket etmez.",
+    build: () => group(box(4.5, 0.16, 4, PCB, 2.75, PLATE_TOP + 0.08, 0.5, 0.03), box(1.2, 0.3, 2.4, CHIP, 2.75, PLATE_TOP + 0.31, 0.5, 0.05)) },
+  { id: "battery", name: "Batarya", group: "Güç", color: "#d62828", explode: [0, -3, 0], stage: 1, mass: 0.13,
+    plain: "Bütün robotu besler. Şasinin altında asılı durur.", like: "Bir sırt çantası, ama karına bağlı.",
+    detail: "Ağır parça aşağıda olunca ağırlık merkezi de aşağıda kalır. Robot bir bacağını kaldırınca daha az sallanır.",
+    without: "Robot hiç çalışmaz.",
+    build: () => box(7, 1.8, 4, mat(0x2b2d42, 0.5), 0, PLATE_TOP - PLATE_T - 0.9, -1, 0.2) },
+  { id: "head", name: "Süpürme başlığı", group: "Temizlik", color: "#2a9d8f", explode: [0, 0, 14], stage: 0, mass: 0.07,
+    plain: "Tozu emme ağzına toplar. İki dikmeyle bataryanın altına bağlıdır.", like: "Elektrik süpürgesinin ucu.",
+    detail: "Ağız zeminden 0,4 cm yukarıda durur. Bacaklar yürürken gövde aynı yükseklikte kalır, bu yüzden ağız zemine sürtünmez.",
+    without: "Robot yürür ama temizlemez.",
+    build: () => group(box(9, 1.2, 5, mat(0x264653, 0.5), 0, 1.0, 0, 0.3), box(0.8, 4.2, 0.8, GREY, -3, 3.7, 0, 0.1), box(0.8, 4.2, 0.8, GREY, 3, 3.7, 0, 0.1)) },
+  { id: "fan", name: "Vakum fanı", group: "Temizlik", color: "#43aa8b", explode: [0, 2, 8], stage: 0, mass: 0.05,
+    plain: "Başlıkta düşük basınç yaratır. İçeri akan hava tozu da taşır.", like: "Pipetle çekmek.",
+    detail: "Fan havayı dışarı atar; başlıktaki basınç düşer, dışarıdaki hava toz ile birlikte ağızdan içeri dolar.",
+    without: "Toz yerinde kalır; sadece fırçalar onu iter.",
+    build: () => group(cyl(1.5, 1.6, DARK, 0, 2.4, 0.9), cyl(1.1, 0.05, GREY, 0, 3.225, 0.9)) },
+  { id: "bin", name: "Toz haznesi", group: "Temizlik", color: "#90be6d", explode: [0, 1, -10], stage: 0, mass: 0.03,
+    plain: "Emilen toz burada birikir. Dolunca çıkarılıp boşaltılır.", like: "Süpürgenin torbası.",
+    detail: "Hava hazneden geçerken bir süzgeç tozu tutar; temiz hava fandan çıkar.",
+    without: "Toz fanın içine gider ve fanı tıkar.",
+    build: () => box(4, 2, 1.6, mat(0x6c757d, 0.3, 0), 0, 2.6, -1.7, 0.2) },
+  { id: "brushes", name: "Yan fırçalar", group: "Temizlik", color: "#b5e48c", explode: [0, 0, 22], stage: 0, mass: 0.02,
+    plain: "Döner ve köşedeki tozu emme ağzının önüne süpürür.", like: "Süpürge ile faraşa toplamak.",
+    detail: "Kılları zemine hafifçe değer ama robotun ağırlığını taşımaz. Ağırlık her zaman ayaklardadır.",
+    without: "Duvar diplerindeki toz kalır.",
+    build: () => {
+      const g = new THREE.Group(); const spin = [];
+      for (const x of [-4, 4]) {
+        const b = group(cyl(1.5, 0.2, mat(0x99d98c, 0.8), 0, 0, 0));
+        for (let i = 0; i < 6; i++) { const t = box(1.4, 0.06, 0.25, mat(0x76c893, 0.9), 0.9, -0.04, 0, 0.02); const arm = group(t); arm.rotation.y = i * Math.PI / 3; b.add(arm); }
+        b.position.set(x, 0.25, 2.0); g.add(b); spin.push(b);
+      }
+      brushSpin = spin; return g; } },
+  ...LEGS.map((L) => ({ id: L.id, name: L.name, group: "Bacaklar", color: L.color, mass: 0.25,
+    explode: polar(8, L.ang, 1.5).toArray(), stage: 2,
+    plain: "Üç eklemli bacak: kalça sağa-sola, uyluk ve diz yukarı-aşağı döner. Her eklemde bir servo motor var.",
+    like: "Örümcek bacağı: diz gövdeden yukarıda, ayak uzakta.",
+    detail: "Ayağın yeri seçilir, üç eklem açısı ters kinematikle hesaplanır. Bağlantılar serttir, boyları değişmez. Yerdeki ayak yürürken kaymaz.",
+    without: "Üçlü yürüyüş bozulur. Robot daha yavaş, bir seferde tek bacak kaldıran bir yürüyüşe geçmek zorunda kalır.",
+    build: () => buildLeg(L) })),
+];
+
+// Walking: three gait cycles forward, then three back. Body height stays constant.
+const MOTIONS = [{ name: "Yürü", duration: 9, apply(t, ctx) {
+  const c = t * 6, cc = c < 3 ? c : 6 - c, s = STRIDE / 2;
+  ctx.base.position.z = STRIDE * cc;
+  for (const L of LEGS) {
+    const ph = (cc + L.tri * 0.5) % 1;
+    let u, lift = 0;
+    if (ph < 0.5) u = s / 2 - s * (ph / 0.5);                                   // stance: the foot stays where it is on the floor
+    else { const q = (ph - 0.5) / 0.5; u = -s / 2 + s * q; lift = LIFT * Math.sin(Math.PI * q); } // swing
+    const p = neutral(L); p.z += u; p.y += lift;
+    solveLeg(L.id, p);
+  }
+  if (brushSpin) { brushSpin[0].rotation.y = t * 60; brushSpin[1].rotation.y = -t * 60; }
+} }];
+
+
+// ---- make data: how to build each part, or what to buy and where. Merged into PARTS below. ----
+// Model codes are common examples, not the only choice. Check the datasheet before you buy.
+const MAKE = {
+  chassis: { mode: "diy", difficulty: 3, time: "3–5 saat",
+    why: "Düz bir plakadır. Lazer kesim, CNC ya da 3B yazıcı ile yapılır.",
+    materials: ["3 mm alüminyum levha ya da 4–5 mm kontrplak / akrilik", "M3 vida, somun ve 10 mm aralık dikmesi", "Servo vidaları (servo ile gelir)"],
+    tools: ["Lazer/CNC kesim hizmeti ya da dekupaj", "Matkap ve 3 mm uç", "Pergel, iletki, kalem", "Eğe ve zımpara"],
+    steps: ["16 cm çaplı daireyi çiz.", "Merkezden 40° aralıklarla altı kulakçık işaretle: sağda 40°, 0°, −40°; solda 140°, 180°, 220°.", "Her kulakçığa kalça servosunun vida deliklerini servodan ölçerek çiz.", "Ön tarafa sensör kulakçığını ekle.", "Kartlar için M3 delikleri işaretle (kartın kendi delik aralığından).", "Plakayı kes ya da kestir.", "Delikleri del ve kenarları eğele."],
+    check: "Altı servo kendi kulakçığına boşluksuz oturur. Plaka elle bükülmez.",
+    joins: "Merkez parçadır. Bacak servoları, kartlar, kapak, batarya ve sensör buna bağlanır.",
+    connects: ["shell", "controller", "driver", "battery", "sensor", "legR1"],
+    source: { names: ["Alüminyum levha", "Akrilik levha", "Kontrplak"], search: ["3 mm alüminyum levha lazer kesim", "hexapod chassis plate"],
+      where: ["Lazer ve CNC kesim atölyeleri", "Hırdavat ve metal satıcıları", "3B baskı hizmeti veren atölyeler"],
+      alt: "Hazır 'hexapod şasi' kitleri satılır. Ölçüleri senin servolarına uymalı." },
+    safety: "Alüminyum keserken gözlük ve eldiven kullan. Çapakları eğele; kesik açabilir." },
+  shell: { mode: "diy", difficulty: 2, time: "6–10 saat baskı",
+    why: "İçi boş bir kubbedir. 3B yazıcı ile basılır.",
+    materials: ["PETG ya da PLA filament (yaklaşık 120 g)", "M3 ısıl gömme somun (heat-set insert)", "M3 vida"],
+    tools: ["3B yazıcı (en az 16 × 16 cm tabla)", "Havya (gömme somun için)", "Zımpara"],
+    steps: ["Kubbeyi bir CAD programında çiz: dış çap 15,2 cm, yükseklik 3,6 cm, et kalınlığı 0,4 cm.", "Tepeye lidar için düz bir oturma yüzeyi bırak.", "Alt kenara 3–4 vida tırnağı ekle.", "Kubbeyi ters çevirip (tepe aşağıda) bas; destek gerekmez.", "Tırnaklara havya ile gömme somun yerleştir.", "Kenarları zımparala."],
+    check: "Kapak şasinin üstüne oturur. Lidar tepede düz durur.",
+    joins: "Alt kenar şasi kenarına 3–4 vida ile tutturulur. Lidar kapağın tepesine vidalanır.",
+    connects: ["chassis", "lidar"],
+    source: { names: ["PETG filament", "PLA filament", "M3 heat-set insert"], search: ["PETG filament 1.75 mm", "M3 heat set insert"],
+      where: ["3B yazıcı malzeme satıcıları", "Büyük çevrim içi pazar yerleri", "3B baskı hizmeti veren atölyeler (yazıcın yoksa)"] },
+    safety: "Havya ucu yaklaşık 220 °C olur. Gömme somunu pense ile tut; elinle tutma." },
+  lidar: { mode: "buy", difficulty: 2, time: "1 saat bağlama ve test",
+    why: "Lazer, optik ve hassas dönen motor birlikte çalışır. Evde yapmak çok zordur ve göz güvenliği gerektirir.",
+    joins: "Kapağın tepesine 3–4 vida ile tutturulur. UART (seri) kablosu kontrol kartına gider.",
+    connects: ["shell", "controller"],
+    source: { names: ["2B LiDAR", "360° lazer tarayıcı", "Örnek modeller: LDROBOT LD06 / LD19, Slamtec RPLIDAR A1"],
+      spec: "Menzil (en az 8 m), tarama hızı (5–10 Hz), arayüz (UART), besleme (5 V). Kontrol kartının kütüphanesi bu modeli desteklemeli.",
+      search: ["LD19 lidar", "RPLIDAR A1", "2D lidar UART ROS"], where: ["Robotik ve elektronik komponent mağazaları", "Büyük çevrim içi pazar yerleri", "Eski robot süpürge yedek parçacıları (ikinci el lidar modülü)"],
+      alt: "İlk sürümde lidar yerine 3–5 ultrasonik sensör kullan. Harita çıkmaz ama engellerden kaçar." },
+    safety: "Lazer sınıfına bak (Class 1 güvenlidir). Modülü söküp lazere doğrudan bakma." },
+  sensor: { mode: "mod", difficulty: 1, time: "1 saat",
+    why: "Sensörün kendisi hazır ve ucuzdur. Tutucusunu kendin basarsın.",
+    materials: ["Ultrasonik mesafe sensörü", "3B baskı tutucu", "4 telli jumper kablo"],
+    tools: ["3B yazıcı", "Tornavida"],
+    steps: ["Sensörün iki 'göz' aralığını ve delik yerini ölç.", "Tutucuyu bu ölçüyle çiz ve bas.", "Sensörü tutucuya yerleştir.", "Tutucuyu şasinin ön kulakçığına vidala.", "VCC, GND, TRIG, ECHO uçlarını kontrol kartına bağla."],
+    check: "Elini önüne tutunca okunan mesafe değişir.",
+    joins: "Şasinin ön kulakçığına 2 vida ile tutturulur. 4 kablo kontrol kartına gider.",
+    connects: ["chassis", "controller"],
+    source: { names: ["Ultrasonik mesafe sensörü", "HC-SR04"], spec: "HC-SR04 5 V ile çalışır. Kontrol kartın 3,3 V ise ECHO hattına gerilim bölücü koy.",
+      search: ["HC-SR04", "HC-SR04 3.3V gerilim bölücü"], where: ["Elektronik komponent mağazaları", "Büyük çevrim içi pazar yerleri"] },
+    safety: "Düşük gerilimlidir. Kabloyu takarken güç kapalı olsun." },
+  controller: { mode: "buy", difficulty: 3, time: "Kurulum 1 saat, yazılım günler",
+    why: "Kartın kendisi hazır alınır. Asıl iş yazılımdır: yürüyüş, ters kinematik ve sensör okuma kodunu sen yazarsın.",
+    materials: ["Mikrodenetleyici kartı", "USB kablo", "M2.5/M3 dikme ve vida"],
+    tools: ["Bilgisayar", "Geliştirme ortamı (Arduino IDE ya da PlatformIO)"],
+    steps: ["Kartı dikmelerle şasiye vidala.", "Bilgisayara bağla ve örnek bir 'blink' programı yükle.", "I2C hattını (SDA, SCL) servo sürücü kartına bağla.", "Önce tek bir servoyu sür, sonra tek bacağı, sonra altı bacağı.", "Ters kinematik kodunu ekle ve bacak uçlarının yerini ölçerek doğrula."],
+    check: "Tek bacak verilen noktaya gider ve ayak ucunun yeri cetvelle tutar.",
+    joins: "Şasiye 4 dikme ile vidalanır. I2C ile servo kartına, UART ile lidara bağlanır.",
+    connects: ["chassis", "driver", "lidar", "sensor"],
+    source: { names: ["ESP32 geliştirme kartı", "Arduino Mega", "Raspberry Pi (harita ve SLAM için)"],
+      spec: "En az bir I2C ve bir UART portu olmalı. Lidar ile harita çıkaracaksan Raspberry Pi gibi daha güçlü bir kart gerekir.",
+      search: ["ESP32 DevKit", "ESP32 I2C PCA9685", "Raspberry Pi lidar SLAM"], where: ["Elektronik komponent mağazaları", "Büyük çevrim içi pazar yerleri"] },
+    safety: "Kartı servo gücüyle besleme. Servo akımı ani düşüşler yaratır ve kart kendini yeniden başlatır." },
+  driver: { mode: "buy", difficulty: 2, time: "1–2 saat kablolama", qty: "2",
+    why: "Hazır ve ucuz bir karttır. 18 servo için iki kart birlikte kullanılır.",
+    materials: ["2 adet 16 kanallı servo sürücü kartı", "Kart arası I2C kablo", "Kalın servo güç kablosu"],
+    tools: ["Havya (adres köprüsü için)", "Multimetre", "Tornavida"],
+    steps: ["İkinci karttaki A0 adres köprüsünü lehimle; iki kartın I2C adresi farklı olmalı.", "İki kartı I2C hattına zincir olarak bağla.", "Servo güç girişine ayrı 5–6 V yüksek akım beslemesini bağla.", "Her bacağın üç servosunu sırayla kanallara tak ve kanal listesini yaz."],
+    check: "I2C taramasında iki farklı adres görünür. Her kanal doğru servoyu oynatır.",
+    joins: "Şasiye dikmelerle vidalanır. Kontrol kartına I2C ile, servolara 3 telli fişlerle bağlanır.",
+    connects: ["chassis", "controller", "battery", "legR1"],
+    source: { names: ["PCA9685 16 kanal PWM servo sürücü", "32 kanal servo kontrol kartı"], spec: "PCA9685 tek kartta 16 kanaldır; 18 servo için iki kart gerekir. Alternatif: tek bir 32 kanal servo kartı.",
+      search: ["PCA9685 servo driver", "32 kanal servo kontrol kartı"], where: ["Elektronik komponent mağazaları", "Büyük çevrim içi pazar yerleri"] },
+    safety: "Servo güç hattında akım yüksektir. İnce jumper kablo ısınır; kalın kablo kullan." },
+  battery: { mode: "buy", difficulty: 3, time: "2 saat",
+    why: "Pil hücresi evde üretilemez. Hazır paket alınır; bağlantı ve korumayı sen kurarsın.",
+    materials: ["2S LiPo batarya (7,4 V, 2200 mAh ya da üstü)", "Yüksek akımlı UBEC / step-down regülatör (5–6 V, en az 10 A)", "Sigorta ve anahtar", "XT60 fiş"],
+    tools: ["Dengeli (balance) LiPo şarj cihazı", "Havya", "Multimetre", "Daralan makaron ve ısı tabancası"],
+    steps: ["Bataryayı şasinin altına velkro kayış ve tutucu ile as.", "Bataryadan sigortaya, sigortadan anahtara kablo çek.", "Anahtar çıkışını iki kola ayır: UBEC (servolar) ve küçük regülatör (kontrol kartı).", "UBEC çıkışını multimetre ile ölç; servoların izin verdiği gerilimde olsun.", "UBEC çıkışını servo kartının güç girişine bağla."],
+    check: "Anahtar açıkken servo hattı 5–6 V, kart hattı 5 V gösterir. Bütün servolar birden hareket edince kart kendini yeniden başlatmaz.",
+    joins: "Şasinin altına kayışla asılır. Tek fişle güç dağıtımına bağlanır.",
+    connects: ["chassis", "driver", "controller", "head"],
+    source: { names: ["2S LiPo batarya", "UBEC", "Step-down (buck) regülatör", "LiPo balance şarj cihazı"],
+      spec: "Kapasite (mAh) ve deşarj oranı (C) servo akımını karşılamalı. 18 servo birden zorlanınca akım 10 A'yı geçebilir.",
+      search: ["2S LiPo 2200mAh", "UBEC 10A 6V", "LiPo balance şarj cihazı"], where: ["RC model ve hobi mağazaları", "Elektronik komponent mağazaları", "Büyük çevrim içi pazar yerleri"] },
+    safety: "LiPo kısa devre olursa yanar. Şarjı yanmaz çanta içinde ve gözetim altında yap. Şişen bataryayı kullanma. Hücre gerilimini 3,0 V altına düşürme." },
+  head: { mode: "diy", difficulty: 2, time: "4–6 saat baskı",
+    why: "Basit bir hava kanalıdır. 3B yazıcı ile basılır.",
+    materials: ["PETG filament", "M3 vida ve 2 alüminyum dikme (4,2 cm)", "İnce kauçuk şerit (ağız kenarı için)"],
+    tools: ["3B yazıcı", "Matkap", "Yapıştırıcı"],
+    steps: ["Ağzı 9 × 5 cm olan, yukarı doğru daralan bir kanal çiz.", "Kanalın üstüne fan ağzına uyan yuvarlak bir çıkış koy.", "İki dikme için vida tırnağı ekle.", "Parçayı bas.", "Ağız kenarına kauçuk şeridi yapıştır.", "Dikmeleri bataryanın altındaki tutucuya vidala."],
+    check: "Ağız zeminden yaklaşık 0,4 cm yukarıda durur ve zemine sürtmez.",
+    joins: "İki dikme ile batarya tutucusuna bağlanır. Fan kanalın üst çıkışına oturur.",
+    connects: ["battery", "fan", "bin", "brushes"],
+    source: { names: ["PETG filament", "Alüminyum dikme M3"], search: ["M3 aluminyum dikme 40 mm"], where: ["3B yazıcı malzeme satıcıları", "Elektronik komponent mağazaları"] } },
+  fan: { mode: "buy", difficulty: 2, time: "1 saat",
+    why: "Fan motoru ve pervanesi hazır alınır. Bu boyda bir fan gerçek robot süpürge kadar güçlü emmez; bu model öğrenme amaçlıdır.",
+    joins: "Başlığın üst çıkışına oturur ve 2 vida ile tutturulur. Bir MOSFET ya da motor sürücü üzerinden kontrol kartına bağlanır.",
+    connects: ["head", "bin", "controller"],
+    source: { names: ["Radyal (salyangoz) fan", "Blower fan 5015", "Robot süpürge vakum motoru (yedek parça)"],
+      spec: "Gerilim bataryana uymalı. Hava debisi ve statik basınç değerine bak; statik basınç yüksek olan daha iyi emer.",
+      search: ["5015 blower fan 12V", "robot süpürge vakum motoru yedek"], where: ["Elektronik komponent mağazaları", "3B yazıcı yedek parça satıcıları", "Robot süpürge yedek parça satıcıları"] },
+    safety: "Dönen pervaneye parmak sokma. Fanı doğrudan kart pininden sürme; bir MOSFET kullan." },
+  bin: { mode: "mod", difficulty: 2, time: "3 saat",
+    why: "Hazne kutusunu basarsın. Süzgeci hazır alıp kesersin.",
+    materials: ["PETG filament", "HEPA ya da süzgeç kumaşı (yedek süzgeçten kesilir)", "Küçük mıknatıs (kapak için)"],
+    tools: ["3B yazıcı", "Makas", "Yapıştırıcı"],
+    steps: ["Başlık ile fan arasına giren 4 × 2 × 1,6 cm bir kutu çiz.", "Hava çıkışına süzgeç için bir çerçeve ekle.", "Kutuyu bas.", "Süzgeci çerçeve ölçüsünde kes ve yapıştır.", "Kapağa mıknatıs yerleştir; hazne kolayca çıksın."],
+    check: "Toz haznede kalır; fanın çıkışı temizdir.",
+    joins: "Başlık ile fan arasına sürülür ve mıknatısla tutulur.",
+    connects: ["head", "fan"],
+    source: { names: ["HEPA süzgeç", "Robot süpürge yedek filtre"], search: ["robot süpürge yedek HEPA filtre"], where: ["Robot süpürge yedek parça satıcıları", "Büyük çevrim içi pazar yerleri"] } },
+  brushes: { mode: "mod", difficulty: 2, time: "2 saat", qty: "2",
+    why: "Fırçayı yedek parça olarak alırsın. Onu döndüren küçük motoru ve tutucuyu sen eklersin.",
+    materials: ["2 adet robot süpürge yan fırçası (yedek)", "2 adet N20 redüktörlü motor", "3B baskı motor tutucu", "Motor sürücü kartı"],
+    tools: ["3B yazıcı", "Havya", "Tornavida"],
+    steps: ["Fırçanın orta deliğini ölç ve motor miline uyan bir adaptör bas.", "Motoru tutucuya vidala.", "Tutucuyu başlığın iki ön köşesine bağla.", "Fırçayı adaptöre tak.", "Motorları sürücü karta, sürücü kartı kontrol kartına bağla.", "İki fırçayı ters yönde döndür: toz ortaya, ağza gelsin."],
+    check: "Kıllar zemine hafifçe değer. Robot fırçaların üstüne yaslanmaz.",
+    joins: "Motor tutucusu başlığın ön köşelerine vidalanır.",
+    connects: ["head"],
+    source: { names: ["Robot süpürge yan fırça", "N20 redüktörlü DC motor"], spec: "Fırçanın orta deliği adaptörüne uymalı. Motor devri düşük olmalı (yaklaşık 100–300 dev/dk).",
+      search: ["robot süpürge yan fırça yedek", "N20 motor 6V 200 rpm"], where: ["Robot süpürge yedek parça satıcıları", "Elektronik komponent mağazaları"] } },
+  leg: { mode: "mod", difficulty: 4, time: "Bacak başına 2–3 saat", qty: "6 (toplam 18 servo)",
+    why: "Servolar hazır alınır. Bağlantı kolları (uyluk, kaval) ve ayak tutucusu sen yaparsın.",
+    materials: ["3 adet yüksek torklu servo (bacak başına)", "Servo bağlantı braketleri (alüminyum, hazır set ya da 3B baskı)", "Kaval için 3B baskı ya da karbon boru", "Kauçuk ayak ucu", "M3 vida ve somun"],
+    tools: ["3B yazıcı", "Tornavida ve alyan seti", "Kumpas", "Servo test cihazı (isteğe bağlı)"],
+    steps: ["Servo seçmek için tork hesabı yap: ağırlığın 1/3'ü × 9,81 × kol boyu (uyluk 7 cm). Bu modelde yaklaşık 5 kg·cm çıkar; hareket için 2 kat pay bırak: en az 10 kg·cm.", "Her servoyu servo kartıyla 90°'ye (orta) getir; kolları bu konumda tak.", "Kalça servosunu şasi kulakçığına vidala.", "Kalça braketini servo kornasına, uyluk servosunu brakete vidala.", "Uyluk kolunu (7 cm) bas ve diz servosunu ucuna bağla.", "Kaval kolunu (12 cm) bas ya da karbon borudan kes.", "Ayak ucuna kauçuk topu geçir.", "Yazılımda her eklemin sıfır açısını ölç ve kaydet."],
+    check: "Altı bacak da orta konumda simetrik durur. Robot ayakta dururken servolar ısınmaz ve titremez.",
+    joins: "Kalça servosu şasi kulakçığına vidalanır. Üç servo 3 telli fişle servo kartına bağlanır.",
+    connects: ["chassis", "driver"],
+    source: { names: ["Metal dişli servo", "Örnek: MG996R (yaklaşık 10 kg·cm)", "Örnek: DS3218 (yaklaşık 20 kg·cm)", "Hexapod servo braket seti"],
+      spec: "Tork değerine kullanacağın gerilimde bak. Ağırlığa da bak: MG996R yaklaşık 55 g, 18 tanesi 1 kg eder. Mikro servolar (SG90, MG90S) bu boyda bir robot için yetmez.",
+      search: ["MG996R servo", "DS3218 servo", "hexapod leg bracket set"], where: ["RC model ve hobi mağazaları", "Elektronik komponent mağazaları", "Büyük çevrim içi pazar yerleri"],
+      alt: "Robotu küçültürsen (kol boyları yarıya) mikro servolar yeter. Tork kol boyuyla doğru orantılıdır." },
+    safety: "Servolar zorlanırsa ısınır ve dişlisi kırılır. İlk denemede robotu bir standın üstüne koy; ayaklar havada çalışsın." },
+};
+for (const d of PARTS) d.make ??= MAKE[d.id] ?? (d.group === "Bacaklar" ? MAKE.leg : undefined);
+
+/* =====================================================================
+   ENGINE: same for every model.
+   ===================================================================== */
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const MODES = { diy: { t: "Kendin yap", long: "Bu parçayı kendin yapabilirsin." },
+                mod: { t: "Hazırı uyarla", long: "Hazır bir parça al ve onu değiştir ya da ona bir parça ekle." },
+                buy: { t: "Hazır al", long: "Bu parçayı evde yapmanın pratik bir yolu yok. Satın al." } };
+const canvas = $("#c");
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x15171a);
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+scene.environmentIntensity = 0.6;
+const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 2000);
+const controls = new OrbitControls(camera, canvas);
+controls.enableDamping = true; controls.dampingFactor = 0.08;
+scene.add(new THREE.HemisphereLight(0xfff4e0, 0x202020, 0.6));
+const sun = new THREE.DirectionalLight(0xffffff, 2); sun.position.set(60, 100, 80); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -80, right: 80, top: 80, bottom: -80 }); sun.shadow.bias = -0.0004;
+scene.add(sun);
+const floor = new THREE.Mesh(new THREE.CircleGeometry(400, 64), new THREE.ShadowMaterial({ opacity: 0.25 }));
+floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
+const grid = new THREE.GridHelper(200, 40, 0x3a3f46, 0x262a2f); grid.position.y = 0.01; scene.add(grid);
+
+$("#title").textContent = TITLE;
+document.title = TITLE;
+
+// Build parts. Every mesh gets its own material copies so highlight and fade touch one part only.
+const base = new THREE.Group(); scene.add(base);   // motions may move this (e.g. a robot walking)
+const root = new THREE.Group(); base.add(root);
+const P = new Map(); // id -> state
+const maxStage = Math.max(...PARTS.map((p) => p.stage || 0));
+for (const def of PARTS) {
+  const obj = def.build();
+  const code = new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.55, metalness: 0.05 });
+  const meshes = [];
+  obj.traverse((o) => {
+    o.userData.part = def.id;
+    if (o.isMesh) { o.material = o.material.clone(); o.userData.real = o.material; o.userData.code = code.clone(); meshes.push(o); }
+  });
+  root.add(obj);
+  P.set(def.id, { def, obj, meshes, home: obj.position.clone(), dir: new THREE.Vector3(...(def.explode || [0, 0, 0])), t: 0, vis: true, fade: 1 });
+}
+
+// Assembly order: def.order if given; else carriers (explode 0) first, then the inner stages before the outer ones.
+const ORDER = PARTS.map((d, i) => ({ d, i })).sort((a, b) => {
+  const oa = a.d.order ?? ((a.d.explode || [0, 0, 0]).every((v) => v === 0) ? -1 : 100 - (a.d.stage || 0));
+  const ob = b.d.order ?? ((b.d.explode || [0, 0, 0]).every((v) => v === 0) ? -1 : 100 - (b.d.stage || 0));
+  return oa - ob || a.i - b.i;
+}).map((x) => x.d.id);
+
+const ctx = { base, root, P, THREE };
+for (const m of MOTIONS) m.apply(0, ctx); // rest pose before anything is measured
+
+// Frame the whole model once.
+const box3 = new THREE.Box3();
+function boundsOf(obj) { obj.updateWorldMatrix(true, true); return box3.setFromObject(obj).clone(); }
+function fitDist(r) { const v = THREE.MathUtils.degToRad(camera.fov / 2), h = Math.atan(Math.tan(v) * camera.aspect); return (r / Math.sin(Math.min(v, h))) * 1.08; }
+const VIEW_DIR = new THREE.Vector3(1.1, 0.75, 1.6).normalize();
+const all = boundsOf(root), center = all.getCenter(new THREE.Vector3());
+const radius = all.getSize(new THREE.Vector3()).length() * 0.5;
+for (const [, p] of P) p.obj.position.copy(p.home).add(p.dir);
+const allOut = boundsOf(root);
+for (const [, p] of P) p.obj.position.copy(p.home);
+const radiusOut = allOut.getSize(new THREE.Vector3()).length() * 0.5, centerOut = allOut.getCenter(new THREE.Vector3());
+controls.minDistance = radius * 0.4; controls.maxDistance = radiusOut * 8; controls.maxPolarAngle = Math.PI * 0.495;
+let camGoal = null;
+function overview(out) {
+  const c = out ? centerOut : center, r = out ? radiusOut : radius;
+  const dir = camera.position.clone().sub(controls.target); if (dir.lengthSq() < 1e-6) dir.copy(VIEW_DIR); dir.normalize();
+  camGoal = { pos: c.clone().addScaledVector(dir, fitDist(r)), target: c.clone(), t0: performance.now() };
+}
+
+const S = { explode: 0, explodeGoal: 0, color: false, labels: true, isolate: false, sel: null, hover: null,
+  motion: MOTIONS[0] || null, mt: 0, playing: false, audit: false, step: null, tab: "card" };
+function applyExplode(T) {
+  const span = maxStage + 1;
+  for (const [, p] of P) {
+    const local = Math.min(Math.max(T * (span * 0.5 + 0.5) - (p.def.stage || 0) * 0.5, 0), 1);
+    p.obj.position.copy(p.home).addScaledVector(p.dir, ease(local));
+  }
+}
+const follow = (cur, goal, rate, dt) => cur + (goal - cur) * (1 - Math.exp(-rate * dt));
+const ease = (t) => t * t * (3 - 2 * t);
+
+// ---------- part list ----------
+const counts = { diy: 0, mod: 0, buy: 0 };
+for (const d of PARTS) counts[d.make?.mode] = (counts[d.make?.mode] || 0) + 1;
+$("#summary").textContent = `${PARTS.length} parça: ${counts.diy} kendin yap · ${counts.mod} uyarla · ${counts.buy} hazır al`;
+const list = $("#parts");
+let lastGroup = null;
+for (const def of PARTS) {
+  if (def.group !== lastGroup) { lastGroup = def.group; const g = document.createElement("li"); g.className = "grp"; g.textContent = def.group; list.append(g); }
+  const mode = def.make?.mode || "buy";
+  const li = document.createElement("li");
+  li.innerHTML = `<input type="checkbox" checked aria-label="${esc(def.name)} görünür"><span class="sw" style="background:${def.color}"></span><button class="name"><span>${esc(def.name)}</span><span class="tag ${mode}">${MODES[mode].t}</span></button>`;
+  li.querySelector("input").addEventListener("change", (e) => { P.get(def.id).vis = e.target.checked; });
+  const b = li.querySelector("button.name");
+  b.addEventListener("click", () => { showTab("card"); select(def.id, true); });
+  b.addEventListener("mouseenter", () => (S.hover = def.id));
+  b.addEventListener("mouseleave", () => (S.hover = null));
+  P.get(def.id).btn = b;
+  list.append(li);
+}
+
+// Floating labels
+const labelsEl = $("#labels");
+for (const [, p] of P) { const d = document.createElement("div"); d.className = "lbl"; d.textContent = p.def.name; d.style.borderColor = p.def.color; labelsEl.append(d); p.lbl = d; }
+
+// ---------- explanation card ----------
+const ul = (a) => a?.length ? `<ul>${a.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted">Yok.</p>`;
+const ol = (a) => a?.length ? `<ol>${a.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : "";
+function cardHTML(d) {
+  const m = d.make || {}, mode = m.mode || "buy", i = PARTS.indexOf(d);
+  const neighbours = (m.connects || []).map((id) => P.get(id)?.def).filter(Boolean);
+  let h = `<h2><span class="sw" style="display:inline-block;width:14px;height:14px;border-radius:3px;background:${d.color}"></span>${esc(d.name)}<span class="tag ${mode}">${MODES[mode].t}</span></h2>
+  <div class="meta">${m.difficulty ? `<span>Zorluk: ${m.difficulty}/5</span>` : ""}${m.time ? `<span>Süre: ${esc(m.time)}</span>` : ""}${m.qty ? `<span>Adet: ${esc(m.qty)}</span>` : ""}<span>${PARTS.length} parçanın ${i + 1}.'si</span></div>
+  <section><h3>Ne işe yarar</h3><p>${esc(d.plain)}</p>${d.like ? `<p class="like">Benzetme: ${esc(d.like)}</p>` : ""}${d.without ? `<p class="without">Bu parça olmazsa: ${esc(d.without)}</p>` : ""}
+    ${d.detail ? `<details><summary>Ayrıntı</summary><p>${esc(d.detail)}</p></details>` : ""}</section>
+  <section><h3>Yapılabilir mi?</h3><p><b>${MODES[mode].t}.</b> ${esc(m.why || MODES[mode].long)}</p></section>`;
+  if (mode !== "buy" || m.steps?.length) {
+    h += `<section><h3>${mode === "mod" ? "Nasıl uyarlanır" : "Nasıl yapılır"}</h3>
+      <div class="two"><div><h4>Malzeme</h4>${ul(m.materials)}</div><div><h4>Araç</h4>${ul(m.tools)}</div></div>
+      ${m.steps?.length ? `<h4 style="margin:12px 0 4px;font-size:13px;color:var(--dim)">Adımlar</h4>${ol(m.steps)}` : ""}
+      ${m.check ? `<p style="margin-top:8px"><b>Doğru oldu mu:</b> ${esc(m.check)}</p>` : ""}</section>`;
+  }
+  const s = m.source;
+  if (s) {
+    h += `<section><h3>${mode === "diy" ? "Malzemeyi nereden bulursun" : "Nereden temin edilir"}</h3>
+      ${s.names?.length ? `<p><b>Piyasadaki adı:</b> ${s.names.map(esc).join(" · ")}</p>` : ""}
+      ${s.spec ? `<p><b>Alırken bak:</b> ${esc(s.spec)}</p>` : ""}
+      ${s.search?.length ? `<p class="muted" style="margin-bottom:0">Arama terimleri (dokun: kopyala)</p><div class="chips">${s.search.map((q) => `<button class="chip" data-copy="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : ""}
+      ${s.where?.length ? `<p style="margin-bottom:2px"><b>Nerelerde bulunur:</b></p>${ul(s.where)}` : ""}
+      ${s.alt ? `<p style="margin-top:8px"><b>Alternatif:</b> ${esc(s.alt)}</p>` : ""}
+      ${s.links?.length ? `<p style="margin-top:8px">${s.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join(" · ")}</p>` : ""}</section>`;
+  }
+  if (m.joins || neighbours.length) h += `<section><h3>Nasıl bağlanır</h3>${m.joins ? `<p>${esc(m.joins)}</p>` : ""}
+      ${neighbours.length ? `<div class="chips">${neighbours.map((n) => `<button class="chip" data-go="${n.id}" style="border-color:${n.color}">${esc(n.name)}</button>`).join("")}</div>` : ""}</section>`;
+  if (m.safety) h += `<section class="safety"><h3>Güvenlik</h3><p>${esc(m.safety)}</p></section>`;
+  h += `<div class="nav"><button data-nav="-1" ${i === 0 ? "disabled" : ""}>Önceki parça</button><button data-nav="1" ${i === PARTS.length - 1 ? "disabled" : ""}>Sonraki parça</button></div>`;
+  return h;
+}
+const card = $("#card");
+card.innerHTML = `<h2>Bir parça seç</h2><p class="muted">Modele tıkla ya da soldaki listeden bir ad seç. Kart; parçanın ne işe yaradığını, nasıl yapıldığını ya da nereden alınacağını gösterir.</p>`;
+card.addEventListener("click", async (e) => {
+  const t = e.target.closest("button"); if (!t) return;
+  if (t.dataset.nav) { const i = PARTS.findIndex((d) => d.id === S.sel) + +t.dataset.nav; if (PARTS[i]) select(PARTS[i].id, true); }
+  else if (t.dataset.go) select(t.dataset.go, true);
+  else if (t.dataset.copy) { try { await navigator.clipboard.writeText(t.dataset.copy); t.textContent = "Kopyalandı"; setTimeout(() => (t.textContent = t.dataset.copy), 1200); } catch { /* clipboard blocked: the text is still visible */ } }
+});
+
+function select(id, focus = false) {
+  S.sel = id;
+  for (const [k, p] of P) p.btn.setAttribute("aria-current", k === id ? "true" : "false");
+  if (!id) return;
+  P.get(id).btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+  card.innerHTML = cardHTML(P.get(id).def);
+  if (focus) {
+    const b = boundsOf(P.get(id).obj), c = b.getCenter(new THREE.Vector3()), r = Math.max(b.getSize(new THREE.Vector3()).length(), radius * 0.7);
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    camGoal = { pos: c.clone().addScaledVector(dir, fitDist(r * 0.5) * 1.3), target: c, t0: performance.now() };
+  }
+  updateToCard();
+}
+
+// ---------- bill of materials ----------
+function bomHTML() {
+  const rows = PARTS.map((d) => { const m = d.make || {}, mode = m.mode || "buy";
+    const what = mode === "buy" ? (m.source?.names || []).join(" · ") : (m.materials || []).slice(0, 3).join(", ");
+    return `<tr class="pick" data-id="${d.id}"><td><span class="sw" style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${d.color};margin-right:6px"></span>${esc(d.name)}</td>
+      <td><span class="tag ${mode}">${MODES[mode].t}</span></td><td>${esc(m.qty || "1")}</td><td>${esc(what)}</td></tr>`; }).join("");
+  return `<p class="muted">Satıra dokun: parçanın kartı açılır. "Ne gerekir" sütunu: hazır alınacak parçada piyasa adı, yapılacak parçada ana malzeme.</p>
+  <table><thead><tr><th>Parça</th><th>Yol</th><th>Adet</th><th>Ne gerekir</th></tr></thead><tbody>${rows}</tbody></table>
+  ${TOOLS_ALL.length ? `<h3 style="margin:18px 0 6px;font-size:15px">Bütün iş için araçlar</h3><div class="chips">${TOOLS_ALL.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}`;
+}
+const TOOLS_ALL = [...new Set(PARTS.flatMap((d) => d.make?.tools || []))];
+$("#bom").innerHTML = bomHTML();
+$("#bom").addEventListener("click", (e) => { const r = e.target.closest("tr[data-id]"); if (r) { showTab("card"); select(r.dataset.id, true); } });
+
+// ---------- assembly order ----------
+function buildHTML() {
+  return `<p class="muted">Montaj sırası, sökme sırasının tersidir. Bir adıma dokun: modelde o adıma kadar takılan parçalar kalır, son takılan parça öne çıkar.</p>
+  <div class="stepnav"><button data-step="prev">Önceki adım</button><button data-step="next">Sonraki adım</button><button data-step="all">Bütün model</button><span id="stepTxt" class="muted"></span></div>
+  <ol id="steps">${ORDER.map((id, n) => { const d = P.get(id).def;
+    return `<li data-n="${n}"><b>${n + 1}.</b>${esc(d.name)} <span class="tag ${d.make?.mode || "buy"}">${MODES[d.make?.mode || "buy"].t}</span><div class="j">${esc(d.make?.joins || "")}</div></li>`; }).join("")}</ol>`;
+}
+$("#build").innerHTML = buildHTML();
+function setStep(n) {
+  const entering = S.step === null && n !== null;
+  S.step = n;
+  $("#build").querySelectorAll("#steps li").forEach((li) => li.setAttribute("aria-current", +li.dataset.n === n ? "true" : "false"));
+  const badge = $("#stepBadge");
+  if (n === null) { badge.style.display = "none"; $("#stepTxt").textContent = ""; return; }
+  const d = P.get(ORDER[n]).def;
+  badge.style.display = "block"; badge.textContent = `Montaj ${n + 1}/${ORDER.length}: ${d.name}`;
+  $("#stepTxt").textContent = `Adım ${n + 1} / ${ORDER.length}`;
+  S.explodeGoal = 0; slider.value = 0; $("#btnExplode").setAttribute("aria-pressed", false);
+  S.sel = d.id; for (const [k, p] of P) p.btn.setAttribute("aria-current", k === d.id ? "true" : "false");
+  card.innerHTML = cardHTML(d);
+  if (entering) overview(false); // whole model in view while you build it
+}
+$("#build").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-step]"), li = e.target.closest("#steps li");
+  if (b) { const k = b.dataset.step; if (k === "all") { setStep(null); select(null); overview(false); return; }
+    const n = S.step === null ? (k === "next" ? 0 : ORDER.length - 1) : Math.min(Math.max(S.step + (k === "next" ? 1 : -1), 0), ORDER.length - 1); setStep(n); }
+  else if (li) setStep(+li.dataset.n);
+});
+const stepIndex = new Map(ORDER.map((id, n) => [id, n]));
+
+// ---------- tabs ----------
+function showTab(name) {
+  S.tab = name;
+  for (const [tab, pane] of [["tabPart", "card"], ["tabBom", "bom"], ["tabBuild", "build"]]) {
+    $("#" + tab).setAttribute("aria-selected", pane === name); $("#" + pane).hidden = pane !== name;
+  }
+  if (name !== "build" && S.step !== null) setStep(null);
+}
+$("#tabPart").addEventListener("click", () => showTab("card"));
+$("#tabBom").addEventListener("click", () => showTab("bom"));
+$("#tabBuild").addEventListener("click", () => showTab("build"));
+
+// "Açıklamaya in": shown when a part is selected and the card is out of view
+let cardVisible = false;
+new IntersectionObserver((es) => { cardVisible = es[0].isIntersecting; updateToCard(); }, { threshold: 0.05 }).observe($("#main"));
+function updateToCard() { $("#toCard").style.display = S.sel && !cardVisible ? "block" : "none"; }
+$("#toCard").addEventListener("click", () => $("#main").scrollIntoView({ behavior: reduced ? "auto" : "smooth" }));
+
+// Picking: drag > 6 px is a rotate, not a click. Hidden parts are skipped.
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function pick(ev) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  for (const h of ray.intersectObject(root, true)) {
+    const p = P.get(h.object.userData.part);
+    if (!p || !p.obj.visible || p.fade < 0.3) continue;
+    return h.object.userData.part;
+  }
+  return null;
+}
+let downAt = null;
+canvas.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; camGoal = null; });
+canvas.addEventListener("pointerup", (e) => {
+  if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
+  const id = pick(e); if (id && S.tab !== "build") showTab("card"); select(id, !!id); if (!id) updateToCard();
+});
+const tip = $("#tip");
+canvas.addEventListener("pointermove", (e) => {
+  if (e.buttons) { tip.hidden = true; return; }
+  const id = pick(e); S.hover = id;
+  canvas.style.cursor = id ? "pointer" : "grab";
+  if (id) { tip.hidden = false; tip.textContent = `${P.get(id).def.name} · ${MODES[P.get(id).def.make?.mode || "buy"].t}`; tip.style.left = e.clientX + 14 + "px"; tip.style.top = e.clientY + 12 + "px"; }
+  else tip.hidden = true;
+});
+canvas.addEventListener("pointerleave", () => { tip.hidden = true; S.hover = null; });
+
+// Toolbar
+const slider = $("#explode");
+const toggle = (btn, key) => { S[key] = !S[key]; btn.setAttribute("aria-pressed", S[key]); };
+slider.addEventListener("input", () => { S.explodeGoal = +slider.value; $("#btnExplode").setAttribute("aria-pressed", S.explodeGoal > 0.5); });
+$("#btnExplode").addEventListener("click", () => { S.explodeGoal = S.explodeGoal > 0.5 ? 0 : 1; slider.value = S.explodeGoal; $("#btnExplode").setAttribute("aria-pressed", S.explodeGoal > 0.5); if (!S.sel) overview(S.explodeGoal > 0.5); });
+slider.addEventListener("change", () => { if (!S.sel) overview(S.explodeGoal > 0.5); });
+$("#btnColor").addEventListener("click", (e) => toggle(e.currentTarget, "color"));
+$("#btnLabels").addEventListener("click", (e) => toggle(e.currentTarget, "labels"));
+$("#btnIsolate").addEventListener("click", (e) => toggle(e.currentTarget, "isolate"));
+if (MOTIONS.length) { const b = $("#btnMotion"); b.hidden = false; b.textContent = MOTIONS[0].name || "Hareket";
+  b.addEventListener("click", () => { S.playing = !S.playing; b.setAttribute("aria-pressed", S.playing); }); }
+$("#btnReset").addEventListener("click", () => { S.explodeGoal = 0; slider.value = 0; setStep(null); select(null); updateToCard(); camera.position.copy(center).addScaledVector(VIEW_DIR, 1e-3 + radius); overview(false); $("#btnExplode").setAttribute("aria-pressed", false); });
+addEventListener("keydown", (e) => {
+  if (e.target.closest("input[type=range]") || e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase();
+  if (k === "escape") { setStep(null); select(null); updateToCard(); }
+  else if (k === "e") $("#btnExplode").click();
+  else if (k === "c") $("#btnColor").click();
+  else if (k === "l") $("#btnLabels").click();
+  else if (k === "i") $("#btnIsolate").click();
+  else if (k === "r") $("#btnReset").click();
+  else if (k === "m" && MOTIONS.length) $("#btnMotion").click();
+  else if ((k === "arrowright" || k === "arrowleft") && S.sel && !e.target.closest("input")) {
+    const i = PARTS.findIndex((d) => d.id === S.sel) + (k === "arrowright" ? 1 : -1); if (PARTS[i]) select(PARTS[i].id, true); }
+});
+
+function resize() {
+  const r = canvas.parentElement.getBoundingClientRect();
+  renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix();
+}
+new ResizeObserver(resize).observe(canvas.parentElement); resize();
+camera.position.copy(center).addScaledVector(VIEW_DIR, fitDist(radius)); controls.target.copy(center);
+
+// Frame loop
+const tmp = new THREE.Vector3(), HL = new THREE.Color();
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min((now - last) / 1000, 0.05); last = now;
+  if (S.audit) { requestAnimationFrame(frame); return; } // the audit owns the pose while it runs
+  const rate = reduced ? 1e3 : 1;
+  S.explode = follow(S.explode, S.explodeGoal, 3.2 * rate, dt);
+  if (camGoal) {
+    camera.position.lerp(camGoal.pos, 1 - Math.exp(-4 * rate * dt));
+    controls.target.lerp(camGoal.target, 1 - Math.exp(-4 * rate * dt));
+    if (camera.position.distanceTo(camGoal.pos) < 0.2 || now - camGoal.t0 > 2200) camGoal = null;
+  }
+  controls.update();
+  if (S.motion && S.playing && !reduced) { S.mt = (S.mt + dt / (S.motion.duration || 4)) % 1; S.motion.apply(S.mt, ctx); }
+  applyExplode(S.explode);
+  const shown = [];
+  for (const [id, p] of P) {
+    // assembly step: parts after the current step are not on the model yet
+    const built = S.step === null || stepIndex.get(id) <= S.step;
+    const fadeGoal = !p.vis || !built ? 0 : S.step !== null ? (S.sel === id ? 1 : 0.55)
+      : S.sel && S.sel !== id ? (S.isolate ? 0 : 0.28) : 1;
+    p.fade = follow(p.fade, fadeGoal, 8 * rate, dt);
+    p.obj.visible = p.fade > 0.02;
+    const hot = S.hover === id || S.sel === id;
+    for (const m of p.meshes) {
+      const mt = S.color ? m.userData.code : m.userData.real;
+      if (m.material !== mt) m.material = mt;
+      const tr = p.fade < 0.99; if (mt.transparent !== tr) { mt.transparent = tr; mt.needsUpdate = true; } // three.js recompiles only on needsUpdate
+      mt.opacity = p.fade; mt.depthWrite = p.fade > 0.6;
+      HL.set(p.def.color).multiplyScalar(hot ? (S.hover === id ? 0.3 : 0.16) : 0);
+      mt.emissive.copy(HL);
+    }
+    const show = S.labels && p.obj.visible && p.fade > 0.5 && (S.explode > 0.35 || S.sel === id || S.hover === id);
+    if (show) {
+      const b = boundsOf(p.obj); tmp.set((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2).project(camera);
+      const r = canvas.getBoundingClientRect();
+      const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05;
+      p.lbl.style.left = ((tmp.x + 1) / 2) * r.width + "px"; p.lbl.style.top = ((1 - tmp.y) / 2) * r.height - 4 + "px";
+      if (vis) shown.push({ p, x: ((tmp.x + 1) / 2) * r.width, y: ((1 - tmp.y) / 2) * r.height, pri: S.sel === id || S.hover === id ? 0 : 1 });
+      else p.lbl.style.opacity = 0;
+    } else p.lbl.style.opacity = 0;
+  }
+  shown.sort((a, b) => a.pri - b.pri);
+  const placed = [];
+  for (const L of shown) {
+    const w = L.p.lbl.offsetWidth || 80, hh = 20, bx = { x0: L.x - w / 2, x1: L.x + w / 2, y0: L.y - hh, y1: L.y };
+    const hit = placed.some((q) => bx.x0 < q.x1 && bx.x1 > q.x0 && bx.y0 < q.y1 && bx.y1 > q.y0);
+    L.p.lbl.style.opacity = hit ? 0 : 1; if (!hit) placed.push(bx);
+  }
+  renderer.render(scene, camera);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+window.__exploded = { S, P, PARTS, ORDER, select, setStep, showTab, camera, controls, root, base, ctx, applyExplode, MOTIONS, THREE }; // test and audit hook
+</script>
+</body>
+</html>

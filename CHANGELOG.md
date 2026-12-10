@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.19.0 · 2026-12-10
+- TR: 3B standardı exploded-3d-q oldu: her parça yapım bilgisi (kendin yap, uyarla, hazır al), malzeme listesi ve montaj sırasıyla. Skill repoya eklendi (`.claude/skills/exploded-3d-q/`); planın başına kurallar, kabul ölçütleri ve 3B envanteri yazıldı.
+- EN: The 3D standard is now exploded-3d-q: every part comes with how to make it (make, adapt, buy), a bill of materials and an assembly order. The skill is in the repo (`.claude/skills/exploded-3d-q/`); the plan opens with its rules, acceptance criteria and a 3D inventory.
+
 ## 4.18.0 · 2026-12-10
 - TR: Plan: bütün 3B işler exploded-3d standardında (parça rengi, kademeli ayırma, renk kodu, seçim, fizik denetimi); X0–X4 adımları eklendi. Pascaline hazırlığı: motor kırık elde kolunu hesaba katar, oynatıcıda "M · Mekanizma modeli" seviyesi.
 - EN: Plan: every 3D model follows the exploded-3d standard (part colours, staged explode, colour code, selection, physics audit); steps X0–X4 added. Pascaline groundwork: the engine models a broken carry lever; the player has the "M · Mechanism model" level.

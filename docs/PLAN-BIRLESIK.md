@@ -1,6 +1,47 @@
 # Birleşik müze planı: ibmpc + Terminal Kadıköy + PC Topla + GearsGears
 
-Sürüm 1.0 · 2026-12-10 · Sahibi: Kaan · Yazan: Claude (plan, uygulama Kaan'ın 'onay bekleme, devam et' yetkisiyle)
+Sürüm 1.6 · 2026-12-10 · Sahibi: Kaan · Yazan: Claude (plan, uygulama Kaan'ın 'onay bekleme, devam et' yetkisiyle)
+
+## 0. 3B standardı: exploded-3d-q (Kaan'ın talimatı, 2026-12-10, CONFIRMED)
+
+Bu projede her 3B model, her döndürülebilir görsel ve her "parçaları göster" işi **exploded-3d-q** skill'iyle yapılır (`.claude/skills/exploded-3d-q/`, repoda). anatomy skill'i yalnız düz, sabit açılı SVG figür için kalır; 3B istenen yerde kullanılmaz. Bugün projede anatomy figürü yok (envanter, bölüm 0.3).
+
+### 0.1 Kurallar
+
+1. **Parçalar.** Model 5–15 adlandırılmış parçadan oluşur; her parçada `group`, `color`, `explode` (gerçek sökme yönü), `stage` (sökme sırası), `mass` (kg) ve dört öğretici metin (`plain`, `like`, `without`, `detail`). Sayılar kaynaklıdır; doğrulanamayan yazılmaz ya da "yaklaşık" denir.
+2. **Yapım verisi (`make`).** Her parçada tam bir yol: **kendin yap** (`diy`), **hazırı uyarla** (`mod`) ya da **hazır al** (`buy`). Alanlar: malzeme, araç, en az 3 adım, "doğru oldu mu" testi, piyasadaki adı, alırken bakılacaklar, arama terimleri, satıcı türü, nasıl bağlanır (`joins`, `connects`), güvenlik. Tarihî cihazlarda `buy` genelde "ikinci el ya da eski cihazdan sökülen parça" olur; replika kasa, panel, braket gibi işler `diy`/`mod` olur.
+3. **Dürüstlük.** Mağaza adı, fiyat ve bağlantı uydurulmaz; `where` satıcı türüdür. Bağlantı yalnız doğrulanmış resmî sayfaya verilir. Şebeke gerilimi, lityum pil, CRT yüksek gerilimi gibi işlerde yapım adımı yok: `buy` + `safety`.
+4. **Sayfa.** Üstte 3B sahne, altta öğrenme paneli; panelde üç sekme: **Parça**, **Malzeme listesi**, **Montaj sırası**. Etkileşim sözleşmesi: sürükle döndür, 6 px altı tık, ipucu, seçimde diğerleri %28 solar, sadece seçili, liste onay kutuları, etiketler %35 ayrılmadan sonra, `E C L I R Esc ← →`, azaltılmış hareket, telefon düzeni.
+5. **Montaj sırası.** Motor sökmenin tersini çıkarır; gerçek sıra farklıysa `order` alanı. PC Topla'da Montaj sırası sekmesi rehberin (`assembly/guide.ts`) adımlarıyla aynı sıradadır: hazırlık, kasa, işlemci, RAM, M.2, macun, soğutucu, fan kablosu, dikmeler, G/Ç paneli, anakart, PSU, ekran kartı, güç kabloları, ön panel, fanlar, kablolar, kapak.
+6. **Fizik.** Denetim (`scripts/audit.js`): iç içe geçme, zemin, yerçekimi zinciri, denge, 24 adımlı ayrılma yolu, hareket (72 örnek, ayak kayması). `floating` ve `allowOverlap` yalnız gerçek gerekçeyle.
+
+### 0.2 Kabul ölçütleri (her 3B iş)
+
+| Ölçüt | Hedef | Nasıl ölçülür |
+|---|---|---|
+| Fizik denetimi | 0 hata | `audit.json` (`node tools/q-check.mjs <id>`; skill'in `audit.js` dosyası aynen) |
+| İçerik denetimi | 0 hata | `content.json` (skill'in `check.mjs` kuralları aynen) |
+| Konsol hatası | 0 | aynı koşu |
+| Yedi görüntü | denetlendi | monte, ayrılmış, renk kodu, seçili kart, malzeme listesi, montaj adımı, telefon; kartta boş bölüm yok, telefonda yatay taşma yok |
+| Gerileme | yok | müze duman testi, a11y (axe 0 ciddi), ilgili e2e |
+
+Rapor her işte: hata sayısı, toplam kütle (kg), denge payı (cm), hareket varsa en kötü an. Test çalıştırılamazsa bu açıkça yazılır; "fiziğe uygun" denmez.
+
+### 0.3 Envanter (2026-12-10, taranan: `three` içe aktaran dosyalar, `*.html`, SVG üreten kod, plan maddeleri)
+
+| Dosya | Ne gösteriyor | Şu anki yöntem | Yapılacak |
+|---|---|---|---|
+| `ibm-pc.html` · `src/main.js`, `src/pc-model.js`, `src/tour.js`, `src/crt.js` | IBM PC 5150, monitör, klavye; 13 duraklı tur, 8 sökülür parça | three.js, elle kurulmuş model; tur ve sökme | exploded-3d-q ile yeniden kur (X2); bağlantılar ve dosya adları korunur |
+| `device.html` · `src/museum/player.js`, `src/museum/kit3d.js` | 49 cihazın ortak oynatıcısı | three.js; tur, sökme, ders kartı | exploded-3d-q motoru ve `parca.html` sayfası (X0); her cihaz ayrı içerikle (X3) |
+| `src/museum/kits/pcdevice.js` + `pc3d.js` | 20 cihaz: alto, ibmpcat, mac128, amiga, atarist, pentium, athlon64, core, m1, pantherlake, copilotpc, tabletpc, linux, win1, win3, win95, winxp, macosx, win10, win11 | three.js kit | X3.1 |
+| `src/museum/kits/console.js` | 12 cihaz: odyssey, atari2600, nes, gameboy, ps1, ps2, xbox, ps4, switch, ps5, switch2, steamdeck | three.js kit | X3.2 |
+| `src/museum/kits/handdevice.js` + `handheld.js` | 11 cihaz: dynatac, simon, nokia9000, iphone, htcdream, iphone18, gridpad, newton, palm, ipad, ipadpro | three.js kit | X3.3 |
+| `src/museum/kits/retro3d.js` + cihaz dosyaları | altair, apple2, pet, trs80, c64, spectrum (+ amiga, atarist, mac128 parçaları) | three.js kit | X3.4 |
+| `src/museum/devices/pascaline.js` (taslak, kayıtsız) | Pascaline | eski oynatıcı biçimi | exploded-3d-q ile baştan (E3) |
+| `pc-topla.html` · `src/apps/pctopla/src/scene/*` | PC toplama tezgâhı (kasa, anakart, kablolar) | three.js, rehberli montaj | exploded-3d-q sözleşmesi; Montaj sırası = rehber sırası (X4) |
+| `src/apps/pctopla/src/explore/*` | Keşif: dönem modelleri, yakından parçalar | three.js | X4 |
+| `lab.html` · `src/museum/lab.js` | Atölye (terminal, metin) | 3B yok | değişmez |
+| `src/apps/pctopla/src/bios/view.ts`, `print/checklist.ts` | BIOS ekranı, yazdırma listesi | SVG/HTML, figür değil | değişmez (3B değil, anatomy figürü değil) |
 
 ## 1. Amaç
 
@@ -19,7 +60,7 @@ Bundan çıkan kurallar (bütün B aşamalarına uygulanır):
 
 1. **Omurga müzenin zaman çizgisidir.** Sıra: **önce** Dişliler (GearsGears: kaldıraçtan mekanik hesap makinesine), **orta** ibmpc müzesi (1972–1994 cihazları, IBM PC), **sonra** PC Topla (1995–2026: PC'yi parça parça toplamak). Terminal Kadıköy ayrı bir dönem değil, bir **parçadır**: her çağın komut satırı (cihaz terminalleri, 'Komut satırı' kavram yolu).
 2. **Uygulama adası yok.** Her uygulama ana sayfanın zaman çizgisinden, kavram yollarından ve cihaz sayfalarından girilir. Her uygulamada 'öncesi' ve 'sonrası' bağlantısı vardır (ör. PC Topla 1995 kartı ← IBM PC/AT; Dişliler Curta → Altair).
-3. **İskelet ibmpc'dir.** Ortak katman (`src/shared`: dil, menü, ilerleme, tema, 3D kiti) ibmpc'nin yaklaşımını izler. Uygulamalar müzenin renklerini, menüsünü, rozet sistemini ve 3D kurallarını (exploded-3d) alır; kendi görünümlerini müzeninkine yaklaştırır (B5.6).
+3. **İskelet ibmpc'dir.** Ortak katman (`src/shared`: dil, menü, ilerleme, tema, 3D kiti) ibmpc'nin yaklaşımını izler. Uygulamalar müzenin renklerini, menüsünü, rozet sistemini ve 3B kurallarını (exploded-3d-q, bölüm 0) alır; kendi görünümlerini müzeninkine yaklaştırır (B5.6).
 4. **Öğretici.** Her yeni bağlantı bir şey öğretir: 'neden bu sonra geldi?' sorusuna bir cümle ve bir görsel (3D, animasyon ya da kart).
 
 ### 1.2 Baştan sona tamamlama planı (sürüm 1.0, 2026-12-10)
@@ -69,13 +110,7 @@ Tek dil ayarı, tek menü, tek rozet kaydı vardır. Hiçbir yerde başka bir si
 4. **Lisans.**
    - Kod MIT'tir. PC Topla `data/` CC BY-SA 4.0'dır. Terminal Kadıköy lab dosyaları GPL/LGPL'dir.
    - Logo ya da marka kopyası, ticari ROM ve GPL test dosyası depoya girmez.
-5. **3B standardı: exploded-3d (Kaan'ın talimatı, 2026-12-10, CONFIRMED).** Plandaki her 3B iş exploded-3d skill'iyle yapılır; var olan 49 cihaz, IBM PC sayfası ve PC Topla keşif görünümü de bu standarda göre revize edilir. Her model:
-   - 5–15 adlandırılmış parça; her parçada `group`, `color`, `explode`, `stage`, `mass` ve dört öğretici metin (`plain`, `like`, `without`, `detail`), sayılar kaynaklı;
-   - iki görünüm: gerçek malzeme ve renk kodu (grup başına renk ailesi, komşu parçalar ayırt edilir);
-   - kademeli ayırma (yön = gerçek sökme yönü, sıra = sökme sırası, uzaklık parça boyunun 0,5–1,5 katı, taşıyıcı yerinde);
-   - etkileşim sözleşmesi: sürükle döndür, 6 px altı tık, üzerine gelince ipucu, seçilince diğerleri %28 solar, 'sadece seçili', liste onay kutuları, etiketler %35 ayrılmadan sonra, `E` `C` `L` `I` `R` `Esc`, azaltılmış hareket, telefon düzeni;
-   - fizik denetimi 0 hata: iç içe geçme, zemin, yerçekimi zinciri, denge (ağırlık merkezi destek zarfında), 24 adımlı ayrılma yolu, hareket (iç içe geçme, ayak kayması). `floating` ya da `allowOverlap` yalnız gerçek gerekçeyle;
-   - beş ekran görüntüsü (monte, ayrılmış, renk kodu, seçili, telefon) açılıp bakılır.
+5. **3B standardı: exploded-3d-q.** Bölüm 0'daki kurallar ve kabul ölçütleri her 3B işe uygulanır.
 6. **PC Topla'da sınav yok.** Puan ve quiz yoktur; gösterilir ve denenir. Müzenin cihaz dersleri durumdan kendiliğinden tamamlanır, bu da sınav değildir.
 7. **Her adım bir sürüm.**
    - Müze sürümü artar (PLAN-MUZE değişiklik geçmişi). `package.json` sürümü müze sürümüyle aynı olur (4.10.0'dan başlar).
@@ -99,28 +134,28 @@ Aynı anda tek aşama açık tutulur. Her satır bir ya da birkaç sürümdür. 
 | 2 | E0 | GearsGears envanteri ve karar kaydı: `docs/PLAN-ONCESI.md`. Dil kararı: motorlar `.ts` kalır (müze zaten TS derliyor, tip denetimi ve Vitest hazır), cihaz modülleri JS | İki deponun durumu tabloda, her varsayım ASSUMED | S | O1 |
 | 3 | E1 | Katalog: `mekanik` türü (renk kontrastı ≥ 4,5:1), 39 istasyon TR/EN, 6 çağ başlığı, MÖ tarihleri onluğa bölünmez, filtre düğmesi, kaynak listesi ve durum etiketi | 39 kart iki dilde; hazır olmayan 'Hazırlanıyor'; konsol 0 hata | M | E0 |
 | 4 | E2 | Saf motorlar `src/museum/pre/engine/` (model, solve, masterpieces, check, presets) ve GearsGears'ın 62 testi | Testler müzede geçer; tip denetimi temiz | S | E1 |
-| 4a | X0 | **exploded-3d katmanı oynatıcıda** (`src/museum/kits/exploded.js` + `player.js`): parça kaydı (`group`, `color`, `explode`, `stage`, `mass`, dört metin), eski cihazlar için türetilmiş varsayılan (tur `t` → `plain`, `out` → `without`, `outDir` → `explode`, ASSUMED etiketli), 'Ayır' kaydırıcısı ve kademeli ayırma, renk kodu, etiketler, seçim ve soldurma, sadece seçili, parça listesi, `E C L I R Esc`, azaltılmış hareket, telefon düzeni; `window.__exploded` denetim arayüzü. Bugünkü 'tek parça sökme' ve tur korunur | 49 cihazda gerileme yok (duman 341/341), konsol 0 hata, axe 0 ciddi, IBM PC sayfası değişmez | M | D1 |
-| 4b | X1 | **Fizik denetimi exploded-3d düzeyine** (`tools/museum-3d-audit.mjs`): zemin, yerçekimi zinciri, denge, 24 adımlı ayrılma yolu, hareket denetimi; skill'in `audit.js` ölçütleriyle aynı eşikler. İlk tam koşunun bulguları cihaz başına tabloya yazılır (X3'ün iş listesi) | Denetim 49 cihazda koşar, bulgular kayıtlı; CI'da yeni denetim yalnız uyarı, X3 bitince hata | S | X0 |
-| 5 | E3 | Şablon cihaz Pascaline (`devices/pascaline.js`), **exploded-3d standardında ilk yeni cihaz**: 3B model (0,1 ölçek), 8–12 parça (grup: kasa, giriş, hesap, elde, gösterge), dişli hareketi `MOTIONS` ile, tur ≥ 8 parça, 3 ders, parça sökülünce açıklanan arıza; gerçeklik seviyesi 'M · Mekanizma modeli' | 999 + 1 = 1000 elde zinciri 3B'de; dersler kendiliğinden tamamlanır; exploded-3d denetimi 0 hata; beş ekran görüntüsü | M | E2, X1 |
-| 5a | X2 | IBM PC 5150 sayfası (`main.js`, `pc-model.js`, `tour.js`) exploded-3d standardında: renk kodu, etiket, seçim ve soldurma, kademeli ayırma, denetim | IBM PC dersleri ve bütün duman adımları geçer; denetim 0 | M | X1 |
-| 5b | X3.1–X3.5 | **49 cihazın revizyonu**, kit kit: X3.1 PC'ler (20), X3.2 konsollar (12), X3.3 el cihazları (11), X3.4 ev bilgisayarları (Altair, Apple II, PET, C64, TRS-80, Spectrum, Mac 128K, Amiga, Atari ST), X3.5 kalanlar. Her cihazda parçalar 5–15'e indirilir ya da gruplanır, metinler kaynakla denetlenir, renk aileleri, gerçek sökme yönleri ve kütleler girilir. Her toplu iş bir sürüm | Her toplu işte denetim 0 hata, duman geçer, her cihazdan beş görüntü; X3.5 sonunda yeni denetim CI'da hata düzeyine geçer | L | X1 |
+| 4a | X0 | **exploded-3d-q motoru müzede, exploded-3d-q ile**: `src/museum/q/engine.js` (skill'in ENGINE bölümü, müze görünüşünde: kâğıt, Plex, cyan), `parca.html?d=<id>` sayfası (üstte sahne, altta Parça · Malzeme listesi · Montaj sırası), içerik dosyaları `src/museum/q/<id>.js` (`TITLE`, `PARTS` + `make`, `MOTIONS`). Cihaz oynatıcısında 'Parçalar ve yapım' bağlantısı. `window.__exploded` skill'in beklediği biçimde | Sayfa iki dilde açılır; konsol 0; axe 0 ciddi; 390 px yatay taşma yok | M | D1 |
+| 4b | X1 | **Denetim aracı** `tools/q-check.mjs`: skill'in `audit.js` dosyası aynen + `check.mjs` içerik kuralları aynen + 7 görüntü, Vite derlemesi üstünde; `--all` bütün içerik dosyalarını koşar. CI'da | Pascaline'de 0 / 0 / 0; araç hatalı içerikte 1 döner (test) | S | X0 |
+| 5 | E3 | Şablon cihaz Pascaline, **exploded-3d-q ile**: `src/museum/q/pascaline.js` tek kaynak (oynatıcı ve `parca.html` aynı parçaları kullanır), 8–12 parça (kasa, giriş, hesap, elde, gösterge), her parçada `make` (replika: kasa ve kadranlar kendin yap, dişliler 3B baskı ya da lazer kesim), dişli hareketi `MOTIONS`; tur ≥ 8 parça, 3 ders, parça sökülünce açıklanan arıza; seviye 'M · Mekanizma modeli' | 999 + 1 = 1000 elde zinciri 3B'de; dersler kendiliğinden; bölüm 0.2 ölçütleri (audit 0, içerik 0, konsol 0, 7 görüntü) | M | E2, X1 |
+| 5a | X2 | IBM PC 5150, **exploded-3d-q ile**: `src/museum/q/ibmpc.js` (kasa, anakart, işlemci, bellek, ROM, kartlar, disket sürücüsü, PSU, hoparlör, monitör, klavye); `ibm-pc.html` adresi, tur ve sökme dersleri korunur; `parca.html?d=ibmpc` | Bölüm 0.2 ölçütleri; IBM PC dersleri ve duman adımları geçer | M | X1 |
+| 5b | X3.1–X3.4 | **49 cihazın revizyonu, exploded-3d-q ile**, kit kit: X3.1 PC'ler ve işletim sistemi makineleri (20, `pcdevice`), X3.2 konsollar (12), X3.3 telefon ve tabletler (11), X3.4 ev bilgisayarları (altair, apple2, pet, trs80, c64, spectrum). Her cihazda içerik dosyası (`PARTS` + `make`), oynatıcı modeli o parçalardan kurulur, tur parçaları eşlenir. Her cihaz ayrı commit, her toplu iş bir sürüm | Her cihazda bölüm 0.2 ölçütleri; duman ve a11y geçer | L | X1 |
 | 6 | P6 | PC Topla küçük işler: M.2'siz kartta M.2 yuvası yok, rehberde SATA adımı; iGPU boşlukları yalnız kaynakla; ortak kart fiş seçimi; `?fps` göstergesi (P5 için) | PC Topla testleri + e2e; 1.0.1 | S | yok |
-| 7 | E4 | Kalan 9 başyapıt (her biri bir sürüm): Antikythera, Güneyi gösteren araba, Fark Makinesi, Diferansiyel Analizör, fuze saat, kademeli silindir (Leibniz → Curta), Jacquard, müzik kutusu, Kelvin gelgit | Her birinde GearsGears PLAN ölçütü (ör. MÖ 208 Ay tutulması doğru Saros hücresinde); exploded-3d denetimi 0 hata, dişli hareketleri `MOTIONS` ile | L | E3 |
+| 7 | E4 | Kalan 9 başyapıt (her biri bir sürüm): Antikythera, Güneyi gösteren araba, Fark Makinesi, Diferansiyel Analizör, fuze saat, kademeli silindir (Leibniz → Curta), Jacquard, müzik kutusu, Kelvin gelgit | Her biri exploded-3d-q ile (dişli hareketleri `MOTIONS`, replika yapım verisi). GearsGears PLAN ölçütü (ör. MÖ 208 Ay tutulması doğru Saros hücresinde) + bölüm 0.2 ölçütleri | L | E3 |
 | 8 | P1.1–P1.4 | PC Topla Katman B, birinci yarı: LGA1155, LGA1150, AM3/AM3+, FM1/FM2 (+ yonga setleri, IPC katsayıları kaynaklı ya da ASSUMED) | Her sürümde soket boşluğu 0, her kayıt kaynaklı, eski kayıtlar değişmez | L | P6 |
-| 9 | E5 | Kalan 26 istasyon: hafif cihaz sayfası (exploded-3d standardında model, en az 5 parça + kısa tur + 1 ders). Gerekçe: oynatıcı tek kalır, her istasyon aynı yerden açılır | 39 istasyonun hepsi açılır, her birinde kaynak listesi | L | E4 |
+| 9 | E5 | Kalan 26 istasyon: hafif cihaz sayfası (exploded-3d-q ile model, en az 5 parça ve `make` + kısa tur + 1 ders). Gerekçe: oynatıcı tek kalır, her istasyon aynı yerden açılır | 39 istasyonun hepsi açılır, her birinde kaynak listesi; bölüm 0.2 ölçütleri | L | E4 |
 | 10 | P1.5–P1.8 | Katman B ikinci yarı: LGA1156, LGA775 (DDR2/DDR3), AM2/AM2+, ekran kartları 2006–2015; 2006–2015 dönem kartı 'planlı'dan 'bu uygulamada'ya geçer | Aynı ölçüt; müzedeki core ve athlon64 cihazları doğru döneme bağlanır | L | P1.1–1.4 |
-| 11 | E6 | Atölye 'Dişli tezgâhı' (GearsGears dişli editörü, `lab.html` içinde, müze kartı düzeninde; kurulan düzenek exploded-3d görünümünde açılır) | 5 parçalı düzenek, oran ve yön doğru, kilitlenme uyarısı | M | E2 |
-| 12 | E7 | Oynatıcıya kalan genel özellikler: klavyeyle döndürme (ok tuşları), PNG görüntü. Parçalara ayırma X0'a taşındı | Eski cihazlarda gerileme yok, konsol 0 hata, 3B denetim 0 | S | E4 |
-| 13 | P2 | 1995–2005 ATX dönemi: Slot 1, Socket 7/A, SDRAM/DDR, AGP, IDE + jumper 3B (exploded-3d standardında); 'ATX dönemi' kurs bölümü (4–6 ders). Müzedeki pentium, win95, winxp, athlon64 cihazlarıyla tek anlatım | 1981–2026 her yılda 3B ya da müze bağlantısı, kopuk yıl yok | M | P1 |
-| 13a | X4 | PC Topla keşif ve yakından parça görünümü exploded-3d etkileşim sözleşmesine uyar (renk kodu, etiket, seçim ve soldurma, ayırma, klavye). Alt ağaçta en az değişiklik | PC Topla e2e 11/11, testler geçer, denetim 0 | M | X1, P2 |
-| 14 | B3.2 / B3.4 / B3.6 | Tek 3B kiti (`src/shared/kit3d`), Atölye PC toplama 2006 ve 2026'yı PC Topla verisiyle yapar, 'Bir PC toplayabilirim' rozeti (montaj + POST) | Görsel fark yok (ekran görüntüsü karşılaştırması); rozet ana sayfada | M | P2 |
+| 11 | E6 | Atölye 'Dişli tezgâhı' (GearsGears dişli editörü, `lab.html` içinde, müze kartı düzeninde; kurulan düzenek exploded-3d-q ile açılır: parça, malzeme listesi, montaj sırası) | 5 parçalı düzenek, oran ve yön doğru, kilitlenme uyarısı; bölüm 0.2 ölçütleri | M | E2 |
+| 12 | E7 | Oynatıcıya kalan genel özellikler: klavyeyle döndürme (ok tuşları), PNG görüntü. Parçalara ayırma X0'a (exploded-3d-q) taşındı | Eski cihazlarda gerileme yok, konsol 0 hata, 3B denetim 0 | S | E4 |
+| 13 | P2 | 1995–2005 ATX dönemi: Slot 1, Socket 7/A, SDRAM/DDR, AGP, IDE + jumper 3B (exploded-3d-q ile; Montaj sırası rehber adımlarıyla aynı); 'ATX dönemi' kurs bölümü (4–6 ders). Müzedeki pentium, win95, winxp, athlon64 cihazlarıyla tek anlatım | 1981–2026 her yılda 3B ya da müze bağlantısı, kopuk yıl yok; bölüm 0.2 ölçütleri | M | P1 |
+| 13a | X4 | PC Topla, **exploded-3d-q ile**: tezgâh ve keşif modelleri için içerik (`make`: bugünkü PC parçaları çoğunlukla `buy`, kablo düzeni ve braketler `mod`); Montaj sırası sekmesi `assembly/guide.ts` adımlarıyla aynı sırada. Alt ağaçta en az değişiklik | PC Topla e2e 11/11, testler geçer; bölüm 0.2 ölçütleri | M | X1, P2 |
+| 14 | B3.2 / B3.4 / B3.6 | Tek 3B kiti (`src/shared/kit3d`, exploded-3d-q motoruyla), Atölye PC toplama 2006 ve 2026'yı PC Topla verisiyle yapar, 'Bir PC toplayabilirim' rozeti (montaj + POST) | Görsel fark yok (ekran görüntüsü karşılaştırması); rozet ana sayfada | M | P2 |
 | 15 | B2 | Terminal Kadıköy: `git subtree` (o günkü son sürüm), Vite 6→8, Vitest 3→5, `src/vendor/tk` kalkar, `terminal.html`, `public/tk-lab/`, PWA kapsamı yalnız `terminal.html`, cihaz terminallerinde 'Bu kabuğu derslerle öğren' | TK testlerinin hepsi + e2e yeni yerde; müze çözücüsü linux, macosx, win95, win11, steamdeck'te 0 hata | L | Terminal Kadıköy oturumunun durulması ya da Kaan'ın kararı (K5) |
 | 16 | F1 | **Öğretici bütün.** Kavram yolları üç bölümü bağlar: 'Hesaplamanın tarihi' (Pascaline → Jacquard → Fark Makinesi → Altair → IBM PC), 'Komut satırı' (müze terminalleri → Terminal Kadıköy dersleri), 'PC toplama' (1981 Atölye → 1993 → ATX → 2006 → bugün). Her durakta 'neden sonra geldi' tek cümle + görsel. Uygulama rozetleri ana sayfada | Her yol durağı gerçek bir derse ya da cihaza gider (duman testi) | M | E5, P2, B2 |
 | 17 | B5 | Kalite ve yayın: tek CI (tip, birim, eşlik, duman, a11y, 3B, e2e'ler, boyut bütçesi), `docs/LISANSLAR.md`, B1.6 kalan estetik görüntüler, son tarama 50 + 39 cihaz, 4× CPU yavaşlatma ile TBT ölçümü, kontrast ≥ 4,5:1 | CI yeşil; ölçümler PLAN'a yazılı | M | hepsi |
 | 18 | E8 / B5.5 | Eski siteler: 'Müzeye taşındı' notu ya da birlikte yaşama | **Kaan karar verir** (K1); not eski depoya Kaan yazar | S | K1 |
 
 **Sıranın gerekçesi:**
-- **X önce (Kaan'ın 3B talimatı):** yeni cihazlar (Pascaline ve sonrası) baştan exploded-3d ile yapılır; standart önce oynatıcıya ve denetime girer ki her model aynı motoru kullansın. Eski 49 cihaz E3'ten hemen sonra kit kit revize edilir; E4, E5, P1–P2 ve sonraki her 3B iş aynı standarda tabidir.
+- **X önce (Kaan'ın 3B talimatı):** yeni cihazlar (Pascaline ve sonrası) baştan exploded-3d-q ile yapılır; standart önce oynatıcıya ve denetime girer ki her model aynı motoru kullansın. Eski 49 cihaz E3'ten hemen sonra kit kit revize edilir; E4, E5, P1–P2 ve sonraki her 3B iş aynı standarda tabidir.
 - **O1 önce:** 'tek bütün' ilk bakışta görünür olur. Sonraki her iş bu iskelete takılır.
 - **GearsGears ile PC Topla dönüşümlü:** P1, Wikipedia'ya 15 sn arayla erişir ve uzun sürer. Bekleme zamanları başka işle değerlendirilir.
 - **Terminal Kadıköy sonra:** başka bir oturumda hâlâ değişiyor (v1.25 → v1.27 aynı gün). Erken almak çift bakım yaratır.
@@ -197,11 +232,11 @@ O1: ana sayfayı üç bölüme ayır, menüde 'Bilgisayardan önce', `theme.css`
    - Vitest 5'e çıkılır. Terminal Kadıköy ve ibmpc 3.2'de; Terminal Kadıköy testleri 5'te koşturulup doğrulanır.
    - Terminal Kadıköy Vite 6'dan 8'e geçer. Özel `preload-app` eklentisi ve `@xterm/headless` takma adı taşınır.
    - TypeScript 7 geliştirme bağımlılığı olur.
-8. **3D fizik kuralı.** Müzedeki her 3D model `exploded-3d` fizik kurallarına uyar:
+8. **3D fizik kuralı.** Müzedeki her 3D model `exploded-3d-q` kurallarına (bölüm 0) uyar:
    - parçalar iç içe geçmez;
    - parça, sökme yolunda başka bir şeyin içinden geçmez;
    - havada kalan parça olmaz.
-   Denetim `tools/museum-3d-audit.mjs` ile yapılır ve CI'da koşar.
+   Denetim `tools/museum-3d-audit.mjs` (eski, X3 bitince kalkar) ve `tools/q-check.mjs` (exploded-3d-q: fizik, içerik, 7 görüntü) ile yapılır ve CI'da koşar.
 
 ## 4. Kapsam
 
@@ -287,7 +322,7 @@ PC Topla'nın kendi devam planı (`src/apps/pctopla/docs/DEVAM-PLANI.md`) B3 iç
 | B4.3 | Zaman çizgisinin başı | Müze ana sayfasında 'Mekanik çağ' kanadı: 39 istasyon özet kartı, istasyona bağlantı; 26-39 (Schickard'dan Curta'ya) 'hesaplayan makineler' olarak vurgulu | Ana sayfa kart sayısı 50 + 39; kart başına kaynak |
 | B4.4 | Kavram yolu | 'Hesaplamanın tarihi': Pascaline (taşıma = taşma), Jacquard (kart = saklı program), Analitik Makine (ambar ve değirmen = bellek ve işlemci), Altair, IBM PC | Yol durakları gerçek istasyon ve derslere gider |
 | B4.5 | Atölye | Dişli atölyesi Atölye sayfasından açılır; görevleri rozet verir | Görev tamamlanınca ortak ilerlemeye yazılır |
-| B4.6 | 3D köprüsü (isteğe bağlı) | GearsGears'ın çözücüsü (`solve.ts`, DOM'suz) Three.js dişli ağıyla bir müze 'cihazı' olur: Pascaline 3D, exploded-3d kurallarıyla | Pascaline 999+1 taşıması 3D'de doğru (GearsGears testi aynı sonucu verir); fizik denetimi 0 hata |
+| B4.6 | 3D köprüsü (isteğe bağlı) | GearsGears'ın çözücüsü (`solve.ts`, DOM'suz) Three.js dişli ağıyla bir müze 'cihazı' olur: Pascaline 3D, exploded-3d-q ile (E3) | Pascaline 999+1 taşıması 3D'de doğru (GearsGears testi aynı sonucu verir); fizik denetimi 0 hata |
 
 ### B5 · Kalite ve yayın (sürekli, her aşamada)
 
@@ -374,7 +409,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 | D1b | Bitti (4.15) | `src/style.css` ve `src/museum/player.css` kılavuz görünüşünde: kâğıt kartlar (`--paper-2`, üstte 3 px mürekkep çizgi), düğmeler 2 px köşe, basılı düğme cyan dolgu, birincil düğme mürekkep dolgu; bulanıklık, gölge, yuvarlak hap yok. 3B sahne arka planı kâğıt tonu `#D9D2BE`. "Buraya tıkla" etiketi cyan, yazma çubuğu ve assembly kutusu fosfor ekran (PxPlus). Metinlerdeki "sarı" vurgu anlatımları "camgöbeği" oldu. Durum satırı İngilizcede tam çevrili. 578 test, duman 341/341 (D1a yapısı), axe 0 ciddi, 390 px taşma yok |
 | D1c | Bitti (4.16) | PC Topla için ayrı deri `src/museum/pctopla-skin.css`, yalnız `pc-topla.html` yükler; alt ağaçta tek değişiklik: 3B sahne arka planı `--scene-bg` değişkenini okur (yoksa eski koyu renk). Kaplamalar (benchmark, arıza, kurs, çağlar, yakından parçalar) kâğıt sayfası; BIOS koyu ekran olarak kalır. Seri renkleri kâğıtta ölçüldü: #1F5FA8 4,97 · #B5481A 4,15 · #00806A 3,78. Uyarı metni #6B4E00 5,97 |
 | E1 | Bitti (4.17) | `src/museum/pre-view.js`: 39 kart, 6 çağ `<details>` bölümü (1.1–1.6, ilk çağ açık), durum süzgeci (Hepsi 39 · kaynaklı 27 · tartışmalı 10 · doğrulanmadı 2) ve etiket açıklaması. Teknik değerler tabloda. Uzun metinler (`pre/content`, 34 kB gzip) yalnız kart açılınca yüklenir; ana sayfa girişi 5,29 kB gzip. `KINDS.mekanik` #d9a55b (#111 ile 8,53:1); cihaz filtresinde, o türden cihaz olunca görünür. `gearsgears.done` bir kez `done.gears`a taşınır (eski anahtar dokunulmaz). Hazır olmayan duraklar "Hazırlanıyor" + GearsGears sitesindeki istasyona bağlantı (K1). Testler 580, axe (tüm kartlar açık) 0 ihlal, 390 px taşma yok |
-| X | Planlandı (4.18) | Kaan'ın talimatıyla 3B standardı exploded-3d oldu; X0–X4 plana girdi, E3/E4/E5/E6/E7/P2 ölçütleri güncellendi. E3 hazırlığı: `pascalAdd` kırık elde kolu parametresi (+2 test), oynatıcıda `mech` seviyesi ve `mechanical` cihazlarda güç düğmesi gizli |
+| X | Planlandı (4.18); exploded-3d-q'ya geçti (4.19) | Kaan'ın talimatıyla 3B standardı exploded-3d oldu; X0–X4 plana girdi, E3/E4/E5/E6/E7/P2 ölçütleri güncellendi. E3 hazırlığı: `pascalAdd` kırık elde kolu parametresi (+2 test), oynatıcıda `mech` seviyesi ve `mechanical` cihazlarda güç düğmesi gizli |
 | E0 | Bitti (4.12) | `docs/PLAN-ONCESI.md`: iki deponun durumu, kararlar (motor TS, cihaz JS, `mech` seviyesi, kaynak etiketleri), 39 istasyonun dağılımı (10 başyapıt = 13 istasyon, 26 hafif) |
 | B0.6 | Bitti | `terminal.html`, `pc-topla.html`, `disliler.html` iskelet ("Hazırlanıyor") + vite girişleri; a11y taramasında |
 
@@ -388,6 +423,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 - 1.2 · 2026-12-10 · D1b bitti (cihaz oynatıcısı, IBM PC sayfası).
 - 1.3 · 2026-12-10 · D1c bitti (PC Topla derisi); D1 tamam.
 - 1.4 · 2026-12-10 · E1 bitti (39 istasyon kartı).
+- 1.6 · 2026-12-10 · Kaan güncellenmiş skill'i verdi: 3B standardı **exploded-3d-q** (bölüm 0: kurallar, kabul ölçütleri, envanter). X0–X4, E3, E4, E5, E6, P2, B3.x adımları exploded-3d-q ile yeniden yazıldı; skill repoda `.claude/skills/exploded-3d-q/`.
 - 1.5 · 2026-12-10 · Kaan'ın talimatı: plandaki bütün 3B işler exploded-3d skill'iyle; X0–X4 eklendi (oynatıcı katmanı, denetim, IBM PC, 49 cihaz revizyonu, PC Topla keşif). E3 X1'e bağlandı; E7'nin ayırma kısmı X0'a taşındı.
 - 1.0 · 2026-12-10 · Baştan sona tamamlama planı (1.2): GearsGears devir talimatı (E0–E9) ve PC Topla devam planı tek sıraya alındı; B4 yerine E aşamaları (GearsGears arayüzü taşınmaz, içerik ve motorlar müze iskeletine girer).
 - 0.3 · 2026-12-10 · Kaan'ın yönü (1.1 Tek bütün) ve PC Topla devam planının eşlemesi eklendi; B3, B2'den önceye alındı (gerekçe bölüm 6); B5.6 görünüm birliği.

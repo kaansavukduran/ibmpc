@@ -368,3 +368,4 @@ Terminal Kadıköy, PC Topla ve GearsGears bu depoya, bu müzenin yapısında bi
 - 4.16 · 2026-12-10 · D1c: PC Topla müzede kılavuz görünüşünde (ayrı deri dosyası); D1 tasarım sistemi tamamlandı.
 - 4.17 · 2026-12-10 · E1: "Bilgisayardan önce" kanadında 39 istasyon kartı (kaynak durumu, kaynak listesi, süzgeç); GearsGears ilerlemesi bir kez taşınır.
 - 4.18 · 2026-12-10 · Plan: 3B standardı exploded-3d (X0–X4); E3 hazırlığı (motor `broken`, oynatıcı `mech` seviyesi).
+- 4.19 · 2026-12-10 · 3B standardı exploded-3d-q (PLAN-BIRLESIK bölüm 0); skill repoda.
