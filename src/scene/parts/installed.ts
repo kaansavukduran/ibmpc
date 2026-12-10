@@ -6,6 +6,7 @@ import type { BoardLayout } from "./board-layout";
 import { centre, PCB_T } from "./motherboard";
 import type { Install } from "../../assembly/guide";
 import type { CoolerKind } from "../../data/classes";
+import { from, tween } from "../anim";
 
 export interface InstallOpts {
   cooler: CoolerKind;
@@ -44,12 +45,29 @@ export function buildPart(inst: Install, L: BoardLayout, o: InstallOpts): THREE.
       // 4 × 4 cm package: green substrate and steel heat spreader.
       obj = group(box(3.8, 0.12, 3.8, M.pcbGreen, 0, 0.06, 0, 0.02), box(3.2, 0.3, 3.2, M.steel, 0, 0.27, 0, 0.08));
       obj.position.set(c.x, PCB_T + 0.12, c.z);
+      // Load lever: hinged at one end; it starts raised and drops after the CPU lands (see animateIn).
+      {
+        const lever = new THREE.Group();
+        lever.name = "lever";
+        lever.position.set(c.w / 2 + 0.2, -0.04, c.d * 0.45);
+        lever.add(box(0.14, 0.14, c.d * 0.9, M.steel, 0, 0, -c.d * 0.45, 0.03), box(0.14, 0.14, 0.7, M.steel, 0.3, 0, -c.d * 0.9, 0.03));
+        obj.add(lever);
+      }
       break;
     case "ram": {
       // Module standing in the slot: 13.3 cm long (z), 3.1 cm tall, with a heat spreader.
       const h = 3.1;
       obj = group(box(0.1, h, 13.3, ramPcb, 0, h / 2, 0, 0.02), box(0.34, h * 0.9, 13.1, ramSpreader, 0, h * 0.55, 0, 0.05));
       obj.position.set(c.x, y0 - 0.5, c.z);
+      // Slot latches at both ends: open (tilted out) until the module is in, then they snap shut.
+      for (const sgn of [-1, 1]) {
+        const latch = new THREE.Group();
+        latch.name = "latch";
+        latch.userData.sgn = sgn;
+        latch.position.set(0, 0, sgn * 6.9);
+        latch.add(box(0.5, 1.3, 0.35, mat(0xe8e8e4, 0.55), 0, 0.65, sgn * 0.1, 0.05));
+        obj.add(latch);
+      }
       break;
     }
     case "ssd":
@@ -131,6 +149,49 @@ function cooler(k: CoolerKind): THREE.Object3D {
       // AIO pump block with two tubes.
       return group(cyl(3.4, 3.2, M.black, 32, 0, 1.6, 0), cyl(2.6, 0.1, mat(0x5d6cff, 0.3, 0, { emissive: 0x2233aa, emissiveIntensity: 0.6 }), 32, 0, 3.25, 0), cyl(0.5, 6, M.rubber, 12, -1.2, 5, 2.6), cyl(0.5, 6, M.rubber, 12, 1.2, 5, 2.6));
   }
+}
+
+/** Install animation: the part floats down into place; levers and latches close after it lands. */
+export function animateIn(obj: THREE.Object3D, part: Install["part"]) {
+  const p = obj.position.clone();
+  const up = (dy: number) => p.clone().add(new THREE.Vector3(0, dy, 0));
+  switch (part) {
+    case "cpu": {
+      from(obj, { p: up(5) }, 0.7);
+      const lever = obj.getObjectByName("lever");
+      if (lever) from(lever, { r: new THREE.Euler(-1.45, 0, 0) }, 0.5, 0.9);
+      break;
+    }
+    case "ram":
+      from(obj, { p: up(7) }, 0.8);
+      for (const l of obj.children.filter((c) => c.name === "latch")) from(l, { r: new THREE.Euler(l.userData.sgn * 0.7, 0, 0) }, 0.25, 0.85);
+      break;
+    case "ssd": {
+      // M.2 goes into the slot at about 30 degrees (connector end first), then is pressed flat and screwed.
+      const angled = new THREE.Euler(0, 0, 0.52);
+      const inSlot = up(2.0);
+      obj.position.copy(inSlot).add(new THREE.Vector3(-2.5, 1.4, 0));
+      obj.rotation.copy(angled);
+      tween(obj, { p: inSlot }, 0.5, 0, () => tween(obj, { p, r: new THREE.Euler(0, 0, 0) }, 0.45, 0.15));
+      break;
+    }
+    case "paste":
+      from(obj, { s: new THREE.Vector3(0.01, 0.01, 0.01) }, 0.5);
+      break;
+    case "cooler":
+      from(obj, { p: up(10) }, 0.9);
+      break;
+    case "gpu":
+      from(obj, { p: up(12) }, 0.9);
+      break;
+    default:
+      from(obj, { p: up(3) }, 0.45);
+  }
+}
+
+/** Removal animation: the part lifts away, then done() takes it out of the scene. */
+export function animateOut(obj: THREE.Object3D, done: () => void) {
+  tween(obj, { p: obj.position.clone().add(new THREE.Vector3(0, 8, 0)), s: new THREE.Vector3(0.6, 0.6, 0.6) }, 0.5, 0, done);
 }
 
 const hlMat = new THREE.MeshBasicMaterial({ color: 0x3ddc84, transparent: true, opacity: 0.35, depthWrite: false });

@@ -7,6 +7,7 @@ import { FORM_FACTORS } from "../../data/formfactors";
 import { CASES, type CaseKind } from "../../data/classes";
 import type { BoardLayout } from "./board-layout";
 import type { Install } from "../../assembly/guide";
+import { from, tween } from "../anim";
 
 const shell = mat(0x2b2f35, 0.55, 0.4);
 const inner = mat(0x1d2024, 0.7, 0.3);
@@ -104,18 +105,28 @@ export function buildCase(kind: CaseKind, L: BoardLayout): THREE.Group {
 }
 
 /** Closed: on top of the case. Open: standing behind the case, out of the way. */
-export function setPanel(caseObj: THREE.Object3D, open: boolean) {
+export function setPanel(caseObj: THREE.Object3D, open: boolean, animate = false) {
   const G = caseObj.userData.geo as CaseGeo;
   const p = caseObj.children.find((c) => c.userData.part === "panel");
-  if (!p) return;
+  if (!p || (p.userData.open === open && animate)) return;
   p.userData.open = open;
-  if (open) {
-    p.rotation.set(Math.PI / 2, 0, 0);
-    p.position.set(0, G.Hc / 2 + 0.3, -G.Hc / 2 - 3);
-  } else {
-    p.rotation.set(0, 0, 0);
-    p.position.set(0, G.Wc + 0.2, 0);
-  }
+  const pose = open
+    ? { p: new THREE.Vector3(0, G.Hc / 2 + 0.3, -G.Hc / 2 - 3), r: new THREE.Euler(Math.PI / 2, 0, 0) }
+    : { p: new THREE.Vector3(0, G.Wc + 0.2, 0), r: new THREE.Euler(0, 0, 0) };
+  if (animate) {
+    // Lift first, then move: the panel never passes through the case.
+    const lift = new THREE.Vector3(0, G.Wc + G.Hc / 2 + 2, -G.Hc / 4);
+    tween(p, { p: lift, r: new THREE.Euler(Math.PI / 4, 0, 0) }, 0.45, 0, () => tween(p, pose, 0.45));
+  } else (p.position.copy(pose.p), p.rotation.copy(pose.r));
+}
+
+/** Install animation for a case part. */
+export function animateCaseIn(o: THREE.Object3D, part: Install["part"]) {
+  const v = (x: number, y: number, z: number) => o.position.clone().add(new THREE.Vector3(x, y, z));
+  if (part === "psu") from(o, { p: v(0, 18, 0) }, 0.8);
+  else if (part === "casefan") from(o, { p: v(0, 14, 0) }, 0.6);
+  else if (part === "ioshield") from(o, { p: v(0, 10, 0) }, 0.6);
+  else if (part === "standoffs") from(o, { s: new THREE.Vector3(1, 0.01, 1) }, 0.4);
 }
 
 function simpleFan(r: number, t: number) {
@@ -203,3 +214,12 @@ export function pulseCaseHighlight(t: number) {
 
 /** An empty group for the scene root (main.ts does not import Three.js itself). */
 export const sceneGroup = () => new THREE.Group();
+
+/** World-space centre and radius of some objects together (null ones are skipped). */
+export function worldBox(objs: (THREE.Object3D | null | undefined)[]) {
+  const b = new THREE.Box3();
+  for (const o of objs) if (o) (o.updateWorldMatrix(true, true), b.expandByObject(o));
+  if (b.isEmpty()) return null;
+  const s = b.getBoundingSphere(new THREE.Sphere());
+  return { center: s.center, radius: s.radius };
+}

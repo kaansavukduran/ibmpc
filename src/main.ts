@@ -282,6 +282,7 @@ function startGuide(mode: GuideMode = "build") {
   shown = "";
   update();
   if (stage) (stage.camera.position.set(6, 92, 80), stage.controls.target.set(6, 0, -4));
+  focused = "";
 }
 
 function stopGuide() {
@@ -299,7 +300,7 @@ function onResult(r: ClickResult) {
     for (const i of r.install) {
       if (!i.remove) {
         installedParts.push(i);
-        addInstalled(i);
+        addInstalled(i, true);
         continue;
       }
       const k = installedParts.findIndex((x) => x.part === i.part && x.at === i.at);
@@ -340,6 +341,8 @@ function renderGuide() {
 
 type InstMod = typeof import("./scene/parts/installed");
 type CaseMod = typeof import("./scene/parts/case");
+type AnimMod = typeof import("./scene/anim");
+let anim: AnimMod | null = null;
 let inst: InstMod | null = null;
 let caseMod: CaseMod | null = null;
 let boardObj: import("three").Object3D | null = null;
@@ -354,38 +357,50 @@ const isCasePart = (p: Install["part"]) => !!caseMod && caseMod.CASE_PARTS.inclu
 const has = (p: Install["part"]) => installedParts.some((x) => x.part === p);
 
 /** Put the board on the mat or into the case, and the panel open or shut, from the installed list. */
-function placeBoard() {
+function placeBoard(animate = false) {
   if (!boardObj || !sceneRoot) return;
+  const was = boardObj.parent ? boardObj.getWorldPosition(boardObj.position.clone()) : null;
   boardObj.parent?.remove(boardObj);
+  let host: import("three").Object3D = sceneRoot;
   if (caseObj && caseMod) {
-    caseMod.setPanel(caseObj, has("panel") && !has("panelon"));
+    caseMod.setPanel(caseObj, has("panel") && !has("panelon"), animate);
     if (has("board")) {
-      caseObj.add(boardObj);
+      host = caseObj;
       boardObj.position.copy((caseObj.userData.geo as import("./scene/parts/case").CaseGeo).boardAt);
-      return;
-    }
-    boardObj.position.set(MAT_X, 0, 0);
+    } else boardObj.position.set(MAT_X, 0, 0);
   } else boardObj.position.set(0, 0, 0);
-  sceneRoot.add(boardObj);
+  host.add(boardObj);
+  if (animate && was && anim && host.localToWorld(boardObj.position.clone()).distanceTo(was) > 1) {
+    // Fly from where the board was: up, across, and down onto its new place.
+    const target = boardObj.position.clone();
+    host.updateMatrixWorld(true);
+    const start = host.worldToLocal(was.clone());
+    const high = start.clone().lerp(target, 0.5);
+    high.y = Math.max(start.y, target.y) + 26;
+    boardObj.position.copy(start);
+    anim.tween(boardObj, { p: high }, 0.6, 0, () => anim!.tween(boardObj!, { p: target }, 0.6));
+  }
 }
 
-function addInstalled(i: Install) {
+function addInstalled(i: Install, animate = false) {
   if (!inst || !boardObj) return;
   if (isCasePart(i.part)) {
     if (!caseObj || !caseMod) return;
     const o = caseMod.buildCasePart(i, caseObj);
-    if (o) caseObj.add(o);
-    else placeBoard();
+    if (o) (caseObj.add(o), animate && caseMod.animateCaseIn(o, i.part));
+    else placeBoard(animate);
     return;
   }
-  boardObj.add(inst.buildPart(i, boardObj.userData.layout, { cooler: state.coolerKind, gpuLenMm: state.gpuLen ?? 285 }));
+  const o = inst.buildPart(i, boardObj.userData.layout, { cooler: state.coolerKind, gpuLenMm: state.gpuLen ?? 285 });
+  boardObj.add(o);
+  if (animate) inst.animateIn(o, i.part);
 }
 
 function removeInstalled(i: Install) {
   const host = isCasePart(i.part) ? caseObj : boardObj;
   const o = host?.children.find((c) => c.userData.installed === i.part && (c.userData.part === i.at || c.userData.at === i.at));
-  if (o) host!.remove(o);
-  if (isCasePart(i.part)) placeBoard();
+  if (o && inst) inst.animateOut(o, () => o.parent?.remove(o));
+  if (isCasePart(i.part)) placeBoard(true);
 }
 
 function refreshHighlight() {
@@ -397,7 +412,36 @@ function refreshHighlight() {
   if (hl) boardObj.add(hl);
   chl = caseObj && caseMod && pending.length ? caseMod.caseHighlight(caseObj, pending) : null;
   if (chl) caseObj!.add(chl);
+  focusStep();
 }
+
+/** When a new step starts, glide the camera towards the places to click. */
+let focused = "";
+function focusStep() {
+  if (!stage || !anim || !caseMod || !guide?.step || guide.step.confirm) return;
+  const key = `${guide.mode}|${guide.index}`;
+  if (key === focused || (!hl && !chl)) return;
+  focused = key;
+  const box = caseMod.worldBox([hl, chl, ...(guide.step.id === "board" ? [boardObj] : [])]);
+  if (!box) return;
+  const c = box.center;
+  const dist = Math.min(110, Math.max(40, box.radius * 2.6));
+  const dir = stage.camera.position.clone().sub(stage.controls.target).normalize();
+  // Look down over the case walls: keep the heading, raise the angle (steeper for places inside the case).
+  const minY = chl || has("board") ? 0.93 : 0.8;
+  if (dir.y < minY) {
+    const h = Math.hypot(dir.x, dir.z) || 1;
+    const k = Math.sqrt(1 - minY * minY) / h;
+    dir.set(dir.x * k, minY, dir.z * k);
+  }
+  anim.tween(stage.camera, { p: c.clone().addScaledVector(dir, dist) }, 0.9);
+  focusProxy ??= caseMod.sceneGroup();
+  focusProxy.position.copy(stage.controls.target);
+  focusing = true;
+  anim.tween(focusProxy, { p: c }, 0.9, 0, () => (focusing = false));
+}
+let focusProxy: import("three").Object3D | null = null;
+let focusing = false;
 
 /** Board feature → the part shown up close in 3D. */
 const EXPLORE_OF = (part: string): string | null => {
@@ -507,8 +551,9 @@ let buildBoard: typeof import("./scene/parts/motherboard").buildMotherboard | nu
 async function mountScene() {
   panels();
   const host = app.querySelector<HTMLElement>("#scene")!;
-  const [{ createStage, webglAvailable }, mb, im, cm] = await Promise.all([import("./scene/stage"), import("./scene/parts/motherboard"), import("./scene/parts/installed"), import("./scene/parts/case")]);
+  const [{ createStage, webglAvailable }, mb, im, cm, am] = await Promise.all([import("./scene/stage"), import("./scene/parts/motherboard"), import("./scene/parts/installed"), import("./scene/parts/case"), import("./scene/anim")]);
   inst = im;
+  anim = am;
   caseMod = cm;
   if (!webglAvailable()) {
     host.querySelector(".msg")!.textContent = t("scene.nowebgl");
@@ -520,7 +565,12 @@ async function mountScene() {
   stage.onPick(onPick);
   // Test hook (only with ?test in the address): lets browser tests click a board feature by name.
   if (new URLSearchParams(location.search).has("test")) (window as unknown as { __pick: typeof onPick }).__pick = onPick;
-  stage.onFrame((tt) => (im.pulseHighlight(tt), cm.pulseCaseHighlight(tt)));
+  stage.onFrame((tt) => {
+    am.step(tt);
+    if (focusProxy && focusing) stage!.controls.target.copy(focusProxy.position);
+    im.pulseHighlight(tt);
+    cm.pulseCaseHighlight(tt);
+  });
   shown = ""; // a new stage is empty: draw the board again
   update();
 }
@@ -536,6 +586,7 @@ function update() {
       installedParts = [];
       gmsg = { kind: "info", text: t("guide.reset") };
     }
+    anim?.finishAll();
     boardObj = buildBoard(state.form, state.mem);
     hl = chl = null;
     sceneRoot = caseMod!.sceneGroup();

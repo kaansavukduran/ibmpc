@@ -11,7 +11,7 @@
   "scene.label": "3D workbench: motherboard on an antistatic mat",
   "board.label": "Form factor",
   "board.size": "Size",
-  "status.dev": "Development build 0.15.0: 13 parts up close in 3D, guided build into a 3D case (17 steps), BIOS, benchmark model, fault examples, course, eras. No tests.",
+  "status.dev": "Development build 0.16.0: 13 parts up close in 3D, animated guided build into a 3D case (17 steps), BIOS, benchmark model, fault examples, course, eras. No tests.",
   "note.model": "Benchmark results are model estimates, not real measurements.",
   "note.brand": "This project is not affiliated with Intel, AMD, NVIDIA or any motherboard maker.",
   "pick.socket": "Socket",
