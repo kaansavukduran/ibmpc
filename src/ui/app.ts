@@ -10,7 +10,7 @@ import { modulesFor, loadLessons, NEXT_MODULES } from '../lessons/curriculum';
 import { loadEngine } from '../engines';
 import type { Lesson, Module } from '../lessons/types';
 import { LessonRunner, md, fill } from '../lessons/engine';
-import { Settings, Track, save, clearAll, loadFs, saveFs, dropFs } from './store';
+import { Settings, Track, save, clearAll, loadFs, saveFs, dropFs, exportBackup, importBackup } from './store';
 import { onboarding } from './onboarding';
 import { h } from './dom';
 
@@ -1062,6 +1062,60 @@ export class App {
           },
           t('changeSetup'),
         ),
+      ),
+      h('h3', { class: 'set-h' }, t('backupTitle')),
+      h('p', { class: 'p-note' }, t('backupNote')),
+      h(
+        'div',
+        { class: 'p-actions' },
+        h(
+          'button',
+          {
+            class: 'btn ghost',
+            type: 'button',
+            onclick: () => {
+              this.flushSandbox();
+              this.persist();
+              const blob = new Blob([JSON.stringify(exportBackup(), null, 1)], { type: 'application/json' });
+              const a = h('a', { href: URL.createObjectURL(blob), download: `terminal-kadikoy-${new Date().toISOString().slice(0, 10)}.json` }) as HTMLAnchorElement;
+              document.body.append(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+              this.toast(t('backupSaved'));
+            },
+          },
+          t('backupSave'),
+        ),
+        h(
+          'button',
+          {
+            class: 'btn ghost',
+            type: 'button',
+            onclick: () => {
+              const inp = h('input', { type: 'file', accept: '.json,application/json', hidden: true }) as HTMLInputElement;
+              inp.onchange = async () => {
+                const f = inp.files?.[0];
+                inp.remove();
+                if (!f) return;
+                const text = await f.text();
+                if (!confirm(t('backupConfirm'))) return;
+                if (!importBackup(text)) {
+                  this.toast(t('backupBad'));
+                  return;
+                }
+                location.reload();
+              };
+              document.body.append(inp);
+              inp.click();
+            },
+          },
+          t('backupLoad'),
+        ),
+      ),
+      h(
+        'div',
+        { class: 'p-actions' },
         h(
           'button',
           {

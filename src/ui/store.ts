@@ -88,3 +88,43 @@ export function detectOs(): OsId | 'windows' | null {
   if (/linux|x11|cros|android/i.test(p)) return 'linux';
   return null;
 }
+
+// ---------------------------------------------------------------- backup
+/** the progress file: settings, finished lessons, review boxes and the saved sandbox files */
+export interface Backup {
+  app: 'terminal-kadikoy';
+  version: 1;
+  exported: string;
+  data: Record<string, string>;
+}
+
+type KV = Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>;
+const keysOf = (st: KV) => Array.from({ length: st.length }, (_, i) => st.key(i)).filter((k): k is string => !!k && k.startsWith('terminal-kadikoy'));
+
+export function exportBackup(st: KV = localStorage, now = new Date()): Backup {
+  const data: Record<string, string> = {};
+  for (const k of keysOf(st)) data[k] = st.getItem(k) ?? '';
+  return { app: 'terminal-kadikoy', version: 1, exported: now.toISOString(), data };
+}
+
+/** checks the file, then replaces all saved data with it; returns false and changes nothing if the file is not valid */
+export function importBackup(text: string, st: KV = localStorage): boolean {
+  let b: Backup;
+  try {
+    b = JSON.parse(text);
+  } catch {
+    return false;
+  }
+  if (!b || b.app !== 'terminal-kadikoy' || b.version !== 1 || typeof b.data !== 'object' || !b.data) return false;
+  const entries = Object.entries(b.data);
+  if (!entries.every(([k, v]) => k.startsWith('terminal-kadikoy') && typeof v === 'string')) return false;
+  try {
+    const s = JSON.parse(b.data[KEY] ?? 'null');
+    if (!s || typeof s.user !== 'string' || !s.user || typeof s.os !== 'string') return false;
+  } catch {
+    return false;
+  }
+  for (const k of keysOf(st)) st.removeItem(k);
+  for (const [k, v] of entries) st.setItem(k, v);
+  return true;
+}
