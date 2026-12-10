@@ -1,3 +1,4 @@
+import { enroll, grade, dueItems, order, DAY, INTERVALS, type ReviewItem } from '../lessons/review';
 import { t, tx, setLang, lang, Key } from '../i18n';
 import { TermSession } from '../term/session';
 import { waitFonts } from './fonts';
@@ -71,7 +72,7 @@ export class App {
   static async boot(root: HTMLElement, s: Settings | null, r?: Awaited<ReturnType<typeof onboarding>>) {
     if (!s) {
       const a = r ?? (await onboarding(root, null));
-      s = { lang: a.lang, os: a.os, level: a.level, user: a.user, profile: a.profile ?? defaultProfile(a.os), mode: 'lessons', done: {}, current: {} };
+      s = { lang: a.lang, os: a.os, level: a.level, user: a.user, profile: a.profile ?? defaultProfile(a.os), mode: 'lessons', done: {}, current: {}, review: {} };
       const tr = trackOf(a.os, s.profile);
       await prepare(a.os, s.profile);
       const start = modulesFor(tr).find((m) => m.id === levelStart(tr, a.level)) ?? modulesFor(tr)[0];
@@ -93,6 +94,8 @@ export class App {
   private labRo: ResizeObserver | null = null;
   private labState: { s: LabState | 'idle'; info?: string } = { s: 'idle' };
   private labHost = h('div', { class: 'lab-host', hidden: true });
+  /** the open review: its questions, the current one, the picked option, the right answers */
+  private rev: { items: ReviewItem[]; i: number; pick: number | null; right: number } | null = null;
   /** the sticky Ctrl button of the key bar */
   private ctrlKey: HTMLElement | null = null;
   /** the look of a text console while one is on the screen */
@@ -531,6 +534,7 @@ export class App {
   }
 
   private startSandbox() {
+    this.rev = null;
     this.session.restart(this.sandboxFs());
     this.session.sh.onExec.push(this.sandboxHook);
     this.renderPanel();
@@ -556,6 +560,7 @@ export class App {
   openLesson(id: string) {
     const found = this.findLesson(id) ?? this.findLesson(this.modules[0].lessons[0].id)!;
     this.runner?.dispose();
+    this.rev = null;
     this.s.current[this.track] = found.lesson.id;
     this.persist();
     this.runner = new LessonRunner(
@@ -565,6 +570,7 @@ export class App {
       () => this.renderPanel(),
       () => {
         this.s.done[`${this.track}:${found.lesson.id}`] = true;
+        enroll(this.s.review, this.track, found.lesson, Date.now() + DAY);
         this.persist();
       },
     );
@@ -633,9 +639,11 @@ export class App {
       );
       return;
     }
+    if (this.rev) return this.renderReview();
     const r = this.runner;
     if (!r) return;
     const found = this.findLesson(r.lesson.id)!;
+    const due = this.dueReview().length;
     const total = this.modules.reduce((n, m) => n + m.lessons.length, 0);
     const doneCount = this.modules.reduce((n, m) => n + m.lessons.filter((l) => this.s.done[`${this.track}:${l.id}`]).length, 0);
     const head = h(
@@ -654,6 +662,14 @@ export class App {
         h('div', { class: 'prog-bar' }, h('i', { style: `width:${r.finished ? 100 : (r.stepIdx / r.lesson.steps.length) * 100}%` })),
         h('span', {}, r.finished ? t('done') : `${t('step')} ${r.stepIdx + 1}${t('of')}${r.lesson.steps.length}`),
       ),
+      due
+        ? h(
+            'div',
+            { class: 'rev-note' },
+            h('span', {}, t('reviewDue').replace('{n}', String(due))),
+            h('button', { class: 'btn small', type: 'button', onclick: () => this.startReview() }, t('reviewStart')),
+          )
+        : null,
     );
 
     if (r.finished) {
@@ -747,6 +763,122 @@ export class App {
         { class: 'p-foot' },
         h('button', { class: 'link', type: 'button', onclick: () => this.openLesson(r.lesson.id) }, t('restartLesson')),
         !r.stepDone && s.kind !== 'explain' ? h('button', { class: 'link', type: 'button', onclick: () => r.skip() }, t('skip')) : null,
+      ),
+    );
+  }
+
+  // ---------------------------------------------------------------- spaced review
+  /** the due questions of this path; lessons finished before v1.19 join the review now */
+  private dueReview(): ReviewItem[] {
+    const now = Date.now();
+    let added = 0;
+    for (const m of this.modules) for (const l of m.lessons) if (this.s.done[`${this.track}:${l.id}`]) added += enroll(this.s.review, this.track, l, now);
+    if (added) this.persist();
+    return dueItems(this.s.review, this.track, this.modules, now);
+  }
+
+  startReview() {
+    const items = this.dueReview();
+    if (!items.length) return;
+    this.rev = { items, i: 0, pick: null, right: 0 };
+    this.closeOverlays();
+    this.renderPanel();
+    (this.els.panel.querySelector('.p-body .opt') as HTMLElement | null)?.focus();
+  }
+
+  private endReview() {
+    this.rev = null;
+    this.renderPanel();
+    this.session.focus();
+  }
+
+  private renderReview() {
+    const rv = this.rev!;
+    const { panel } = this.els;
+    const fillT = (x: { tr: string; en: string }) => fill(tx(x), this.vars);
+    const n = rv.items.length;
+    const head = h(
+      'div',
+      { class: 'p-head' },
+      h('h2', {}, t('review')),
+      h(
+        'div',
+        { class: 'prog' },
+        h('div', { class: 'prog-bar' }, h('i', { style: `width:${(Math.min(rv.i + (rv.pick === null ? 0 : 1), n) / n) * 100}%` })),
+        h('span', {}, rv.i >= n ? t('done') : `${rv.i + 1}${t('of')}${n}`),
+      ),
+    );
+    if (rv.i >= n) {
+      panel.replaceChildren(
+        head,
+        h('div', { class: 'p-body done-box' }, h('div', { class: 'big-ok' }, '✓'), h('p', {}, t('reviewEnd').replace('{r}', String(rv.right)).replace('{n}', String(n)))),
+        h('div', { class: 'p-actions' }, h('span', { class: 'spacer' }), h('button', { class: 'btn primary', type: 'button', onclick: () => this.endReview() }, t('reviewBack'))),
+      );
+      return;
+    }
+    const it = rv.items[rv.i];
+    const st = it.step;
+    const card = this.s.review[it.key];
+    const parts: (Node | null)[] = [];
+    if (rv.i === 0 && rv.pick === null) parts.push(h('p', {}, t('reviewIntro')));
+    parts.push(h('p', { class: 'lbl' }, `${t('reviewFrom')} ${tx(it.lesson.title)}`), h('div', { class: 'md', html: md(fillT(st.text)) }));
+    parts.push(
+      h(
+        'div',
+        { class: 'quiz' },
+        ...order(it.key, st.options.length).map((oi, pos) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              class: `opt${rv.pick === oi ? (oi === st.answer ? ' right' : ' wrongpick') : ''}${rv.pick !== null && oi === st.answer ? ' right' : ''}`,
+              disabled: rv.pick !== null,
+              onclick: () => {
+                rv.pick = oi;
+                const right = oi === st.answer;
+                if (right) rv.right++;
+                grade(this.s.review, it.key, right, Date.now());
+                this.persist();
+                this.renderPanel();
+                (this.els.panel.querySelector('.p-actions .btn.primary') as HTMLElement | null)?.focus();
+              },
+            },
+            h('span', { class: 'opt-l' }, String.fromCharCode(65 + pos)),
+            h('span', { class: 'md', html: md(fillT(st.options[oi])) }),
+          ),
+        ),
+      ),
+    );
+    if (rv.pick !== null) {
+      const right = rv.pick === st.answer;
+      parts.push(
+        h('div', { class: `fb ${right ? 'ok' : 'err'}`, role: 'status' }, right ? t('reviewRight').replace('{n}', String(INTERVALS[card?.b ?? 0])) : t('reviewWrong')),
+        h('div', { class: 'explain md', html: md(fillT(st.explain)) }),
+      );
+    }
+    panel.replaceChildren(
+      head,
+      h('div', { class: 'p-body step-quiz' }, ...parts),
+      h(
+        'div',
+        { class: 'p-actions' },
+        h('button', { class: 'btn ghost', type: 'button', onclick: () => this.endReview() }, t('reviewBack')),
+        h('span', { class: 'spacer' }),
+        h(
+          'button',
+          {
+            class: 'btn primary',
+            type: 'button',
+            disabled: rv.pick === null,
+            onclick: () => {
+              rv.i++;
+              rv.pick = null;
+              this.renderPanel();
+              (this.els.panel.querySelector('.p-body .opt, .p-actions .btn.primary') as HTMLElement | null)?.focus();
+            },
+          },
+          t('next'),
+        ),
       ),
     );
   }
