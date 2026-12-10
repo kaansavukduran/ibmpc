@@ -56,6 +56,13 @@ function createOS(ctx) {
   });
   bc.zx = zx;
   bc.cpuKind = "z80t";
+  // assembly box of the CPU window (plan F5.4): Run calls the routine like USR, then BASIC's prompt comes back
+  bc.asm = {
+    kind: "z80", org: 0x7000,
+    load: (a, v) => { zx.poke(a, v); return a >= 0x3c00 && zx.peek(a) === (v & 0xff); },
+    run: (a) => { bc.state.usr++; zx.usr(a); bc.prompt?.(); },
+    setPC: (a) => { zx.st.start = a; zx.st.stepping = false; zx.cpu.PC = a; },
+  };
   bc.emuHost = () => zx.host;
   bc.state.usr = 0;
   bc.io.peek = (a) => zx.peek(a);

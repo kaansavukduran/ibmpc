@@ -4,6 +4,7 @@
 import { readFileSync } from "node:fs";
 import { Z80 } from "../src/museum/kits/z80.js";
 import { disZ80 } from "../src/museum/kits/disz80.js";
+import { assembleZ80, Z80_FORMS } from "../src/museum/kits/asmz80.js";
 
 let pass = 0;
 const fails = [];
@@ -43,6 +44,56 @@ function cpuWith(bytes, at = 0x8000) {
 const dis = (b) => disZ80((a) => b[a - 0x100] ?? 0, 0x100).text;
 eq(dis([0x3e, 0x41]), "LD A,$41", "dis LD A,n"); eq(dis([0xd7]), "RST $10", "dis RST"); eq(dis([0xdd, 0xcb, 0x03, 0xc6]), "SET 0,(IX+$03)", "dis DDCB");
 eq(dis([0xed, 0xb0]), "LDIR", "dis LDIR"); eq(dis([0xfd, 0x7e, 0xfe]), "LD A,(IY-$02)", "dis IY-d"); eq(dis([0x10, 0xfe]), "DJNZ $0100", "dis DJNZ");
+
+{ // assembler (plan F5.3): every disassembled form assembles back to code that disassembles to the same text
+  const seqs = [];
+  for (let op = 0; op < 256; op++) if (![0xcb, 0xdd, 0xed, 0xfd].includes(op)) seqs.push([op]);
+  for (let op = 0; op < 256; op++) seqs.push([0xcb, op], [0xed, op]);
+  for (const pre of [0xdd, 0xfd]) for (let op = 0; op < 256; op++) { if (![0xcb, 0xdd, 0xed, 0xfd].includes(op)) seqs.push([pre, op]); seqs.push([pre, 0xcb, 0x05, op]); }
+  let ok = 0, tried = 0;
+  for (const sq of seqs) {
+    const m = [...sq, 0x12, 0x34, 0x56], d = disZ80((a) => m[a - 0x8000] ?? 0, 0x8000);
+    if (d.text.startsWith(".DB") || d.text === "?" || d.text === "CB") continue;
+    if ((sq[0] === 0xdd || sq[0] === 0xfd) && !/I[XY]/.test(d.text)) continue; // prefix without effect: same as the plain opcode
+    tried++;
+    const r = assembleZ80(`  ORG $8000\n  ${d.text}`);
+    const back = disZ80((a) => r.bytes.get(a) ?? 0, 0x8000);
+    if (!r.errors.length && back.text === d.text && back.len <= d.len) ok++; // ED 63 = LD (nn),HL also has a shorter canonical form
+    else if (fails.length < 30) fails.push(`z80 asm round trip ${d.text}: ${back.text} ${JSON.stringify(r.errors)}`);
+  }
+  eq(ok, tried, `assembler round trip of ${tried} encodings (${Z80_FORMS} forms)`);
+}
+{ // an assembled program runs: count the bytes of a 0-terminated string with a loop, labels, JR, DJNZ, EQU, DEFM
+  const r = assembleZ80(`N EQU 3
+        ORG $8000
+START:  LD HL,MSG
+        LD B,0
+LOOP    LD A,(HL)
+        OR A
+        JR Z,DONE
+        INC B
+        INC HL
+        JR LOOP
+DONE    LD C,B          ; C = length
+        LD B,N
+        XOR A
+ADD3    ADD A,10
+        DJNZ ADD3       ; A = 30
+        LD (IX+1),A
+        HALT
+MSG     DEFM "Z80!"
+        DB 0`);
+  eq(r.errors.length, 0, "z80 assembled program has no errors");
+  const bytes = []; for (let a = 0x8000; a < 0x8040; a++) bytes.push(r.bytes.get(a) ?? 0);
+  const { c, mem, run } = cpuWith(bytes, 0x8000);
+  c.IX = 0x9000;
+  for (let i = 0; i < 500 && !c.halted; i++) run(1);
+  eq(c.C, 4, "assembled loop counts the string"); eq(c.A, 30, "assembled DJNZ loop"); eq(mem[0x9001], 30, "assembled LD (IX+1),A");
+}
+{ // errors carry line numbers; JR range is checked
+  const r = assembleZ80("  ORG 0\n  LD A,(BC),1\n  FOO A\n  JR FAR\n  DS 200\nFAR: RET");
+  eq(r.errors.map((e) => e.n).join(","), "2,3,4", "z80 assembler error lines");
+}
 
 if (process.env.ZEX) {
   const mem = new Uint8Array(0x10000);

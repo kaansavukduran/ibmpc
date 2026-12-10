@@ -4,6 +4,7 @@ import { dis6502, gloss6502, hx } from "./dis6502.js";
 import { disSM83, glossSM83 } from "./dissm83.js";
 import { disZ80, glossZ80 } from "./disz80.js";
 import { assemble6502 } from "./asm6502.js";
+import { assembleZ80 } from "./asmz80.js";
 
 // Example programs for the assembly box (plan F5.2): each prints a greeting through the machine's own ROM routine
 // (a museum trap) and then returns, so the run ends back at the prompt. Text in the user's language.
@@ -22,7 +23,23 @@ DONE    RTS                 ; ${T("geri dön", "return")}
 MSG     .TEXT "${T("MERHABA DUNYA", "HELLO WORLD")}"
         DB 0
 `;
+const helloZ80 = ({ org, out, note }) => (T) => `; ${T("Ekrana yazı yazan ilk program (Z80)", "A first program that prints text (Z80)")}
+; ${note(T)}
+        ORG ${org}
+        LD HL,MSG           ; ${T("HL metnin başını gösterir", "HL points at the start of the text")}
+LOOP    LD A,(HL)           ; ${T("harfi A'ya al", "fetch the letter into A")}
+        OR A                ; ${T("0 mı? (bayrakları ayarlar)", "is it 0? (sets the flags)")}
+        JR Z,DONE           ; ${T("0 bayt: metin bitti", "a 0 byte: the text is over")}
+        ${out.padEnd(19)} ; ${T("ROM'daki yazdırma yordamı", "the ROM's print routine")}
+        INC HL              ; ${T("sonraki harf", "next letter")}
+        JR LOOP
+DONE    RET                 ; ${T("BASIC'e dön", "back to BASIC")}
+MSG     DEFM "${T("MERHABA DUNYA", "HELLO WORLD")}"
+        DB 0
+`;
 const ASM = {
+  z80: { fn: assembleZ80, src: helloZ80({ org: "32768", out: "RST $10", note: (T) => T("Çalıştır, BASIC'teki PRINT USR 32768 ile aynı işi yapar.", "Run does the same as PRINT USR 32768 in BASIC.") }) },
+  z80t: { fn: assembleZ80, src: helloZ80({ org: "$7000", out: "CALL $0033", note: (T) => T("Program 28672'ye ($7000) yüklenir; CALL $0033 ROM'un ekrana karakter yazan yordamıdır.", "The program loads at 28672 ($7000); CALL $0033 is the ROM routine that puts a character on the screen.") }) },
   a2: { fn: assemble6502, src: hello6502({ org: "$0300", out: ["COUT", "$FDED"], hi: true, note: (T) => T("Derle ve yükle, sonra Çalıştır: monitör açılır ve program $0300'den başlar.", "Assemble and load, then Run: the monitor opens and the program starts at $0300.") }) },
   c64: { fn: assemble6502, src: hello6502({ org: "$C000", out: ["CHROUT", "$FFD2"], note: (T) => T("Çalıştır, BASIC'teki SYS 49152 ile aynı işi yapar.", "Run does the same as SYS 49152 in BASIC.") }) },
   pet: { fn: assemble6502, src: hello6502({ org: "826", out: ["CHROUT", "$FFD2"], note: (T) => T("Program ikinci kaset tamponuna (826) yüklenir; Çalıştır = SYS 826.", "The program loads into the second tape buffer (826); Run = SYS 826.") }) },

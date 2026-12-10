@@ -60,6 +60,13 @@ class SpectrumOS {
     this.zx = z80Machine({ ramStart: 16384, ramTop: () => (self.ctx.missing("ramUpper") || self.ctx.swap?.("ramUpper") === "16" ? 32767 : 65535),
       traps: { 0x10: (c) => { if (c.A === 13) self.io.newline(); else if (c.A >= 32 && c.A < 128) self.io.print(String.fromCharCode(c.A)); } } });
     this.cpuKind = "z80";
+    // assembly box of the CPU window (plan F5.4): Run is PRINT USR from the window, then the usual report
+    this.asm = {
+      kind: "z80", org: 32768,
+      load: (a, v) => { self.zx.poke(a, v); return a >= 16384 && self.zx.peek(a) === (v & 0xff); },
+      run: (a) => { self.state.usr++; self.zx.usr(a); self.report("0 OK, 0:1"); },
+      setPC: (a) => { self.zx.st.start = a; self.zx.st.stepping = false; self.zx.cpu.PC = a; },
+    };
     this.emuHost = () => self.zx.host;
     this.basic = new Basic(this.io, {
       trueVal: 1, zone: 16, loose: true, undefinedVarError: true, inputMark: "", sinclair: true,
