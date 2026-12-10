@@ -6,9 +6,18 @@ const BASE = process.env.BASE || 'http://localhost:4173/';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // answer questions of a running command: a password (hidden), or yes for [Y/n] and [y/N]
 async function answerReads(page) {
-  for (let i = 0; i < 6; i++) {
-    const st = await page.evaluate(() => (window.__tk.session.mode === 'read' ? { hidden: !!window.__tk.session.readState?.hidden, prompt: window.__tk.session.readState?.prompt ?? '' } : null));
-    if (!st) return;
+  // a command that is still running can ask later (dnf loads its repositories first): wait for it
+  for (let i = 0, answered = 0; i < 60 && answered < 6; i++) {
+    const st = await page.evaluate(() => {
+      const s = window.__tk.session;
+      return s.mode === 'read' ? { hidden: !!s.readState?.hidden, prompt: s.readState?.prompt ?? '' } : { running: s.mode === 'running' };
+    });
+    if (st.running) {
+      await sleep(250);
+      continue;
+    }
+    if (st.running === false) return;
+    answered++;
     // ssh asks yes/no; ssh-keygen asks for a file name (Enter keeps the default)
     const answer = st.hidden ? 'pw' : /yes\/no/.test(st.prompt) ? 'yes' : /Enter file/.test(st.prompt) ? '' : 'y';
     if (answer) await page.keyboard.type(answer);
