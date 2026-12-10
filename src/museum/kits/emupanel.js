@@ -3,6 +3,30 @@
 import { dis6502, gloss6502, hx } from "./dis6502.js";
 import { disSM83, glossSM83 } from "./dissm83.js";
 import { disZ80, glossZ80 } from "./disz80.js";
+import { assemble6502 } from "./asm6502.js";
+
+// Example programs for the assembly box (plan F5.2): each prints a greeting through the machine's own ROM routine
+// (a museum trap) and then returns, so the run ends back at the prompt. Text in the user's language.
+const hello6502 = ({ org, out, note, hi }) => (T) => `; ${T("Ekrana yazı yazan ilk program", "A first program that prints text")}
+; ${note(T)}
+${out[0]} = ${out[1]}
+        ORG ${org}
+        LDX #0              ; ${T("X: kaçıncı harfteyiz", "X: which letter we are on")}
+LOOP    LDA MSG,X           ; ${T("harfi A'ya al", "fetch the letter into A")}
+        BEQ DONE            ; ${T("0 bayt: metin bitti", "a 0 byte: the text is over")}
+${hi ? `        ORA #$80            ; ${T("Apple II harfleri üst bit 1 ile yazılır", "Apple II characters are written with the top bit set")}
+` : ""}        JSR ${out[0]}          ; ${T("ROM'daki yazdırma yordamı", "the ROM's print routine")}
+        INX
+        BNE LOOP
+DONE    RTS                 ; ${T("geri dön", "return")}
+MSG     .TEXT "${T("MERHABA DUNYA", "HELLO WORLD")}"
+        DB 0
+`;
+const ASM = {
+  a2: { fn: assemble6502, src: hello6502({ org: "$0300", out: ["COUT", "$FDED"], hi: true, note: (T) => T("Derle ve yükle, sonra Çalıştır: monitör açılır ve program $0300'den başlar.", "Assemble and load, then Run: the monitor opens and the program starts at $0300.") }) },
+  c64: { fn: assemble6502, src: hello6502({ org: "$C000", out: ["CHROUT", "$FFD2"], note: (T) => T("Çalıştır, BASIC'teki SYS 49152 ile aynı işi yapar.", "Run does the same as SYS 49152 in BASIC.") }) },
+  pet: { fn: assemble6502, src: hello6502({ org: "826", out: ["CHROUT", "$FFD2"], note: (T) => T("Program ikinci kaset tamponuna (826) yüklenir; Çalıştır = SYS 826.", "The program loads into the second tape buffer (826); Run = SYS 826.") }) },
+};
 
 const CPUS = {
   "6502": {
@@ -65,7 +89,7 @@ const CPUS = {
 export const emuCpuPanel = {
   label: "CPU penceresi", labelEn: "CPU window",
   mount(el, os, { lang, close }) {
-    const en = lang === "en", T = (tr, e) => (en ? e : tr), C = CPUS[os.cpuKind || "6502"];
+    const en = lang === "en", T = (tr, e) => (en ? e : tr), C = CPUS[os.cpuKind || "6502"], A = os.asm && ASM[os.cpuKind];
     el._en = en; el._c = C;
     el.innerHTML = `<header><b>${C.name} · ${T("işlemcinin içi", "inside the CPU")}</b><button class="x" data-close aria-label="${T("Kapat", "Close")}">×</button></header>
       <p class="cw-off dim">${C.off ? T(...C.off) : T("Gerçek işlemciyi görmek için konsolu aç ve alttaki <b>Demo ROM</b> düğmesine bas (ya da kendi ROM'unu yükle).",
@@ -82,9 +106,40 @@ export const emuCpuPanel = {
         <button data-a="run">${T("Çalıştır", "Run")}</button>
         <button data-a="stop">${T("Durdur", "Stop")}</button>
       </div>
+      ${A ? `<details class="cw-asm"${os.state.asmOpen ? " open" : ""}><summary>${T("Kendi programın: assembly", "Your own program: assembly")}</summary>
+        <textarea spellcheck="false" wrap="off" rows="10" aria-label="${T("Assembly kodu", "Assembly code")}"></textarea>
+        <div class="cw-row"><button data-asm class="primary">${T("Derle ve yükle", "Assemble and load")}</button><button data-asmrun>${T("Çalıştır", "Run")}</button><button data-ex>${T("Örneği geri koy", "Restore the example")}</button></div>
+        <p class="cw-msg dim" role="status"></p>
+      </details>` : ""}
       <p class="dim cw-note">${T(...C.note)}</p>`;
+    if (A) {
+      const ta = el.querySelector("textarea"), msgEl = el.querySelector(".cw-msg");
+      ta.value = os.state.asmSrc ?? A.src(T);
+      ta.addEventListener("input", () => { os.state.asmSrc = ta.value; });
+      el.querySelector(".cw-asm").addEventListener("toggle", (e) => { os.state.asmOpen = e.target.open; });
+      os.asmLoad = (src = ta.value) => {
+        const r = A.fn(src, en), st = os.state;
+        if (r.errors.length) {
+          st.asmErrors = (st.asmErrors || 0) + 1;
+          msgEl.innerHTML = r.errors.slice(0, 4).map((x) => `${T("Satır", "Line")} ${x.n}: ${x.e}`).join("<br>");
+          return r;
+        }
+        let lost = 0;
+        for (const [a, b] of r.bytes) if (!os.asm.load(a, b)) lost++;
+        if (lost) { st.asmErrors = (st.asmErrors || 0) + 1; msgEl.textContent = T(`${lost} bayt belleğe yazılamadı (takılı RAM'in ya da ROM'un dışında).`, `${lost} bytes could not be written (outside the installed RAM, or ROM).`); return r; }
+        st.asmLoaded = (st.asmLoaded || 0) + 1; os.asmOrg = r.org;
+        const h = (v) => "$" + v.toString(16).toUpperCase().padStart(4, "0");
+        msgEl.textContent = T(`${r.size} bayt ${h(r.org)} adresine yüklendi. Çalıştır'a bas ya da Tek komut ile adım adım git.`, `${r.size} bytes loaded at ${h(r.org)}. Press Run, or go one instruction at a time with Step.`);
+        const host = os.emuHost?.(); if (host?.debug && os.asm.setPC) os.asm.setPC(r.org);
+        return r;
+      };
+      os.asmRun = () => { if (os.asmOrg == null && os.asmLoad().errors.length) return; os.state.asmRuns = (os.state.asmRuns || 0) + 1; os.asm.run(os.asmOrg); };
+    }
     el.addEventListener("click", (e) => {
       if (e.target.closest("[data-close]")) return close();
+      if (e.target.closest("[data-asm]")) { os.asmLoad(); return emuCpuPanel.update(el, os, { on: true }); }
+      if (e.target.closest("[data-asmrun]")) { os.asmRun(); return emuCpuPanel.update(el, os, { on: true }); }
+      if (e.target.closest("[data-ex]")) { el.querySelector(".cw-asm textarea").value = A.src(T); os.state.asmSrc = undefined; return; }
       const b = e.target.closest("[data-a]");
       const h = os.emuHost?.();
       if (!b || !h?.debug) return;

@@ -181,5 +181,12 @@ export function attachMonitor(bc) {
   bc.prompt = function () { if (!m.on) basePrompt(); };
   const baseBoot = bc.boot.bind(bc);
   bc.boot = function () { m.on = false; m.running = false; host.paused = true; mem.fill(0); cpu.PC = 0x300; m.start = 0x300; return baseBoot(); };
+  // assembly box of the CPU window (plan F5.2): load bytes into memory, run from the monitor like nnnnG
+  bc.asm = {
+    kind: "6502", org: 0x300,
+    load: (a, v) => { cpu.write(a & 0xffff, v & 0xff); return true; },
+    run: (a) => { if (!m.on) enter(); run(a); },
+    setPC: (a) => { if (!m.running) { m.start = a; cpu.PC = a; cpu.SP = 0xff; } },
+  };
   return { enter, isOn: () => m.on };
 }

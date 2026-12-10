@@ -78,6 +78,13 @@ function createOS(ctx) {
     traps: { 0xffd2: (c) => { const ch = c.A; if (ch === 13) bc.ts.newline(); else if (ch === 147) bc.ts.cls(); else if (ch >= 32 && ch < 128) bc.io.print(String.fromCharCode(ch)); } },
   });
   bc.sys = m;
+  // assembly box of the CPU window (plan F5.2): bytes go through POKE's path, Run is SYS from the window
+  bc.asm = {
+    kind: "6502", org: 0xc000,
+    load: (a, v) => { m.poke(a, v); return m.peek(a) === (v & 0xff); },
+    run: (a) => { bc.state.sys++; m.sys(a); bc.prompt?.(); },
+    setPC: (a) => { m.st.start = a; m.st.stepping = false; m.cpu.PC = a; },
+  };
   bc.cpuKind = "c64";
   bc.emuHost = () => m.host;
   bc.state.sys = 0;

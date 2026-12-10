@@ -3,7 +3,7 @@
 export const hx = (v, w = 2) => v.toString(16).toUpperCase().padStart(w, "0");
 
 // mode: imp acc imm zp zpx zpy abs abx aby ind izx izy rel
-const OPS = {};
+export const OPS = {};
 const def = (mn, list) => list.split(" ").forEach((x) => { const [op, mode] = x.split(":"); OPS[parseInt(op, 16)] = [mn, mode]; });
 def("ADC", "69:imm 65:zp 75:zpx 6D:abs 7D:abx 79:aby 61:izx 71:izy");
 def("AND", "29:imm 25:zp 35:zpx 2D:abs 3D:abx 39:aby 21:izx 31:izy");
@@ -35,7 +35,7 @@ def("STX", "86:zp 96:zpy 8E:abs"); def("STY", "84:zp 94:zpx 8C:abs");
 def("TAX", "AA:imp"); def("TAY", "A8:imp"); def("TSX", "BA:imp"); def("TXA", "8A:imp"); def("TXS", "9A:imp"); def("TYA", "98:imp");
 export const OPCODE_COUNT = Object.keys(OPS).length;
 
-const LEN = { imp: 1, acc: 1, imm: 2, zp: 2, zpx: 2, zpy: 2, rel: 2, izx: 2, izy: 2, abs: 3, abx: 3, aby: 3, ind: 3 };
+export const LEN = { imp: 1, acc: 1, imm: 2, zp: 2, zpx: 2, zpy: 2, rel: 2, izx: 2, izy: 2, abs: 3, abx: 3, aby: 3, ind: 3 };
 
 /** peek(addr) -> byte or null (unknown, e.g. an I/O register that must not be read). */
 export function dis6502(peek, addr) {

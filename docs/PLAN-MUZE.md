@@ -255,6 +255,7 @@ P1: IBM PC kodunu "makine çekirdeği + IBM PC modülü" diye ayırmak. Hiçbir 
 | F4.4 Z80: Spectrum ve TRS-80 makine kodu | Bitti | Müzenin kendi Z80 çekirdeği (`src/museum/kits/z80.js`): ana sayfa, CB, ED, DD/FD ve DD CB/FD CB komutları, bit alanlarıyla çözülür. Frank Cringle'ın `zexdoc` (67/67) ve belgelenmemiş bayrakları da sınayan `zexall` (67/67) testlerinden yerelde geçti (testler GPL olduğu için depoda yok). `tools/test-z80.mjs` 33 elle yazılmış denetim, CI'da. Z80 ayrıştırıcısı ve komut açıklamaları (`disz80.js`). Spectrum'da POKE/PEEK 48 KB belleğe (16K modelde 16 KB) ulaşır, USR gerçek Z80'i çalıştırır ve BC'yi döndürür; RST 16 karakter basar. CPU penceresi ve yeni ders 'Makine kodu: Z80'in içi' (TR/EN), ders listesinin sonunda (rozet ve yol indeksleri değişmedi). TRS-80'de Level II yolu: USR adresi 16526/16527'ye POKE edilir, argüman HL'de gelir, JP $0A9A sonucu döndürür, CALL $0033 karakter basar; ekran belleğine ($3C00) POKE edilen bayt ekranda görünür; Level I'de USR yok (WHAT?). TRS-80 dersi 'Makine dili: USR ve Z80' |
 | Commodore SYS (C64, PET) | Bitti | F4.3'teki 6502 çekirdeği Commodore'lara bağlandı (`src/museum/kits/sys6502.js`). POKE/PEEK gerçek belleğe yazar, SYS adresteki 6502 kodunu çalıştırır; $FFD2 (CHROUT) karakter basar, ekran belleğine (C64'te 1024, PET'te 32768) yazılan bayt ekranda görünür; C64'te 53280/53281 çerçeve ve zemin rengini değiştirir. CPU penceresi ve iki yeni ders: 'Makine dili: SYS ve 6502' (C64, 49152) ve PET (826, kaset tamponu). C64 RUN/STOP adımına yardımcı düğme eklendi |
 | F4.5 Erişilebilirlik | Bitti | `tools/museum-a11y.mjs` (`npm run test:a11y`, CI'da): axe-core ile ana sayfa, IBM PC ve Atölye sayfaları ve cihaz sayfaları TR/EN taranır, ciddi ya da kritik ihlalde test düşer. `ALL=1` ile 49 cihazın hepsi: 108 denetim, 0 ciddi ihlal (tek bulgu, İngilizce dil notunun 4.49 kontrastı, düzeltildi). Klavye: düğmedeyken Tab, Enter ve Boşluk sayfanındır; 3D tuval odaklanabilir ve cihazın klavyesi sayılır, Tab ile gelinince tuzak olmaz (fareyle girilince Tab cihaza gider, Shift+Tab çıkar). Ders kartı klavyeyle basılınca odak yeni adımın düğmesine geçer; kart `aria-live` bölgesidir. Klavye geçişi otomatik sınanır: Aç, ders kartında 'Benim yerime yaz', tuvale yazma. Donanım turunda ders kartı gizli olduğundan tur kartı o anki ders adımını gösterir |
+| F5.1 6502 assembler + F5.2 assembly kutusu | Bitti | `src/museum/kits/asm6502.js`: iki geçişli; etiket (iki nokta üst üste ile ya da 1. sütunda), ORG / `*=`, DB/.BYTE, DW/.WORD, DS, .TEXT, EQU / `=`; `$41`, `%0100_0001`, `'A'` sayıları, `<` `>` alt/üst bayt; sıfır sayfa birinci geçişte seçilir, dal menzili ve bayta sığmayan değer satır numarasıyla bildirilir. Tablo 6502 ayrıştırıcısından kurulur: 151 komutun hepsi gidiş-dönüş testinden geçer, derlenen 1..10 toplama programı çekirdekte 55 verir (`npm run test:6502`, 48 denetim, CI). Apple II, C64 ve PET'in CPU penceresinde 'Kendi programın: assembly': hazır örnek ekrana MERHABA DUNYA (EN: HELLO WORLD) yazar; Derle ve yükle, Çalıştır (Apple II'de monitör açılır, Commodore'larda SYS), Tek komut ile adım adım; hatalar satır numarasıyla |
 | Açık işler | Yapılmadı | Bütün BASIC makinelerinde artık gerçek makine kodu var; CD tabanlı konsollar (PS1 ve sonrası) için gerçek emülasyon yok, BIOS dosyası gerektiriyor |
 
 ## 15. Faz 4 planı (2026-12-10)
@@ -270,6 +271,20 @@ Faz 1-3'ün bütün maddeleri bitti (bölüm 14). Faz 4 kaliteyi derinleştirir 
 | F4.5 | Erişilebilirlik | Ders kartı ve araç çubuğu klavyeyle tam kullanılır; otomatik denetim | Duman testinde erişilebilirlik denetimi ciddi hata vermez | F4.1 |
 
 Riskler: 6502/Z80 çekirdeğinde ince bayrak hataları (karşılık: komut başına birim testi); çözücünün süreye duyarlı olması (karşılık: CI'da değil, yerelde ve gerektiğinde çalışır).
+
+## 16. Faz 5 planı (2026-12-10)
+
+Faz 4'ün beş işi bitti (bölüm 14). S6 'Kendi programın' yalnız Altair'de (8080) assembly ile vardı; 6502 ve Z80 makinelerinde makine kodu şimdilik DATA/POKE ya da monitörde bayt bayt giriliyor. Faz 5 bu boşluğu kapatır. Sıra, ortak parçanın önce kurulup sonra makinelere dağıtılmasına göre:
+
+| Kimlik | İş | Çıktı | Kabul ölçütü | Önkoşul |
+|---|---|---|---|---|
+| F5.1 | 6502 assembler | `asm6502.js`: iki geçişli, etiketler, ORG/DB/DW/DS/EQU, `$12`/`%101`/`'c'` sayıları, sıfır sayfa seçimi, dal menzili denetimi; tablo ayrıştırıcıdan kurulur | 151 komutun hepsi ayrıştırıcıyla gidiş-dönüş tutar; derlenen örnek program 6502 çekirdeğinde doğru sonucu verir (birim testi, CI) | F4.3 |
+| F5.2 | 6502 makinelerinde assembly kutusu | CPU penceresinde 'Kendi programın: assembly' (Apple II, C64, PET): derle, belleğe yükle, çalıştır; satır numaralı hata | Örnek program her üç makinede ekrana yazar; tarayıcı testi | F5.1 |
+| F5.3 | Z80 assembler | `asmz80.js`: aynı yapı; CB/ED/DD/FD önekleri, (IX+d) | Bütün belgeli komutlar ayrıştırıcıyla gidiş-dönüş tutar (birim testi, CI) | F4.4 |
+| F5.4 | Z80 makinelerinde assembly kutusu | Spectrum ve TRS-80 CPU penceresinde aynı kutu | Örnek program iki makinede ekrana yazar | F5.3 |
+| F5.5 | Dersler | Her beş makinede 'Kendi programın' dersi (TR/EN), ders listesinin sonunda | Çözücü dersleri uçtan uca geçer | F5.2, F5.4 |
+
+Riskler: sıfır sayfa/mutlak adres seçiminin iki geçişte boyut değiştirmesi (karşılık: seçim birinci geçişte sabitlenir); Z80 tablosunun büyüklüğü (karşılık: ayrıştırıcıdan üretilir, elle yazılmaz).
 
 ---
 
@@ -312,3 +327,4 @@ Riskler: 6502/Z80 çekirdeğinde ince bayrak hataları (karşılık: komut baş�
 - 3.5 · 2026-12-10 · F4.4 TRS-80: USR ile gerçek Z80 makine kodu, ekran belleğine POKE, CPU penceresi ve ders.
 - 3.6 · 2026-12-10 · C64 ve PET'te SYS ile gerçek 6502 makine kodu, ekran belleği, CPU penceresi ve ders.
 - 3.7 · 2026-12-10 · F4.5 erişilebilirlik: axe denetimi (CI), klavyeyle tam ders akışı, tur kartında ders adımı. Çözücü: Apple II kursu uçtan uca çözüldü; 'isim yaz' adımına yardımcı.
+- 3.8 · 2026-12-10 · Faz 5 planı (bölüm 16). F5.1 kendi 6502 assembler'ımız; F5.2 Apple II, C64 ve PET'in CPU penceresinde assembly kutusu.

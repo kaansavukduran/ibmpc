@@ -4,6 +4,8 @@
 // here): DORMANN=/path/6502_functional_test.bin node tools/test-6502.mjs  -> it must reach the success trap at $3469.
 import { readFileSync } from "node:fs";
 import { M6502, OPCODES_6502 } from "../src/museum/kits/m6502.js";
+import { dis6502 } from "../src/museum/kits/dis6502.js";
+import { assemble6502 } from "../src/museum/kits/asm6502.js";
 
 let pass = 0;
 const fails = [];
@@ -74,6 +76,49 @@ eq(Object.keys(OPCODES_6502).length, 151, "documented opcode count");
   const { c, run } = cpuWith([0x38, 0xa9, 0x02, 0x6a, 0x0a]);
   run(3); eq(c.A, 0x81, "ROR with carry in"); eq(c.C, 0, "ROR carry out");
   run(1); eq(c.A, 0x02, "ASL"); eq(c.C, 1, "ASL carry out");
+}
+
+{ // assembler (plan F5.1): every documented opcode survives disassemble -> assemble
+  let ok = 0;
+  for (const op of Object.keys(OPCODES_6502).map(Number)) {
+    const mem = [op, 0x12, 0x34], d = dis6502((a) => mem[a - 0x1000] ?? 0, 0x1000);
+    const r = assemble6502(`  ORG $1000\n  ${d.text}`);
+    const got = [0, 1, 2].slice(0, d.len).map((i) => r.bytes.get(0x1000 + i));
+    if (!r.errors.length && got.every((b, i) => b === mem[i])) ok++; else fails.push(`asm round trip ${d.text}: ${got} ${JSON.stringify(r.errors)}`);
+  }
+  eq(ok, 151, "assembler round trip of all opcodes");
+}
+{ // assembled program runs: sum 1..10 into A via a loop with forward and backward branches, labels, EQU, < >
+  const r = assemble6502(`; sum 1..10
+N = 10
+        *= $0200
+START:  LDA #0
+        LDX #N
+LOOP    STX TMP
+        CLC
+        ADC TMP
+        DEX
+        BNE LOOP
+        STA RESULT
+        LDY #>MSG
+        LDX #<MSG
+        BRK
+TMP     DS 1
+RESULT: DB 0
+MSG     .TEXT "OK"`);
+  eq(r.errors.length, 0, "assembler program has no errors");
+  const bytes = []; for (let a = 0x200; a < 0x200 + 32; a++) bytes.push(r.bytes.get(a) ?? 0);
+  const { c, mem, run } = cpuWith(bytes, 0x200);
+  for (let i = 0; i < 200 && mem[0x200 + 0] && c.PC < 0x200 + 0x16; i++) run(1);
+  eq(c.A, 55, "assembled loop sums 1..10"); eq(mem[r.labels.get("RESULT")], 55, "assembled STA to a forward label");
+  eq(c.X, r.labels.get("MSG") & 0xff, "#<label is the low byte"); eq(c.Y, r.labels.get("MSG") >> 8, "#>label is the high byte");
+  eq(String.fromCharCode(r.bytes.get(r.labels.get("MSG")), r.bytes.get(r.labels.get("MSG") + 1)), "OK", ".TEXT string");
+}
+{ // assembler errors carry line numbers; far branch and wrong mode are caught; zero page is chosen for small values
+  const r = assemble6502("  ORG $300\n  LDA ($12),X\n  FOO\n  BNE FAR\n  DS 200\nFAR: RTS\n  LDA $12\n  LDA $1234");
+  eq(r.errors.map((e) => e.n).join(","), "2,3,4", "assembler error lines");
+  const z = r.labels.get("FAR") + 1;
+  eq(r.bytes.get(z), 0xa5, "LDA $12 uses zero page"); eq(r.bytes.get(z + 2), 0xad, "LDA $1234 uses absolute");
 }
 
 if (process.env.DORMANN) {
