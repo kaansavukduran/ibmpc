@@ -16,6 +16,10 @@ describe('spaced review', () => {
   it('every lesson of the Windows and cmd paths has a question; answers point to an option', () => {
     for (const tr of ['windows', 'cmd'] as const)
       for (const l of modulesFor(tr).flatMap((m) => m.lessons)) expect(l.steps.some((s) => s.kind === 'quiz'), `${tr} ${l.id}`).toBe(true);
+    // the shared Unix lessons (m0-m12) too
+    for (const tr of ['linux', 'macos', 'wsl'] as const)
+      for (const l of modulesFor(tr).flatMap((m) => m.lessons))
+        if (/^m([0-9]|1[0-2])\./.test(l.id)) expect(l.steps.some((s) => s.kind === 'quiz'), `${tr} ${l.id}`).toBe(true);
     for (const tr of ['linux', 'macos', 'windows', 'cmd', 'fish', 'nu', 'freebsd'] as const)
       for (const l of modulesFor(tr).flatMap((m) => m.lessons))
         for (const s of l.steps) if (s.kind === 'quiz') expect(s.answer, l.id).toBeLessThan(s.options.length);

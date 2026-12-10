@@ -110,6 +110,14 @@ export const TOOLS: Module[] = [
             [["`sed 's/,/;/g' notlar.csv`", "`sed 's/,/;/g' notlar.csv`"], ['Sonuna `> yeni.csv` ekle.', 'Add `> yeni.csv` at the end.']],
             "sed 's/,/;/g' notlar.csv > yeni.csv",
           ),
+          quiz(
+            "`sed 's/a/b/'` ile `sed 's/a/b/g'` arasındaki fark nedir?",
+            "What is the difference between `sed 's/a/b/'` and `sed 's/a/b/g'`?",
+            [["`g` her satırdaki bütün eşleşmeleri değiştirir; `g` olmadan yalnız ilki değişir", "`g` changes all matches on each line; without `g`, only the first changes"], ["`g` dosyanın kendisini değiştirir", "`g` changes the file itself"], ["Fark yoktur", "There is no difference"]],
+            0,
+            "`sed` dosyayı değiştirmez; sonucu ekrana yazar. Sonucu kaydetmek için `>` ile yeni bir dosyaya yönlendir.",
+            "`sed` does not change the file; it prints the result. To keep it, send it to a new file with `>`.",
+          ),
         ],
       },
       {
