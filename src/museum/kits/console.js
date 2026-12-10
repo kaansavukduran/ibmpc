@@ -357,32 +357,69 @@ export function buildConsole(scr, spec) {
   let tv;
   if (spec.tv === "flat") { tv = lcdMonitor(scr, { sw: spec.screen.size[0], sh: spec.screen.size[1], color: 0x151515, stand: 0x222222 }); tv.obj.position.set(0, 0, -26); root.add(tv.obj); }
   else { tv = crtMonitor(scr, { w: spec.screen.size[0] + 14, h: spec.screen.size[1] + 14, d: 36, color: spec.tvColor ?? 0x5a3d26, bezel: 0x1a1a1a, sw: spec.screen.size[0], sh: spec.screen.size[1] }); tv.obj.position.set(0, 0, -30); root.add(tv.obj); }
-  // console body
+  // console body: a hollow lower tray and a hollow upper shell (exploded-3d: no solid box around the parts)
   const con = group();
   const shell = mat(b.color, b.rough ?? 0.5, b.metal ?? 0.05);
-  con.add(box(b.w, b.h * 0.45, b.d, shell, 0, b.h * 0.225, 0, b.r ?? 0.6));
+  const topM = mat(b.top ?? b.color, b.rough ?? 0.5, b.metal ?? 0.05);
+  const H0 = b.h * 0.45, ft = Math.min(0.5, b.h * 0.08), wt = Math.min(0.6, b.w * 0.04), R = b.r ?? 0.6;
+  const walls = (g, m, y0, y1, yOff = 0) => {
+    const wh = y1 - y0, yc = (y0 + y1) / 2 + yOff;
+    g.add(box(b.w, wh, wt, m, 0, yc, b.d / 2 - wt / 2, Math.min(R, wt * 0.45)));
+    g.add(box(b.w, wh, wt, m, 0, yc, -b.d / 2 + wt / 2, Math.min(R, wt * 0.45)));
+    g.add(box(wt, wh, b.d - 2 * wt, m, b.w / 2 - wt / 2, yc, 0, Math.min(R, wt * 0.45)));
+    g.add(box(wt, wh, b.d - 2 * wt, m, -b.w / 2 + wt / 2, yc, 0, Math.min(R, wt * 0.45)));
+  };
+  con.add(box(b.w, ft, b.d, shell, 0, ft / 2, 0, Math.min(R, ft * 0.45)));
+  walls(con, shell, ft, H0);
   const inner = group();
-  const pcb = board(b.w * 0.85, b.d * 0.8, { m: M.pcb }); pcb.position.y = b.h * 0.3; inner.add(pcb);
+  const pcb = board(b.w * 0.85, b.d * 0.8, { m: M.pcb }); pcb.position.y = ft; inner.add(pcb);
+  const top = ft + 0.16; // the board's upper face
+  let slot = null;
   (b.parts || []).forEach((p) => {
-    let o;
-    if (p.kind === "box") o = box(p.s, p.h || p.s * 0.6, p.d || p.s, mat(p.color ?? 0x8a8f96, 0.5, 0.3), 0, (p.h || p.s * 0.6) / 2, 0, 0.1);
-    else if (p.kind === "disc") { o = cyl(p.s, 0.15, mat(0xd8dde3, 0.15, 0.9), 40, 0, 0.1, 0); }
-    else if (p.kind === "cart") { o = group(box(p.s, p.h || 6, 1.4, mat(p.color ?? 0x333333, 0.6), 0, (p.h || 6) / 2, 0, 0.2)); const l = label(p.label || "OYUN", p.s * 0.8, 1.2, { fg: "#eee", bg: "#7a2a2a" }); l.position.set(0, (p.h || 6) * 0.65, 0.72); o.add(l); }
-    else o = squareChip(p.s, p.label || p.id.toUpperCase(), M.chip, 0.25);
-    o.position.set(p.x, p.kind === "cart" ? b.h * 0.45 - 1 : b.h * 0.3 + 0.2, p.z);
+    let o, y = top;
+    if (p.kind === "box") { o = box(p.s, p.h || p.s * 0.6, p.d || p.s, mat(p.color ?? 0x8a8f96, 0.5, 0.3), 0, 0, 0, 0.1); y = top + (p.h || p.s * 0.6) / 2; }
+    else if (p.kind === "disc") {
+      // the disc rests on the drive's spindle, above the chips
+      o = cyl(p.s, 0.15, mat(0xd8dde3, 0.15, 0.9), 40, 0, 0, 0);
+      inner.add(cyl(0.6, 0.7, mat(0x2a2a2a, 0.5, 0.4), 20, p.x, top + 0.35, p.z));
+      y = top + 0.7 + 0.075;
+    } else if (p.kind === "cart") {
+      // the cartridge stands in an edge connector soldered to the board
+      o = group(box(p.s, p.h || 6, 1.4, mat(p.color ?? 0x333333, 0.6), 0, (p.h || 6) / 2, 0, 0.2)); const l = label(p.label || "OYUN", p.s * 0.8, 1.2, { fg: "#eee", bg: "#7a2a2a" }); l.position.set(0, (p.h || 6) * 0.65, 0.72); o.add(l);
+      inner.add(box(p.s + 0.8, 0.8, 2.0, mat(0x2a2a2a, 0.6), p.x, top + 0.4, p.z, 0.1));
+      y = top + 0.8;
+      slot = slot || { x: p.x, z: p.z, hw: p.s / 2 + 0.3, hd: 0.9 };
+    } else o = squareChip(p.s, p.label || p.id.toUpperCase(), M.chip, 0.25);
+    o.position.set(p.x, y, p.z);
     tag(o, { part: p.id }); parts[p.id] = o;
-    (p.kind === "cart" ? con : inner).add(o);
+    inner.add(o);
   });
   con.add(inner);
-  const lidO = box(b.w, b.h * 0.55, b.d, mat(b.top ?? b.color, b.rough ?? 0.5, b.metal ?? 0.05), 0, b.h * 0.45 + b.h * 0.275, 0, b.r ?? 0.6);
+  // upper shell: walls + a top plate (with the cartridge slot cut out). lidIn uses the console's own coordinates.
+  const tt = Math.min(0.5, b.h * 0.08), pivotY = b.h * 0.725;
+  const lidO = group(), lidIn = group();
+  lidIn.position.y = -pivotY; lidO.position.y = pivotY; lidO.add(lidIn);
+  walls(lidIn, topM, H0, b.h - tt);
+  const plate = (x0, x1, z0, z1) => { if (x1 - x0 > 0.01 && z1 - z0 > 0.01) lidIn.add(box(x1 - x0, tt, z1 - z0, topM, (x0 + x1) / 2, b.h - tt / 2, (z0 + z1) / 2, Math.min(R, tt * 0.45, (x1 - x0) * 0.45, (z1 - z0) * 0.45))); };
+  if (slot) {
+    const W2 = b.w / 2, D2 = b.d / 2;
+    plate(-W2, slot.x - slot.hw, -D2, D2); plate(slot.x + slot.hw, W2, -D2, D2);
+    plate(slot.x - slot.hw, slot.x + slot.hw, slot.z + slot.hd, D2); plate(slot.x - slot.hw, slot.x + slot.hw, -D2, slot.z - slot.hd);
+  } else plate(-b.w / 2, b.w / 2, -b.d / 2, b.d / 2);
   tag(lidO, { action: "lid" });
   con.add(lidO);
-  if (b.stripe) con.add(box(b.w + 0.05, b.h * 0.12, b.d + 0.05, mat(b.stripe, 0.5), 0, b.h * 0.5, 0, 0.1));
-  const pw = box(b.pw?.[2] ?? 2, 0.8, 1.2, mat(b.pwColor ?? 0x9a2a2a, 0.5), b.pw?.[0] ?? -b.w / 2 + 3, b.h + 0.2, b.pw?.[1] ?? b.d / 2 - 1.5, 0.2);
+  if (b.stripe) {
+    // a band on the outside of the lower tray
+    const sh = b.h * 0.12, sy = H0 - sh / 2, sm = mat(b.stripe, 0.5), t = 0.05;
+    con.add(box(b.w + 2 * t, sh, t, sm, 0, sy, b.d / 2 + t / 2, 0)); con.add(box(b.w + 2 * t, sh, t, sm, 0, sy, -b.d / 2 - t / 2, 0));
+    con.add(box(t, sh, b.d, sm, b.w / 2 + t / 2, sy, 0, 0)); con.add(box(t, sh, b.d, sm, -b.w / 2 - t / 2, sy, 0, 0));
+  }
+  // switches on the top travel with the upper shell
+  const pw = box(b.pw?.[2] ?? 2, 0.8, 1.2, mat(b.pwColor ?? 0x9a2a2a, 0.5), b.pw?.[0] ?? -b.w / 2 + 3, b.h + 0.4, b.pw?.[1] ?? b.d / 2 - 1.5, 0.2);
   tag(pw, { action: "power" });
-  con.add(pw);
-  if (b.reset) { const rs = box(2, 0.8, 1.2, mat(0x444444, 0.5), -b.w / 2 + 6, b.h + 0.2, b.d / 2 - 1.5, 0.2); tag(rs, { act: "reset" }); con.add(rs); }
-  b.extra?.(con, parts);
+  lidIn.add(pw);
+  if (b.reset) { const rs = box(2, 0.8, 1.2, mat(0x444444, 0.5), -b.w / 2 + 6, b.h + 0.4, b.d / 2 - 1.5, 0.2); tag(rs, { act: "reset" }); lidIn.add(rs); }
+  b.extra?.(con, parts, lidIn);
   con.position.set(b.x ?? 0, 0, b.z ?? 2);
   con.rotation.y = b.ry ?? 0;
   root.add(con);
@@ -393,7 +430,8 @@ export function buildConsole(scr, spec) {
   spec.extra?.(root, parts);
   return {
     root, parts, screen: tv.screen, power: pw,
-    lid: (p) => { lidO.position.set(0, b.h * 0.725 + p * b.h * 1.6, -p * b.d * 0.9); lidO.rotation.x = -p * 0.5; },
+    // the upper shell lifts off, then is set down on the table beside the console, out of the parts' way
+    lid: (p) => { const a = Math.min(1, p * 2), q = Math.max(0, p * 2 - 1), up = b.h * 1.2; lidO.position.set(-q * b.w * 1.1, pivotY + a * up - q * (up + b.h * 0.45), 0); },
     onPower: () => {},
   };
 }
@@ -438,22 +476,42 @@ export function buildHandConsole(scr, spec) {
     key("Tab", box(1.4, 0.4, 0.3, mat(0x666666, 0.5), -o.w * 0.1, o.h * 0.12, z, 0.15));
     key("Enter", box(1.4, 0.4, 0.3, mat(0x666666, 0.5), o.w * 0.1, o.h * 0.12, z, 0.15));
   }
-  const inner = group();
-  const pcb = board(o.w * 0.8, o.h * 0.5, { m: M.pcb }); pcb.rotation.x = Math.PI / 2; pcb.position.set(0, o.h * 0.5, -0.05); inner.add(pcb);
+  // inside, facing the back cover: the board lies against the front shell (z = 0), chips on its back,
+  // the rest either beside the board or behind it (exploded-3d rule 1: nothing passes into anything)
+  const inner = group(), TB = 0.16;
+  const pcb = board(o.w * 0.8, o.h * 0.5, { m: M.pcb }); pcb.rotation.x = -Math.PI / 2; pcb.position.set(0, o.h * 0.5, 0); inner.add(pcb);
+  const onBoard = (x, y, hw, hh) => Math.abs(x) - hw < o.w * 0.4 && Math.abs(y - o.h * 0.5) - hh < o.h * 0.25;
+  let deep = TB, slots = [];
   (o.parts || []).forEach((p) => {
-    let ob;
-    if (p.kind === "cart") ob = group(box(p.s, p.h || 5, 0.8, mat(p.color ?? 0x666666, 0.6), 0, 0, 0, 0.2));
-    else if (p.kind === "box") { ob = box(p.s, p.h || p.s, 0.4, mat(p.color ?? 0x3a3f4a, 0.6), 0, 0, 0, 0.1); }
-    else { ob = squareChip(p.s, p.label || p.id.toUpperCase(), M.chip, 0.12); ob.rotation.x = Math.PI / 2; }
-    ob.position.set(p.x, p.y, p.kind === "cart" ? -o.d * 0.2 : -0.2);
+    let ob, t, hw = p.s / 2, hh;
+    if (p.kind === "cart") { hh = (p.h || 5) / 2; t = 0.8; ob = group(box(p.s, p.h || 5, t, mat(p.color ?? 0x666666, 0.6), 0, 0, 0, 0.2)); }
+    else if (p.kind === "box") { hh = (p.h || p.s) / 2; t = 0.4; ob = box(p.s, p.h || p.s, t, mat(p.color ?? 0x3a3f4a, 0.6), 0, 0, 0, 0.1); }
+    else { hh = p.s / 2; t = 0.12; ob = squareChip(p.s, p.label || p.id.toUpperCase(), M.chip, t); ob.rotation.x = -Math.PI / 2; }
+    const z0 = onBoard(p.x, p.y, hw, hh) ? -TB : 0;
+    deep = Math.max(deep, -z0 + t);
+    ob.position.set(p.x, p.y, p.kind === "chip" || !p.kind ? z0 : z0 - t / 2);
+    if (p.kind === "cart" && p.y + hh > o.h - 0.2) slots.push({ x: p.x, hw: hw + 0.15 });
     tag(ob, { part: p.id }); parts[p.id] = ob;
-    (p.kind === "cart" ? body : inner).add(ob);
+    inner.add(ob);
   });
   body.add(inner);
-  const back = box(o.w, o.h, o.d * 0.5, mat(o.back ?? o.color, o.rough ?? 0.5, o.metal ?? 0.05), 0, o.h / 2, -o.d * 0.2, o.r ?? 0.8);
+  // back cover: a tray (plate + rim), hollow; a cartridge that stands out of the top gets a gap in the rim
+  const zIn = -deep - 0.04, zOut = Math.min(-o.d * 0.45, zIn - 0.1), z0 = -o.d * 0.2, rimT = Math.min(0.3, o.w * 0.03);
+  const backM = mat(o.back ?? o.color, o.rough ?? 0.5, o.metal ?? 0.05);
+  const back = group();
+  back.add(box(o.w, o.h, zIn - zOut, backM, 0, 0, (zIn + zOut) / 2 - z0, Math.min(o.r ?? 0.8, (zIn - zOut) * 0.45)));
+  const rz = zIn / 2 - z0, rh = -zIn, W2 = o.w / 2;
+  const rimTop = (x0, x1) => { if (x1 - x0 > 0.01) back.add(box(x1 - x0, rimT, rh, backM, (x0 + x1) / 2, o.h / 2 - rimT / 2, rz, 0.02)); };
+  let x = -W2;
+  for (const g of slots.sort((a, b) => a.x - b.x)) { rimTop(x, g.x - g.hw); x = g.x + g.hw; }
+  rimTop(x, W2);
+  back.add(box(o.w, rimT, rh, backM, 0, -o.h / 2 + rimT / 2, rz, 0.02));
+  back.add(box(rimT, o.h - 2 * rimT, rh, backM, W2 - rimT / 2, 0, rz, 0.02));
+  back.add(box(rimT, o.h - 2 * rimT, rh, backM, -W2 + rimT / 2, 0, rz, 0.02));
+  back.position.set(0, o.h / 2, z0);
   tag(back, { action: "lid" });
   body.add(back);
-  const pw = box(1.2, 0.4, 0.5, mat(0x444444, 0.5), -o.w / 2 + 1.4, o.h + 0.15, 0, 0.1);
+  const pw = box(1.2, 0.4, 0.5, mat(0x444444, 0.5), -o.w / 2 + 1.4, o.h + 0.2, o.d * 0.25, 0.1); // on the front shell's top edge
   tag(pw, { action: "power" });
   body.add(pw);
   body.rotation.x = -(o.lean ?? 0.3);
@@ -463,7 +521,10 @@ export function buildHandConsole(scr, spec) {
   spec.extra?.(root, parts, body);
   return {
     root, parts, screen, power: pw, body,
-    lid: (p) => { back.position.set(0, o.h / 2 + p * o.h * 0.2, -o.d * 0.2 - p * Math.max(10, o.w)); back.rotation.y = p * 0.4; },
+    // parts come out through the open back (and a little upwards, clear of the stand)
+    outDir: () => ({ dir: new THREE.Vector3(0, 0, -1).applyQuaternion(body.getWorldQuaternion(new THREE.Quaternion())).add(new THREE.Vector3(0, o.outUp ?? 1.5, 0)).normalize(), dist: Math.max(8, o.h) }),
+    // the cover comes off backwards, then is set down beside the console (past the side grips)
+    lid: (p) => { const a = Math.min(1, p * 2), q = Math.max(0, p * 2 - 1); back.position.set(q * (o.w * 1.1 + (o.layout === "wide" ? 2 * (o.gw ?? 3.2) : 0)), o.h / 2, z0 - a * o.d * 1.5); back.rotation.y = q * 0.3; },
     onPower: () => {},
   };
 }

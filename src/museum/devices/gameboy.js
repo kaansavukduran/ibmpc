@@ -13,7 +13,7 @@ export default consoleDevice({
     emu: { kind: "gb", system: "Game Boy", accept: ".gb", demo: "roms/muze-demo.gb", demoName: "Müze demo (Game Boy)" },
   },
   body: {
-    w: 9, h: 14.8, d: 3.2, color: 0xc4c2bb, back: 0xb8b6af, sw: 4.8, sh: 4.3, sy: 10.6, bezel: 2.2, bezelColor: 0x55575e, offColor: 0x8a9a3a, r: 0.6, u: 0.75, lean: 0.35,
+    w: 9, h: 14.8, d: 3.2, color: 0xc4c2bb, back: 0xb8b6af, sw: 4.8, sh: 4.3, sy: 10.6, bezel: 2.2, bezelColor: 0x55575e, offColor: 0x8a9a3a, r: 0.6, u: 0.75, lean: 0.35, outUp: 0.5,
     parts: [
       { id: "cpu", label: "SoC", x: 0, y: 9.5, s: 1.8 },
       { id: "ram", label: "8 KB", x: 2.4, y: 10.5, s: 1.0 },

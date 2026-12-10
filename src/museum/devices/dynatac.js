@@ -90,7 +90,9 @@ function build(scr) {
   const W = 4.5, H = 25, D = 8.9;
   const shell = mat(0xd9d3c4, 0.65, 0.05);
   const body = group();
-  body.add(box(W, H, D, shell, 0, H / 2, 0, 0.6));
+  // front half is the shell with the keypad; the back half is a hollow cover (tray). fB: the front shell's inner face
+  const fB = D * 0.05;
+  body.add(box(W, H, D / 2 - fB, shell, 0, H / 2, (D / 2 + fB) / 2, 0.6));
   // front face plate, display window
   body.add(box(W - 0.3, 3.2, 0.1, mat(0x1a0c0c, 0.2), 0, H - 4.2, D / 2 + 0.02, 0.1));
   const screen = screenSurface(3.9, 0.82, scr, { kind: "lcd", offColor: 0x140808 });
@@ -105,31 +107,43 @@ function build(scr) {
   for (let i = 0; i < 4; i++) body.add(cyl(0.12, 0.1, mat(0x222222, 0.8), 8, -0.6 + i * 0.4, H - 1.1, D / 2 + 0.01).rotateX(Math.PI / 2));
   for (let i = 0; i < 3; i++) body.add(cyl(0.12, 0.1, mat(0x222222, 0.8), 8, -0.4 + i * 0.4, 1.0, D / 2 + 0.01).rotateX(Math.PI / 2));
   // antenna
-  body.add(cyl(0.45, 8, mat(0x1d1d1d, 0.5), 16, 0.8, H + 4, -D / 4));
+  body.add(cyl(0.45, 8, mat(0x1d1d1d, 0.5), 16, 0.8, H + 4, D * 0.2)); // on the front shell's top
   const pw = box(1.1, 0.5, 1.6, mat(0x9a2a2a, 0.5), -0.6, H + 0.2, 1.5, 0.2);
   tag(pw, { action: "power" });
   body.add(pw);
-  // inside: two stacked boards behind the keypad, battery at the bottom (it slides off the back)
+  // inside, facing the back: the logic board lies against the front shell, chips on it; the RF can and battery beside it
   const inner = group();
-  const b1 = board(H * 0.5, D * 0.5, { m: M.pcb, chips: 6, seed: 3 }); b1.rotation.z = Math.PI / 2; b1.position.set(0.3, H * 0.62, 0);
+  const TB = 0.16;
+  const b1 = board(W * 0.8, H * 0.5, { m: M.pcb, chips: 0, seed: 3 }); b1.rotation.x = -Math.PI / 2; b1.position.set(0, H * 0.62, fB);
   inner.add(b1);
-  const put = (n, o, y, z) => { o.position.set(0, y, z); tag(o, { part: n }); parts[n] = o; inner.add(o); };
-  const chip = (s, l) => { const c = squareChip(s, l, M.chip, 0.12); c.rotation.z = Math.PI / 2; c.rotation.y = -Math.PI / 2; return c; };
-  put("logic", chip(1.6, "CPU"), H * 0.72, 0.9);
-  put("rf", box(1.0, 3.0, 2.4, M.steel, 0, 0, 0, 0.05), H * 0.5, -1.6);
-  put("synth", chip(1.2, "SYNTH"), H * 0.56, 1.4);
-  put("battery", box(W * 0.9, H * 0.3, D * 0.55, mat(0x2c2c2c, 0.6), 0, 0, 0, 0.2), H * 0.17, -1.6);
+  const put = (n, o, x, y, z, flat) => { o.position.set(x, y, z); if (flat) o.rotation.x = -Math.PI / 2; tag(o, { part: n }); parts[n] = o; inner.add(o); };
+  put("logic", squareChip(1.6, "CPU", M.chip, 0.12), -0.85, H * 0.74, fB - TB, true);
+  put("synth", squareChip(1.2, "SYNTH", M.chip, 0.12), -0.85, H * 0.52, fB - TB, true);
+  put("rf", box(1.4, 3.0, 1.0, M.steel, 0, 0, 0, 0.05), 0.95, H * 0.6, fB - TB - 0.5);
+  const bd = D * 0.45;
+  put("battery", box(W * 0.85, H * 0.3, bd, mat(0x2c2c2c, 0.6), 0, 0, 0, 0.2), 0, H * 0.17, fB - bd / 2);
   body.add(inner);
-  const back = box(W, H * 0.97, D * 0.45, shell, 0, H / 2, -D * 0.27, 0.6);
+  // back cover: plate + rim, hollow
+  const zIn = fB - bd - 0.04, zOut = -D / 2, z0 = -D * 0.27, rimT = 0.2;
+  const back = group();
+  back.add(box(W, H, zIn - zOut, shell, 0, 0, (zIn + zOut) / 2 - z0, 0.3));
+  const rz = (fB + zIn) / 2 - z0, rh = fB - zIn;
+  back.add(box(W, rimT, rh, shell, 0, H / 2 - rimT / 2, rz, 0.05));
+  back.add(box(W, rimT, rh, shell, 0, -H / 2 + rimT / 2, rz, 0.05));
+  back.add(box(rimT, H - 2 * rimT, rh, shell, W / 2 - rimT / 2, 0, rz, 0.05));
+  back.add(box(rimT, H - 2 * rimT, rh, shell, -W / 2 + rimT / 2, 0, rz, 0.05));
+  back.position.set(0, H / 2, z0);
   tag(back, { action: "lid" });
   body.add(back);
   body.rotation.x = -0.12;
-  body.position.set(0, 0.4, 0);
+  body.position.set(0, 0.8 + (D / 2) * Math.sin(0.12), 0); // the tilted back edge rests on the stand, not in it
   root.add(box(9, 0.8, 13, mat(0x3b3b3b, 0.6), 0, 0.4, 0, 0.3));
   root.add(body);
   return {
     root, parts, screen, power: pw,
-    lid: (p) => { back.position.set(0, H / 2 + p * 3, -D * 0.27 - p * 12); },
+    // the cover comes off backwards and is set down beside the phone; parts then leave through the open back
+    lid: (p) => { const a = Math.min(1, p * 2), q = Math.max(0, p * 2 - 1); back.position.set(q * W * 1.4, H / 2, z0 - a * D * 0.9); },
+    outDir: () => ({ dir: new THREE.Vector3(0, 0.3, -1).normalize().applyQuaternion(body.getWorldQuaternion(new THREE.Quaternion())), dist: D * 1.3 }),
     onPower: () => {},
   };
 }

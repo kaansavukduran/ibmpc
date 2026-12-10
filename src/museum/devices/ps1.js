@@ -22,7 +22,7 @@ export default consoleDevice({
       { id: "gpu", label: "GPU", x: 1, z: 3, s: 2.6 },
       { id: "ram", label: "2 MB", x: 6.5, z: 3, s: 1.8 },
       { id: "disc", kind: "disc", x: 0, z: -3, s: 5.5 },
-      { id: "memcard", kind: "box", x: 11, z: 8, s: 2.2, h: 0.6, d: 2.8, color: 0x333333 },
+      { id: "memcard", kind: "box", x: 11, z: 6.5, s: 2.2, h: 0.6, d: 2.8, color: 0x333333 },
     ],
   },
   swaps: {

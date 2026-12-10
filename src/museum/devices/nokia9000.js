@@ -11,15 +11,22 @@ function build(scr) {
   const shell = mat(0x3a3d42, 0.5, 0.2);
   // base with keyboard
   const base = group();
-  base.add(box(W, T, D, shell, 0, T / 2, 0, 0.5));
+  // the base is a hollow tray (floor + walls); the keyboard deck is its lid (exploded-3d: no solid box around the parts)
+  const FL = 0.25, WT = 0.3, wallH = T - 0.25 - FL;
+  base.add(box(W, FL, D, shell, 0, FL / 2, 0, 0.12));
+  base.add(box(W, wallH, WT, shell, 0, FL + wallH / 2, D / 2 - WT / 2, 0.1));
+  base.add(box(W, wallH, WT, shell, 0, FL + wallH / 2, -D / 2 + WT / 2, 0.1));
+  base.add(box(WT, wallH, D - 2 * WT, shell, W / 2 - WT / 2, FL + wallH / 2, 0, 0.1));
+  base.add(box(WT, wallH, D - 2 * WT, shell, -W / 2 + WT / 2, FL + wallH / 2, 0, 0.1));
   const inner = group();
-  const pcb = board(W * 0.85, D * 0.8, { m: M.pcb }); pcb.position.y = 0.3; inner.add(pcb);
-  const put = (n, o, x, z) => { o.position.set(x, 0.5, z); tag(o, { part: n }); parts[n] = o; inner.add(o); };
+  const pcb = board(W * 0.85, D * 0.8, { m: M.pcb }); pcb.position.y = FL; inner.add(pcb);
+  const top = FL + 0.16; // the board's upper face; everything below stands on it
+  const put = (n, o, x, z, y = top) => { o.position.set(x, y, z); tag(o, { part: n }); parts[n] = o; inner.add(o); };
   put("soc", squareChip(1.4, "i386", M.chip, 0.12), -4, -1);
   put("ram", squareChip(1.0, "RAM", M.chip, 0.1), -2, -1.2);
   put("storage", squareChip(1.2, "FLASH", mat(0x222222, 0.4), 0.1), -2, 1);
-  put("battery", box(7, 0.6, 4.6, mat(0x2f343c, 0.6), 0, 0, 0, 0.1), 3.6, 0);
-  put("radio", box(2.2, 0.4, 1.4, M.steel, 0, 0, 0, 0.05), -5.8, 1.6);
+  put("battery", box(7, 0.6, 4.6, mat(0x2f343c, 0.6), 0, 0, 0, 0.1), 3.6, 0, top + 0.3);
+  put("radio", box(2.2, 0.4, 1.4, M.steel, 0, 0, 0, 0.05), -5.8, 1.6, top + 0.2);
   base.add(inner);
   const rows = [["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "⌫"], ["A", "S", "D", "F", "G", "H", "J", "K", "L", "Ş", "↵"], ["Z", "X", "C", "V", "B", "N", "M", ",", ".", "Ö", "Ü"], ["Ç", "Ğ", "İ", "Space", "-", "?", "Esc"]].map((r) => r.map((k) => [k, k === "Space" ? 4 : 1]));
   const kb = keyRows(rows, { unit: 1.35, gap: 0.15, h: 0.25, m: mat(0x2a2c30, 0.6), bg: "#2a2c30", fg: "#e8e8e8", font: 18 });
@@ -47,7 +54,7 @@ function build(scr) {
   root.add(lid);
   const pw = box(0.8, 0.5, 0.8, mat(0x9a2a2a, 0.5), W / 2 - 1, T + 0.2, D / 2 - 0.9, 0.15);
   tag(pw, { action: "power" });
-  root.add(pw);
+  deck.add(pw); // it sits on the keyboard deck and lifts off with it
   return {
     root, parts, screen, power: pw,
     lid: (p) => { deck.position.set(0, p * 6, -p * 9); deck.rotation.x = -p * 0.5; },

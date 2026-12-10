@@ -23,7 +23,7 @@ export default handDevice({
       deck.rotation.x = Math.PI / 2; deck.position.set(0, 1.4, -0.4);
       deck.rotation.x = Math.PI / 2 + 0.0;
       body.add(deck);
-      deck.rotation.set(Math.PI / 2, 0, 0); deck.position.set(0, -1.6, 0.2);
+      deck.rotation.set(Math.PI / 2, 0, 0); deck.position.set(0, -2.7, 0.2); // its top meets the body's bottom edge
     },
   },
   screen: { lw: 320, lh: 480, scale: 2, size: [4.4, 6.6] },

@@ -322,7 +322,10 @@ function run(dev) {
       const spotW = new THREE.Vector3(sb[0] + (spotN % 3) * 12, wp.y - (new THREE.Box3().setFromObject(o).min.y) + 0.2, sb[1] + Math.floor(spotN / 3) * 12);
       spotN++;
       const parent = o.parent;
-      r = { p: 0, home: o.position.clone(), spot: parent.worldToLocal(spotW.clone()), lift: parent.worldToLocal(wp.clone().add(new THREE.Vector3(0, 22, 0))).sub(o.position.clone()).y };
+      // sökme yönü: parça gerçekte nereden çıkıyorsa (telefonda arkadan, kartta yuvadan dışarı); yoksa yukarı
+      const out = built.outDir?.(name) || { dir: new THREE.Vector3(0, 1, 0), dist: 22 };
+      const liftW = wp.clone().addScaledVector(out.dir, out.dist);
+      r = { p: 0, home: o.position.clone(), spot: parent.worldToLocal(spotW.clone()), lift: parent.worldToLocal(liftW).sub(o.position.clone()) };
       removed.set(name, r);
     }
     r.out = out;
@@ -345,8 +348,7 @@ function run(dev) {
       const p = r.p;
       const up = Math.min(1, p / 0.3) - Math.max(0, (p - 0.7) / 0.3);
       const mv = Math.min(1, Math.max(0, (p - 0.3) / 0.4));
-      o.position.lerpVectors(r.home, r.spot, mv);
-      o.position.y = r.home.y + (r.spot.y - r.home.y) * mv + up * r.lift;
+      o.position.lerpVectors(r.home, r.spot, mv).addScaledVector(r.lift, up);
     }
   }
 

@@ -25,7 +25,7 @@ export const switchSpec = ({ os: oo = {}, ...o } = {}) => ({
 
 export default consoleDevice(switchSpec({
   body: {
-    w: 17.3, h: 10.2, d: 1.4, color: 0x2a2a2a, back: 0x333333, sw: 13.6, sh: 7.7, sy: 5.1, bezel: 1.0, r: 0.4, layout: "wide", u: 0.6, gw: 3.5, lean: 0.25,
+    w: 17.3, h: 10.2, d: 1.4, color: 0x2a2a2a, back: 0x333333, sw: 13.6, sh: 7.7, sy: 5.1, bezel: 1.0, r: 0.4, layout: "wide", u: 0.6, gw: 3.5, lean: 0.25, outUp: 3,
     parts: [
       { id: "cpu", label: "TEGRA X1", x: -3, y: 6.5, s: 2.2 },
       { id: "ram", label: "4 GB", x: 0.5, y: 7, s: 1.4 },

@@ -17,20 +17,36 @@ export function slab(scr, o) {
   const screen = screenSurface(o.sw, o.sh, scr, { kind: o.kind || "lcd", offColor: o.offColor ?? 0x0b0c0c });
   screen.mesh.position.set(0, o.sy ?? H / 2, D * 0.5 + 0.04);
   body.add(screen.mesh);
-  // inside layer (visible when the back is removed)
+  // Inside, stacked so that nothing passes into anything (exploded-3d rule 1). Front is +z.
+  // fB: back face of the front shell. The board lies against it; chips sit on the board's back and face the back cover.
+  const fB = D * 0.025, TB = 0.16;
   const inner = group();
   const b = board(W * 0.8, H * 0.35, { m: M.pcb });
-  b.rotation.x = Math.PI / 2; b.position.set(0, H * 0.72, 0);
+  b.rotation.x = -Math.PI / 2; b.position.set(0, H * 0.72, fB);
   inner.add(b);
-  const put = (name, obj, x, y, flat = true) => { obj.position.set(x, y, -0.1); if (flat) obj.rotation.x = Math.PI / 2; tag(obj, { part: name }); parts[name] = obj; inner.add(obj); };
-  put("soc", squareChip(Math.min(W * 0.22, 2.2), o.soc || "SoC", M.chip, 0.12), -W * 0.15, H * 0.75);
-  put("ram", squareChip(Math.min(W * 0.16, 1.4), "RAM", M.chip, 0.1), W * 0.18, H * 0.78);
-  put("storage", squareChip(Math.min(W * 0.18, 1.6), o.storageLabel || "BELLEK", mat(0x222222, 0.4), 0.1), W * 0.18, H * 0.66);
-  put("battery", box(W * 0.78, H * 0.45, Math.min(0.4, D * 0.3), mat(o.batColor ?? 0x3a3f4a, 0.6), 0, 0, 0, 0.1), 0, H * 0.3, false);
-  if (o.camera !== false) put("camera", cyl(Math.min(W * 0.08, 0.6), 0.3, mat(0x111111, 0.2), 20, 0, 0, 0), -W * 0.3, H * 0.92);
-  put("radio", box(W * 0.25, H * 0.04, 0.15, M.steel, 0, 0, 0, 0.02), 0, H * 0.94, false);
+  const put = (name, obj, x, y, z, flat = true) => { obj.position.set(x, y, z); if (flat) obj.rotation.x = -Math.PI / 2; tag(obj, { part: name }); parts[name] = obj; inner.add(obj); };
+  put("soc", squareChip(Math.min(W * 0.22, 2.2), o.soc || "SoC", M.chip, 0.12), -W * 0.15, H * 0.75, fB - TB);
+  put("ram", squareChip(Math.min(W * 0.16, 1.4), "RAM", M.chip, 0.1), W * 0.18, H * 0.79, fB - TB);
+  put("storage", squareChip(Math.min(W * 0.18, 1.6), o.storageLabel || "BELLEK", mat(0x222222, 0.4), 0.1), W * 0.18, H * 0.64, fB - TB);
+  const bt = Math.min(0.4, D * 0.3);
+  put("battery", box(W * 0.78, H * 0.45, bt, mat(o.batColor ?? 0x3a3f4a, 0.6), 0, 0, 0, 0.1), 0, H * 0.3, fB - bt / 2, false);
+  const camR = Math.min(W * 0.08, 0.6), camT = 0.3;
+  if (o.camera !== false) { const c = cyl(camR, camT, mat(0x111111, 0.2), 20, 0, 0, 0); c.rotation.x = Math.PI / 2; put("camera", c, -W * 0.3, H * 0.935, fB - camT / 2, false); }
+  put("radio", box(W * 0.25, H * 0.03, 0.15, M.steel, 0, 0, 0, 0.02), W * 0.1, H * 0.94, fB - 0.075, false);
   body.add(inner);
-  const back = box(W, H, D * 0.5, mat(o.back ?? o.color ?? 0x1c1c1e, o.rough ?? 0.4, o.metal ?? 0.3), 0, H / 2, -D * 0.2, Math.min(o.r ?? 0.6, D * 0.2));
+  // back cover: a tray (plate + rim), hollow, so the parts are not buried in it
+  const depth = Math.max(TB + 0.12, bt, o.camera !== false ? camT : 0, 0.15) + 0.03; // room inside
+  const zIn = fB - depth, zOut = Math.min(-D * 0.45, zIn - 0.08);
+  const backM = mat(o.back ?? o.color ?? 0x1c1c1e, o.rough ?? 0.4, o.metal ?? 0.3);
+  const back = group();
+  const z0 = -D * 0.2; // the group's origin, kept from the old solid cover so the lid animation stays the same
+  back.add(box(W, H, zIn - zOut, backM, 0, 0, (zIn + zOut) / 2 - z0, Math.min(o.r ?? 0.6, (zIn - zOut) * 0.45)));
+  const rimT = 0.12, rh = fB - zIn;
+  back.add(box(W, rimT, rh, backM, 0, H / 2 - rimT / 2, (fB + zIn) / 2 - z0, 0.02));
+  back.add(box(W, rimT, rh, backM, 0, -H / 2 + rimT / 2, (fB + zIn) / 2 - z0, 0.02));
+  back.add(box(rimT, H - 2 * rimT, rh, backM, W / 2 - rimT / 2, 0, (fB + zIn) / 2 - z0, 0.02));
+  back.add(box(rimT, H - 2 * rimT, rh, backM, -W / 2 + rimT / 2, 0, (fB + zIn) / 2 - z0, 0.02));
+  back.position.set(0, H / 2, z0);
   tag(back, { action: "lid" });
   body.add(back);
   // power button on the side (or top)
@@ -52,7 +68,11 @@ export function slab(scr, o) {
   root.add(body);
   return {
     root, parts, screen, power: pw, body,
-    lid: (p) => { back.position.set(p * W * 0.2, H / 2 + p * H * 0.15, -D * 0.2 - p * Math.max(8, W * 1.2)); back.rotation.y = p * 0.4; },
+    // parts come out through the open back, along the body's -z
+    // (and a little upwards, so a part low in a leaning body clears the stand)
+    outDir: () => ({ dir: new THREE.Vector3(0, 0, -1).applyQuaternion(body.getWorldQuaternion(new THREE.Quaternion())).add(new THREE.Vector3(0, 0.6, 0)).normalize(), dist: Math.max(6, W * 1.2) }),
+    // the cover comes off backwards, then is set down beside the body, out of the parts' way
+    lid: (p) => { const a = Math.min(1, p * 2), s = Math.max(0, p * 2 - 1); back.position.set(s * W * 1.15, H / 2 + s * H * 0.05, z0 - a * D * 1.5); back.rotation.y = s * 0.35; },
     onPower: () => {},
   };
 }

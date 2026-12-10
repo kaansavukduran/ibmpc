@@ -11,7 +11,7 @@ export default handDevice({
     glass: 0x30353a, offColor: 0x9aa4a8, lean: 0.75, storageLabel: "RAM KART",
     extra: (body) => {
       // carrying grip along the top and the tethered pen
-      body.add(box(18, 1.6, 2.6, mat(0x2e3033, 0.8), 0, 22.4, -0.2, 0.7));
+      body.add(box(18, 1.6, 2.6, mat(0x2e3033, 0.8), 0, 23.8, -0.2, 0.7)); // sits on the top edge
       const pen = box(0.5, 14, 0.5, mat(0x222222, 0.4), -14.2, 10, 1.4, 0.2); tag(pen, { act: "pen" }); body.add(pen);
     },
   },

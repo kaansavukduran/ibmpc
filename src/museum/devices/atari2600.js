@@ -20,11 +20,12 @@ export default consoleDevice({
       { id: "ram", label: "RIOT", x: 8, z: 2, s: 2.2 },
       { id: "cart", kind: "cart", label: "YILDIZ", x: 0, z: -5, s: 9, h: 7, color: 0x2a2a2a },
     ],
-    extra: (con) => {
+    extra: (con, parts, lid = con) => {
+      // the switches sit on the top shell and come off with it
       // the row of metal switches: TV type, difficulty, select
       [["Tab", -6, "SELECT"], [null, 0, "RENK"], [null, 6, "ZORLUK"]].forEach(([k, x, n]) => {
-        const s = box(1.6, 1.2, 1.2, mat(0x9a9a9a, 0.3, 0.8), x, 8.4, 9, 0.2); if (k) tag(s, { key: k }); con.add(s);
-        const l = label(n, 3.5, 0.7, { fg: "#ddd" }); l.rotation.x = -Math.PI / 2; l.position.set(x, 8.05, 10.4); con.add(l);
+        const s = box(1.6, 1.2, 1.2, mat(0x9a9a9a, 0.3, 0.8), x, 8.6, 9, 0.2); if (k) tag(s, { key: k }); lid.add(s);
+        const l = label(n, 3.5, 0.7, { fg: "#ddd" }); l.rotation.x = -Math.PI / 2; l.position.set(x, 8.05, 10.4); lid.add(l);
       });
     },
   },

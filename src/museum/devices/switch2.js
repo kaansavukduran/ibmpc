@@ -4,7 +4,7 @@ import { switchSpec } from "./switch.js";
 
 export default consoleDevice(switchSpec({
   body: {
-    w: 19.6, h: 11.6, d: 1.4, color: 0x1d1d1d, back: 0x262626, sw: 17.0, sh: 9.6, sy: 5.8, bezel: 0.6, r: 0.4, layout: "wide", u: 0.65, gw: 3.6, lean: 0.25,
+    w: 19.6, h: 11.6, d: 1.4, color: 0x1d1d1d, back: 0x262626, sw: 17.0, sh: 9.6, sy: 5.8, bezel: 0.6, r: 0.4, layout: "wide", u: 0.65, gw: 3.6, lean: 0.25, outUp: 3,
     grips: [0x1d1d1d, 0x1d1d1d],
     parts: [
       { id: "cpu", label: "NVIDIA", x: -3, y: 7.5, s: 2.4 },

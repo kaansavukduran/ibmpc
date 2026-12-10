@@ -20,7 +20,7 @@ export default consoleDevice({
       { id: "cpu", label: "EE", x: -6, z: 3, s: 3 },
       { id: "gpu", label: "GS", x: 0, z: 3, s: 2.8 },
       { id: "ram", label: "32 MB", x: 6, z: 3, s: 2 },
-      { id: "disc", kind: "disc", x: 0, z: -3, s: 5.5 },
+      { id: "disc", kind: "disc", x: 0, z: -2.5, s: 5.5 },
       { id: "memcard", kind: "box", x: 12, z: 7, s: 2.2, h: 0.6, d: 2.8, color: 0x222222 },
     ],
   },
