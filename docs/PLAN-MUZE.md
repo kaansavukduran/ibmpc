@@ -235,7 +235,7 @@ P1: IBM PC kodunu "makine çekirdeği + IBM PC modülü" diye ayırmak. Hiçbir 
 | Masaüstü dönemi | Bitti | BIOS/UEFI, DOS/Linux metin kabuğu, pencereli masaüstleri; terminaller Terminal Kadıköy motorlarıyla gerçekten çalışır |
 | Cep cihazları | Bitti | DynaTAC, GRiDPad, Newton, Simon, Palm (Graffiti benzeri tanıyıcı), Nokia 9000, iPhone, HTC Dream, iPad, iPad Pro, iPhone 18 |
 | Konsollar | Bitti | 11 konsol + Steam Deck; özgün mini oyunlar (Raket, Koşucu, Yıldız avcısı, Labirent, Yarış), hafıza kartı, yükleme süresi, dok |
-| Sandbox | Kısmen | S2 PC toplama, S3 BIOS laboratuvarı, S5 zaman yolculuğu (5 görev × 6 dönem) `lab.html`'de. S1 her cihazdaki parça sökmeyle; S4 ve S6 cihaz terminalleri ve BASIC'lere bağlantı |
+| Sandbox | Bitti (S1-S6) | S2 PC toplama, S3 BIOS laboratuvarı, S4 serbest terminal (7 kabuk, kalıcı disk; Terminal Kadıköy eşlik testleri `tests/tk` 373/373), S5 zaman yolculuğu (5 görev × 6 dönem) `lab.html`'de. S1 her cihazdaki parça sökme ve değiştirmeyle (bkz. F6.4); S6 assembly ve BASIC'lerle |
 | Xerox Alto, IBM PC/AT | Bitti | Alto portre ekran ve Smalltalk benzeri masaüstü; PC/AT 286 POST ve CMOS pili turu |
 | İngilizce (i18n) | Bitti | TR/EN düğmesi; ana sayfa, katalog, oynatıcı, ders kartları ve 50 cihazın bütün dersleri (463 metin: adımlar, 'Neden?' açıklamaları, özetler) İngilizce. Donanım turu da İngilizce (720 metin). Atölye de İngilizce. Cihaz ekranlarının içi de İngilizce: BIOS/POST satırları, açılış mesajları, uygulama ve pencere adları, menüler, oyun ipuçları, telefon tarihi ve takvimi, yapay zekâ asistanının cevapları (İngilizce sorular da anlaşılır). Ekrana çizilen her metin `screen-en.js` sözlüğünden geçer (yaklaşık 270 sabit metin + 30 sayılı kalıp); 49 cihaz İngilizce modda taranıp kalan Türkçe metinler ayıklandı. Bilinçli olarak Türkçe kalanlar: kullanıcının yazdığı metinler, BASIC/DOS komut çıktıları (zaten İngilizce) ve Türkçe klavye harfleri |
 | Gerçek emülasyon: ROM | Bitti (NES, Game Boy) | jsnes (Apache-2.0) ve gameboy-emulator (ISC). Müzenin kendi yazdığı demo ROM'lar (`tools/demo-nes.py`, `tools/demo-gb.py`) ve kullanıcının kendi ROM'u (dosya tarayıcıdan çıkmaz). İkisinde de ses var. Game Boy'da kütüphanenin kendi ses yolu GitHub Pages'te olmayan bir tarayıcı izni (SharedArrayBuffer) istediği için ses yongasının örnekleri müzenin kendi ses akışıyla çalınır; demo ROM'da A nota çalar. Game Boy'da MBC yok/MBC1/MBC3 kartuşlar |
@@ -287,6 +287,19 @@ Faz 4'ün beş işi bitti (bölüm 14). S6 'Kendi programın' yalnız Altair'de 
 | F5.5 | Dersler | Her beş makinede 'Kendi programın' dersi (TR/EN), ders listesinin sonunda | Çözücü dersleri uçtan uca geçer | F5.2, F5.4 |
 
 Riskler: sıfır sayfa/mutlak adres seçiminin iki geçişte boyut değiştirmesi (karşılık: seçim birinci geçişte sabitlenir); Z80 tablosunun büyüklüğü (karşılık: ayrıştırıcıdan üretilir, elle yazılmaz).
+
+## 17. Faz 6 planı (2026-12-10)
+
+Faz 5 bitti. Bölüm 14'te iki madde 'Kısmen' kaldı: S4 serbest terminal ve K1'in telefon ekran denetimi; F4.1'in kabul ölçütü (her kurs çözücüyle uçtan uca) de bütün cihazlarda henüz kanıtlanmadı. Faz 6 bu üçünü ve S1'in 'değiştir' boşluğunu kapatır.
+
+| Kimlik | İş | Çıktı | Kabul ölçütü | Önkoşul |
+|---|---|---|---|---|
+| F6.1 | Tam çözücü taraması | 49 cihazın bütün kursları çözücüyle; düşen adımlar düzeltilir | Tarama 0 hata, 0 elle adım | F4.1 |
+| F6.2 | S4 Serbest terminal | Atölye'de 7 kabuk, her kabuğun diski tarayıcıda kalıcı; Terminal Kadıköy eşlik testleri burada | `npm run test:tk` yeşil (gerçek bash ve fish ile); dosya sayfa yenilenince yerinde | P3 |
+| F6.3 | Telefon denetimi (K1'in kalanı) | `tools/museum-mobile.mjs`: telefon boyutunda ana sayfa, Atölye ve her cihaz; yatay taşma, araç çubuğu ve ders kartı görünürlüğü; ekran görüntüleri | Hiçbir sayfa yatay taşmaz; düğmeler ekranda; CI'da | K1 |
+| F6.4 | S1 'değiştir' boşluğu | 'Başka uyumlu parça' seçeneği olmayan 6 cihaza (Odyssey, DynaTAC, GRiDPad, Simon, Nokia 9000, iPhone 18) dönemin gerçek seçenekleri ve sonuçları | Her cihazda en az 1 gerçek alternatif + en az 3 sökülebilir parça; her alternatif kaynaklı | S1 |
+
+Riskler: çözücünün süreye duyarlı olması (karşılık: düşen adım tek başına yeniden koşulur; yük altındaki hata ayrı işaretlenir); F6.4'te tarihsel olmayan seçenek uydurma riski (karşılık: kaynağı bulunamayan seçenek eklenmez).
 
 ---
 
