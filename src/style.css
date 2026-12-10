@@ -232,3 +232,14 @@ button.primary { background: var(--accent); color: #0b0d10; border-color: var(--
 details.more { border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
 details.more summary { cursor: pointer; font-size: 13px; color: var(--dim); }
 details.more[open] summary { margin-bottom: 8px; }
+/* v0.22: free build list, saved PCs */
+.freelist { margin: 6px 0; padding-left: 0; list-style: none; display: grid; gap: 3px; font-size: 13px; }
+.freelist .fs-done { color: var(--dim); }
+.freelist .fs-wait { color: var(--dim); opacity: 0.75; }
+.freelist .fs-open { color: var(--fg); font-weight: 600; }
+.freelist button { padding: 2px 8px; }
+.savedlist { list-style: none; padding: 0; margin: 6px 0; display: grid; gap: 4px; }
+.savedlist li { display: flex; gap: 6px; align-items: center; }
+.savedlist li span { flex: 1; font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.savedlist button { padding: 2px 8px; font-size: 12px; }
+.guide h3 { font-size: 13px; margin: 10px 0 4px; color: var(--dim); }

@@ -19,7 +19,7 @@ export interface Install {
   remove?: boolean;
 }
 
-export type GuideMode = "build" | "remove";
+export type GuideMode = "build" | "remove" | "free";
 
 export interface StepDef {
   id: string;
@@ -512,27 +512,103 @@ export function removalSteps(ctx: GuideCtx): StepDef[] {
 
 const GENERAL_WRONG = l("Bu adımda burası değil. Yanıp sönen yeşil alana bak.", "Not here for this step. Look at the blinking green area.");
 
+/** Free mode: steps that must be done before a step (step ids). Steps of a PC without a card are ignored. */
+export const NEEDS: Record<string, string[]> = {
+  case: ["prep"], cpu: ["prep"], ram: ["prep"], m2: ["prep"],
+  paste: ["cpu"], cooler: ["paste"], cpufan: ["cooler"],
+  standoffs: ["case"], ioshield: ["case"], board: ["standoffs", "ioshield"], psu: ["case"],
+  gpu: ["board"], power: ["board", "psu"], fpanel: ["board"], fans: ["case"], cables: ["power", "fpanel", "fans"],
+  close: ["cpu", "ram", "m2", "cpufan", "board", "psu", "gpu", "power", "fpanel", "fans", "cables"],
+  monitor: ["board", "gpu"], mains: ["psu", "power"], poweron: ["close", "monitor", "mains"],
+};
+
+/** Why a step waits for another (free mode), for the common cases. */
+const WHY: Record<string, L> = {
+  cooler: l("Soğutucu macunun üstüne oturur.", "The cooler sits on the paste."),
+  paste: l("Macun işlemcinin kapağına sürülür.", "The paste goes on the CPU lid."),
+  cpufan: l("Fan kablosu soğutucudan gelir.", "The fan cable comes from the cooler."),
+  board: l("Anakart ayaklara ve arka panele oturur; ayak yoksa kartın arkası kasaya değer.", "The board sits on the standoffs and the I/O shield; without standoffs its back touches the case."),
+  gpu: l("Ekran kartı kasadaki anakartın yuvasına takılır ve kasaya vidalanır.", "The card goes in the slot of the board in the case and is screwed to the case."),
+  power: l("Kablolar güç kaynağından anakarta gider.", "The cables run from the power supply to the board."),
+  close: l("Kapak kapanınca içeride iş yapılamaz.", "With the panel shut, no work can be done inside."),
+  poweron: l("Açmadan önce kasa kapalı, monitör bağlı ve şalter açık olmalı.", "Before starting, the case is shut, the monitor connected and the switch on."),
+};
+
+/** Upgrade scenarios (PLAN §15 v0.22): start from a built PC, take some parts out, put the new ones in. No score. */
+export interface Scenario {
+  id: string;
+  title: L;
+  intro: L;
+  /** Step ids in order: "-id" = a take-apart step, "id" = a build step. */
+  steps: string[];
+  /** Installs of the built PC to leave out at the start (e.g. no M.2 SSD yet). */
+  without?: Install["part"][];
+  needsGpu?: boolean;
+}
+
+export const SCENARIOS: Scenario[] = [
+  {
+    id: "gpu-swap", needsGpu: true, title: l("Ekran kartını değiştir", "Change the graphics card"),
+    intro: l("Bu PC çalışıyor. Eski ekran kartını çıkar, yenisini tak, PC'yi yeniden aç.", "This PC works. Take the old graphics card out, fit the new one, start the PC again."),
+    steps: ["-poweroff", "-monitor", "-case", "-gpu", "gpu", "close", "monitor", "mains", "poweron"],
+  },
+  {
+    id: "m2-add", without: ["ssd"], title: l("M.2 SSD ekle (HDD'den SSD'ye)", "Add an M.2 SSD (HDD to SSD)"),
+    intro: l("Bu PC'de M.2 SSD yok. Yuvaya bir SSD tak; sonra sistemi ona kur veya kopyala.", "This PC has no M.2 SSD. Fit one in the slot; then install or copy the system to it."),
+    steps: ["-poweroff", "-monitor", "-case", "m2", "close", "monitor", "mains", "poweron"],
+  },
+  {
+    id: "repaste", title: l("Termal macunu yenile", "Renew the thermal paste"),
+    intro: l("İşlemci yükte çok ısınıyor. Soğutucuyu sök, eski macunu sil, yenisini sür.", "The CPU runs very hot under load. Remove the cooler, wipe the old paste, apply new paste."),
+    steps: ["-poweroff", "-monitor", "-case", "-cpufan", "-cooler", "-paste", "paste", "cooler", "cpufan", "close", "monitor", "mains", "poweron"],
+  },
+];
+
 export class Guide {
   readonly list: StepDef[];
   index = 0;
   private hit = new Set<string>();
+  /** Free mode: steps done, and targets clicked per step. */
+  readonly done = new Set<string>();
+  private hits = new Map<string, Set<string>>();
+  scenario: Scenario | null = null;
 
-  constructor(ctx: GuideCtx, readonly mode: GuideMode = "build") {
-    this.list = mode === "build" ? steps(ctx) : removalSteps(ctx);
+  constructor(ctx: GuideCtx, readonly mode: GuideMode = "build", scenario?: Scenario) {
+    if (scenario) {
+      // Take-apart steps keep their own confirm text inside a build-mode list.
+      const rem = removalSteps(ctx), bld = steps(ctx);
+      this.list = scenario.steps
+        .map((id) => (id.startsWith("-") ? rem.find((s) => s.id === id.slice(1)) : bld.find((s) => s.id === id)))
+        .filter((s): s is StepDef => !!s)
+        .map((s) => (rem.includes(s) && s.confirm ? { ...s, confirmLabel: s.confirmLabel ?? l("Kapattım", "Done: switched off"), confirmMsg: s.confirmMsg ?? l("Tamam. Sistemde elektrik yok.", "Done. The system has no power.") } : s));
+      this.scenario = scenario;
+    } else this.list = mode === "remove" ? removalSteps(ctx) : steps(ctx);
   }
 
   get step(): StepDef | null {
-    return this.list[this.index] ?? null;
+    return this.mode === "free" ? null : (this.list[this.index] ?? null);
   }
   get finished() {
-    return this.index >= this.list.length;
+    return this.mode === "free" ? this.done.size === this.list.length : this.index >= this.list.length;
   }
-  /** Targets of the current step not yet clicked. */
+  /** Free mode: steps whose needs are done and that are not done yet. */
+  get open(): StepDef[] {
+    const ids = new Set(this.list.map((s) => s.id));
+    return this.list.filter((s) => !this.done.has(s.id) && (NEEDS[s.id] ?? []).every((n) => !ids.has(n) || this.done.has(n)) && (s.id === "close" || s.id === "poweron" || s.id === "monitor" || s.id === "mains" || !this.done.has("close") || !(NEEDS.close ?? []).includes(s.id)));
+  }
+  /** Targets of the current step (free mode: of all open steps) not yet clicked. */
   get pending(): string[] {
+    if (this.mode === "free") return [...new Set(this.open.filter((s) => !s.confirm).flatMap((s) => s.targets.filter((t) => !this.hits.get(s.id)?.has(t))))];
     return this.step ? this.step.targets.filter((t) => !this.hit.has(t)) : [];
   }
 
-  confirm(): ClickResult {
+  confirm(id?: string): ClickResult {
+    if (this.mode === "free") {
+      const s = this.open.find((x) => x.id === id && x.confirm);
+      if (!s) return { kind: "ignored" };
+      this.done.add(s.id);
+      return { kind: "ok", msg: s.confirmMsg ?? l("Tamam.", "Done."), install: s.install(""), stepDone: true };
+    }
     const s = this.step;
     if (!s?.confirm) return { kind: "ignored" };
     this.next();
@@ -541,6 +617,7 @@ export class Guide {
   }
 
   click(part: string): ClickResult {
+    if (this.mode === "free") return this.freeClick(part);
     const s = this.step;
     if (!s || s.confirm) return { kind: "ignored" };
     if (s.targets.includes(part)) {
@@ -557,6 +634,29 @@ export class Guide {
       };
     }
     return { kind: "wrong", msg: s.wrong(part) ?? GENERAL_WRONG };
+  }
+
+  /** Free mode: the first open step that uses this place gets the click; a waiting step says what comes first. */
+  private freeClick(part: string): ClickResult {
+    const s = this.open.find((x) => !x.confirm && x.targets.includes(part) && !this.hits.get(x.id)?.has(part));
+    if (s) {
+      const h = this.hits.get(s.id) ?? new Set<string>();
+      h.add(part);
+      this.hits.set(s.id, h);
+      const done = s.targets.every((t) => h.has(t));
+      if (done) this.done.add(s.id);
+      return { kind: "ok", msg: done ? l(`${s.title.tr}: tamam.`, `${s.title.en}: done.`) : l(`${s.title.tr}: bir yer daha var.`, `${s.title.en}: one more place.`), install: s.install(part), stepDone: done };
+    }
+    const waiting = this.list.find((x) => !this.done.has(x.id) && x.targets.includes(part));
+    if (!waiting) return { kind: "wrong", msg: l(`${partName(part).tr}. Burada şimdi yapılacak iş yok.`, `${partName(part).en}. There is no work to do here now.`) };
+    const ids = new Set(this.list.map((x) => x.id));
+    const need = (NEEDS[waiting.id] ?? []).filter((n) => ids.has(n) && !this.done.has(n)).map((n) => this.list.find((x) => x.id === n)!.title);
+    if (!need.length && this.done.has("close")) return { kind: "wrong", msg: l("Kapak kapalı. İçeride iş yapmak için önce yan kapağı aç.", "The panel is shut. Open the side panel first to work inside.") };
+    const why = WHY[waiting.id];
+    return {
+      kind: "wrong",
+      msg: l(`"${waiting.title.tr}" adımından önce: ${need.map((x) => x.tr).join(", ")}.${why ? " " + why.tr : ""}`, `Before "${waiting.title.en}": ${need.map((x) => x.en).join(", ")}.${why ? " " + why.en : ""}`),
+    };
   }
 
   private next() {

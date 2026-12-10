@@ -5,7 +5,8 @@ import { cpuMemMax, gpuBandwidthGBs, type Chipset, type Cpu, type FormFactor, ty
 import { CHIPSETS, CPUS, GPUS, sockets, cpusForSocket, chipsetsForSocket, cpuGen, gpuVendors } from "./data/catalog";
 import { boardLayout } from "./scene/parts/board-layout";
 import { check, dualChannelSlots, peakPowerW, type BoardSpec, type Build } from "./engine/compat";
-import { Guide, partName, type ClickResult, type GuideMode, type Install } from "./assembly/guide";
+import { Guide, SCENARIOS, partName, type ClickResult, type GuideMode, type Install } from "./assembly/guide";
+import { decodeChoices, deleteSaved, encodeChoices, loadSaved, saveBuild, type Choices } from "./share";
 import { BiosView } from "./bios/view";
 import { renderBench, type Run } from "./bench/view";
 import { LabView } from "./lab/view";
@@ -26,6 +27,12 @@ const state = { form: "ATX" as FormFactor, socket: firstSocket, cpuId: cpusForSo
   caseKind: "mid" as CaseKind, coolerKind: "tower" as CoolerKind, psuW: 750, psuStd: "ATX 3.x" as PsuStd, pcie8: psuPreset(750, "ATX 3.x").pcie8,
   // v0.20: details for PLAN §5 rules 8, 14, 15, 16, 18–22 (class values, ASSUMED unless a source is named)
   ramTall: false, coolerKit: "current" as "current" | "old", m2: 1, sata: 0, monitor: "1440p144", cable: "DP 1.4" as Cable, os: "win11" as Os, caseFans: 3, lighting: "none" as Lighting };
+
+// A share link (#pc=...) sets the part choices before the first render.
+const DEFAULT_STATE = { ...state } as Choices;
+const fromLink = typeof location === "undefined" ? null : decodeChoices(location.hash, DEFAULT_STATE);
+if (fromLink) Object.assign(state, fromLink);
+const store = () => (typeof localStorage === "undefined" ? undefined : localStorage);
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 document.documentElement.lang = getLang();
@@ -68,6 +75,7 @@ function render() {
         <section class="guide"><h2>${t("nav.course")}</h2><button id="course-open" type="button" class="primary">${t("course.open")}</button><p class="note">${t("course.note").replace("{n}", String(LESSONS.length)).replace("{c}", String(new Set(LESSONS.map((x) => x.chapter)).size))}</p></section>
         <section class="guide"><h2>${t("eras.title")}</h2><button id="eras-open" type="button" class="primary">${t("eras.open")}</button><p class="note">${t("eras.note")}</p></section>
         <section id="guide" class="guide" aria-live="polite"></section>
+        <section class="guide" id="saved"></section>
         <section class="guide"><h2>BIOS</h2><button id="bios-open" type="button" class="primary">${t("bios.open")}</button><p class="note">${t("bios.note")}</p></section>
         <section class="guide"><h2>Benchmark</h2><button id="bench-open" type="button" class="primary">${t("bench.open")}</button><p class="note">${t("bench.note")}</p></section>
         <section class="guide"><h2>${t("lab.title")}</h2><button id="lab-open" type="button" class="primary">${t("lab.open")}</button><p class="note">${t("lab.note")}</p></section>
@@ -168,6 +176,7 @@ function render() {
     }
     glide(objs, 0.8);
   });
+  renderSaved();
   on("socket", (v) => (state.socket = v));
   on("cpu", (v) => (state.cpuId = v));
   on("chipset", (v) => (state.chipsetId = v));
@@ -227,6 +236,50 @@ function markFindings() {
   findMarks = caseMod.markBoxes(objs);
   findMarks.name = "findmarks";
   sceneRoot.add(findMarks);
+}
+
+// ---------------------------------------------------------------- saved builds and share link
+function shareUrl() {
+  return `${location.origin}${location.pathname}#pc=${encodeChoices({ ...state } as Choices)}`;
+}
+function renderSaved(note = "") {
+  const el = app.querySelector<HTMLElement>("#saved");
+  if (!el) return;
+  const P = (tr: string, en: string) => pick({ tr, en });
+  const list = loadSaved(store());
+  el.innerHTML = `<h2>${P("Kayıtlı PC'ler", "Saved PCs")}</h2>
+    <div class="row"><label>${P("Ad", "Name")}<input id="sv-name" type="text" maxlength="40" value="${esc(cpu().name)}" /></label><button id="sv-save" type="button" class="primary">${P("Kaydet", "Save")}</button></div>
+    ${list.length ? `<ul class="savedlist">${list.map((x, i) => `<li><span>${esc(x.name)}</span><button type="button" data-sv="load:${i}">${P("Aç", "Open")}</button><button type="button" data-sv="del:${i}" aria-label="${P("Sil", "Delete")}: ${esc(x.name)}">${P("Sil", "Delete")}</button></li>`).join("")}</ul>` : `<p class="note">${P("Henüz kayıt yok. Kayıtlar yalnız bu tarayıcıda durur.", "No saved PCs yet. They stay in this browser only.")}</p>`}
+    <div class="row"><button id="sv-link" type="button">${P("Paylaşım bağlantısı", "Share link")}</button></div>
+    <p class="note" id="sv-note" aria-live="polite">${esc(note)}</p>`;
+  el.querySelector("#sv-save")!.addEventListener("click", () => {
+    const name = (el.querySelector<HTMLInputElement>("#sv-name")!.value.trim() || cpu().name).slice(0, 40);
+    saveBuild(store(), { name, at: new Date().toISOString().slice(0, 10), c: { ...state } as Choices });
+    renderSaved(P(`"${name}" kaydedildi.`, `"${name}" saved.`));
+  });
+  el.querySelectorAll<HTMLElement>("[data-sv]").forEach((b) => b.addEventListener("click", () => {
+    const [k, i] = b.dataset.sv!.split(":");
+    const x = loadSaved(store())[Number(i)];
+    if (!x) return;
+    if (k === "del") return renderSaved(deleteSaved(store(), x.name) && P(`"${x.name}" silindi.`, `"${x.name}" deleted.`));
+    Object.assign(state, decodeChoices("#pc=" + encodeChoices(x.c), DEFAULT_STATE) ?? {});
+    stage?.dispose();
+    stage = null;
+    render();
+    renderSaved(P(`"${x.name}" açıldı.`, `"${x.name}" opened.`));
+  }));
+  el.querySelector("#sv-link")!.addEventListener("click", async () => {
+    const url = shareUrl();
+    history.replaceState(null, "", url);
+    let copied = false;
+    try {
+      await navigator.clipboard.writeText(url);
+      copied = true;
+    } catch {
+      /* no clipboard permission: the address bar has the link */
+    }
+    renderSaved(copied ? P("Bağlantı panoya kopyalandı. Adres çubuğunda da var.", "The link is copied. It is in the address bar too.") : P("Bağlantı adres çubuğunda. Oradan kopyala.", "The link is in the address bar. Copy it from there."));
+  });
 }
 
 function build(): Build {
@@ -346,7 +399,7 @@ function startGuide(mode: GuideMode = "build", keepWatch = false) {
   if (!keepWatch) stopWatch();
   faultShown = null;
   guide = new Guide(guideCtx(), mode);
-  gmsg = null;
+  gmsg = mode === "free" ? { kind: "info", text: pick({ tr: "Serbest toplama: parlayan her yere tıklayabilirsin. Bir adım beklemek zorundaysa nedeni yazılır.", en: "Free build: you can click any glowing place. If a step has to wait, the reason is shown." }) } : null;
   if (mode === "remove") {
     refreshHighlight();
     renderGuide();
@@ -367,6 +420,32 @@ function stopGuide() {
   gmsg = null;
   shown = "";
   update();
+}
+
+/** Upgrade scenario: the PC is built at once, then the scenario's steps run (no score). */
+function startScenario(id: string) {
+  const sc = SCENARIOS.find((x) => x.id === id);
+  if (!sc) return;
+  stopWatch();
+  faultShown = null;
+  if (sc.needsGpu && !gpu()) {
+    // A scenario about the graphics card needs one: pick the newest card of the first vendor.
+    state.gpuVendor = gpuVendors()[0] as typeof state.gpuVendor;
+    state.gpuId = gpusOf(state.gpuVendor)[0]!.id;
+  }
+  const g = new Guide(guideCtx(), "build");
+  const list: Install[] = [];
+  while (!g.finished) {
+    const r = g.step!.confirm ? g.confirm() : g.click(g.pending[0]!);
+    if (r.kind === "ok") list.push(...r.install);
+  }
+  installedParts = list.filter((i) => !(sc.without ?? []).includes(i.part));
+  guide = new Guide(guideCtx(), "build", sc);
+  gmsg = { kind: "info", text: pick(sc.intro) };
+  shown = "";
+  focused = "";
+  update();
+  if (stage) glide([caseObj, monitorObj], 0.6, stage.camera.position.clone().set(0.2, 0.6, 1));
 }
 
 function onResult(r: ClickResult) {
@@ -392,27 +471,57 @@ function renderGuide() {
   const el = app.querySelector<HTMLElement>("#guide");
   if (!el) return;
   const msg = gmsg ? `<p class="gmsg g-${gmsg.kind}">${esc(gmsg.text)}</p>` : "";
+  const P = (tr: string, en: string) => pick({ tr, en });
   if (!guide) {
     const near = pickedExplore && gmsg ? `<button id="g-near" type="button">${t("explore.near")}</button>` : "";
-    el.innerHTML = `<button id="g-start" type="button" class="primary">${t("guide.start")}</button><p class="note">${t("guide.hint")}</p>${msg}${near}`;
+    el.innerHTML = `<button id="g-start" type="button" class="primary">${t("guide.start")}</button><p class="note">${t("guide.hint")}</p>
+      <div class="row"><button id="g-free" type="button">${P("Serbest topla", "Free build")}</button></div>
+      <p class="note">${P("Serbest toplamada sıra sende: parlayan her yere tıklayabilirsin; bir adım beklemek zorundaysa nedeni yazılır.", "In the free build you choose the order: click any glowing place; if a step has to wait, the reason is shown.")}</p>
+      <h3>${P("Yükseltme senaryoları", "Upgrade scenarios")}</h3>
+      <div class="row">${SCENARIOS.map((sc) => `<button type="button" data-sc="${sc.id}">${esc(pick(sc.title))}</button>`).join("")}</div>${msg}${near}`;
     el.querySelector("#g-start")!.addEventListener("click", () => startGuide("build"));
+    el.querySelector("#g-free")!.addEventListener("click", () => startGuide("free"));
+    el.querySelectorAll<HTMLElement>("[data-sc]").forEach((b) => b.addEventListener("click", () => startScenario(b.dataset.sc!)));
     el.querySelector("#g-near")?.addEventListener("click", () => void openExplore(pickedExplore!));
+    return;
+  }
+  const close = `<button id="g-stop" type="button">${t("guide.stop")}</button>`;
+  if (guide.mode === "free") {
+    const open = new Set(guide.open.map((x) => x.id));
+    const items = guide.list.map((x) => {
+      const st = guide!.done.has(x.id) ? "done" : open.has(x.id) ? "open" : "wait";
+      const mark = st === "done" ? "✓" : st === "open" ? "●" : "○";
+      const body = st === "open" && x.confirm ? `<button type="button" class="primary" data-fc="${x.id}">${esc(pick(x.title))}</button>` : esc(pick(x.title));
+      return `<li class="fs-${st}"><span aria-hidden="true">${mark}</span> ${body}</li>`;
+    }).join("");
+    el.innerHTML = `<h2>${guide.finished ? t("guide.done") : P("Serbest toplama", "Free build")} <span class="tag">${guide.done.size} / ${guide.list.length}</span></h2>${msg}
+      <ol class="freelist">${items}</ol>
+      <p class="note">${P("● şimdi yapılabilir, ○ başka bir adımı bekler, ✓ bitti.", "● can be done now, ○ waits for another step, ✓ done.")}</p>
+      <div class="row"><button id="g-restart" type="button">${t("guide.restart")}</button>${close}</div>`;
+    el.querySelectorAll<HTMLElement>("[data-fc]").forEach((b) => b.addEventListener("click", () => onResult(guide!.confirm(b.dataset.fc))));
+    el.querySelector("#g-restart")!.addEventListener("click", () => startGuide("free"));
+    el.querySelector("#g-stop")!.addEventListener("click", stopGuide);
     return;
   }
   const s = guide.step;
   const n = guide.list.length;
+  const sc = guide.scenario;
+  const head = sc ? `<p class="tag">${P("Senaryo", "Scenario")}: ${esc(pick(sc.title))}</p>` : "";
   el.innerHTML = s
-    ? `<h2>${t("guide.step")} ${guide.index + 1} / ${n}: ${esc(pick(s.title))}</h2>
+    ? `${head}<h2>${t("guide.step")} ${guide.index + 1} / ${n}: ${esc(pick(s.title))}</h2>
        <ol>${s.how.map((h) => `<li>${esc(pick(h))}</li>`).join("")}</ol>
        ${msg}
        <details><summary>${t("guide.mistake")}</summary><p>${esc(pick(s.mistake))}</p></details>
-       <div class="row">${s.confirm ? `<button id="g-confirm" type="button" class="primary">${s.confirmLabel ? esc(pick(s.confirmLabel)) : t(guide.mode === "build" ? "guide.confirm" : "guide.confirmOff")}</button>` : ""}<button id="g-restart" type="button">${t("guide.restart")}</button><button id="g-stop" type="button">${t("guide.stop")}</button></div>`
-    : guide.mode === "build"
-      ? `<h2>${t("guide.done")}</h2>${msg}<p>${t("guide.doneText")}</p><div class="row"><button id="g-remove" type="button" class="primary">${t("guide.removeStart")}</button><button id="g-restart" type="button">${t("guide.restart")}</button><button id="g-stop" type="button">${t("guide.stop")}</button></div>`
-      : `<h2>${t("guide.removed")}</h2>${msg}<p>${t("guide.removedText")}</p><div class="row"><button id="g-restart" type="button" class="primary">${t("guide.restart")}</button><button id="g-stop" type="button">${t("guide.stop")}</button></div>`;
+       <div class="row">${s.confirm ? `<button id="g-confirm" type="button" class="primary">${s.confirmLabel ? esc(pick(s.confirmLabel)) : t(guide.mode === "build" ? "guide.confirm" : "guide.confirmOff")}</button>` : ""}${sc ? "" : `<button id="g-restart" type="button">${t("guide.restart")}</button>`}${close}</div>`
+    : sc
+      ? `${head}<h2>${P("Senaryo tamam", "Scenario done")}</h2>${msg}<p>${P("PC yeniden çalışıyor. Başka bir senaryo seçebilir veya rehberi kapatabilirsin.", "The PC runs again. You can choose another scenario or close the guide.")}</p><div class="row">${SCENARIOS.filter((x) => x.id !== sc.id).map((x) => `<button type="button" data-sc="${x.id}">${esc(pick(x.title))}</button>`).join("")}${close}</div>`
+      : guide.mode === "build"
+        ? `<h2>${t("guide.done")}</h2>${msg}<p>${t("guide.doneText")}</p><div class="row"><button id="g-remove" type="button" class="primary">${t("guide.removeStart")}</button><button id="g-restart" type="button">${t("guide.restart")}</button>${close}</div>`
+        : `<h2>${t("guide.removed")}</h2>${msg}<p>${t("guide.removedText")}</p><div class="row"><button id="g-restart" type="button" class="primary">${t("guide.restart")}</button>${close}</div>`;
   el.querySelector("#g-remove")?.addEventListener("click", () => startGuide("remove"));
   el.querySelector("#g-confirm")?.addEventListener("click", () => onResult(guide!.confirm()));
-  el.querySelector("#g-restart")!.addEventListener("click", () => startGuide("build"));
+  el.querySelector("#g-restart")?.addEventListener("click", () => startGuide("build"));
+  el.querySelectorAll<HTMLElement>("[data-sc]").forEach((b) => b.addEventListener("click", () => startScenario(b.dataset.sc!)));
   el.querySelector("#g-stop")!.addEventListener("click", stopGuide);
 }
 
@@ -645,7 +754,7 @@ function refreshHighlight() {
   if (!inst || !boardObj) return;
   if (hl) boardObj.remove(hl);
   if (chl) caseObj?.remove(chl);
-  const pending = guide && guide.step && !guide.step.confirm ? guide.pending : [];
+  const pending = guide && (guide.mode === "free" || (guide.step && !guide.step.confirm)) ? guide.pending : [];
   hl = pending.length ? inst.buildHighlight(boardObj.userData.layout, pending) : null;
   if (hl) boardObj.add(hl);
   chl = caseObj && caseMod && pending.length ? caseMod.caseHighlight(caseObj, pending) : null;
@@ -703,7 +812,7 @@ const EXPLORE_OF = (part: string): string | null => {
 let pickedExplore: string | null = null;
 function onPick(part: string) {
   if (watching) return; // the build plays by itself: clicks would race it
-  if (guide && guide.step && !guide.step.confirm) return onResult(guide.click(part));
+  if (guide && (guide.mode === "free" || (guide.step && !guide.step.confirm))) return onResult(guide.click(part));
   gmsg = { kind: "info", text: pick(partName(part)) };
   pickedExplore = EXPLORE_OF(part);
   renderGuide();
@@ -947,7 +1056,7 @@ function update() {
   const key = `${state.form}|${state.mem}${guideKey()}`;
   if (stage && buildBoard && key !== shown) {
     if (guide && shown) {
-      guide = new Guide(guideCtx(), "build");
+      guide = new Guide(guideCtx(), guide.mode === "free" ? "free" : "build");
       installedParts = [];
       gmsg = { kind: "info", text: t("guide.reset") };
     }
