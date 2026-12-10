@@ -35,8 +35,8 @@ async function start() {
   $("#dev-name").textContent = meta.name;
   // honesty label: what actually runs inside this device (plan section 5)
   const lv = meta.level === "emu" ? ["Gerçek emülasyon", "lv-emu"] : meta.level === "cpu" ? ["Gerçek işlemci emülasyonu", "lv-emu"]
-    : meta.rom ? ["Simülasyon + gerçek emülasyon (ROM)", "lv-mix"] : ["Öğretici simülasyon", "lv-sim"];
-  const tip = { "lv-emu": "Gerçek makine kodu çalışır.", "lv-mix": "Menü ve mini oyunlar simülasyon; Demo ROM ve senin ROM dosyan gerçek emülasyonla çalışır.", "lv-sim": "Ekran ve davranış aslına göre canlandırıldı; içinde özgün yazılım çalışmaz. Terminaller ve BASIC'ler müzenin kendi motorlarıdır, yazdığın komutlar gerçekten çalışır." }[lv[1]];
+    : meta.rom ? ["Simülasyon + gerçek emülasyon (ROM)", "lv-mix"] : meta.mon ? ["Simülasyon + gerçek 6502 (monitör)", "lv-mix"] : ["Öğretici simülasyon", "lv-sim"];
+  const tip = { "lv-emu": "Gerçek makine kodu çalışır.", "lv-mix": meta.mon ? "BASIC ve ekran simülasyon; CALL -151 monitöründe yazdığın makine kodu gerçek bir 6502 çekirdeğinde çalışır." : "Menü ve mini oyunlar simülasyon; Demo ROM ve senin ROM dosyan gerçek emülasyonla çalışır.", "lv-sim": "Ekran ve davranış aslına göre canlandırıldı; içinde özgün yazılım çalışmaz. Terminaller ve BASIC'ler müzenin kendi motorlarıdır, yazdığın komutlar gerçekten çalışır." }[lv[1]];
   const badge = document.createElement("span");
   badge.className = "lvl " + lv[1]; badge.textContent = t(lv[0]); badge.title = t(tip);
   $("#dev-name").after(badge);
@@ -496,28 +496,32 @@ function run(dev) {
   if (tourStops.length) {
     const need = Math.min(4, tourStops.length);
     const canRemove = tourStops.some((s) => s.out);
+    // offOk: these helpers work with the device switched off (the parts are only touched when it is off)
+    const powerOff = { t: t("Önce cihazı kapat."), target: "power", check: (S) => !S.on, doIt: () => setPower(false) };
     LESSONS.push({ title: "İçini tanı", steps: [
-      { t: t("Önce cihazı kapat."), target: "power", check: (S) => !S.on },
-      { t: "<b>İçini aç</b>'a bas. Donanım turu başlar.", check: (S) => S.tourOn || S.caseOpen },
-      { t: `Turda <b>Sonraki parça</b> ile en az ${need} parçayı tanı.`, check: (S) => S.seen.size >= need },
-      ...(canRemove ? [{ t: "Bir parçayı <b>Sök</b>, sonra <b>Yerine tak</b>. İstersen eksikken cihazı açıp ne olduğunu gör.", check: (S) => S.removedEver && S.removedCount === 0 }] : []),
-      { t: "Bitince kapağı kapat: <b>Kapağı kapat</b>.", check: (S) => !S.caseOpen },
+      powerOff,
+      { t: "<b>İçini aç</b>'a bas. Donanım turu başlar.", check: (S) => S.tourOn || S.caseOpen, doIt: () => startTour(), offOk: true },
+      { t: `Turda <b>Sonraki parça</b> ile en az ${need} parçayı tanı.`, check: (S) => S.seen.size >= need, offOk: true,
+        doIt: () => { if (!P.tourOn) startTour(); for (let i = 0; i < need; i++) tourGo(i); } },
+      ...(canRemove ? [{ t: "Bir parçayı <b>Sök</b>, sonra <b>Yerine tak</b>. İstersen eksikken cihazı açıp ne olduğunu gör.", check: (S) => S.removedEver && S.removedCount === 0, offOk: true,
+        doIt: () => { const st = tourStops.find((x) => x.out && parts[x.part]); if (!st) return; setPartOut(st.part, true); setTimeout(() => setPartOut(st.part, false), 600); } }] : []),
+      { t: "Bitince kapağı kapat: <b>Kapağı kapat</b>.", check: (S) => !S.caseOpen, doIt: () => { endTour(); setCase(false); goView("genel"); }, offOk: true },
     ] });
   }
   if (swapStops.length) {
     const names = swapStops.map((s) => `<b>${s.name}</b>`).join(", ");
     LESSONS.push({ title: "Parça laboratuvarı: değiştir ve dene", steps: [
-      { t: t("Önce cihazı kapat."), target: "power", check: (S) => !S.on },
+      { t: t("Önce cihazı kapat."), target: "power", check: (S) => !S.on, doIt: () => setPower(false) },
       { t: lang === "en" ? `<b>Open it up</b> and in the tour swap a part marked 🔁 for another compatible one. Swappable: ${names}.`
           : `<b>İçini aç</b> ve turda 🔁 işaretli bir parçayı başka uyumlu parçayla değiştir. Değiştirilebilenler: ${names}.`,
-        check: (S) => S.swapTried >= 1 && S.swapCount >= 1,
-        doIt: () => { const st = swapStops[0]; setSwap(st.part, st.swap[1].id); },
+        check: (S) => S.swapTried >= 1 && S.swapCount >= 1, offOk: true,
+        doIt: () => { setPower(false); const st = swapStops[0]; setSwap(st.part, st.swap[1].id); },
         why: "Gerçek bilgisayarlar da böyle büyürdü: daha çok bellek, başka bir ekran, yeni bir ROM. Parça uyumluysa makine aynı kalır, yalnız yeteneği değişir." },
       { t: "Kapağı kapat ve cihazı <b>aç</b>. Farkı gör: açılış yazısı, renkler ya da bellek miktarı değişir.", target: "power",
-        check: (S) => S.on && S.booted && S.swapCount >= 1, doIt: () => { setCase(false); setPower(true); } },
-      ...(swapStops.reduce((n, s) => n + s.swap.length - 1, 0) >= 2 ? [{ t: "Başka bir parça seçeneğini de dene: toplam 2 farklı değişiklik.", check: (S) => S.swapTried >= 2,
+        check: (S) => S.on && S.booted && S.swapCount >= 1, doIt: () => { setCase(false); setPower(true); }, offOk: true },
+      ...(swapStops.reduce((n, s) => n + s.swap.length - 1, 0) >= 2 ? [{ t: "Başka bir parça seçeneğini de dene: toplam 2 farklı değişiklik.", check: (S) => S.swapTried >= 2, offOk: true,
         doIt: () => { setPower(false); const all = swapStops.flatMap((s) => s.swap.slice(1).map((o) => [s.part, o.id])); const [p, v] = all.find(([p, v]) => !swapTried.has(`${p}:${v}`)) || all[0]; setSwap(p, v); } }] : []),
-      { t: "Bitince her şeyi fabrika parçalarına döndür (turda 'fabrika' yazan seçenekler) ve kapağı kapat.", check: (S) => S.swapCount === 0 && !S.caseOpen,
+      { t: "Bitince her şeyi fabrika parçalarına döndür (turda 'fabrika' yazan seçenekler) ve kapağı kapat.", check: (S) => S.swapCount === 0 && !S.caseOpen, offOk: true,
         doIt: () => { setPower(false); for (const st of swapStops) setSwap(st.part, st.swap[0].id); setCase(false); } },
     ], recap: "Uyumlu parça değişince makinenin kimliği aynı kalır, yeteneği değişir: daha çok bellek daha uzun program, başka ekran başka renk demektir." });
   }
@@ -628,7 +632,7 @@ function run(dev) {
     el.querySelector("[data-show]")?.addEventListener("click", () => showTarget(true));
     el.querySelector("[data-exit]")?.addEventListener("click", () => { exam = null; history.replaceState(null, "", `?d=${id}`); prog.s = Math.min(prog.s, LESSONS[prog.l]?.steps.length ?? 0); renderGuide(); });
     el.querySelector("[data-type]")?.addEventListener("click", () => typeText(cur().type));
-    el.querySelector("[data-do]")?.addEventListener("click", () => { if (!P.on || !P.booted) toast(t("Önce cihazı aç.")); else cur().doIt(os); });
+    el.querySelector("[data-do]")?.addEventListener("click", () => { const s = cur(); if ((!P.on || !P.booted) && !s.offOk) toast(t("Önce cihazı aç.")); else s.doIt(os); });
     el.querySelectorAll(".g-hide").forEach((b) => b.addEventListener("click", () => { el.hidden = true; showGuideBtn(true); }));
   }
   function showGuideBtn(on) { $("#btn-lessons").setAttribute("aria-pressed", !on); }

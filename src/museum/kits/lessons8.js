@@ -15,7 +15,7 @@ export function basicLessons(o = {}) {
         why: "Başında sayı olan satır hemen çalışmaz; programa eklenir. Numara sırayı belirler." },
       { t: "Yaz: <code>20 GOTO 10</code>", type: "20 GOTO 10\n", check: (S) => S.lines >= 2, why: "GOTO 10 = 10. satıra geri dön. Bu bir sonsuz döngü." },
       { t: "Çalıştır: <code>RUN</code>", type: "RUN\n", check: (S) => S.ran >= 1 },
-      { t: `Durdur: <b>${stop}</b> (alttaki ilk özel düğme de olur).`, check: (S) => S.breaks >= 1 },
+      { t: `Durdur: <b>${stop}</b> (alttaki ilk özel düğme de olur).`, check: (S) => S.breaks >= 1, doIt: (os) => os.key({ key: "Escape", ctrl: false, alt: false, shift: false }) },
       { t: "Programı listele: <code>LIST</code>", type: "LIST\n", check: (S) => S.listed >= 1 },
     ] },
     { title: "Değişken ve döngü", steps: [

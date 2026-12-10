@@ -4,6 +4,8 @@ import { crtMonitor, wedgeCase, floppy525, ledOn, mainboard, chipRow } from "../
 import { msComputer } from "../kits/msbasic.js";
 import { basicLessons } from "../kits/lessons8.js";
 import { tone } from "../kits/sound.js";
+import { attachMonitor } from "../kits/applemon.js";
+import { emuCpuPanel } from "../kits/emupanel.js";
 
 const S = 2;
 const PAL = ["#000000", "#33ff66", "#0d3a18"];
@@ -37,9 +39,13 @@ function createOS(ctx) {
       tone(1000, 0.1);
     },
     afterBoot: (b) => { b.ts.cls(); b.ts.newline(); b.ts.print(o.prompt); b.state.started = true; },
-    cmd: (b, name) => { if (name === "CALL" || name === "TEXT" || name === "GR") return; },
+    cmd: (b, name, args, basic) => {
+      // CALL -151: the machine-language monitor (plan F4.3); other CALL addresses, TEXT and GR are accepted and ignored
+      if (name === "CALL" && args[0] === -151) { if (basic) basic.running = false; mon.enter(); }
+    },
   };
   const bc = msComputer(ctx, o);
+  const mon = attachMonitor(bc);
   bc.cfg.glyph = (g, ch, x, y) => {
     // the 7-pixel-wide Apple font: squeeze the 8-pixel glyph a little
     g.save(); g.translate(x, y); g.scale(7 / 8, 1); g.fillText(ch, 0, 0); g.restore();
@@ -122,11 +128,32 @@ function build({ scr }) {
 }
 
 const lessons = basicLessons({ enter: "RETURN", stop: "Ctrl+C" });
+// plan F4.3: the machine-language monitor on a real 6502 core
+const mem = (os) => os.monitorMem || [];
+lessons.push({ title: "Makine dili: monitör ve 6502", steps: [
+  { t: "BASIC'ten çık, monitöre gir: <code>CALL -151</code>. İstem <b>*</b> olur.", type: "CALL -151\n", check: (S) => S.monitor >= 1,
+    why: "Monitör, belleğe doğrudan bakan ve bayt yazan küçük bir programdır. Apple II'de -151, $FF69 adresinin BASIC'teki yazılışıdır (65536 - 151)." },
+  { t: "Belleğe 6 bayt yaz: <code>300: A9 C1 20 ED FD 60</code>",
+    type: "300: A9 C1 20 ED FD 60\n", check: (S, os) => [0xa9, 0xc1, 0x20, 0xed, 0xfd, 0x60].every((b, i) => mem(os)[0x300 + i] === b),
+    why: "Bu üç komutluk bir program: A9 C1 = LDA #$C1 (A yazmacına 'A' harfinin kodu), 20 ED FD = JSR $FDED (ekrana yaz), 60 = RTS (geri dön). İşlemci yalnız bu sayıları anlar." },
+  { t: "Ne yazdığını işlemcinin gözüyle gör: <code>300L</code> (listele).", type: "300L\n", check: (S) => S.monListed >= 1,
+    why: "L, baytları yeniden komut adlarına çevirir (ayrıştırma, disassembly). Sayıların LDA, JSR, RTS olduğunu görürsün." },
+  { t: "Çalıştır: <code>300G</code>. Ekrana <b>A</b> yazılır, sonra yine * gelir.", type: "300G\n", check: (S) => S.monRuns >= 1 && /A/.test(S.monOut),
+    why: "G (go) programı alt program gibi çağırır. RTS komutu monitöre geri döndürür." },
+  { t: "Üst çubukta <b>CPU penceresi</b>'ni aç ve <b>Tek komut</b> ile programı adım adım yürüt: A yazmacının C1 olduğunu ve PC'nin ilerlediğini gör.",
+    check: (S) => S.monSteps >= 3, offOk: false,
+    doIt: (os) => { for (let i = 0; i < 3; i++) os.emuHost().step(); },
+    why: "PC (program sayacı) sıradaki komutun adresidir. Her adımda komutun uzunluğu kadar ilerler: LDA #$C1 iki bayt, JSR üç bayt." },
+  { t: "BASIC'e dön: <code>3D0G</code>", type: "3D0G\n", check: (S) => S.monExit >= 1,
+    why: "$03D0, Apple II'de BASIC'e sıcak dönüşün adresidir: program ve değişkenler yerinde kalır." },
+], recap: "Makine dili, işlemcinin doğrudan anladığı sayılardır. BASIC'te yazdığın her komut sonunda böyle binlerce küçük komuta dönüşür." });
 export default {
   screen: { w: 308 * S, h: 216 * S, size: [25, 19] },
   build,
   createOS,
-  simNote: "Görsel simülasyon: APPLE ][ açılışı, ] istemi, yeşil fosfor ekran, dama imleç ve Applesoft hata mesajları aslına göre canlandırıldı. (Açılış davranışı Apple II Plus'a göredir.) BASIC'i yazdığımız bir yorumlayıcı çalıştırır.",
+  panel: emuCpuPanel,
+  simNote: "Görsel simülasyon: APPLE ][ açılışı, ] istemi, yeşil fosfor ekran, dama imleç ve Applesoft hata mesajları aslına göre canlandırıldı. (Açılış davranışı Apple II Plus'a göredir.) BASIC'i yazdığımız bir yorumlayıcı çalıştırır. <b>CALL -151</b> ile girilen makine dili monitörü ise gerçek emülasyondur: müzenin kendi 6502 çekirdeği, yazdığın baytları komut komut çalıştırır. Apple'ın ROM'u kullanılmaz; COUT gibi ROM giriş noktaları aynı işi yapan küçük tuzaklardır.",
+  simNoteEn: "Visual simulation: the APPLE ][ start-up, the ] prompt, the green phosphor screen, the checkerboard cursor and the Applesoft error messages are recreated to match the original. (Start-up follows the Apple II Plus.) BASIC runs on an interpreter we wrote. The machine-language monitor you enter with <b>CALL -151</b> is real emulation: the museum's own 6502 core runs the bytes you type, instruction by instruction. Apple's ROM is not used; ROM entry points such as COUT are small traps that do the same job.",
   views: {
     genel: { pos: [42, 68, 112], target: [2, 14, 0] },
     ekran: { pos: [0, 30, 40], target: [0, 26.5, -4] },

@@ -22,7 +22,7 @@ export const DEVICES = [
   { id: "altair", sources: [["Wikipedia: Altair 8800", "https://en.wikipedia.org/wiki/Altair_8800"]], year: 1975, name: "Altair 8800", kind: "pc", level: "cpu",
     specs: ["Intel 8080, 2 MHz", "256 bayt RAM", "Ekran ve klavye yok: ön panelde anahtarlar ve ışıklar"],
     story: "Kit olarak satılan, evde lehimlenen bilgisayar. Programı ön paneldeki anahtarlarla, bit bit girerdin." },
-  { id: "apple2", sources: [["Wikipedia: Apple II", "https://en.wikipedia.org/wiki/Apple_II"]], year: 1977, name: "Apple II", kind: "pc",
+  { id: "apple2", mon: true, sources: [["Wikipedia: Apple II", "https://en.wikipedia.org/wiki/Apple_II"]], year: 1977, name: "Apple II", kind: "pc",
     specs: ["MOS 6502, 1 MHz", "4 KB RAM (48 KB'a kadar)", "ROM'da BASIC, renkli grafik"],
     story: "Hazır kasası, klavyesi ve renkli görüntüsüyle evlere giren ilk bilgisayarlardan." },
   { id: "pet", sources: [["Wikipedia: Commodore PET", "https://en.wikipedia.org/wiki/Commodore_PET"]], year: 1977, name: "Commodore PET 2001", kind: "pc",

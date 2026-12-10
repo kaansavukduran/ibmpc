@@ -8,7 +8,9 @@
     "build": "vite build",
     "preview": "vite preview",
     "disk": "bash tools/build-disk.sh",
-    "test:museum": "node tools/museum-test.mjs"
+    "test:museum": "node tools/museum-test.mjs",
+    "test:6502": "node tools/test-6502.mjs",
+    "solve:museum": "node tools/museum-solve.mjs"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.1",

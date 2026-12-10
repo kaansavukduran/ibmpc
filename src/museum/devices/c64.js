@@ -243,7 +243,7 @@ const dev = {
       { t: 'Yaz: <code>10 PRINT "DUNYA ";</code>', type: '10 PRINT "DUNYA ";\n', check: (S) => S.lines >= 1, why: "Sondaki ; bir sonraki yazının aynı satırda devam etmesini sağlar." },
       { t: "Yaz: <code>20 GOTO 10</code>", type: "20 GOTO 10\n", check: (S) => S.lines >= 2 },
       { t: "<code>RUN</code> ile çalıştır.", type: "RUN\n", check: (S) => S.ran >= 1 },
-      { t: "Durdur: <b>RUN/STOP</b> (Esc). Ekranda BREAK IN 10 yazar.", check: (S) => S.printed.length && false || S.typed && S.ran >= 1 && S.breaks !== undefined ? false : false, ack: "Durdurdum" },
+      { t: "Durdur: <b>RUN/STOP</b> (Esc ya da alttaki düğme). Ekranda BREAK IN 10 yazar.", check: (S) => S.breaks >= 1, doIt: (os) => os.key({ key: "Escape", ctrl: false, alt: false, shift: false }) },
       { t: "Programı gör: <code>LIST</code>", type: "LIST\n", check: (S) => S.listed >= 1 },
     ] },
     { title: "Renkler: POKE", steps: [
@@ -260,6 +260,4 @@ const dev = {
     ] },
   ],
 };
-// the STOP step: done when the program was broken into
-dev.lessons[1].steps[3] = { t: "Durdur: <b>RUN/STOP</b> (Esc ya da alttaki düğme). Ekranda BREAK IN 10 yazar.", check: (S) => S.breaks >= 1 };
 export default dev;

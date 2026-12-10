@@ -425,7 +425,7 @@ export default {
       { t: 'Satır numarasıyla yaz: <code>10 PRINT "DUNYA"</code>', type: '10 PRINT "DUNYA"\n', check: (S) => S.lines >= 1, why: "Başında sayı olan satır hemen çalışmaz, programa eklenir. Spectrum programı hemen üstte listeler." },
       { t: "Bir satır daha: <code>20 GO TO 10</code>", type: "20 GO TO 10\n", check: (S) => S.lines >= 2 },
       { t: "Çalıştır: <code>RUN</code>", type: "RUN\n", check: (S) => S.ran >= 1 },
-      { t: "Sonsuz döngü! Durdurmak için <b>BREAK</b> (Esc tuşu ya da alttaki BREAK düğmesi).", check: (S) => S.breaks >= 1, why: "Gerçek Spectrum'da BREAK = CAPS SHIFT + SPACE. Altta L BREAK into program raporu çıkar." },
+      { t: "Sonsuz döngü! Durdurmak için <b>BREAK</b> (Esc tuşu ya da alttaki BREAK düğmesi).", check: (S) => S.breaks >= 1, doIt: (os) => os.key({ key: "Escape", ctrl: false, alt: false, shift: false }), why: "Gerçek Spectrum'da BREAK = CAPS SHIFT + SPACE. Altta L BREAK into program raporu çıkar." },
       { t: "Programı tekrar gör: <code>LIST</code>", type: "LIST\n", check: (S) => S.typed.includes("LIST") },
     ] },
     { title: "Renkler", steps: [
