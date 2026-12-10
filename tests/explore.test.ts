@@ -43,7 +43,7 @@ describe("parts up close", () => {
 describe("parts up close, second set", () => {
   it("covers the parts a PC is built from", () => {
     const ids = MODELS.map((m) => m.id);
-    for (const id of ["ssd", "gpu", "cpu", "ram", "board", "psu", "air", "aio", "casefan", "hdd", "satassd", "monitor", "paste"]) expect(ids).toContain(id);
+    for (const id of ["ssd", "gpu", "cpu", "ram", "board", "psu", "air", "aio", "casefan", "hdd", "satassd", "monitor", "paste", "fpanel"]) expect(ids).toContain(id);
     expect(new Set(ids).size).toBe(ids.length);
   });
 

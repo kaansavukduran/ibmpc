@@ -13,6 +13,8 @@ interface Tw {
   s0: THREE.Vector3;
   s1: THREE.Vector3;
   done?: () => void;
+  /** Extra per-frame callback with the eased progress. */
+  tick?: (e: number) => void;
 }
 
 const list: Tw[] = [];
@@ -56,11 +58,20 @@ export function step(t = now()) {
     w.o.position.lerpVectors(w.p0, w.p1, e);
     w.o.quaternion.slerpQuaternions(w.q0, w.q1, e);
     w.o.scale.lerpVectors(w.s0, w.s1, e);
+    w.tick?.(e);
     if (k >= 1) {
       list.splice(i, 1);
       w.done?.();
     }
   }
+}
+
+/** Call fn(k) with k going 0 → 1 over dur seconds (for things that are not a pose, such as a growing cable). */
+export function run(fn: (k: number) => void, dur = 0.8, delay = 0) {
+  const o = new THREE.Object3D();
+  fn(0);
+  tween(o, {}, dur, delay, () => fn(1));
+  list[list.length - 1]!.tick = fn;
 }
 
 /** True while any tween runs (tests and the guide can wait for it). */

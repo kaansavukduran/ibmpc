@@ -105,6 +105,9 @@ export function buildPart(inst: Install, L: BoardLayout, o: InstallOpts): THREE.
         box(len - 1, H - 1, 4, gpuShroud, len / 2 + 0.3, H / 2 + 0.3, 2.1, 0.4),
         box(0.12, H + 1, 2.2, M.steel, -0.06, H / 2 + 0.5, 1.1, 0.02), // bracket
       );
+      const sock = box(2.4, 0.7, 1.2, plug, len * 0.78, H + 0.3, 1.6, 0.05);
+      sock.name = "gpupower";
+      g.add(sock);
       const n = len > 28 ? 3 : 2;
       for (let i = 0; i < n; i++) {
         const f = fan(Math.min(4.6, (len - 2) / (2 * n)), 0.4);
@@ -154,6 +157,7 @@ function cooler(k: CoolerKind): THREE.Object3D {
 /** Install animation: the part floats down into place; levers and latches close after it lands. */
 export function animateIn(obj: THREE.Object3D, part: Install["part"]) {
   const p = obj.position.clone();
+  obj.userData.home = p.clone();
   const up = (dy: number) => p.clone().add(new THREE.Vector3(0, dy, 0));
   switch (part) {
     case "cpu": {

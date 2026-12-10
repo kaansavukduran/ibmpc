@@ -307,6 +307,7 @@ function onResult(r: ClickResult) {
       if (k >= 0) installedParts.splice(k, 1);
       removeInstalled(i);
     }
+  if (r.kind === "ok" && r.install.length) drawCables(true);
   refreshHighlight();
   renderGuide();
 }
@@ -329,7 +330,7 @@ function renderGuide() {
        <ol>${s.how.map((h) => `<li>${esc(pick(h))}</li>`).join("")}</ol>
        ${msg}
        <details><summary>${t("guide.mistake")}</summary><p>${esc(pick(s.mistake))}</p></details>
-       <div class="row">${s.confirm ? `<button id="g-confirm" type="button" class="primary">${t(guide.mode === "build" ? "guide.confirm" : "guide.confirmOff")}</button>` : ""}<button id="g-restart" type="button">${t("guide.restart")}</button><button id="g-stop" type="button">${t("guide.stop")}</button></div>`
+       <div class="row">${s.confirm ? `<button id="g-confirm" type="button" class="primary">${s.confirmLabel ? esc(pick(s.confirmLabel)) : t(guide.mode === "build" ? "guide.confirm" : "guide.confirmOff")}</button>` : ""}<button id="g-restart" type="button">${t("guide.restart")}</button><button id="g-stop" type="button">${t("guide.stop")}</button></div>`
     : guide.mode === "build"
       ? `<h2>${t("guide.done")}</h2>${msg}<p>${t("guide.doneText")}</p><div class="row"><button id="g-remove" type="button" class="primary">${t("guide.removeStart")}</button><button id="g-restart" type="button">${t("guide.restart")}</button><button id="g-stop" type="button">${t("guide.stop")}</button></div>`
       : `<h2>${t("guide.removed")}</h2>${msg}<p>${t("guide.removedText")}</p><div class="row"><button id="g-restart" type="button" class="primary">${t("guide.restart")}</button><button id="g-stop" type="button">${t("guide.stop")}</button></div>`;
@@ -342,7 +343,9 @@ function renderGuide() {
 type InstMod = typeof import("./scene/parts/installed");
 type CaseMod = typeof import("./scene/parts/case");
 type AnimMod = typeof import("./scene/anim");
+type CableMod = typeof import("./scene/parts/cables");
 let anim: AnimMod | null = null;
+let cableMod: CableMod | null = null;
 let inst: InstMod | null = null;
 let caseMod: CaseMod | null = null;
 let boardObj: import("three").Object3D | null = null;
@@ -403,6 +406,31 @@ function removeInstalled(i: Install) {
   if (isCasePart(i.part)) placeBoard(true);
 }
 
+/** Cables from the power supply to every plug that is in (only with the board and the PSU in the case). */
+function drawCables(animate: boolean) {
+  if (!caseObj || !boardObj || !cableMod || !caseMod) return;
+  const old = caseObj.getObjectByName("cables");
+  const before = new Set(old ? old.children.map((c) => c.userData.cable as string) : []);
+  if (old) caseObj.remove(old);
+  if (!has("board") || !has("psu")) return;
+  caseObj.updateMatrixWorld(true);
+  // Use each plug's resting place (userData.home), not where its landing animation has it now.
+  const local = (o: import("three").Object3D | undefined) => (o ? caseObj!.worldToLocal(boardObj!.localToWorld(((o.userData.home as import("three").Vector3 | undefined) ?? o.position).clone())) : undefined);
+  const plugOf = (part: Install["part"]) => local(boardObj!.children.find((c) => c.userData.installed === part));
+  const card = boardObj.children.find((c) => c.userData.installed === "gpu");
+  const sock = card?.getObjectByName("gpupower");
+  const plugs = { atx: plugOf("atxplug"), eps: plugOf("epsplug"), fp: plugOf("fpplug"), gpu: card && sock ? local(card)!.add(sock.position) : undefined };
+  const fans = installedParts.filter((x) => x.part === "casefan").map((x) => x.at);
+  const g = caseMod.sceneGroup();
+  g.name = "cables";
+  for (const spec of cableMod.planCables(caseObj.userData.geo, plugs, fans)) {
+    const m = cableMod.cableMesh(spec);
+    g.add(m);
+    if (animate && anim && !before.has(spec.id)) anim.run((k) => cableMod!.grow(m, k), 0.9);
+  }
+  caseObj.add(g);
+}
+
 function refreshHighlight() {
   if (!inst || !boardObj) return;
   if (hl) boardObj.remove(hl);
@@ -453,6 +481,7 @@ const EXPLORE_OF = (part: string): string | null => {
   if (part === "cpufan") return "air";
   if (part === "sata" || part === "bay35") return "hdd";
   if (part === "psubay") return "psu";
+  if (part === "fpanel") return "fpanel";
   if (part.startsWith("fan-")) return "casefan";
   if (part === "motherboard" || part === "chipset" || part.startsWith("vrm") || part.startsWith("pcie1")) return "board";
   return null;
@@ -551,9 +580,12 @@ let buildBoard: typeof import("./scene/parts/motherboard").buildMotherboard | nu
 async function mountScene() {
   panels();
   const host = app.querySelector<HTMLElement>("#scene")!;
-  const [{ createStage, webglAvailable }, mb, im, cm, am] = await Promise.all([import("./scene/stage"), import("./scene/parts/motherboard"), import("./scene/parts/installed"), import("./scene/parts/case"), import("./scene/anim")]);
+  const [{ createStage, webglAvailable }, mb, im, cm, am, cb] = await Promise.all([
+    import("./scene/stage"), import("./scene/parts/motherboard"), import("./scene/parts/installed"), import("./scene/parts/case"), import("./scene/anim"), import("./scene/parts/cables"),
+  ]);
   inst = im;
   anim = am;
+  cableMod = cb;
   caseMod = cm;
   if (!webglAvailable()) {
     host.querySelector(".msg")!.textContent = t("scene.nowebgl");
@@ -596,6 +628,7 @@ function update() {
     stage.setSubject(sceneRoot);
     for (const i of installedParts) addInstalled(i);
     placeBoard();
+    drawCables(false);
     refreshHighlight();
     shown = key;
   }

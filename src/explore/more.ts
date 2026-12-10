@@ -465,4 +465,81 @@ const paste: PartModel = {
   },
 };
 
-export const MORE: PartModel[] = [board, psu, air, aio, casefan, hdd, sataSsd, monitor, paste];
+
+// ---------------------------------------------------------------- front panel header (2 × 5 pins, common Intel layout)
+const fpanel: PartModel = {
+  id: "fpanel",
+  title: l("Ön panel başlığı", "Front panel header"),
+  intro: l(
+    "Kasanın güç düğmesi, reset düğmesi ve ışıkları anakarta bu küçük pinlerle bağlanır. Yaygın düzen 2 × 5 pindir; bir pin yeri boştur (anahtar). Düzen kartlar arasında değişebilir: kendi kartının kitapçığına bak.",
+    "The case's power button, reset button and lights connect to the board through these small pins. A common layout is 2 × 5 pins with one place empty (the key). Layouts can differ between boards: check your board's manual.",
+  ),
+  where: l("Anakartın sağ alt köşesinde, genellikle \"F_PANEL\" veya \"JFP1\" yazar.", "At the board's bottom-right corner, usually marked \"F_PANEL\" or \"JFP1\"."),
+  build() {
+    const root = new THREE.Group();
+    const P = 0.6; // pin pitch, drawn 2.4 × real size so the pins can be seen
+    const x = (i: number) => (i - 2) * P;
+    const zTop = -P / 2, zBot = P / 2;
+    const pinsG = group(box(5 * P + 0.4, 0.25, 2 * P + 0.4, M.black, 0, 0.12, 0, 0.03));
+    for (let i = 0; i < 5; i++) for (const z of [zTop, zBot]) if (!(i === 4 && z === zBot)) pinsG.add(box(0.15, 1.4, 0.15, M.gold, x(i), 0.9, z, 0));
+    const pins = comp("pins", l("Pinler (2 × 5, bir yer boş)", "Pins (2 × 5, one place empty)"), l("Üst sıra tek numaralı (1, 3, 5, 7, 9), alt sıra çift numaralıdır (2, 4, 6, 8). 10 numaranın yeri boştur; fişler ters takılmasın diye.", "The top row is odd-numbered (1, 3, 5, 7, 9), the bottom row even (2, 4, 6, 8). Place 10 is empty, so plugs do not go on the wrong way."),
+      pinsG, V(x(4), 1.8, zBot), V(0, 0, 0));
+    const plugs: THREE.Object3D[] = [];
+    const wire = (pts: THREE.Vector3[], c: number) => tube(pts, 0.07, mat(c, 0.7));
+    // Each wire ends at its light or button on the case side; points are in the plug's frame when it is seated (y = 0.95).
+    const plug = (i0: number, n: number, z: number, wires: number[], label: string, end: THREE.Vector3) => {
+      const g = group(box(n * P - 0.05, 0.9, 0.5, mat(0x1c1c1c, 0.7), x(i0) + ((n - 1) * P) / 2, 0, z, 0.05));
+      const e = end.clone().sub(V(0, 0.95, 0));
+      wires.forEach((c, k) => {
+        const w0 = V(x(i0 + k), 0.45, z);
+        const mid = w0.clone().lerp(e, 0.5);
+        mid.y = 1.6;
+        g.add(wire([w0, V(w0.x, 1.0, z + Math.sign(e.z) * 0.4), mid, e.clone().add(V((k - 0.5) * 0.25, 0, -Math.sign(e.z) * 0.35))], c));
+      });
+      g.position.y = 1.9;
+      g.userData.label = label;
+      plugs.push(g);
+      return g;
+    };
+    const hdd = comp("hdd", l("HDD LED + (1) ve − (3)", "HDD LED + (1) and − (3)"), l("Disk çalışınca kasanın disk ışığı yanıp söner. LED tek yönde çalışır: + ucu 1 numaraya. Ters takılırsa yanmaz ama bir şey bozulmaz.", "The case's drive light blinks while the drive works. An LED works one way only: + goes to pin 1. On the wrong way it stays dark, but nothing breaks."),
+      plug(0, 2, zTop, [0xd23b3b, 0x111111], "HDD LED", V(-1.2, 1.5, -4.2)), V(x(0.5), 3, zTop - 0.3), V(0, 0, -1.5));
+    const rst = comp("reset", l("Reset düğmesi (5, 7)", "Reset switch (5, 7)"), l("Basınca bilgisayar yeniden başlar. Düğmenin yönü yoktur. Yeni kasaların bazılarında reset düğmesi yoktur.", "Pressing it restarts the PC. The switch has no direction. Some new cases have no reset button."),
+      plug(2, 2, zTop, [0x2f7bff, 0xe0e0e0], "RESET", V(1.2, 1.5, -4.4)), V(x(2.5), 3, zTop - 0.3), V(0, 0, -1.5));
+    const pled = comp("pled", l("Güç LED + (2) ve − (4)", "Power LED + (2) and − (4)"), l("Bilgisayar açıkken yanar. + ucu 2 numaraya. Bazı kasalarda 3 pinli tek fiştir; ortası boştur.", "Lights while the PC is on. + goes to pin 2. On some cases it is one 3-pin plug with the middle empty."),
+      plug(0, 2, zBot, [0x3ddc84, 0x111111], "POWER LED", V(-1.2, 1.5, 4.2)), V(x(0.5), 3, zBot + 0.3), V(0, 0, 1.5));
+    const psw = comp("pwr", l("Güç düğmesi (6, 8)", "Power switch (6, 8)"), l("Kısa basış bilgisayarı açar. Düğme iki pini bir an birbirine bağlar; anakart bunu görür. Yönü yoktur. Yanlış pinde olursa düğme hiçbir şey yapmaz.", "A short press turns the PC on. The switch joins the two pins for a moment; the board sees it. It has no direction. On the wrong pins the button does nothing."),
+      plug(2, 2, zBot, [0xffd23f, 0xe0e0e0], "POWER SW", V(1.2, 1.5, 4.4)), V(x(2.5), 3, zBot + 0.3), V(0, 0, 1.5));
+    const ledP = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), mat(0x0f3d22, 0.4, 0, { emissive: 0x3ddc84, emissiveIntensity: 0 }));
+    ledP.position.set(-1.2, 1.5, 4.2);
+    const ledH = new THREE.Mesh(new THREE.SphereGeometry(0.3, 16, 12), mat(0x3d0f0f, 0.4, 0, { emissive: 0xff4040, emissiveIntensity: 0 }));
+    ledH.position.set(-1.2, 1.5, -4.2);
+    const btn = cyl(0.5, 0.3, M.steel, 24, 1.2, 1.5, 4.4);
+    const rbtn = cyl(0.3, 0.3, M.steel, 20, 1.2, 1.5, -4.4);
+    const caseSide = comp("case", l("Kasanın ön paneli (temsil)", "Case front panel (stand-in)"), l("Işıklar ve düğme kasanın önündedir; kablolar buradan anakarta gelir.", "The lights and buttons are on the front of the case; the wires come from here to the board."),
+      group(ledP, ledH, btn, rbtn), V(1.2, 2, 4.4), V(0, 0, 0));
+    const comps = [pins, hdd, rst, pled, psw, caseSide];
+    for (const c of comps) root.add(c.obj);
+    const lp = (caseSide.obj.children[0] as THREE.Mesh).material as THREE.MeshStandardMaterial;
+    const lh = (caseSide.obj.children[1] as THREE.Mesh).material as THREE.MeshStandardMaterial;
+    const b = caseSide.obj.children[2]!;
+    const pl = [hdd.obj, rst.obj, pled.obj, psw.obj];
+    return {
+      root, comps, spinners: [], glows: [],
+      flows: [
+        { label: l("Güç düğmesi: düğme → pin 6–8 → anakart", "Power switch: button → pins 6–8 → board"), color: 0xffd23f, path: [V(1.2, 1.7, 4.4), V(0.9, 2.5, 2.2), V(x(2.5), 1.5, zBot)] },
+        { label: l("Güç LED: anakart → pin 2–4 → ışık", "Power LED: board → pins 2–4 → light"), color: 0x3ddc84, path: [V(x(0.5), 1.5, zBot), V(-0.9, 2.5, 2.2), V(-1.2, 1.7, 4.2)] },
+        { label: l("Disk LED: anakart → pin 1–3 → ışık", "Drive LED: board → pins 1–3 → light"), color: 0xff4040, path: [V(x(0.5), 1.5, zTop), V(-0.9, 2.5, -2.2), V(-1.2, 1.7, -4.2)] },
+      ],
+      tick(t, k) {
+        // Plugs come down onto the pins; then the button is pressed and the lights come on.
+        for (const o of pl) o.position.y = 0.95 + (1 - k) * 2.2;
+        b.position.y = 1.5 - (k > 0.95 ? 0.15 * Math.max(0, Math.sin(t * 2.5)) : 0);
+        lp.emissiveIntensity = k > 0.95 ? 3 : 0;
+        lh.emissiveIntensity = k > 0.95 && Math.sin(t * 9) * Math.sin(t * 2.3) > 0.2 ? 3 : 0;
+      },
+      camera: V(9, 9, 4), target: V(0, 1, 0),
+    };
+  },
+};
+
+export const MORE: PartModel[] = [board, psu, air, aio, casefan, hdd, sataSsd, monitor, paste, fpanel];

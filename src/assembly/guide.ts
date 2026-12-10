@@ -30,6 +30,8 @@ export interface StepDef {
   targets: string[];
   /** "confirm" steps have no target: the user presses a button. */
   confirm?: boolean;
+  /** Text of that button, when it differs from the default. */
+  confirmLabel?: L;
   install: (target: string) => Install[];
   /** Common mistake the coach explains (PLAN §6.3 last column). */
   mistake: L;
@@ -281,6 +283,7 @@ export function steps(ctx: GuideCtx): StepDef[] {
     {
       id: "cables",
       title: l("Kabloları düzenle", "Tidy the cables"),
+      confirmLabel: l("Kabloları düzenledim", "The cables are tidy"),
       how: [
         l("Kabloları anakart tablasının arkasından geçir.", "Route the cables behind the board tray."),
         l("Kablo bağlarıyla demetle. Fan kanatlarına değmesin.", "Bundle them with cable ties. Keep them away from fan blades."),
