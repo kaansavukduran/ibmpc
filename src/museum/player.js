@@ -789,7 +789,9 @@ function run(dev) {
   startStep();
   setStatus(t("Kapalı"));
   if (lang === "en" && !sessionStorage.getItem("muze-dilnot")) { sessionStorage.setItem("muze-dilnot", "1"); toast(t("dilnot"), 5000); }
-  window.__dev = { P, os, LESSONS, tourStops, setSwap, setPower, setCase, setPartOut, startTour, setSharp, tourGo, S, prog, built, camera, controls };
+  // test hook: advance one step exactly as a passed step does (used by tools/museum-solve.mjs for hand-only steps)
+  const skipStep = () => { prog.s++; if (prog.s >= LESSONS[prog.l].steps.length && !prog.done.includes(prog.l)) prog.done.push(prog.l); saveProg(); startStep(); };
+  window.__dev = { skipStep, P, os, LESSONS, tourStops, setSwap, setPower, setCase, setPartOut, startTour, setSharp, tourGo, S, prog, built, camera, controls };
 }
 
 start();

@@ -253,6 +253,20 @@ P1: IBM PC kodunu "makine çekirdeği + IBM PC modülü" diye ayırmak. Hiçbir 
 | K3 Kaynak kartları | Bitti (50 / 50 cihaz) | Katalogda `sources` alanı: ana sayfa kartında ve cihazın ders panelinde 'Kaynaklar'. 2025-2026 maddeleri birincil ve haber kaynaklarıyla (Intel Newsroom, The Register, Engadget, Tom's Guide, ABC7, GCN). Diğer 46 cihaz İngilizce Wikipedia maddesiyle (güçlü ikincil kaynak); bağlantılar tahmin edilmedi, her biri bir web aramasının sonucunda gerçekten dönen adres. Katalogdaki yıl ve teknik değerler bu kaynaklarla karşılaştırıldı, çelişki bulunmadı. Copilot+ PC Microsoft'un tanıtım yazısıyla (birincil kaynak, 20 Mayıs 2024) |
 | Açık işler | Yapılmadı | BASIC makinelerinde (C64, Apple II, PET, Spectrum, TRS-80) işlemci emüle edilmediği için CPU penceresi bilinçli olarak yok; CD tabanlı konsollar (PS1 ve sonrası) için gerçek emülasyon yok, BIOS dosyası gerektiriyor |
 
+## 15. Faz 4 planı (2026-12-10)
+
+Faz 1-3'ün bütün maddeleri bitti (bölüm 14). Faz 4 kaliteyi derinleştirir ve iki bilinçli sınırı küçültür. Sıra, bir önceki işin sonraki işe kanıt vermesine göre:
+
+| Kimlik | İş | Çıktı | Kabul ölçütü | Önkoşul |
+|---|---|---|---|---|
+| F4.1 | Ders çözücü (K1'in kalan yarısı) | `tools/museum-solve.mjs`: her cihazın bütün kursunu yalnız kartın kendi düğmeleriyle baştan sona yürütür | Yardım düğmesi olan her adım süresinde geçer; geçmeyenler düzeltilir | K1 |
+| F4.2 | Elle adımların envanteri | Çözücünün 'manual' listesi; yazılacak ya da basılacak bir şey olan adımlara 'Benim yerime yaz/yap' | Elle kalan adım yalnız gerçekten ziyaretçinin yapması gerekenler (3D'de parçaya tıklamak gibi) | F4.1 |
+| F4.3 | Kendi 6502 çekirdeğimiz ve Apple II monitörü | Özgün 6502 yorumlayıcısı; Apple II'de `CALL -151` ile müzenin kendi makine dili monitörü (bellek göster, bayt yaz, çalıştır) ve CPU penceresi | 6502 komut kümesinin hepsi birim testinden geçer; monitörde yazılan küçük program CPU penceresinde adım adım izlenir | O7 |
+| F4.4 | Z80 çekirdeği | Spectrum ve TRS-80 için `USR` ile makine dili ve CPU penceresi | Z80 temel komutları birim testinden geçer | F4.3 |
+| F4.5 | Erişilebilirlik | Ders kartı ve araç çubuğu klavyeyle tam kullanılır; otomatik denetim | Duman testinde erişilebilirlik denetimi ciddi hata vermez | F4.1 |
+
+Riskler: 6502/Z80 çekirdeğinde ince bayrak hataları (karşılık: komut başına birim testi); çözücünün süreye duyarlı olması (karşılık: CI'da değil, yerelde ve gerektiğinde çalışır).
+
 ---
 
 ### Değişiklik geçmişi
