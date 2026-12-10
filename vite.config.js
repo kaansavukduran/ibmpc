@@ -14,6 +14,7 @@ export default defineConfig({
         lab: resolve(import.meta.dirname, "lab.html"),
         terminal: resolve(import.meta.dirname, "terminal.html"),
         pctopla: resolve(import.meta.dirname, "pc-topla.html"),
+        parca: resolve(import.meta.dirname, "parca.html"),
       },
     },
   },

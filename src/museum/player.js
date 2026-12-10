@@ -15,6 +15,7 @@ import { TOUR_EN } from "./tour-en.js";
 import { screenEn, installScreenEn } from "./screen-en.js";
 import { BADGES, earnBadge } from "./badges.js";
 import { realChecklist } from "./real.js";
+import { Q_LOADERS } from "./q/index.js";
 
 applyStatic();
 if (lang === "en") installScreenEn();
@@ -465,6 +466,13 @@ function run(dev) {
     });
   }
   if (!os.key) document.querySelector(".typebar").hidden = true;
+
+  // ---------- exploded-3d-q parts page (PLAN-BIRLESIK section 0): what each part is, how to make or get it ----------
+  if (Q_LOADERS[id]) {
+    const a = document.createElement("a");
+    a.id = "btn-q"; a.className = "q-link"; a.href = `./parca.html?d=${id}`; a.textContent = t("Parçalar ve yapım");
+    $("#btn-lessons").before(a);
+  }
 
   // ---------- device side panel (e.g. the Altair CPU window) ----------
   if (dev.panel) {

@@ -4,6 +4,7 @@ import { lang, setLang } from "../shared/lang.ts";
 export { lang, setLang };
 
 const EN = {
+  "Parçalar ve yapım": "Parts and making",
   "Gerçek emülasyon": "Real emulation",
   "Gerçek işlemci emülasyonu": "Real CPU emulation",
   "gerçek işlemci emülasyonu": "real CPU emulation",

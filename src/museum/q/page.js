@@ -1,0 +1,29 @@
+// parca.html?d=<id>: the exploded-3d-q page of one museum object (model on top; part card, bill of materials and
+// assembly order below).
+import "../../shared/theme.css";
+import "../../shared/fonts.css";
+import "./q.css";
+import { lang } from "../i18n.js";
+import { mountNav } from "../../shared/nav.ts";
+import { DEVICES, deviceUrl } from "../catalog.js";
+import { Q_LOADERS } from "./index.js";
+import { skeleton, mountQ, UI } from "./engine.js";
+
+mountNav("museum");
+const id = new URLSearchParams(location.search).get("d") || "pascaline";
+const meta = DEVICES.find((d) => d.id === id);
+const back = document.querySelector("#q-back");
+const h1 = document.querySelector("#title");
+if (meta) { back.href = deviceUrl(meta); back.textContent = lang === "en" ? `‹ ${meta.nameEn || meta.name}` : `‹ ${meta.name}`; }
+const root = document.querySelector("#q-root");
+
+if (!Q_LOADERS[id]) {
+  h1.textContent = lang === "en" ? "Parts and making" : "Parçalar ve yapım";
+  root.innerHTML = `<p class="q-wait">${lang === "en" ? "This object's parts page is being prepared." : "Bu nesnenin parça sayfası hazırlanıyor."}</p>`;
+} else {
+  const c = (await Q_LOADERS[id]()).content(lang);
+  h1.textContent = c.title;
+  document.title = `${c.title} · ${lang === "en" ? "Computer Museum" : "Bilgisayar Müzesi"}`;
+  skeleton(root, UI[lang] || UI.tr);
+  mountQ({ parts: c.parts, motions: c.motions || [], lang });
+}

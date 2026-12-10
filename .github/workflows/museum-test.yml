@@ -40,6 +40,11 @@ jobs:
         run: |
           curl -sf http://localhost:4173/ >/dev/null || { npx vite preview --port 4173 & sleep 5; }
           BASE=http://localhost:4173 node tools/museum-3d-audit.mjs
+      - name: exploded-3d-q check (physics audit, content rules, seven screenshots) on every parts page
+        run: |
+          curl -sf http://localhost:4173/ >/dev/null || { npx vite preview --port 4173 & sleep 5; }
+          BASE=http://localhost:4173 node tools/q-check.mjs --all
+          BASE=http://localhost:4173 QLANG=en OUT=shots/q-en node tools/q-check.mjs --all
       - name: PC Topla e2e in the museum (guided build, BIOS, 3D parts, course, eras, TR/EN, phone)
         run: |
           curl -sf http://localhost:4173/ >/dev/null || { npx vite preview --port 4173 & sleep 5; }
