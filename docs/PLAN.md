@@ -441,3 +441,68 @@ v0.1 soruları kapandı (v0.2 kararları).
 
 1. ~~`data/` lisansı~~: CC BY-SA 4.0 (Kaan, 2026-12-09, CONFIRMED). `data/LICENSE.md`.
 2. AMD ve Intel kullanım koşulları otomatik okunamadı. Elle okunmalı.
+
+---
+
+## 15. Eksikler ve yapım planı (2026-12-10)
+
+Yöntem: §4–§11 hedefleri v0.13.0 koduyla karşılaştırıldı. Sayılar koddan ve veriden okundu (CONFIRMED). Süreler yoktur; büyüklük S/M/L tahmindir (ASSUMED).
+
+### 15.1 Eksikler
+
+**A. Görsel öğretim (Kaan'ın önceliği)**
+
+| Alan | Var | Eksik |
+|---|---|---|
+| 3B parça tanıtımı | 4 parça: SSD, ekran kartı, işlemci, bellek | Anakart, güç kaynağı, hava soğutucu, AIO sıvı soğutucu, kasa fanı, HDD, SATA SSD, kasa, monitör, klavye ve fare, kablolar, termal macun |
+| Ana 3B sahne | Masa, mat, anakart; tıklayınca parça belirir | Kasa yok. Parçalar hareketle yerine inmiyor. Mandal, CPU kolu, M.2 vidası animasyonu yok. Kablo yok. |
+| Rehberli toplama (§6.3) | 25 adımın 10'u (1, 3–7, 11, 12, 15 ve hazırlık) | Adım 8–10 (kasa, ayakçık, anakartı vidalama), 13–14 (SATA, kasa fanları), 16–20 (ARGB, kablo düzeni, monitör, çevre birimleri, şalter); 21–25 akışa bağlı değil (POST, BIOS ve benchmark ayrı ekranda) |
+| Etkileşim (§6.2) | Tıklayarak takma | Sürükle-bırak, yakalama, yönlü yuva, telefonda dokun-yerleştir |
+| 3B monitör | Yok | BIOS ve benchmark ekranı 3B monitörde değil, düz katmanda |
+| Kurs (§9) | 51 dersin 8'i; metin + 3B düğmesi | 43 ders; derslerin "izle" animasyonu (kamera turu, parça hareketi) |
+| Arıza örnekleri | 10 örnek, metinle | Arıza 3B sahnede görünmüyor (ör. kalkık RAM, boş EPS girişi) |
+| Serbest mod (§6.5), yükseltme senaryoları (§6.4) | Yok | İkisi de |
+| Dönemler | 5 kart; 1981, 1984 ve 2006 IBM PC projesine bağlı | 1995–2005 için ders ve görsel yok |
+
+**B. Veri**
+
+| Alan | Var | Eksik |
+|---|---|---|
+| İşlemci | 256: AM4 99, AM5 49, LGA1700 86, LGA1851 22 | **LGA1151 (2015–2019) ve LGA1200 (2020–2021)**: Katman A yıllarında, hiç yok. Hedef ~450. |
+| Ekran kartı | 135 (2016-05'ten) | Entegre grafik birimleri, RX 9060 XT 16 GB gibi varyantlar, güç fişi türü |
+| Yonga seti | 34 | Intel 100–500 serisi (LGA1151, LGA1200) |
+| Anakart | Yonga seti + form faktörden üretilen genel kart | Temsilci kart sınıfları: M.2 sayısı, SATA paylaşımı, fan başlığı sayısı (kural 15, 16 ve 21 bunu ister) |
+| Depolama, monitör, kasa fanı, kablo, genişleme kartı, işletim sistemi | Yok | Sınıf verisi |
+| Katman B (2006–2015) | Yok | Tamamı |
+| Oyun FPS ve kalibrasyon | Yok | Lisansı uygun ölçüm kaynağı (ENGEL: kaynak bulunmadı) |
+| AMD ve Intel kullanım koşulları | Okunamadı | Elle okunmalı (OPEN) |
+
+**C. Uyumluluk kuralları (§5)**
+
+22 kuraldan 13'ü tam: 1, 2, 4, 5, 6, 7, 9, 10, 11, 12, 13, 17 ve 8'in soğutucu kısmı. Kural 3 (BIOS sürümü) ve 20 (Windows 11) yalnız BIOS ekranında var, kural panelinde yok. Eksik: 8'in bellek yüksekliği kısmı, 14 (soğutucu montaj kiti), 15 (M.2 paylaşımı), 16 (PCIe paylaşımı), 18 (monitör girişi ve kablo), 19 (kablo bant genişliği), 21 (fan başlığı sayısı), 22 (ARGB 5 V / RGB 12 V). Kurallar 3B'de ilgili parçayı göstermiyor.
+
+**D. BIOS (§7)**: EZ modu, 3B monitörde gösterim, canlı sıcaklık ve fan eğrisi, üç dönem teması, ayarların kalıcılığı, kararsız XMP çökmesi eksik.
+
+**E. Benchmark (§8)**: Kalibrasyon, oyun FPS, darboğaz, güç, ısı ve gürültü, depolama testi, 3B grafik test sahnesi eksik.
+
+**F. Genel**: Telefon sayfa düzeni (yan panel sahneyi daraltıyor), erişilebilirlik denetimi, düşük detay modu, toplanan PC'yi saklama ve paylaşım bağlantısı, A4 PDF kontrol listesi eksik.
+
+### 15.2 Yapım planı
+
+Sıra Kaan'ın v0.13.0 kararına göre: önce görsel öğretim, sonra veri ve kurallar. Her sürüm `main`'e gönderilir ve yayınlanır.
+
+| Sürüm | İş | Bitti sayılır (görsel kabul) | Büyüklük |
+|---|---|---|---|
+| 0.14 | 3B tanıtım: anakart, güç kaynağı, kule soğutucu, AIO, kasa fanı, HDD (dönen plak, hareket eden kafa), SATA SSD, monitör; termal macun sürme animasyonu | 12 parça tanıtımda; her birinde ayırma ve "çalışırken göster" | L |
+| 0.15 | 3B kasa: orta kule, yan kapak açılır; ayakçık, G/Ç kalkanı, güç kaynağı ve fan yerleri; anakart kasaya iner | Anakart kasada; kapak açılıp kapanır | L |
+| 0.16 | Animasyonlu takma: parça yukarıdan süzülüp yuvaya oturur; RAM mandalı, CPU kolu, M.2 vidası, PCIe mandalı hareket eder. Rehber 25 adıma çıkar (kasa adımları dahil). Sürükle-bırak isteğe bağlı. | 25 adım uçtan uca oynar | L |
+| 0.17 | Kablolar: 24 pin, EPS, PCIe, SATA, ön panel, fan, ARGB; eğri kablolar; ön panel pin haritası animasyonu | Tüm kablolar kendi girişine gider | M |
+| 0.18 | 3B monitör ve açılış zinciri: güç düğmesi → debug LED kartta yanar → POST ve BIOS monitörde. Arıza örnekleri 3B sahnede görünür. | Bilgisayar 3B sahnede açılır | M |
+| 0.19 | Kurs "izle" dersleri: kamera turu + animasyon. Önce Bölüm 1, 3 ve 4 (18 ders), sonra kalanlar | 51 ders | L |
+| 0.20 | Kalan kurallar (8 bellek yüksekliği, 14, 15, 16, 18–22); temsilci anakart sınıfları; monitör ve kablo sınıfları; kural uyarısı 3B'de parçayı kırmızı gösterir | 22 kural, her biri 3B'de görünür | M |
+| 0.21 | Veri: Intel LGA1151 ve LGA1200 işlemcileri ve yonga setleri; entegre grafik; GPU varyantları | Katman A'da soket boşluğu yok | M |
+| 0.22 | Serbest mod; yükseltme senaryoları ("GPU'yu değiştir", "HDD'den SSD'ye geç"; puan yok); toplanan PC'yi saklama ve paylaşım bağlantısı | Senaryo uçtan uca oynar | M |
+| 0.23 | Telefon düzeni, erişilebilirlik, düşük detay modu, A4 kontrol listesi PDF | 390 px'te sahne tam genişlik; adsız düğme 0 | M |
+| 0.24+ | Katman B (2006–2015); 1995–2005 dönem görselleri; benchmark kalibrasyonu ve oyun FPS (kaynak bulunursa) | §11 kabul ölçütleri | L |
+
+Engeller: oyun FPS ve kalibrasyon için lisansı uygun ölçüm kaynağı yok. AMD ve Intel koşulları elle okunmalı. Wikipedia sık 429 verir; veri sürümleri yavaş ilerleyebilir.
