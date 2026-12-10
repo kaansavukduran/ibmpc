@@ -1,6 +1,9 @@
 // English for the device lessons, keyed by the exact Turkish text (generated from every device's lessons).
 // Code to type stays the same in both languages so the lesson checks keep working.
+import { ASM_LESSON_EN } from "./kits/asmlesson.js";
+
 export const LESSONS_EN = {
+  ...ASM_LESSON_EN,
   "Anladım": "Got it",
   "Konsolun güç düğmesine ya da <b>Aç</b>'a bas.": "Press the console's power switch or <b>Turn on</b>.",
   "Açılış ekranı yok: ekranda iki kare ve bir çizgi belirir.": "No boot screen: two squares and a line appear on the screen.",

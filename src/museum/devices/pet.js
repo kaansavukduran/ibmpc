@@ -5,6 +5,7 @@ import { emuCpuPanel } from "../kits/emupanel.js";
 import { mainboard, chipRow, ledOn } from "../kits/retro3d.js";
 import { msComputer } from "../kits/msbasic.js";
 import { basicLessons } from "../kits/lessons8.js";
+import { asmLesson } from "../kits/asmlesson.js";
 
 const S = 2;
 const PAL = ["#000000", "#d9f7e4"];
@@ -135,7 +136,7 @@ function build({ scr }) {
   };
 }
 
-export default {
+const dev = {
   screen: { w: 352 * S, h: 228 * S, size: [27, 20.25] },
   build,
   createOS,
@@ -185,3 +186,5 @@ export default {
       why: "PET'in işlemcisi MOS 6502, saniyede 1 milyon çevrim. Apple II ile aynı işlemci: aynı komutlar, başka bir makine." },
   ], recap: "Aynı 6502 komutları PET'te, Apple II'de ve C64'te çalışır; değişen, ekranın ve ROM yordamlarının adresleridir." }],
 };
+dev.lessons.push(asmLesson("6502")); // plan F5.5
+export default dev;

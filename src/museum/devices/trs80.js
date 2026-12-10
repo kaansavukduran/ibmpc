@@ -6,6 +6,7 @@ import { BasicError } from "../kits/basic.js";
 import { crtMonitor, wedgeCase, datasette, mainboard, chipRow, ledOn } from "../kits/retro3d.js";
 import { msComputer } from "../kits/msbasic.js";
 import { basicLessons } from "../kits/lessons8.js";
+import { asmLesson } from "../kits/asmlesson.js";
 
 const S = 2;
 const PAL = ["#000000", "#e4ecff"];
@@ -154,7 +155,7 @@ function build({ scr }) {
   };
 }
 
-export default {
+const dev = {
   screen: { w: 416 * S, h: 224 * S, size: [28, 21], aspect: 4 / 3 },
   build,
   createOS,
@@ -210,3 +211,5 @@ export default {
     ], recap: "Level II BASIC'in kendisi de Z80 makine dilinde yazılmıştı. USR, BASIC'ten makine diline açılan kapıdır." },
   ],
 };
+dev.lessons.push(asmLesson("z80")); // plan F5.5
+export default dev;

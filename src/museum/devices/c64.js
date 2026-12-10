@@ -6,6 +6,7 @@ import { crtMonitor, wedgeCase, datasette, floppy525, ledOn, mainboard, chipRow 
 import { msComputer } from "../kits/msbasic.js";
 import { tone } from "../kits/sound.js";
 import { grayPalette } from "../kits/gray.js";
+import { asmLesson } from "../kits/asmlesson.js";
 
 const PAL = ["#000000", "#ffffff", "#68372b", "#70a4b2", "#6f3d86", "#588d43", "#352879", "#b8c76f",
   "#6f4f25", "#433900", "#9a6759", "#444444", "#6c6c6c", "#9ad284", "#6c5eb5", "#959595"];
@@ -299,4 +300,5 @@ const dev = {
     ], recap: "Commodore oyunlarının çoğu makine diliyle yazılırdı: BASIC'ten SYS ile başlatılırlardı." },
   ],
 };
+dev.lessons.push(asmLesson("6502")); // plan F5.5
 export default dev;

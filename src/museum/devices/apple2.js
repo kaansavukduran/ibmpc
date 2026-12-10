@@ -6,6 +6,7 @@ import { basicLessons } from "../kits/lessons8.js";
 import { tone } from "../kits/sound.js";
 import { attachMonitor } from "../kits/applemon.js";
 import { emuCpuPanel } from "../kits/emupanel.js";
+import { asmLesson } from "../kits/asmlesson.js";
 
 const S = 2;
 const PAL = ["#000000", "#33ff66", "#0d3a18"];
@@ -183,5 +184,5 @@ export default {
     { t: "Açma düğmesi <b>arkada, sol köşede</b>. Ona ya da <b>Aç</b>'a bas.", target: "power", check: (S) => S.on },
     { t: "Önce bip sesiyle <b>APPLE ][</b> yazar, sonra <b>]</b> istemi gelir: Applesoft BASIC hazır.", target: "screen", check: (S) => S.started },
   ],
-  lessons,
+  lessons: [...lessons, asmLesson("6502")],
 };

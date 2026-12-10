@@ -7,6 +7,7 @@ import "@fontsource/press-start-2p/400.css";
 import { grayPalette } from "../kits/gray.js";
 import { z80Machine } from "../kits/zxcode.js";
 import { emuCpuPanel } from "../kits/emupanel.js";
+import { asmLesson } from "../kits/asmlesson.js";
 
 const COLOR = ["#000000", "#0000d7", "#d70000", "#d700d7", "#00d700", "#00d7d7", "#d7d700", "#d7d7d7",
   "#000000", "#0000ff", "#ff0000", "#ff00ff", "#00ff00", "#00ffff", "#ffff00", "#ffffff"];
@@ -395,7 +396,7 @@ function build({ scr }) {
   };
 }
 
-export default {
+const dev = {
   screen: { w: 640, h: 480, size: [30, 22.5] },
   build,
   createOS: (ctx) => new SpectrumOS(ctx),
@@ -481,3 +482,5 @@ export default {
     ], recap: "BASIC satırları da sonunda Z80 komutlarına dönüşür. Oyunların hızlı olması makine koduyla yazılmalarındandı." },
   ],
 };
+dev.lessons.push(asmLesson("z80")); // plan F5.5
+export default dev;
