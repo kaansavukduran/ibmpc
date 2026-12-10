@@ -1,5 +1,7446 @@
 [
  {
+  "id": "intel-core-i7-6700k",
+  "kind": "cpu",
+  "name": "Intel Core i7 6700K",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 4.0,
+  "boostGHz": 4.2,
+  "l3MB": 8.0,
+  "tdpW": 91.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015-08",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 339.0
+ },
+ {
+  "id": "intel-core-i7-6700",
+  "kind": "cpu",
+  "name": "Intel Core i7 6700",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.4,
+  "boostGHz": 4.0,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015-09",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 303.0
+ },
+ {
+  "id": "intel-core-i7-6700t",
+  "kind": "cpu",
+  "name": "Intel Core i7 6700T",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 2.8,
+  "boostGHz": 3.6,
+  "l3MB": 8.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015-09",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 303.0
+ },
+ {
+  "id": "intel-core-i5-6600k",
+  "kind": "cpu",
+  "name": "Intel Core i5 6600K",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.5,
+  "boostGHz": 3.9,
+  "l3MB": 6.0,
+  "tdpW": 91.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015-08",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 242.0
+ },
+ {
+  "id": "intel-core-i5-6600",
+  "kind": "cpu",
+  "name": "Intel Core i5 6600",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.3,
+  "boostGHz": 3.9,
+  "l3MB": 6.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015-09",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 213.0
+ },
+ {
+  "id": "intel-core-i5-6500",
+  "kind": "cpu",
+  "name": "Intel Core i5 6500",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.2,
+  "boostGHz": 3.6,
+  "l3MB": 6.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015-09",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 192.0
+ },
+ {
+  "id": "intel-core-i5-6600t",
+  "kind": "cpu",
+  "name": "Intel Core i5 6600T",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 2.7,
+  "boostGHz": 3.5,
+  "l3MB": 6.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 213.0
+ },
+ {
+  "id": "intel-core-i5-6500t",
+  "kind": "cpu",
+  "name": "Intel Core i5 6500T",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 2.5,
+  "boostGHz": 3.1,
+  "l3MB": 6.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 192.0
+ },
+ {
+  "id": "intel-core-i5-6402p",
+  "kind": "cpu",
+  "name": "Intel Core i5 6402P",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 2.8,
+  "boostGHz": 3.4,
+  "l3MB": 6.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015-12",
+  "igpu": "HD Graphics 510",
+  "boxCooler": null,
+  "launchUsd": 182.0
+ },
+ {
+  "id": "intel-core-i5-6400t",
+  "kind": "cpu",
+  "name": "Intel Core i5 6400T",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 2.2,
+  "boostGHz": 2.8,
+  "l3MB": 6.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 182.0
+ },
+ {
+  "id": "intel-core-i5-6400",
+  "kind": "cpu",
+  "name": "Intel Core i5 6400",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 2.7,
+  "boostGHz": 3.3,
+  "l3MB": 6.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015-08",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 182.0
+ },
+ {
+  "id": "intel-core-i3-6320",
+  "kind": "cpu",
+  "name": "Intel Core i3 6320",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.9,
+  "boostGHz": 3.9,
+  "l3MB": 4.0,
+  "tdpW": 51.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 149.0
+ },
+ {
+  "id": "intel-core-i3-6300",
+  "kind": "cpu",
+  "name": "Intel Core i3 6300",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.8,
+  "boostGHz": 3.8,
+  "l3MB": 4.0,
+  "tdpW": 51.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 138.0
+ },
+ {
+  "id": "intel-core-i3-6100",
+  "kind": "cpu",
+  "name": "Intel Core i3 6100",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.7,
+  "boostGHz": 3.7,
+  "l3MB": 3.0,
+  "tdpW": 51.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015-10",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 117.0
+ },
+ {
+  "id": "intel-core-i3-6300t",
+  "kind": "cpu",
+  "name": "Intel Core i3 6300T",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.3,
+  "boostGHz": 3.3,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015-10",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 138.0
+ },
+ {
+  "id": "intel-core-i3-6100t",
+  "kind": "cpu",
+  "name": "Intel Core i3 6100T",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.2,
+  "boostGHz": 3.2,
+  "l3MB": 3.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015-10",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 117.0
+ },
+ {
+  "id": "intel-core-i3-6098p",
+  "kind": "cpu",
+  "name": "Intel Core i3 6098P",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.6,
+  "boostGHz": 3.6,
+  "l3MB": 3.0,
+  "tdpW": 54.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015-12",
+  "igpu": "HD Graphics 510",
+  "boxCooler": null,
+  "launchUsd": 117.0
+ },
+ {
+  "id": "intel-pentium-g4520",
+  "kind": "cpu",
+  "name": "Intel Pentium G4520",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.6,
+  "boostGHz": 3.6,
+  "l3MB": 3.0,
+  "tdpW": 51.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015-10",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 86.0
+ },
+ {
+  "id": "intel-pentium-g4500",
+  "kind": "cpu",
+  "name": "Intel Pentium G4500",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.5,
+  "boostGHz": 3.5,
+  "l3MB": 3.0,
+  "tdpW": 51.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015-10",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 75.0
+ },
+ {
+  "id": "intel-pentium-g4500t",
+  "kind": "cpu",
+  "name": "Intel Pentium G4500T",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.0,
+  "boostGHz": 3.0,
+  "l3MB": 3.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015",
+  "igpu": "HD Graphics 530",
+  "boxCooler": null,
+  "launchUsd": 75.0
+ },
+ {
+  "id": "intel-pentium-g4400",
+  "kind": "cpu",
+  "name": "Intel Pentium G4400",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.3,
+  "boostGHz": 3.3,
+  "l3MB": 3.0,
+  "tdpW": 54.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015-10",
+  "igpu": "HD Graphics 510",
+  "boxCooler": null,
+  "launchUsd": 64.0
+ },
+ {
+  "id": "intel-pentium-g4400t",
+  "kind": "cpu",
+  "name": "Intel Pentium G4400T",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 2.9,
+  "boostGHz": 2.9,
+  "l3MB": 3.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015",
+  "igpu": "HD Graphics 510",
+  "boxCooler": null,
+  "launchUsd": 64.0
+ },
+ {
+  "id": "intel-pentium-g4400te",
+  "kind": "cpu",
+  "name": "Intel Pentium G4400TE",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 2.4,
+  "boostGHz": 2.4,
+  "l3MB": 3.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015",
+  "igpu": "HD Graphics 510",
+  "boxCooler": null,
+  "launchUsd": 70.0
+ },
+ {
+  "id": "intel-celeron-g3920",
+  "kind": "cpu",
+  "name": "Intel Celeron G3920",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 2.9,
+  "boostGHz": 2.9,
+  "l3MB": 2.0,
+  "tdpW": 51.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015",
+  "igpu": "HD Graphics 510",
+  "boxCooler": null,
+  "launchUsd": 52.0
+ },
+ {
+  "id": "intel-celeron-g3900",
+  "kind": "cpu",
+  "name": "Intel Celeron G3900",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 2.8,
+  "boostGHz": 2.8,
+  "l3MB": 2.0,
+  "tdpW": 51.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015",
+  "igpu": "HD Graphics 510",
+  "boxCooler": null,
+  "launchUsd": 42.0
+ },
+ {
+  "id": "intel-celeron-g3900te",
+  "kind": "cpu",
+  "name": "Intel Celeron G3900TE",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 2.3,
+  "boostGHz": 2.3,
+  "l3MB": 2.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015",
+  "igpu": "HD Graphics 510",
+  "boxCooler": null,
+  "launchUsd": 42.0
+ },
+ {
+  "id": "intel-celeron-g3900t",
+  "kind": "cpu",
+  "name": "Intel Celeron G3900T",
+  "family": "skylake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 2.6,
+  "boostGHz": 2.6,
+  "l3MB": 2.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2133,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Skylake (microarchitecture)",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Skylake_%28microarchitecture%29&oldid=1387724229",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1387724229
+   }
+  ],
+  "released": "2015",
+  "igpu": "HD Graphics 510",
+  "boxCooler": null,
+  "launchUsd": 42.0
+ },
+ {
+  "id": "intel-core-i7-7700k",
+  "kind": "cpu",
+  "name": "Intel Core i7 7700K",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 4.2,
+  "boostGHz": 4.5,
+  "l3MB": 8.0,
+  "tdpW": 91.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 350.0
+ },
+ {
+  "id": "intel-core-i7-7700",
+  "kind": "cpu",
+  "name": "Intel Core i7 7700",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.6,
+  "boostGHz": 4.2,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 312.0
+ },
+ {
+  "id": "intel-core-i7-7700t",
+  "kind": "cpu",
+  "name": "Intel Core i7 7700T",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 2.9,
+  "boostGHz": 3.8,
+  "l3MB": 8.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 312.0
+ },
+ {
+  "id": "intel-core-i5-7600k",
+  "kind": "cpu",
+  "name": "Intel Core i5 7600K",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.8,
+  "boostGHz": 4.2,
+  "l3MB": 6.0,
+  "tdpW": 91.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 250.0
+ },
+ {
+  "id": "intel-core-i5-7600",
+  "kind": "cpu",
+  "name": "Intel Core i5 7600",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.5,
+  "boostGHz": 4.1,
+  "l3MB": 6.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 224.0
+ },
+ {
+  "id": "intel-core-i5-7600t",
+  "kind": "cpu",
+  "name": "Intel Core i5 7600T",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 2.8,
+  "boostGHz": 3.7,
+  "l3MB": 6.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 224.0
+ },
+ {
+  "id": "intel-core-i5-7500",
+  "kind": "cpu",
+  "name": "Intel Core i5 7500",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.4,
+  "boostGHz": 3.8,
+  "l3MB": 6.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 202.0
+ },
+ {
+  "id": "intel-core-i5-7500t",
+  "kind": "cpu",
+  "name": "Intel Core i5 7500T",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 2.7,
+  "boostGHz": 3.3,
+  "l3MB": 6.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 202.0
+ },
+ {
+  "id": "intel-core-i5-7400",
+  "kind": "cpu",
+  "name": "Intel Core i5 7400",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.0,
+  "boostGHz": 3.5,
+  "l3MB": 6.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 182.0
+ },
+ {
+  "id": "intel-core-i5-7400t",
+  "kind": "cpu",
+  "name": "Intel Core i5 7400T",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 2.4,
+  "boostGHz": 3.0,
+  "l3MB": 6.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 187.0
+ },
+ {
+  "id": "intel-core-i3-7350k",
+  "kind": "cpu",
+  "name": "Intel Core i3 7350K",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 4.2,
+  "boostGHz": 4.2,
+  "l3MB": 4.0,
+  "tdpW": 60.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 179.0
+ },
+ {
+  "id": "intel-core-i3-7320",
+  "kind": "cpu",
+  "name": "Intel Core i3 7320",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 4.1,
+  "boostGHz": 4.1,
+  "l3MB": 4.0,
+  "tdpW": 51.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 157.0
+ },
+ {
+  "id": "intel-core-i3-7300",
+  "kind": "cpu",
+  "name": "Intel Core i3 7300",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 4.0,
+  "boostGHz": 4.0,
+  "l3MB": 4.0,
+  "tdpW": 51.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 147.0
+ },
+ {
+  "id": "intel-core-i3-7300t",
+  "kind": "cpu",
+  "name": "Intel Core i3 7300T",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.5,
+  "boostGHz": 3.5,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 147.0
+ },
+ {
+  "id": "intel-core-i3-7100",
+  "kind": "cpu",
+  "name": "Intel Core i3 7100",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.9,
+  "boostGHz": 3.9,
+  "l3MB": 3.0,
+  "tdpW": 51.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 117.0
+ },
+ {
+  "id": "intel-core-i3-7100t",
+  "kind": "cpu",
+  "name": "Intel Core i3 7100T",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.4,
+  "boostGHz": 3.4,
+  "l3MB": 3.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 117.0
+ },
+ {
+  "id": "intel-core-i3-7101e",
+  "kind": "cpu",
+  "name": "Intel Core i3 7101E",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.9,
+  "boostGHz": 3.9,
+  "l3MB": 3.0,
+  "tdpW": 54.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 117.0
+ },
+ {
+  "id": "intel-core-i3-7101te",
+  "kind": "cpu",
+  "name": "Intel Core i3 7101TE",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.4,
+  "boostGHz": 3.4,
+  "l3MB": 3.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 117.0
+ },
+ {
+  "id": "intel-pentium-g4620",
+  "kind": "cpu",
+  "name": "Intel Pentium G4620",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.7,
+  "boostGHz": 3.7,
+  "l3MB": 3.0,
+  "tdpW": 51.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 93.0
+ },
+ {
+  "id": "intel-pentium-g4600",
+  "kind": "cpu",
+  "name": "Intel Pentium G4600",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.6,
+  "boostGHz": 3.6,
+  "l3MB": 3.0,
+  "tdpW": 51.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 82.0
+ },
+ {
+  "id": "intel-pentium-g4600t",
+  "kind": "cpu",
+  "name": "Intel Pentium G4600T",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.0,
+  "boostGHz": 3.0,
+  "l3MB": 3.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 75.0
+ },
+ {
+  "id": "intel-pentium-g4560",
+  "kind": "cpu",
+  "name": "Intel Pentium G4560",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.5,
+  "boostGHz": 3.5,
+  "l3MB": 3.0,
+  "tdpW": 54.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 64.0
+ },
+ {
+  "id": "intel-pentium-g4560t",
+  "kind": "cpu",
+  "name": "Intel Pentium G4560T",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 2.9,
+  "boostGHz": 2.9,
+  "l3MB": 3.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 64.0
+ },
+ {
+  "id": "intel-celeron-g3950",
+  "kind": "cpu",
+  "name": "Intel Celeron G3950",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.0,
+  "boostGHz": 3.0,
+  "l3MB": 2.0,
+  "tdpW": 51.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 52.0
+ },
+ {
+  "id": "intel-celeron-g3930",
+  "kind": "cpu",
+  "name": "Intel Celeron G3930",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 2.9,
+  "boostGHz": 2.9,
+  "l3MB": 2.0,
+  "tdpW": 51.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 42.0
+ },
+ {
+  "id": "intel-celeron-g3930t",
+  "kind": "cpu",
+  "name": "Intel Celeron G3930T",
+  "family": "kaby-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 2.7,
+  "boostGHz": 2.7,
+  "l3MB": 2.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Kaby Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Kaby_Lake&oldid=1381066005",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381066005
+   }
+  ],
+  "released": "2017-01",
+  "igpu": "HD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 42.0
+ },
+ {
+  "id": "intel-core-i7-8086k",
+  "kind": "cpu",
+  "name": "Intel Core i7 8086K",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 4.0,
+  "boostGHz": 5.0,
+  "l3MB": 12.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018-06",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 425.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-8700k",
+  "kind": "cpu",
+  "name": "Intel Core i7 8700K",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.7,
+  "boostGHz": 4.7,
+  "l3MB": 12.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2017-10",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 359.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-8700",
+  "kind": "cpu",
+  "name": "Intel Core i7 8700",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.2,
+  "boostGHz": 4.6,
+  "l3MB": 12.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2017-10",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 303.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-8700t",
+  "kind": "cpu",
+  "name": "Intel Core i7 8700T",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 2.4,
+  "boostGHz": 4.0,
+  "l3MB": 12.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 303.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-8600k",
+  "kind": "cpu",
+  "name": "Intel Core i5 8600K",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 3.6,
+  "boostGHz": 4.3,
+  "l3MB": 9.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2017-10",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 257.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-8600",
+  "kind": "cpu",
+  "name": "Intel Core i5 8600",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 3.1,
+  "boostGHz": 4.3,
+  "l3MB": 9.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 213.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-8600t",
+  "kind": "cpu",
+  "name": "Intel Core i5 8600T",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 2.3,
+  "boostGHz": 3.7,
+  "l3MB": 9.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 213.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-8500",
+  "kind": "cpu",
+  "name": "Intel Core i5 8500",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 3.0,
+  "boostGHz": 4.1,
+  "l3MB": 9.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 192.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-8500t",
+  "kind": "cpu",
+  "name": "Intel Core i5 8500T",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 2.1,
+  "boostGHz": 3.5,
+  "l3MB": 9.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 192.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-8400",
+  "kind": "cpu",
+  "name": "Intel Core i5 8400",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 2.8,
+  "boostGHz": 4.0,
+  "l3MB": 9.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2017-10",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 182.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-8400t",
+  "kind": "cpu",
+  "name": "Intel Core i5 8400T",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 1.7,
+  "boostGHz": 3.3,
+  "l3MB": 9.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 182.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-8350k",
+  "kind": "cpu",
+  "name": "Intel Core i3 8350K",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 4.0,
+  "boostGHz": 4.0,
+  "l3MB": 8.0,
+  "tdpW": 91.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2017-10",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 168.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-8300",
+  "kind": "cpu",
+  "name": "Intel Core i3 8300",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.7,
+  "boostGHz": 3.7,
+  "l3MB": 8.0,
+  "tdpW": 62.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 138.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-8300t",
+  "kind": "cpu",
+  "name": "Intel Core i3 8300T",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.2,
+  "boostGHz": 3.2,
+  "l3MB": 8.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 138.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-8100",
+  "kind": "cpu",
+  "name": "Intel Core i3 8100",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.6,
+  "boostGHz": 3.6,
+  "l3MB": 6.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2017-10",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 117.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-8100f",
+  "kind": "cpu",
+  "name": "Intel Core i3 8100F",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.6,
+  "boostGHz": 3.6,
+  "l3MB": 6.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2019-01",
+  "igpu": null,
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-8100t",
+  "kind": "cpu",
+  "name": "Intel Core i3 8100T",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.1,
+  "boostGHz": 3.1,
+  "l3MB": 6.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 117.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g5600",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G5600",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.9,
+  "boostGHz": 3.9,
+  "l3MB": 4.0,
+  "tdpW": 54.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 86.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g5500",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G5500",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.8,
+  "boostGHz": 3.8,
+  "l3MB": 4.0,
+  "tdpW": 54.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 75.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g5500t",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G5500T",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.2,
+  "boostGHz": 3.2,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 75.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g5400",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G5400",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.7,
+  "boostGHz": 3.7,
+  "l3MB": 4.0,
+  "tdpW": 54.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 64.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g5400t",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G5400T",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.1,
+  "boostGHz": 3.1,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 64.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-celeron-g4920",
+  "kind": "cpu",
+  "name": "Intel Celeron G4920",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.2,
+  "boostGHz": 3.2,
+  "l3MB": 2.0,
+  "tdpW": 54.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 52.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-celeron-g4900",
+  "kind": "cpu",
+  "name": "Intel Celeron G4900",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.1,
+  "boostGHz": 3.1,
+  "l3MB": 2.0,
+  "tdpW": 54.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 42.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-celeron-g4900t",
+  "kind": "cpu",
+  "name": "Intel Celeron G4900T",
+  "family": "coffee-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 2.9,
+  "boostGHz": 2.9,
+  "l3MB": 2.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018-04",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 42.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-9900ks",
+  "kind": "cpu",
+  "name": "Intel Core i9 9900KS",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 4.0,
+  "boostGHz": 5.0,
+  "l3MB": 16.0,
+  "tdpW": 127.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2019-10",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 513.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-9900k",
+  "kind": "cpu",
+  "name": "Intel Core i9 9900K",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.6,
+  "boostGHz": 5.0,
+  "l3MB": 16.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 488.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-9900kf",
+  "kind": "cpu",
+  "name": "Intel Core i9 9900KF",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.6,
+  "boostGHz": 5.0,
+  "l3MB": 16.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 488.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-9900",
+  "kind": "cpu",
+  "name": "Intel Core i9 9900",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.1,
+  "boostGHz": 5.0,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 423.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-9900t",
+  "kind": "cpu",
+  "name": "Intel Core i9 9900T",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 2.1,
+  "boostGHz": 4.4,
+  "l3MB": 16.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 423.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-9700k",
+  "kind": "cpu",
+  "name": "Intel Core i7 9700K",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 8,
+  "threads": 8,
+  "baseGHz": 3.6,
+  "boostGHz": 4.9,
+  "l3MB": 12.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 374.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-9700kf",
+  "kind": "cpu",
+  "name": "Intel Core i7 9700KF",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 8,
+  "threads": 8,
+  "baseGHz": 3.6,
+  "boostGHz": 4.9,
+  "l3MB": 12.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 374.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-9700",
+  "kind": "cpu",
+  "name": "Intel Core i7 9700",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 8,
+  "threads": 8,
+  "baseGHz": 3.0,
+  "boostGHz": 4.7,
+  "l3MB": 12.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 323.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-9700f",
+  "kind": "cpu",
+  "name": "Intel Core i7 9700F",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 8,
+  "threads": 8,
+  "baseGHz": 3.0,
+  "boostGHz": 4.7,
+  "l3MB": 12.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 323.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-9700t",
+  "kind": "cpu",
+  "name": "Intel Core i7 9700T",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 8,
+  "threads": 8,
+  "baseGHz": 2.0,
+  "boostGHz": 4.3,
+  "l3MB": 12.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 323.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-9600k",
+  "kind": "cpu",
+  "name": "Intel Core i5 9600K",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 3.7,
+  "boostGHz": 4.6,
+  "l3MB": 9.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 262.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-9600kf",
+  "kind": "cpu",
+  "name": "Intel Core i5 9600KF",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 3.7,
+  "boostGHz": 4.6,
+  "l3MB": 9.0,
+  "tdpW": 95.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 262.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-9600",
+  "kind": "cpu",
+  "name": "Intel Core i5 9600",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 3.1,
+  "boostGHz": 4.6,
+  "l3MB": 9.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 213.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-9600t",
+  "kind": "cpu",
+  "name": "Intel Core i5 9600T",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 2.3,
+  "boostGHz": 3.9,
+  "l3MB": 9.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 213.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-9500",
+  "kind": "cpu",
+  "name": "Intel Core i5 9500",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 3.0,
+  "boostGHz": 4.4,
+  "l3MB": 9.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 192.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-9500f",
+  "kind": "cpu",
+  "name": "Intel Core i5 9500F",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 3.0,
+  "boostGHz": 4.4,
+  "l3MB": 9.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 192.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-9500t",
+  "kind": "cpu",
+  "name": "Intel Core i5 9500T",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 2.2,
+  "boostGHz": 3.7,
+  "l3MB": 9.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 192.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-9400",
+  "kind": "cpu",
+  "name": "Intel Core i5 9400",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 2.9,
+  "boostGHz": 4.1,
+  "l3MB": 9.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 182.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-9400f",
+  "kind": "cpu",
+  "name": "Intel Core i5 9400F",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 2.9,
+  "boostGHz": 4.1,
+  "l3MB": 9.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 182.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-9400t",
+  "kind": "cpu",
+  "name": "Intel Core i5 9400T",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 6,
+  "baseGHz": 1.8,
+  "boostGHz": 3.4,
+  "l3MB": 9.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 182.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-9350kf",
+  "kind": "cpu",
+  "name": "Intel Core i3 9350KF",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 4.0,
+  "boostGHz": 4.6,
+  "l3MB": 8.0,
+  "tdpW": 91.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 173.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-9350k",
+  "kind": "cpu",
+  "name": "Intel Core i3 9350K",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 4.0,
+  "boostGHz": 4.6,
+  "l3MB": 8.0,
+  "tdpW": 91.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 173.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-9320",
+  "kind": "cpu",
+  "name": "Intel Core i3 9320",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.7,
+  "boostGHz": 4.4,
+  "l3MB": 8.0,
+  "tdpW": 62.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 154.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-9300",
+  "kind": "cpu",
+  "name": "Intel Core i3 9300",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.7,
+  "boostGHz": 4.3,
+  "l3MB": 8.0,
+  "tdpW": 62.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 143.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-9300t",
+  "kind": "cpu",
+  "name": "Intel Core i3 9300T",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.2,
+  "boostGHz": 3.8,
+  "l3MB": 8.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-9100",
+  "kind": "cpu",
+  "name": "Intel Core i3 9100",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.6,
+  "boostGHz": 4.2,
+  "l3MB": 6.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 122.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-9100f",
+  "kind": "cpu",
+  "name": "Intel Core i3 9100F",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.6,
+  "boostGHz": 4.2,
+  "l3MB": 6.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 122.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-9100t",
+  "kind": "cpu",
+  "name": "Intel Core i3 9100T",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 4,
+  "baseGHz": 3.1,
+  "boostGHz": 3.7,
+  "l3MB": 6.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 122.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g5620",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G5620",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 4.0,
+  "boostGHz": 4.0,
+  "l3MB": 4.0,
+  "tdpW": 54.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 86.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g5600t",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G5600T",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.3,
+  "boostGHz": 3.3,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 75.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g5420",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G5420",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.8,
+  "boostGHz": 3.8,
+  "l3MB": 4.0,
+  "tdpW": 54.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 64.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g5420t",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G5420T",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.2,
+  "boostGHz": 3.2,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 64.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-celeron-g4950",
+  "kind": "cpu",
+  "name": "Intel Celeron G4950",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.3,
+  "boostGHz": 3.3,
+  "l3MB": 2.0,
+  "tdpW": 54.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 52.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-celeron-g4930",
+  "kind": "cpu",
+  "name": "Intel Celeron G4930",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.2,
+  "boostGHz": 3.2,
+  "l3MB": 2.0,
+  "tdpW": 54.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 42.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-celeron-g4930t",
+  "kind": "cpu",
+  "name": "Intel Celeron G4930T",
+  "family": "coffee-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1151",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.0,
+  "boostGHz": 3.0,
+  "l3MB": 2.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2400,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Coffee Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Coffee_Lake&oldid=1371764863",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1371764863
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2400
+  },
+  "released": "2018",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 42.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-10900k",
+  "kind": "cpu",
+  "name": "Intel Core i9 10900K",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 10,
+  "threads": 20,
+  "baseGHz": 3.7,
+  "boostGHz": 5.3,
+  "l3MB": 20.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2933
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 488.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-10900kf",
+  "kind": "cpu",
+  "name": "Intel Core i9 10900KF",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 10,
+  "threads": 20,
+  "baseGHz": 3.7,
+  "boostGHz": 5.3,
+  "l3MB": 20.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2933
+  },
+  "released": "2020",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 472.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-10910",
+  "kind": "cpu",
+  "name": "Intel Core i9 10910",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 10,
+  "threads": 20,
+  "baseGHz": 3.6,
+  "boostGHz": 5.0,
+  "l3MB": 20.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2933
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-10900",
+  "kind": "cpu",
+  "name": "Intel Core i9 10900",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 10,
+  "threads": 20,
+  "baseGHz": 2.8,
+  "boostGHz": 5.2,
+  "l3MB": 20.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2933
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 438.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-10900f",
+  "kind": "cpu",
+  "name": "Intel Core i9 10900F",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 10,
+  "threads": 20,
+  "baseGHz": 2.8,
+  "boostGHz": 5.2,
+  "l3MB": 20.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2933
+  },
+  "released": "2020",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 422.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-10900t",
+  "kind": "cpu",
+  "name": "Intel Core i9 10900T",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 10,
+  "threads": 20,
+  "baseGHz": 1.9,
+  "boostGHz": 4.6,
+  "l3MB": 20.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2933
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 438.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-10850k",
+  "kind": "cpu",
+  "name": "Intel Core i9 10850K",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 10,
+  "threads": 20,
+  "baseGHz": 3.6,
+  "boostGHz": 5.2,
+  "l3MB": 20.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2933
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 453.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-10700k",
+  "kind": "cpu",
+  "name": "Intel Core i7 10700K",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.8,
+  "boostGHz": 5.1,
+  "l3MB": 16.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2933
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 374.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-10700kf",
+  "kind": "cpu",
+  "name": "Intel Core i7 10700KF",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.8,
+  "boostGHz": 5.1,
+  "l3MB": 16.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2933
+  },
+  "released": "2020",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 349.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-10700",
+  "kind": "cpu",
+  "name": "Intel Core i7 10700",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 2.9,
+  "boostGHz": 4.8,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2933
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 323.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-10700f",
+  "kind": "cpu",
+  "name": "Intel Core i7 10700F",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 2.9,
+  "boostGHz": 4.8,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2933
+  },
+  "released": "2020",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 298.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i7-10700t",
+  "kind": "cpu",
+  "name": "Intel Core i7 10700T",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 2.0,
+  "boostGHz": 4.5,
+  "l3MB": 16.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2933,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2933
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 325.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-10600k",
+  "kind": "cpu",
+  "name": "Intel Core i5 10600K",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 4.1,
+  "boostGHz": 4.8,
+  "l3MB": 12.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 262.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-10600kf",
+  "kind": "cpu",
+  "name": "Intel Core i5 10600KF",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 4.1,
+  "boostGHz": 4.8,
+  "l3MB": 12.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 237.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-10600",
+  "kind": "cpu",
+  "name": "Intel Core i5 10600",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.3,
+  "boostGHz": 4.8,
+  "l3MB": 12.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 213.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-10600t",
+  "kind": "cpu",
+  "name": "Intel Core i5 10600T",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 2.4,
+  "boostGHz": 4.0,
+  "l3MB": 12.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 213.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-10500",
+  "kind": "cpu",
+  "name": "Intel Core i5 10500",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.1,
+  "boostGHz": 4.5,
+  "l3MB": 12.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 192.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-10500t",
+  "kind": "cpu",
+  "name": "Intel Core i5 10500T",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 2.3,
+  "boostGHz": 3.8,
+  "l3MB": 12.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 192.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-10400",
+  "kind": "cpu",
+  "name": "Intel Core i5 10400",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 2.9,
+  "boostGHz": 4.3,
+  "l3MB": 12.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 182.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-10400f",
+  "kind": "cpu",
+  "name": "Intel Core i5 10400F",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 2.9,
+  "boostGHz": 4.3,
+  "l3MB": 12.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 157.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-10400t",
+  "kind": "cpu",
+  "name": "Intel Core i5 10400T",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 2.0,
+  "boostGHz": 3.6,
+  "l3MB": 12.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 182.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-10320",
+  "kind": "cpu",
+  "name": "Intel Core i3 10320",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.8,
+  "boostGHz": 4.6,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 154.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-10300",
+  "kind": "cpu",
+  "name": "Intel Core i3 10300",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.7,
+  "boostGHz": 4.4,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 143.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-10300t",
+  "kind": "cpu",
+  "name": "Intel Core i3 10300T",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.0,
+  "boostGHz": 3.9,
+  "l3MB": 8.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 143.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-10100",
+  "kind": "cpu",
+  "name": "Intel Core i3 10100",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.6,
+  "boostGHz": 4.3,
+  "l3MB": 6.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 122.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-10100f",
+  "kind": "cpu",
+  "name": "Intel Core i3 10100F",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.6,
+  "boostGHz": 4.3,
+  "l3MB": 6.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 79.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-10100t",
+  "kind": "cpu",
+  "name": "Intel Core i3 10100T",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.0,
+  "boostGHz": 3.8,
+  "l3MB": 6.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 122.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g6600",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G6600",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 4.2,
+  "boostGHz": 4.2,
+  "l3MB": 4.0,
+  "tdpW": 58.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 86.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g6500",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G6500",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 4.1,
+  "boostGHz": 4.1,
+  "l3MB": 4.0,
+  "tdpW": 58.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 75.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g6500t",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G6500T",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.5,
+  "boostGHz": 3.5,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 75.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g6400",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G6400",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 4.0,
+  "boostGHz": 4.0,
+  "l3MB": 4.0,
+  "tdpW": 58.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 64.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g6400t",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G6400T",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.4,
+  "boostGHz": 3.4,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 64.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-celeron-g5925",
+  "kind": "cpu",
+  "name": "Intel Celeron G5925",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.6,
+  "boostGHz": 3.6,
+  "l3MB": 4.0,
+  "tdpW": 58.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 52.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-celeron-g5920",
+  "kind": "cpu",
+  "name": "Intel Celeron G5920",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.5,
+  "boostGHz": 3.5,
+  "l3MB": 2.0,
+  "tdpW": 58.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 52.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-celeron-g5905",
+  "kind": "cpu",
+  "name": "Intel Celeron G5905",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.5,
+  "boostGHz": 3.5,
+  "l3MB": 4.0,
+  "tdpW": 58.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 42.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-celeron-g5905t",
+  "kind": "cpu",
+  "name": "Intel Celeron G5905T",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.3,
+  "boostGHz": 3.3,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 42.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-celeron-g5900",
+  "kind": "cpu",
+  "name": "Intel Celeron G5900",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.4,
+  "boostGHz": 3.4,
+  "l3MB": 2.0,
+  "tdpW": 58.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 42.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-celeron-g5900t",
+  "kind": "cpu",
+  "name": "Intel Celeron G5900T",
+  "family": "comet-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 2,
+  "baseGHz": 3.2,
+  "boostGHz": 3.2,
+  "l3MB": 2.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2020",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 42.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i5-10505",
+  "kind": "cpu",
+  "name": "Intel Core i5 10505",
+  "family": "comet-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.2,
+  "boostGHz": 4.6,
+  "l3MB": 12.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2021",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 192.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-10325",
+  "kind": "cpu",
+  "name": "Intel Core i3 10325",
+  "family": "comet-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.9,
+  "boostGHz": 4.7,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2021",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 154.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-10305",
+  "kind": "cpu",
+  "name": "Intel Core i3 10305",
+  "family": "comet-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.8,
+  "boostGHz": 4.5,
+  "l3MB": 8.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2021",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 143.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-10305t",
+  "kind": "cpu",
+  "name": "Intel Core i3 10305T",
+  "family": "comet-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.0,
+  "boostGHz": 4.0,
+  "l3MB": 8.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2021",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 143.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-10105",
+  "kind": "cpu",
+  "name": "Intel Core i3 10105",
+  "family": "comet-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.7,
+  "boostGHz": 4.4,
+  "l3MB": 6.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2021",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 122.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-10105f",
+  "kind": "cpu",
+  "name": "Intel Core i3 10105F",
+  "family": "comet-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.7,
+  "boostGHz": 4.4,
+  "l3MB": 6.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2021",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 97.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i3-10105t",
+  "kind": "cpu",
+  "name": "Intel Core i3 10105T",
+  "family": "comet-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 4,
+  "threads": 8,
+  "baseGHz": 3.0,
+  "boostGHz": 3.9,
+  "l3MB": 6.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2021",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 122.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g6605",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G6605",
+  "family": "comet-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 4.3,
+  "boostGHz": 4.3,
+  "l3MB": 4.0,
+  "tdpW": 58.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2021",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 86.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g6505",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G6505",
+  "family": "comet-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 4.2,
+  "boostGHz": 4.2,
+  "l3MB": 4.0,
+  "tdpW": 58.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2021",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 75.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g6505t",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G6505T",
+  "family": "comet-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.6,
+  "boostGHz": 3.6,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2021",
+  "igpu": "UHD Graphics 630",
+  "boxCooler": null,
+  "launchUsd": 75.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g6405",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G6405",
+  "family": "comet-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 4.1,
+  "boostGHz": 4.1,
+  "l3MB": 4.0,
+  "tdpW": 58.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2021",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 64.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-pentium-gold-g6405t",
+  "kind": "cpu",
+  "name": "Intel Pentium Gold G6405T",
+  "family": "comet-lake-s-refresh",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Skylake",
+  "cores": 2,
+  "threads": 4,
+  "baseGHz": 3.3,
+  "boostGHz": 3.3,
+  "l3MB": 4.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 2666,
+  "pcieGen": 3,
+  "pcieLanes": 16,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Comet Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Comet_Lake&oldid=1370488598",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1370488598
+   }
+  ],
+  "memMaxByType": {
+   "DDR4": 2666
+  },
+  "released": "2021",
+  "igpu": "UHD Graphics 610",
+  "boxCooler": null,
+  "launchUsd": 64.0,
+  "fieldStatus": {
+   "pcieLanes": "ASSUMED",
+   "released": "ASSUMED"
+  }
+ },
+ {
+  "id": "intel-core-i9-11900k",
+  "kind": "cpu",
+  "name": "Intel Core i9 11900K",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.5,
+  "boostGHz": 5.3,
+  "l3MB": 16.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": "UHD Graphics 750",
+  "boxCooler": null,
+  "launchUsd": 539.0
+ },
+ {
+  "id": "intel-core-i9-11900kf",
+  "kind": "cpu",
+  "name": "Intel Core i9 11900KF",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.5,
+  "boostGHz": 5.3,
+  "l3MB": 16.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 513.0
+ },
+ {
+  "id": "intel-core-i9-11900",
+  "kind": "cpu",
+  "name": "Intel Core i9 11900",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 2.5,
+  "boostGHz": 5.2,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": "UHD Graphics 750",
+  "boxCooler": null,
+  "launchUsd": 439.0
+ },
+ {
+  "id": "intel-core-i9-11900f",
+  "kind": "cpu",
+  "name": "Intel Core i9 11900F",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 2.5,
+  "boostGHz": 5.2,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 422.0
+ },
+ {
+  "id": "intel-core-i9-11900t",
+  "kind": "cpu",
+  "name": "Intel Core i9 11900T",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 1.5,
+  "boostGHz": 4.9,
+  "l3MB": 16.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": "UHD Graphics 750",
+  "boxCooler": null,
+  "launchUsd": 439.0
+ },
+ {
+  "id": "intel-core-i7-11700k",
+  "kind": "cpu",
+  "name": "Intel Core i7 11700K",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.6,
+  "boostGHz": 5.0,
+  "l3MB": 16.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": "UHD Graphics 750",
+  "boxCooler": null,
+  "launchUsd": 399.0
+ },
+ {
+  "id": "intel-core-i7-11700kf",
+  "kind": "cpu",
+  "name": "Intel Core i7 11700KF",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 3.6,
+  "boostGHz": 5.0,
+  "l3MB": 16.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 374.0
+ },
+ {
+  "id": "intel-core-i7-11700",
+  "kind": "cpu",
+  "name": "Intel Core i7 11700",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 2.5,
+  "boostGHz": 4.9,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": "UHD Graphics 750",
+  "boxCooler": null,
+  "launchUsd": 323.0
+ },
+ {
+  "id": "intel-core-i7-11700f",
+  "kind": "cpu",
+  "name": "Intel Core i7 11700F",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 2.5,
+  "boostGHz": 4.9,
+  "l3MB": 16.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 298.0
+ },
+ {
+  "id": "intel-core-i7-11700t",
+  "kind": "cpu",
+  "name": "Intel Core i7 11700T",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 8,
+  "threads": 16,
+  "baseGHz": 1.4,
+  "boostGHz": 4.6,
+  "l3MB": 16.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": "UHD Graphics 750",
+  "boxCooler": null,
+  "launchUsd": 323.0
+ },
+ {
+  "id": "intel-core-i5-11600k",
+  "kind": "cpu",
+  "name": "Intel Core i5 11600K",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.9,
+  "boostGHz": 4.9,
+  "l3MB": 12.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": "UHD Graphics 750",
+  "boxCooler": null,
+  "launchUsd": 262.0
+ },
+ {
+  "id": "intel-core-i5-11600kf",
+  "kind": "cpu",
+  "name": "Intel Core i5 11600KF",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 3.9,
+  "boostGHz": 4.9,
+  "l3MB": 12.0,
+  "tdpW": 125.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 237.0
+ },
+ {
+  "id": "intel-core-i5-11600",
+  "kind": "cpu",
+  "name": "Intel Core i5 11600",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 2.8,
+  "boostGHz": 4.8,
+  "l3MB": 12.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": "UHD Graphics 750",
+  "boxCooler": null,
+  "launchUsd": 213.0
+ },
+ {
+  "id": "intel-core-i5-11600t",
+  "kind": "cpu",
+  "name": "Intel Core i5 11600T",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 1.7,
+  "boostGHz": 4.1,
+  "l3MB": 12.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": "UHD Graphics 750",
+  "boxCooler": null,
+  "launchUsd": 213.0
+ },
+ {
+  "id": "intel-core-i5-11500",
+  "kind": "cpu",
+  "name": "Intel Core i5 11500",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 2.7,
+  "boostGHz": 4.6,
+  "l3MB": 12.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": "UHD Graphics 750",
+  "boxCooler": null,
+  "launchUsd": 192.0
+ },
+ {
+  "id": "intel-core-i5-11500t",
+  "kind": "cpu",
+  "name": "Intel Core i5 11500T",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 1.5,
+  "boostGHz": 3.9,
+  "l3MB": 12.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": "UHD Graphics 750",
+  "boxCooler": null,
+  "launchUsd": 192.0
+ },
+ {
+  "id": "intel-core-i5-11400",
+  "kind": "cpu",
+  "name": "Intel Core i5 11400",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 2.6,
+  "boostGHz": 4.4,
+  "l3MB": 12.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 182.0
+ },
+ {
+  "id": "intel-core-i5-11400f",
+  "kind": "cpu",
+  "name": "Intel Core i5 11400F",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 2.6,
+  "boostGHz": 4.4,
+  "l3MB": 12.0,
+  "tdpW": 65.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": null,
+  "boxCooler": null,
+  "launchUsd": 157.0
+ },
+ {
+  "id": "intel-core-i5-11400t",
+  "kind": "cpu",
+  "name": "Intel Core i5 11400T",
+  "family": "rocket-lake-s",
+  "vendor": "Intel",
+  "socket": "LGA1200",
+  "arch": "Cypress Cove",
+  "cores": 6,
+  "threads": 12,
+  "baseGHz": 1.3,
+  "boostGHz": 3.7,
+  "l3MB": 12.0,
+  "tdpW": 35.0,
+  "mem": [
+   "DDR4"
+  ],
+  "memMaxMTs": 3200,
+  "pcieGen": 4,
+  "pcieLanes": 20,
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "Rocket Lake",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=Rocket_Lake&oldid=1359904771",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1359904771
+   }
+  ],
+  "released": "2021-03",
+  "igpu": "UHD Graphics 730",
+  "boxCooler": null,
+  "launchUsd": 182.0
+ },
+ {
   "id": "intel-core-i9-12900ks",
   "kind": "cpu",
   "name": "Intel Core i9 12900KS",

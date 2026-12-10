@@ -1,6 +1,6 @@
 # PC Topla · Plan v0.2
 
-Tarih: 2026-12-10 · Uygulama sürümü: 0.29.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
+Tarih: 2026-12-10 · Uygulama sürümü: 0.30.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
 
 ## v0.2 kararları (Kaan, 2026-12-09, CONFIRMED)
 
@@ -45,6 +45,7 @@ Ek karar (Kaan, 2026-12-09, CONFIRMED): **Dönemler katmanı** eklenir. Zaman ç
 | v0.27.0 · BIOS: metin teması, bellek eğitimi | Bitti | Eski metin BIOS görünümü (mavi zemin, gri çubuklar; F8 ile geçiş, tarayıcıda kalır; genel görünüm, üretici kopyası değil). XMP/EXPO resmî hızın ≥ 1,15 katıysa ilk açılışta uzun bellek eğitimi: DRAM ışığı uzun yanar, uyarı metni çıkar; aynı kurulumda bir kez. Eşik ASSUMED. |
 | v0.28.0 · Uçtan uca denetim | Bitti | `npm run e2e`: gerçek tarayıcıda 8 denetim — 25 adımlı tam kurulum ve tam sökme (Faz 5), BIOS POST/EZ/gelişmiş/kaydet, 16 3B parça, kurs izle, Dönemler → eski ATX, benchmark sistem bölümü, 390 px denetimi (adsız düğme 0, etiketsiz giriş 0; Faz 11), kare hızı bilgisi. Gerçek telefonda FPS: UNKNOWN (burada yazılım çizimi). |
 | v0.29.0 · Kasa ve kablolar 3B | Bitti | Yakından gör: orta kule kasa (cam kapak, tepsi ve ayakçıklar, arka G/Ç, PSU örtüsü, disk kafesi, ön/üst fanlar, ön panel; hava akışı) ve kablolar (24 pin, EPS 4+4, PCIe 6+2, 12V-2x6, SATA güç ve veri, fan 4 pin, ARGB/RGB). Güç değerleri SOURCED (classes.ts). Yeni ders c4-plugs; c3-prep, c4-power, c4-fans turlarına kasa ve fiş çekimleri. 18 parça, 54 ders. |
+| v0.30.0 · Intel LGA1151 ve LGA1200 | Bitti | Wikipedia tablolarından 182 yeni işlemci (Skylake, Kaby Lake, Coffee Lake, Coffee Lake Refresh, Comet Lake, Rocket Lake; toplam 438) ve 28 yonga seti (100–500 serisi; toplam 62). Aynı LGA1151 soketi, iki uyumsuz kuşak: Coffee Lake 200 serisi kartta açılmaz (hata); Kaby Lake 100 serisinde, 9. nesil Z370'te, Rocket Lake Z490'da BIOS güncellemesi ister (uyarı). Windows 11 kuralı artık 6./7. nesil Intel'i de işaretler. ASSUMED: Comet Lake çıkış ayı (yalnız yıl), Comet Lake PCIe hat sayısı, 400/500 serisi yonga seti hatlarının nesli (tabloda yalnız sayı). Eski kayıtlar değişmedi (CONFIRMED: 34 yonga seti, 256 işlemci aynı). e2e 9 denetim. |
 | 2 · 3B kit | Başladı | `src/scene/kit.ts`, `src/scene/parts/motherboard.ts`. Yerleşim testi: parçalar kart içinde ve çakışmıyor (`tests/board-layout.test.ts`). |
 
 v0.5.0: form faktör boyutları ve yuva sayısı SOURCED (Wikipedia "ATX" rev 1389040985, "Variants" tablosu). Not: Wikipedia bu bölümü "doğruluğu tartışmalı" olarak işaretli; ATX belirtim belgesi okunmadı. Yuva aralığı ve DIMM çentik konumları hâlâ ASSUMED (JEDEC belgeleri okunmadı).
@@ -484,9 +485,9 @@ Yöntem: §4–§11 hedefleri v0.13.0 koduyla karşılaştırıldı. Sayılar ko
 
 | Alan | Var | Eksik |
 |---|---|---|
-| İşlemci | 256: AM4 99, AM5 49, LGA1700 86, LGA1851 22 | **LGA1151 (2015–2019) ve LGA1200 (2020–2021)**: Katman A yıllarında, hiç yok. Hedef ~450. |
+| İşlemci | 438: AM4 99, AM5 49, LGA1151 113, LGA1200 69, LGA1700 86, LGA1851 22 (v0.30) | Athlon masaüstü, Threadripper (HEDT, kapsam dışı olabilir) |
 | Ekran kartı | 135 (2016-05'ten) | Entegre grafik birimleri, RX 9060 XT 16 GB gibi varyantlar, güç fişi türü |
-| Yonga seti | 34 | Intel 100–500 serisi (LGA1151, LGA1200) |
+| Yonga seti | 62: + Intel 100/200/300 (LGA1151) ve 400/500 (LGA1200) serisi (v0.30) | İş istasyonu C2xx/W4xx/W5xx (Xeon katalogda yok) |
 | Anakart | Yonga seti + form faktörden üretilen genel kart | Temsilci kart sınıfları: M.2 sayısı, SATA paylaşımı, fan başlığı sayısı (kural 15, 16 ve 21 bunu ister) |
 | Depolama, monitör, kasa fanı, kablo, genişleme kartı, işletim sistemi | Yok | Sınıf verisi |
 | Katman B (2006–2015) | Yok | Tamamı |

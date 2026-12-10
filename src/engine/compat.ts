@@ -298,8 +298,8 @@ export const RULES: Record<string, Rule> = {
   os: ({ os, cpu, firmware }) => {
     if (os !== "win11") return [];
     const out: Finding[] = [];
-    if (cpu && WIN11.unsupportedArch.includes(cpu.arch))
-      out.push(f("os", "warning", `${cpu.name} (${cpu.arch}) Windows 11'in resmî işlemci listesinde değil. Liste AMD'de ikinci nesil Ryzen'den (Zen+), Intel'de 8. nesil Core'dan başlar.`, `${cpu.name} (${cpu.arch}) is not on Windows 11's official CPU list. The list starts at second-generation Ryzen (Zen+) for AMD and 8th-generation Core for Intel.`, ["socket"]));
+    if (cpu && (WIN11.unsupportedArch.includes(cpu.arch) || WIN11.unsupportedFamily.includes(cpu.family ?? "")))
+      out.push(f("os", "warning", `${cpu.name} Windows 11'in resmî işlemci listesinde değil. Liste AMD'de ikinci nesil Ryzen'den (Zen+), Intel'de 8. nesil Core'dan başlar.`, `${cpu.name} is not on Windows 11's official CPU list. The list starts at second-generation Ryzen (Zen+) for AMD and 8th-generation Core for Intel.`, ["socket"]));
     if (firmware && !firmware.tpm)
       out.push(f("os", "warning", "Windows 11 TPM 2.0 ister. BIOS'ta TPM'i açın (AMD'de fTPM, Intel'de PTT).", "Windows 11 needs TPM 2.0. Turn TPM on in the BIOS (fTPM on AMD, PTT on Intel).", ["cmos"]));
     if (firmware && (!firmware.secureBoot || firmware.csm))

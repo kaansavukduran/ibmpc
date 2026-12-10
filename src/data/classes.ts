@@ -138,6 +138,8 @@ export const WIN11 = {
   basis: "Wikipedia 'Windows 11' rev 1390463662: 'The operating system requires features such as UEFI, Secure Boot, and Trusted Platform Module (TPM) version 2.0.' and 'Official support is limited to devices with an eighth-generation Intel Core or newer processor, a second-generation AMD Ryzen or newer processor'",
   /** CPU architectures in the catalogue that are older than the official list (first-generation Ryzen = Zen). */
   unsupportedArch: ["Zen"],
+  /** Intel families older than 8th-generation Core. Skylake (6th) and Kaby Lake (7th) share the core design with Coffee Lake, so the family decides. */
+  unsupportedFamily: ["skylake-s", "kaby-lake-s"],
 };
 
 // ---------------------------------------------------------------- memory height, cooler mounting, fans, lighting (rules 8, 14, 21, 22)

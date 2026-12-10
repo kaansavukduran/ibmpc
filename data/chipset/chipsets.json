@@ -942,6 +942,1315 @@
   ]
  },
  {
+  "id": "intel-h110",
+  "kind": "chipset",
+  "name": "Intel H110",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2015-09",
+  "cpuOverclock": "limited",
+  "memOverclock": true,
+  "dimmsMax": 2,
+  "sataMax": 4,
+  "chipsetLanes": [
+   {
+    "gen": 2,
+    "lanes": 6
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": false,
+  "cpuSupport": {
+   "Skylake": "yes",
+   "Kaby Lake": "bios",
+   "Coffee Lake": "no",
+   "Coffee Lake Refresh": "no"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ],
+  "biosUpdateFor": [
+   "Kaby Lake"
+  ],
+  "supportNotes": {
+   "Kaby Lake": "Yes, after a BIOS update"
+  }
+ },
+ {
+  "id": "intel-b150",
+  "kind": "chipset",
+  "name": "Intel B150",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2015-09",
+  "cpuOverclock": "limited",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 8
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": false,
+  "cpuSupport": {
+   "Skylake": "yes",
+   "Kaby Lake": "bios",
+   "Coffee Lake": "no",
+   "Coffee Lake Refresh": "no"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ],
+  "biosUpdateFor": [
+   "Kaby Lake"
+  ],
+  "supportNotes": {
+   "Kaby Lake": "Yes, after a BIOS update"
+  }
+ },
+ {
+  "id": "intel-q150",
+  "kind": "chipset",
+  "name": "Intel Q150",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2015",
+  "cpuOverclock": "limited",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 10
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": false,
+  "cpuSupport": {
+   "Skylake": "yes",
+   "Kaby Lake": "bios",
+   "Coffee Lake": "no",
+   "Coffee Lake Refresh": "no"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ],
+  "biosUpdateFor": [
+   "Kaby Lake"
+  ],
+  "supportNotes": {
+   "Kaby Lake": "Yes, after a BIOS update"
+  }
+ },
+ {
+  "id": "intel-h170",
+  "kind": "chipset",
+  "name": "Intel H170",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2015-09",
+  "cpuOverclock": "limited",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 16
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": false,
+  "cpuSupport": {
+   "Skylake": "yes",
+   "Kaby Lake": "bios",
+   "Coffee Lake": "no",
+   "Coffee Lake Refresh": "no"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ],
+  "biosUpdateFor": [
+   "Kaby Lake"
+  ],
+  "supportNotes": {
+   "Kaby Lake": "Yes, after a BIOS update"
+  }
+ },
+ {
+  "id": "intel-q170",
+  "kind": "chipset",
+  "name": "Intel Q170",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2015-09",
+  "cpuOverclock": "limited",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 20
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": true,
+  "cpuSupport": {
+   "Skylake": "yes",
+   "Kaby Lake": "bios",
+   "Coffee Lake": "no",
+   "Coffee Lake Refresh": "no"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ],
+  "biosUpdateFor": [
+   "Kaby Lake"
+  ],
+  "supportNotes": {
+   "Kaby Lake": "Yes, after a BIOS update"
+  }
+ },
+ {
+  "id": "intel-z170",
+  "kind": "chipset",
+  "name": "Intel Z170",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2015-08",
+  "cpuOverclock": "yes",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 20
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": true,
+  "cpuSupport": {
+   "Skylake": "yes",
+   "Kaby Lake": "bios",
+   "Coffee Lake": "no",
+   "Coffee Lake Refresh": "no"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ],
+  "biosUpdateFor": [
+   "Kaby Lake"
+  ],
+  "supportNotes": {
+   "Kaby Lake": "Yes, after a BIOS update"
+  }
+ },
+ {
+  "id": "intel-b250",
+  "kind": "chipset",
+  "name": "Intel B250",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2017-01",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 12
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": false,
+  "cpuSupport": {
+   "Skylake": "yes",
+   "Kaby Lake": "yes",
+   "Coffee Lake": "no",
+   "Coffee Lake Refresh": "no"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ]
+ },
+ {
+  "id": "intel-q250",
+  "kind": "chipset",
+  "name": "Intel Q250",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2017-01",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 14
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": false,
+  "cpuSupport": {
+   "Skylake": "yes",
+   "Kaby Lake": "yes",
+   "Coffee Lake": "no",
+   "Coffee Lake Refresh": "no"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ]
+ },
+ {
+  "id": "intel-h270",
+  "kind": "chipset",
+  "name": "Intel H270",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2017-01",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 20
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": false,
+  "cpuSupport": {
+   "Skylake": "yes",
+   "Kaby Lake": "yes",
+   "Coffee Lake": "no",
+   "Coffee Lake Refresh": "no"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ]
+ },
+ {
+  "id": "intel-q270",
+  "kind": "chipset",
+  "name": "Intel Q270",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2017-01",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 24
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": true,
+  "cpuSupport": {
+   "Skylake": "yes",
+   "Kaby Lake": "yes",
+   "Coffee Lake": "no",
+   "Coffee Lake Refresh": "no"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ]
+ },
+ {
+  "id": "intel-z270",
+  "kind": "chipset",
+  "name": "Intel Z270",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2017-01",
+  "cpuOverclock": "yes",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 24
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": true,
+  "cpuSupport": {
+   "Skylake": "yes",
+   "Kaby Lake": "yes",
+   "Coffee Lake": "no",
+   "Coffee Lake Refresh": "no"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ]
+ },
+ {
+  "id": "intel-h310",
+  "kind": "chipset",
+  "name": "Intel H310",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2018-04",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 2,
+  "sataMax": 4,
+  "chipsetLanes": [
+   {
+    "gen": 2,
+    "lanes": 6
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": false,
+  "cpuSupport": {
+   "Skylake": "no",
+   "Kaby Lake": "no",
+   "Coffee Lake": "yes",
+   "Coffee Lake Refresh": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ],
+  "biosUpdateFor": [
+   "Coffee Lake Refresh"
+  ],
+  "supportNotes": {
+   "Coffee Lake Refresh": "Yes with BIOS update"
+  }
+ },
+ {
+  "id": "intel-b365",
+  "kind": "chipset",
+  "name": "Intel B365",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2018",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 20
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": false,
+  "cpuSupport": {
+   "Skylake": "no",
+   "Kaby Lake": "no",
+   "Coffee Lake": "yes",
+   "Coffee Lake Refresh": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ]
+ },
+ {
+  "id": "intel-b360",
+  "kind": "chipset",
+  "name": "Intel B360",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2018-04",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 12
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": false,
+  "cpuSupport": {
+   "Skylake": "no",
+   "Kaby Lake": "no",
+   "Coffee Lake": "yes",
+   "Coffee Lake Refresh": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ],
+  "biosUpdateFor": [
+   "Coffee Lake Refresh"
+  ],
+  "supportNotes": {
+   "Coffee Lake Refresh": "Yes with BIOS update"
+  }
+ },
+ {
+  "id": "intel-h370",
+  "kind": "chipset",
+  "name": "Intel H370",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2018-04",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 20
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": false,
+  "cpuSupport": {
+   "Skylake": "no",
+   "Kaby Lake": "no",
+   "Coffee Lake": "yes",
+   "Coffee Lake Refresh": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ],
+  "biosUpdateFor": [
+   "Coffee Lake Refresh"
+  ],
+  "supportNotes": {
+   "Coffee Lake Refresh": "Yes with BIOS update"
+  }
+ },
+ {
+  "id": "intel-q370",
+  "kind": "chipset",
+  "name": "Intel Q370",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2018-04",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 24
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": true,
+  "cpuSupport": {
+   "Skylake": "no",
+   "Kaby Lake": "no",
+   "Coffee Lake": "yes",
+   "Coffee Lake Refresh": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ],
+  "biosUpdateFor": [
+   "Coffee Lake Refresh"
+  ],
+  "supportNotes": {
+   "Coffee Lake Refresh": "Yes with BIOS update"
+  }
+ },
+ {
+  "id": "intel-z370",
+  "kind": "chipset",
+  "name": "Intel Z370",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2017-10",
+  "cpuOverclock": "yes",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 24
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": true,
+  "cpuSupport": {
+   "Skylake": "no",
+   "Kaby Lake": "no",
+   "Coffee Lake": "yes",
+   "Coffee Lake Refresh": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ],
+  "biosUpdateFor": [
+   "Coffee Lake Refresh"
+  ],
+  "supportNotes": {
+   "Coffee Lake Refresh": "Yes with BIOS update"
+  }
+ },
+ {
+  "id": "intel-z390",
+  "kind": "chipset",
+  "name": "Intel Z390",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1151"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2018-10",
+  "cpuOverclock": "yes",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 24
+   }
+  ],
+  "gpuSlotGen": 3,
+  "x16Split": true,
+  "cpuSupport": {
+   "Skylake": "no",
+   "Kaby Lake": "no",
+   "Coffee Lake": "yes",
+   "Coffee Lake Refresh": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1151",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1151&oldid=1374882580",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1374882580
+   }
+  ]
+ },
+ {
+  "id": "intel-h410",
+  "kind": "chipset",
+  "name": "Intel H410",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1200"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2020",
+  "cpuOverclock": "limited",
+  "dimmsMax": 2,
+  "sataMax": 4,
+  "link": "DMI 3.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 6
+   }
+  ],
+  "fieldStatus": {
+   "chipsetLanes": "ASSUMED"
+  },
+  "gpuSlotGen": 3,
+  "x16Split": false,
+  "cpuSupport": {
+   "Comet Lake": "yes",
+   "Rocket Lake": "no"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1200",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1200&oldid=1381796151",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381796151
+   }
+  ]
+ },
+ {
+  "id": "intel-b460",
+  "kind": "chipset",
+  "name": "Intel B460",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1200"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2020",
+  "cpuOverclock": "limited",
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "link": "DMI 3.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 16
+   }
+  ],
+  "fieldStatus": {
+   "chipsetLanes": "ASSUMED"
+  },
+  "gpuSlotGen": 3,
+  "x16Split": false,
+  "cpuSupport": {
+   "Comet Lake": "yes",
+   "Rocket Lake": "no"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1200",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1200&oldid=1381796151",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381796151
+   }
+  ]
+ },
+ {
+  "id": "intel-h470",
+  "kind": "chipset",
+  "name": "Intel H470",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1200"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2020",
+  "cpuOverclock": "limited",
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "link": "DMI 3.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 20
+   }
+  ],
+  "fieldStatus": {
+   "chipsetLanes": "ASSUMED"
+  },
+  "gpuSlotGen": 3,
+  "x16Split": false,
+  "cpuSupport": {
+   "Comet Lake": "yes",
+   "Rocket Lake": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1200",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1200&oldid=1381796151",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381796151
+   }
+  ],
+  "biosUpdateFor": [
+   "Rocket Lake"
+  ],
+  "supportNotes": {
+   "Rocket Lake": "a BIOS update is required"
+  }
+ },
+ {
+  "id": "intel-q470",
+  "kind": "chipset",
+  "name": "Intel Q470",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1200"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2020",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "link": "DMI 3.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 24
+   }
+  ],
+  "fieldStatus": {
+   "chipsetLanes": "ASSUMED"
+  },
+  "gpuSlotGen": 3,
+  "x16Split": true,
+  "cpuSupport": {
+   "Comet Lake": "yes",
+   "Rocket Lake": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1200",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1200&oldid=1381796151",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381796151
+   }
+  ],
+  "biosUpdateFor": [
+   "Rocket Lake"
+  ],
+  "supportNotes": {
+   "Rocket Lake": "a BIOS update is required"
+  }
+ },
+ {
+  "id": "intel-z490",
+  "kind": "chipset",
+  "name": "Intel Z490",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1200"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2020",
+  "cpuOverclock": "yes",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "link": "DMI 3.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 24
+   }
+  ],
+  "fieldStatus": {
+   "chipsetLanes": "ASSUMED"
+  },
+  "gpuSlotGen": 3,
+  "x16Split": true,
+  "cpuSupport": {
+   "Comet Lake": "yes",
+   "Rocket Lake": "bios"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1200",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1200&oldid=1381796151",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381796151
+   }
+  ],
+  "biosUpdateFor": [
+   "Rocket Lake"
+  ],
+  "supportNotes": {
+   "Rocket Lake": "a BIOS update is required"
+  }
+ },
+ {
+  "id": "intel-h510",
+  "kind": "chipset",
+  "name": "Intel H510",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1200"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2021",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 2,
+  "sataMax": 4,
+  "link": "DMI 3.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 6
+   }
+  ],
+  "fieldStatus": {
+   "chipsetLanes": "ASSUMED"
+  },
+  "gpuSlotGen": 4,
+  "x16Split": false,
+  "cpuSupport": {
+   "Comet Lake": "yes",
+   "Rocket Lake": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1200",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1200&oldid=1381796151",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381796151
+   }
+  ]
+ },
+ {
+  "id": "intel-b560",
+  "kind": "chipset",
+  "name": "Intel B560",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1200"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2021",
+  "cpuOverclock": "no",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "link": "DMI 3.0 ×4",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 12
+   }
+  ],
+  "fieldStatus": {
+   "chipsetLanes": "ASSUMED"
+  },
+  "gpuSlotGen": 4,
+  "x16Split": false,
+  "m2CpuGen": 4,
+  "cpuSupport": {
+   "Comet Lake": "yes",
+   "Rocket Lake": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1200",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1200&oldid=1381796151",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381796151
+   }
+  ]
+ },
+ {
+  "id": "intel-h570",
+  "kind": "chipset",
+  "name": "Intel H570",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1200"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2021",
+  "cpuOverclock": "no",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "link": "DMI 3.0 ×8",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 20
+   }
+  ],
+  "fieldStatus": {
+   "chipsetLanes": "ASSUMED"
+  },
+  "gpuSlotGen": 4,
+  "x16Split": false,
+  "m2CpuGen": 4,
+  "cpuSupport": {
+   "Comet Lake": "yes",
+   "Rocket Lake": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1200",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1200&oldid=1381796151",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381796151
+   }
+  ]
+ },
+ {
+  "id": "intel-q570",
+  "kind": "chipset",
+  "name": "Intel Q570",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1200"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2021",
+  "cpuOverclock": "no",
+  "memOverclock": false,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "link": "DMI 3.0 ×8",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 24
+   }
+  ],
+  "fieldStatus": {
+   "chipsetLanes": "ASSUMED"
+  },
+  "gpuSlotGen": 4,
+  "x16Split": true,
+  "m2CpuGen": 4,
+  "cpuSupport": {
+   "Comet Lake": "yes",
+   "Rocket Lake": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1200",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1200&oldid=1381796151",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381796151
+   }
+  ]
+ },
+ {
+  "id": "intel-z590",
+  "kind": "chipset",
+  "name": "Intel Z590",
+  "vendor": "Intel",
+  "sockets": [
+   "LGA1200"
+  ],
+  "mem": [
+   "DDR4"
+  ],
+  "released": "2021",
+  "cpuOverclock": "yes",
+  "memOverclock": true,
+  "dimmsMax": 4,
+  "sataMax": 6,
+  "link": "DMI 3.0 ×8",
+  "chipsetLanes": [
+   {
+    "gen": 3,
+    "lanes": 24
+   }
+  ],
+  "fieldStatus": {
+   "chipsetLanes": "ASSUMED"
+  },
+  "gpuSlotGen": 4,
+  "x16Split": true,
+  "m2CpuGen": 4,
+  "cpuSupport": {
+   "Comet Lake": "yes",
+   "Rocket Lake": "yes"
+  },
+  "status": "SOURCED",
+  "sources": [
+   {
+    "title": "LGA 1200",
+    "org": "Wikipedia",
+    "year": 2026,
+    "url": "https://en.wikipedia.org/w/index.php?title=LGA_1200&oldid=1381796151",
+    "type": "wikipedia",
+    "license": "CC BY-SA 4.0",
+    "revision": 1381796151
+   }
+  ]
+ },
+ {
   "id": "intel-h610",
   "kind": "chipset",
   "name": "Intel H610",

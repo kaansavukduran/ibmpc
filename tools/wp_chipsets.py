@@ -209,6 +209,75 @@ def from_columns(g, sk, fam):
     return out
 
 
+def from_legacy(g, sk, tb):
+    """Older Intel tables (LGA 1151, LGA 1200): one chipset per column, one support row per CPU generation
+    (or one "CPU support" text row), the CPU PCIe version in the row label ("Processor PCI Express v3.0")."""
+    lc = tb.get("labelCols", 2)
+    rows = {}
+    for r in g[1:]:
+        if len(r) > lc:
+            rows.setdefault(" / ".join(dict.fromkeys(x[0] for x in r[:lc])).lower(), r[lc:])
+    find = lambda *keys: next(((k, v) for k, v in rows.items() if all(x in k for x in keys)), (None, None))  # noqa: E731
+    out = []
+    for ci, (name, _) in enumerate(g[0][lc:]):
+        if not name or name in sk.get("exclude", []):
+            continue
+        val = lambda kv: (kv[1][ci][0] if kv[1] is not None and ci < len(kv[1]) else "")  # noqa: E731
+        rec = {"name": name}
+        d = val(find("release date"))
+        q = re.match(r"Q[1-4]\s*(?:'(\d\d)|(\d{4}))", d)
+        rec["released"] = ("20" + q.group(1) if q.group(1) else q.group(2)) if q else date(d)
+        o = val(find("overclocking")).lower()
+        rec["cpuOverclock"] = "yes" if (o.startswith("yes") or "multiplier" in o) else "limited" if ("bclk" in o or "thermal limits" in o) else "no" if (o.startswith("no") or o.startswith("ram only")) else None
+        if o.startswith("ram only") or "+ ram" in o or o.startswith("yes"):
+            rec["memOverclock"] = True
+        elif o.startswith("no"):
+            rec["memOverclock"] = False
+        for key, field in (("dimm slots", "dimmsMax"), ("sata 3.0", "sataMax")):
+            n = first_int(val(find(key)))
+            if n:
+                rec[field] = n
+        link = val(find("bus interface"))
+        if link:
+            rec["link"] = re.sub(r"\s*x(\d)", r" ×\1", link.split(" (")[0])
+        pch = val(find("pch pci express"))
+        m = re.match(r"(\d+)\s*×\s*(\d)\.0", pch)
+        if m:
+            rec["chipsetLanes"] = [{"gen": int(m.group(2)), "lanes": int(m.group(1))}]
+        elif first_int(pch):
+            rec["chipsetLanes"] = [{"gen": tb["pchGen"], "lanes": first_int(pch)}]
+            rec.setdefault("fieldStatus", {})["chipsetLanes"] = "ASSUMED"
+        else:
+            rec["chipsetLanes"] = []
+        lab, cfg = find("processor pci express")
+        cfg = val((lab, cfg)).replace("x", "×")
+        rec["gpuSlotGen"] = int(re.search(r"v(\d)", lab).group(1))
+        rec["x16Split"] = "2 ×8" in cfg or "2×8" in cfg
+        if "1×4" in cfg.replace(" ", "") and rec["gpuSlotGen"] >= 4:
+            rec["m2CpuGen"] = rec["gpuSlotGen"]
+        sup, notes = {}, {}
+        for key, how in tb["support"].items():
+            if how == "native":
+                sup[key] = "yes"
+                continue
+            if how == "text":
+                t = val(find("cpu support"))
+                m = re.search(re.escape(key) + r"[-\w]*\s*(\(([^)]*)\))?", t, re.I)
+                sup[key] = "no" if not m else ("bios" if m.group(2) and "bios" in m.group(2).lower() else "yes")
+                if m and m.group(2):
+                    notes[key] = m.group(2)
+                continue
+            t = val(find(how))
+            sup[key] = "bios" if t.lower().startswith("yes") and "bios" in t.lower() else support(t, [])
+            if sup[key] == "bios":
+                notes[key] = t
+        rec["cpuSupport"] = {k: v for k, v in sup.items() if v}
+        if notes:
+            rec["_notes"] = notes
+        out.append(rec)
+    return out
+
+
 def main():
     pages_dir, cfg_path, out_path = sys.argv[1:4]
     cfg = json.load(open(cfg_path, encoding="utf-8"))
@@ -216,10 +285,14 @@ def main():
     for sk in cfg["sockets"]:
         soup = BeautifulSoup(open(f"{pages_dir}/{re.sub(r'[()+]', '', sk['page'])}.html", encoding="utf-8").read(), "lxml")
         rev = revs[sk["page"]] = revision_of(soup)
-        for heading in sk["headings"]:
+        for tb in sk.get("tables") or [{"heading": h} for h in sk["headings"]]:
+            heading = tb["heading"]
             h = next(x for x in soup.find_all(["h2", "h3"]) if clean(x.get_text(" ")) == heading)
             g = grid(soup, h.find_next("table"))
-            rows = from_rows(g, sk, cfg) if sk["shape"] == "rows" else from_columns(g, sk, cfg)
+            if sk["shape"] == "legacy":
+                rows = from_legacy(g, sk, tb)
+            else:
+                rows = from_rows(g, sk, cfg) if sk["shape"] == "rows" else from_columns(g, sk, cfg)
             for rec in rows:
                 for name in rec.pop("name").split(" / "):
                     name = name.strip()

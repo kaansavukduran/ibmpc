@@ -127,6 +127,17 @@ async function runGuide(p, startSel) {
     await p.close();
   });
 
+  await check("old socket: a Coffee Lake CPU on a 200-series board is flagged", async () => {
+    const p = await page(browser);
+    await p.selectOption("#socket", "LGA1151");
+    await p.selectOption("#cpu", "intel-core-i7-8700k");
+    await p.selectOption("#chipset", "intel-z270");
+    const txt = await p.textContent("#findings");
+    assert(/Z270/.test(txt) && /Coffee Lake/.test(txt), "no chipset finding: " + txt.slice(0, 200));
+    assert(!p.errors.length, p.errors.join(" | "));
+    await p.close();
+  });
+
   await check("benchmark shows the system section", async () => {
     const p = await page(browser);
     await p.click("#bench-open");

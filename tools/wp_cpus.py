@@ -288,7 +288,8 @@ def parse_classic(df, fam, title, rev, fam_src, skipped):
     i_base = first(idx(lambda c: "clock" in c and "turbo" not in c and "gpu" not in c and "boost" not in c))
     i_turbo = idx(lambda c: ("turbo" in c or "boost" in c) and "gpu" not in c)
     i_l3 = first(idx(lambda c: c.endswith("/ l3") or c.startswith("l3") or c.startswith("smart cache")))
-    i_tdp = first(idx(lambda c: c.startswith("tdp")))
+    tdps = idx(lambda c: c.startswith("tdp"))
+    i_tdp = first([i for i in tdps if "base" in cols[i]] or tdps)  # nominal TDP, not "down"
     i_gpu = first(idx(lambda c: (c.startswith("gpu") and c.endswith("model")) or c == "gpu" or c.startswith("gpu /") and "model" in c))
     i_sock = first(idx(lambda c: c.startswith("socket")))
     i_rel = first(idx(lambda c: c.startswith("release date")))
