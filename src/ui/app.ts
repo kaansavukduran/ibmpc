@@ -927,7 +927,7 @@ export class App {
     } else {
       const st = it.step;
       const r = this.runner;
-      parts.push(h('p', { class: 'lbl task' }, t('task')), h('div', { class: 'md', html: md(fillT(st.text)) }), h('p', { class: 'p-note' }, t('reviewTaskNote')));
+      parts.push(h('p', { class: 'lbl task' }, t('task')), h('div', { class: 'md', html: md(fillT(st.text)) }), h('p', { class: 'rev-from' }, t('reviewTaskNote')));
       for (let i = 0; i < (r?.hintIdx ?? 0); i++) parts.push(h('div', { class: 'hint md', html: md(fillT(st.hints[i])) }));
       if (r?.showSolution)
         parts.push(
