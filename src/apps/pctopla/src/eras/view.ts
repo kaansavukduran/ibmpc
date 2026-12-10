@@ -1,4 +1,4 @@
-// Eras screen over the 3D scene: a timeline from 1981 to today. Older eras open the IBM PC project.
+// Eras screen over the 3D scene: a timeline from 1981 to today. Every era links to machines of its years in the museum.
 import { pick } from "../i18n";
 import type { L } from "../data/schema";
 import { ERAS, IBMPC_SITE, srcUrl } from "./eras";
@@ -7,7 +7,7 @@ const l = (tr: string, en: string): L => ({ tr, en });
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
 
 const WHERE: Record<string, L> = {
-  ibmpc: l("IBM PC projesinde", "In the IBM PC project"),
+  ibmpc: l("Müzede", "In the museum"),
   planned: l("Planlı", "Planned"),
   app: l("Bu uygulamada", "In this app"),
 };
@@ -62,7 +62,7 @@ export class ErasView {
     this.el.innerHTML = `<button class="bios-x" data-e="close" type="button" aria-label="${pick(l("Kapat", "Close"))}">×</button>
       <div class="eras-in">
         <h2>${pick(l("Dönemler: 1981'den bugüne PC toplama", "Eras: building a PC from 1981 to today"))}</h2>
-        <p class="note">${pick(l("1981–1994 dönemleri IBM PC projesinde öğretilir; bağlantılar orayı yeni sekmede açar. ATX dönemi (1995–2005) burada 3B olarak görünür. Tarihli bilgiler Wikipedia sürüm bağlantısı taşır.", "The 1981–1994 eras are taught in the IBM PC project; links open it in a new tab. The ATX era (1995–2005) is shown here in 3D. Dated facts carry a Wikipedia revision link."))}</p>
+        <p class="note">${pick(l("1981–1994 dönemleri müzede öğretilir (IBM PC, IBM PC/AT, Atölye). Her dönemde 'Müzede' bağlantısı o yılların makinesini açar: önce kullan, sonra burada topla. ATX dönemi (1995–2005) burada 3B olarak görünür. Tarihli bilgiler Wikipedia sürüm bağlantısı taşır.", "The 1981–1994 eras are taught in the museum (IBM PC, IBM PC/AT, Workshop). In every era an 'In the museum' link opens a machine of those years: use it first, then build one here. The ATX era (1995–2005) is shown here in 3D. Dated facts carry a Wikipedia revision link."))}</p>
         <div class="timeline">${cards}</div>
       </div>`;
   }

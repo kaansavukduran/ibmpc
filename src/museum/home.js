@@ -11,6 +11,9 @@ import { onProgress } from "../shared/progress.ts";
 mountNav("museum");
 applyStatic();
 if (lang === "en") { document.title = t("Bilgisayar Müzesi"); document.querySelector(".dilnot").hidden = false; }
+// PC eras in PC Topla (src/apps/pctopla/src/eras/eras.ts): use the machine here, then build one of its era there.
+const PC_ERA = { ibmpcat: "1984", win3: "1984", pentium: "1984", win95: "1995", winxp: "1995", athlon64: "1995",
+  core: "2006", win10: "2006", win11: "2016", copilotpc: "2016", pantherlake: "2016" };
 const story = (d) => (lang === "en" && EN[d.id]?.story) || d.story;
 const specs = (d) => (lang === "en" && EN[d.id]?.specs) || d.specs;
 
@@ -40,6 +43,7 @@ function render() {
           <ul>${specs(d).map((s) => `<li>${s}</li>`).join("")}</ul>
           ${d.sources ? `<p class="m-src">${t("Kaynaklar")}: ${d.sources.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ")}</p>` : ""}
           ${ready(d) ? `<a class="m-go" href="${deviceUrl(d)}">${t("Aç ve kullan →")}</a>` : `<span class="m-soon">${t("Hazırlanıyor")}</span>`}
+          ${PC_ERA[d.id] ? `<a class="m-go m-app" href="./pc-topla.html?view=eras&amp;era=${PC_ERA[d.id]}">${t("Bu dönemin PC'sini topla →")}</a>` : ""}
         </div>
       </article>`).join("")}
     </section>`).join("");

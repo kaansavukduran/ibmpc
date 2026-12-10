@@ -1138,7 +1138,16 @@ function update() {
 
 // ?print=checklist (with the #pc=... of a build): the A4 checklist instead of the app.
 if (new URLSearchParams(location.search).get("print") === "checklist") void printChecklist();
-else render();
+else {
+  render();
+  // Museum links: pc-topla.html?view=eras&era=1995 opens the eras screen at that era.
+  const q = new URLSearchParams(location.search);
+  if (q.get("view") === "eras") {
+    app.querySelector<HTMLElement>("#eras-open")?.click();
+    const era = q.get("era");
+    if (era && /^\d{4}$/.test(era)) document.getElementById(`era-${era}`)?.scrollIntoView({ block: "start" });
+  }
+}
 
 async function printChecklist() {
   const [{ checklistHtml }, { steps }] = await Promise.all([import("./print/checklist"), import("./assembly/guide")]);

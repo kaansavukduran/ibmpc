@@ -1,5 +1,5 @@
 // Eras layer: how "building a PC" changed, from the IBM PC (1981) to today.
-// Every dated fact carries a Wikipedia revision. The 1981–1994 eras are taught in the IBM PC project; the ATX era has 3D models here
+// Every dated fact carries a Wikipedia revision. The 1981–1994 eras are taught in the museum (IBM PC, IBM PC/AT, Workshop); the ATX era has 3D models here
 // (kaansavukduran/ibmpc): this app links there instead of copying it.
 import type { L, Status } from "../data/schema";
 
@@ -21,7 +21,7 @@ export interface Fact {
   src?: Src;
 }
 
-/** Where the era is taught. `ibmpc` paths are relative to the IBM PC project's site (its main branch is deployed). */
+/** Where the era is taught. `ibmpc` paths are museum pages on the same site (ibm-pc.html, lab.html, device.html?d=...). */
 export interface EraLink {
   label: L;
   ibmpc?: string;
@@ -80,7 +80,11 @@ export const ERAS: Era[] = [
       l("Güç kaynağının iki fişi (P8 ve P9) anakarta doğru sırayla takılır.", "The power supply's two plugs (P8 and P9) go on the board in the right order."),
       l("Kartlar ISA yuvalarına takılır.", "Cards go in ISA slots."),
     ],
-    links: [{ label: l("Atölye: 1993 Pentium PC'sini topla (AT kasa)", "Workshop: build a 1993 Pentium PC (AT case)"), ibmpc: "lab.html" }],
+    links: [
+      { label: l("Atölye: 1993 Pentium PC'sini topla (AT kasa)", "Workshop: build a 1993 Pentium PC (AT case)"), ibmpc: "lab.html" },
+      { label: l("Müzede: IBM PC/AT'yi aç (1984)", "In the museum: open the IBM PC/AT (1984)"), ibmpc: "device.html?d=ibmpcat" },
+      { label: l("Müzede: Pentium PC'yi aç (1993)", "In the museum: open the Pentium PC (1993)"), ibmpc: "device.html?d=pentium" },
+    ],
     where: "ibmpc",
   },
   {
@@ -97,6 +101,8 @@ export const ERAS: Era[] = [
     links: [
       { label: l("3B'de bak: eski ATX anakart", "See in 3D: old ATX board"), explore: "board-old" },
       { label: l("3B'de bak: AT ve ATX güç fişleri", "See in 3D: AT and ATX power plugs"), explore: "power-old" },
+      { label: l("Müzede: Windows 95 PC'sini aç (1995)", "In the museum: open the Windows 95 PC (1995)"), ibmpc: "device.html?d=win95" },
+      { label: l("Müzede: Athlon 64'ü aç (2003)", "In the museum: open the Athlon 64 (2003)"), ibmpc: "device.html?d=athlon64" },
     ],
     where: "app",
   },
@@ -105,7 +111,10 @@ export const ERAS: Era[] = [
     summary: l("Toplama adımları bugünküyle aynıdır: ATX, 24 pin, PCIe ekran kartı, SATA disk. Yalnız parçalar değişir.", "The build steps are the same as today: ATX, 24-pin, PCIe graphics, SATA drive. Only the parts change."),
     facts: [],
     build: [l("Bu dönemin parça verisi planlı (Katman B).", "Part data for this era is planned (Tier B).")],
-    links: [{ label: l("Atölye: 2006 Core 2 Duo PC'sini topla", "Workshop: build a 2006 Core 2 Duo PC"), ibmpc: "lab.html" }],
+    links: [
+      { label: l("Atölye: 2006 Core 2 Duo PC'sini topla", "Workshop: build a 2006 Core 2 Duo PC"), ibmpc: "lab.html" },
+      { label: l("Müzede: Intel Core'u aç (2006)", "In the museum: open the Intel Core (2006)"), ibmpc: "device.html?d=core" },
+    ],
     where: "planned",
   },
   {
@@ -113,7 +122,11 @@ export const ERAS: Era[] = [
     summary: l("Tüm parça seçimi, 3B toplama, BIOS ve benchmark bu uygulamada.", "Full part choice, 3D build, BIOS and benchmark in this app."),
     facts: [],
     build: [l("Soket, yonga seti, DDR4/DDR5, PCIe 4.0/5.0, M.2, 12V-2x6.", "Socket, chipset, DDR4/DDR5, PCIe 4.0/5.0, M.2, 12V-2x6.")],
-    links: [{ label: l("Bu uygulamada topla", "Build in this app"), inApp: true }],
+    links: [
+      { label: l("Bu uygulamada topla", "Build in this app"), inApp: true },
+      { label: l("Müzede: Windows 11 PC'sini aç (2021)", "In the museum: open the Windows 11 PC (2021)"), ibmpc: "device.html?d=win11" },
+      { label: l("Müzede: Panther Lake'i aç (2026)", "In the museum: open Panther Lake (2026)"), ibmpc: "device.html?d=pantherlake" },
+    ],
     where: "app",
   },
 ];

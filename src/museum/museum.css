@@ -92,3 +92,5 @@ body.museum { margin: 0; background: var(--bg); color: var(--text); font: 15px/1
 .stub { max-width: 860px; margin: 0 auto; padding: 28px 18px 40px; }
 .stub h1 { margin: 0 0 8px; font-size: 30px; }
 .stub p { color: var(--dim); max-width: 60ch; }
+.m-app { margin-left: 8px; background: rgba(79,163,255,.12); border-color: rgba(79,163,255,.55); }
+.m-app:hover { background: rgba(79,163,255,.22); }
