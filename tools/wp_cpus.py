@@ -278,6 +278,90 @@ def parse_intel(df, fam, title, rev, fam_src, skipped):
     return out
 
 
+def parse_classic(df, fam, title, rev, fam_src, skipped):
+    """Pre-hybrid Intel tables (Skylake to Rocket Lake): "Cores (threads)" as "4 (8)", one turbo group, a Socket column.
+    Rows on another socket (BGA, mobile) are left out."""
+    cols = joined_columns(df)
+    idx = lambda pred: [i for i, c in enumerate(cols) if pred(c)]
+    first = lambda l: l[0] if l else None
+    i_ct = first(idx(lambda c: c.startswith("cores")))
+    i_base = first(idx(lambda c: "clock" in c and "turbo" not in c and "gpu" not in c and "boost" not in c))
+    i_turbo = idx(lambda c: ("turbo" in c or "boost" in c) and "gpu" not in c)
+    i_l3 = first(idx(lambda c: c.endswith("/ l3") or c.startswith("l3") or c.startswith("smart cache")))
+    i_tdp = first(idx(lambda c: c.startswith("tdp")))
+    i_gpu = first(idx(lambda c: (c.startswith("gpu") and c.endswith("model")) or c == "gpu" or c.startswith("gpu /") and "model" in c))
+    i_sock = first(idx(lambda c: c.startswith("socket")))
+    i_rel = first(idx(lambda c: c.startswith("release date")))
+    i_price = first(idx(lambda c: c.startswith("release price") or c.startswith("price")))
+    i_mem = first(idx(lambda c: c.startswith("memory support")))
+    want = fam.get("socketMatch", "LGA")
+    out = []
+    for _, row in df.iterrows():
+        r = list(row.values)
+        brand, model = clean(r[0]), clean(r[1])
+        if not model or model.lower() in ("model", "processor branding and model") or brand == model:
+            continue
+        name = f"{brand} {model}".strip()
+        if model in fam.get("exclude", []) or name in fam.get("exclude", []) or brand.startswith("Xeon"):
+            continue  # workstation Xeons need workstation chipsets: outside this app
+        sock = clean(r[i_sock]) if i_sock is not None else want
+        if want not in sock:
+            continue
+        ct = nums(r[i_ct]) if i_ct is not None else []
+        base = num(r[i_base]) if i_base is not None else None
+        turbo = [v for i in i_turbo for v in nums(r[i])]
+        if not turbo and base:
+            turbo = [base]  # the source marks turbo as N/A: the chip has no turbo
+        l3 = num(r[i_l3]) if i_l3 is not None else None
+        tdp = num(r[i_tdp]) if i_tdp is not None else None
+        missing = [k for k, v in {"cores (threads)": ct[:2] if len(ct) >= 2 else None, "base": base, "l3": l3, "tdp": tdp}.items() if not v]
+        if missing:
+            skipped.append(f"{fam['id']}: {name}: missing {', '.join(missing)}")
+            continue
+        rec = {
+            "id": slug(full_name(fam["vendor"], name)), "kind": "cpu", "name": full_name(fam["vendor"], name), "family": fam["id"],
+            "vendor": fam["vendor"], "socket": fam["socket"], "arch": fam["arch"],
+            "cores": int(ct[0]), "threads": int(ct[1]),
+            "baseGHz": base, "boostGHz": max(turbo), "l3MB": l3, "tdpW": tdp,
+            "mem": fam["mem"], "memMaxMTs": fam["memMaxMTs"], **({"memMaxByType": dict(fam["memMaxByType"])} if fam.get("memMaxByType") else {}), "pcieGen": fam["pcieGen"], "pcieLanes": fam["pcieLanes"],
+            "status": "SOURCED", "sources": [wp_source(title, rev, 2026), fam_src],
+        }
+        if i_mem is not None:
+            mm = re.findall(r"DDR4-(\d{4})", clean(r[i_mem]))
+            if mm:
+                rec["memMaxMTs"] = max(int(x) for x in mm)
+                rec["memMaxByType"] = {"DDR4": rec["memMaxMTs"]}
+        fs = dict(fam.get("fieldStatus", {}))
+        rel = date(r[i_rel]) if i_rel is not None else None
+        if rel is None and fam.get("released"):
+            rel = fam["released"]  # one date for the whole family, quoted in its source
+        if rel is None:
+            rel = str(fam["year"])
+            fs["released"] = "ASSUMED"
+        rec["released"] = rel
+        g = clean(r[i_gpu]) if i_gpu is not None else ""
+        if not g or "n/a" in g.lower() or g in ("—", "-"):
+            rec["igpu"] = None
+        else:
+            m = re.match(r"^(U?HD)(?: Graphics)? (P?\d+)", g)
+            rec["igpu"] = f"{m.group(1)} Graphics {m.group(2)}" if m else g
+        rec["boxCooler"] = fam.get("boxCooler")
+        price = clean(r[i_price]) if i_price is not None else ""
+        if "$" in price:
+            v = num(price.split("$", 1)[1])
+            if v:
+                rec["launchUsd"] = v
+        for k, v in fam.get("overrides", {}).get(model, {}).items():
+            rec[k] = v
+        for o in fam.get("overridesRegex", []):
+            if re.search(o["match"], name):
+                rec.update(o["set"])
+        if fs:
+            rec["fieldStatus"] = fs
+        out.append(rec)
+    return out
+
+
 def main():
     pages_dir, fam_path, out_path = sys.argv[1:4]
     cfg = json.load(open(fam_path, encoding="utf-8"))
@@ -304,7 +388,7 @@ def main():
         fam_src = wp_source(src["page"], src["revision"], 2026)
         if src["page"] == title and src["revision"] == rev:
             fam_src = None
-        parse = parse_intel if fam.get("layout") == "intel" else parse_table
+        parse = {"intel": parse_intel, "classic": parse_classic}.get(fam.get("layout"), parse_table)
         got = parse(df, fam, title, rev, fam_src, skipped)
         for r in got:
             r["sources"] = [x for x in r["sources"] if x]

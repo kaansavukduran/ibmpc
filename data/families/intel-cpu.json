@@ -3,6 +3,111 @@
  "note": "Family-level facts. Tables and facts come from each architecture article. pcieLanes = lanes for devices, without the DMI chipset link.",
  "families": [
   {
+   "id": "skylake-s",
+   "page": "Skylake_(microarchitecture)",
+   "heading": "Mainstream desktop processors",
+   "layout": "classic",
+   "socketMatch": "LGA 1151",
+   "year": 2015,
+   "socket": "LGA1151",
+   "arch": "Skylake",
+   "mem": [
+    "DDR4"
+   ],
+   "memMaxMTs": 2133,
+   "pcieGen": 3,
+   "pcieLanes": 16,
+   "note": "Skylake also supports DDR3L-1600; boards with DDR3L are left out (this app models the DDR4 boards).",
+   "source": {
+    "page": "Skylake_(microarchitecture)",
+    "revision": 1387724229,
+    "quote": "I/O LGA 1151 socket for mainstream desktop processors ... Common features of the mainstream desktop Skylake CPUs: DMI 3.0 and PCIe 3.0 interfaces Dual-channel memory support in the following configurations: DDR3L-1600 1.35 V (32 GB maximum) or DDR4-2133 1.2 V (64 GB maximum). ... 16 PCIe 3.0 lanes"
+   },
+   "chipsetKey": "Skylake"
+  },
+  {
+   "id": "kaby-lake-s",
+   "page": "Kaby_Lake",
+   "heading": "Desktop processors",
+   "layout": "classic",
+   "socketMatch": "LGA 1151",
+   "year": 2017,
+   "released": "2017-01",
+   "socket": "LGA1151",
+   "arch": "Skylake",
+   "mem": [
+    "DDR4"
+   ],
+   "memMaxMTs": 2400,
+   "pcieGen": 3,
+   "pcieLanes": 16,
+   "note": "Kaby Lake uses the Skylake core design (arch = core, for the performance model). DDR3L boards are left out.",
+   "source": {
+    "page": "Kaby_Lake",
+    "revision": 1381066005,
+    "quote": "Features common to desktop Kaby Lake CPUs: LGA 1151 socket DMI 3.0 and PCIe 3.0 interfaces Dual channel memory support in the following configurations: DDR3L-1600 1.35 V (32 GB maximum) or DDR4-2400 1.2 V (64 GB maximum) A total of 16 PCIe lanes ... A release date of January 3, 2017"
+   },
+   "chipsetKey": "Kaby Lake"
+  },
+  {
+   "page": "Coffee_Lake",
+   "layout": "classic",
+   "socketMatch": "LGA 1151",
+   "socket": "LGA1151",
+   "arch": "Skylake",
+   "mem": [
+    "DDR4"
+   ],
+   "pcieGen": 3,
+   "pcieLanes": 16,
+   "chipsetKey": "Coffee Lake",
+   "id": "coffee-lake-s",
+   "heading": "Coffee Lake-S (Desktop processors)",
+   "year": 2017,
+   "memMaxMTs": 2666,
+   "note": "Coffee Lake uses the Skylake core design. It fits the same LGA 1151 socket but only 300-series boards (chipset support). Memory speed per CPU from the table's memory column. PCIe lanes: 16 as on the other LGA 1151 families (ASSUMED: not in the table).",
+   "fieldStatus": {
+    "pcieLanes": "ASSUMED"
+   },
+   "source": {
+    "page": "Coffee_Lake",
+    "revision": 1371764863,
+    "quote": "Although desktop Coffee Lake processors use the same physical LGA 1151 socket as Skylake and Kaby Lake , the pinout is electrically incompatible with these older processors and motherboards. ... DDR4 memory support updated for 2666 MT/s (for i5, i7 and i9 parts) and 2400 MT/s (for i3 parts)"
+   }
+  },
+  {
+   "page": "Coffee_Lake",
+   "layout": "classic",
+   "socketMatch": "LGA 1151",
+   "socket": "LGA1151",
+   "arch": "Skylake",
+   "mem": [
+    "DDR4"
+   ],
+   "pcieGen": 3,
+   "pcieLanes": 16,
+   "chipsetKey": "Coffee Lake",
+   "id": "coffee-lake-s-refresh",
+   "heading": "Coffee Lake-S (desktop processors)",
+   "year": 2018,
+   "released": "2018",
+   "memMaxMTs": 2666,
+   "note": "9th generation (Coffee Lake Refresh). The table has no release dates; the family date is the quarter the article gives (year only).",
+   "fieldStatus": {
+    "pcieLanes": "ASSUMED"
+   },
+   "overrides": {
+    "9900KS": {
+     "released": "2019-10"
+    }
+   },
+   "source": {
+    "page": "Coffee_Lake",
+    "revision": 1371764863,
+    "quote": "Although desktop Coffee Lake processors use the same physical LGA 1151 socket as Skylake and Kaby Lake , the pinout is electrically incompatible with these older processors and motherboards. ... DDR4 memory support updated for 2666 MT/s (for i5, i7 and i9 parts) and 2400 MT/s (for i3 parts) ... The first 9th generation Coffee Lake CPUs were released in the fourth quarter of 2018. ... The Intel Core i9-9900KS CPU, released at the end of October 2019"
+   }
+  },
+  {
    "id": "alder-lake-s",
    "page": "Alder_Lake",
    "heading": "Desktop processors (Alder Lake-S)",
