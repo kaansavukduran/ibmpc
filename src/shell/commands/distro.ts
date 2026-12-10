@@ -33,6 +33,11 @@ async function ask(ctx: Ctx, q: string, yesDefault: boolean, noconfirm: boolean)
 /** pacman's progress line: the text, then a bar at the right side of an 80-column line */
 const bar = (text: string) => `${text.padEnd(50)} [${'#'.repeat(22)}] 100%\n`;
 
+/** programs of the base packages, for pacman -Qo and rpm -qf */
+const COREUTILS = ['ls', 'cat', 'cp', 'mv', 'rm', 'mkdir', 'touch', 'echo', 'pwd', 'head', 'tail', 'sort', 'wc', 'chmod', 'id', 'whoami', 'uname'];
+const ARCH_OWNERS: Record<string, string> = { bash: 'bash', grep: 'grep', nano: 'nano', pacman: 'pacman', sudo: 'sudo', ...Object.fromEntries(COREUTILS.map((c) => [c, 'coreutils'])) };
+const FEDORA_OWNERS: Record<string, string> = { bash: 'bash', nano: 'nano', dnf: 'dnf5', dnf5: 'dnf5', sudo: 'sudo', ...Object.fromEntries(COREUTILS.map((c) => [c, 'coreutils'])) };
+
 /** packages of a small Arch install, for pacman -Q */
 const ARCH_BASE: [string, string][] = [
   ['base', '3-2'], ['bash', '5.3.3-2'], ['coreutils', '9.9-1'], ['grep', '3.12-2'], ['linux', '7.1.3.arch2-2'], ['nano', '8.6-1'], ['pacman', '7.1.0.r9.g54d9411-1'], ['sudo', '1.9.17.p2-2'],
@@ -65,6 +70,27 @@ def('pacman', { env: 'arch', dir: '/usr/bin', fn: async (ctx) => {
     if (!targets.length) {
       for (const [k, v] of local) ctx.out(`${k} ${v}\n`);
       return 0;
+    }
+    if (L.includes('o')) {
+      // -Qo: the package that owns a file
+      let code = 0;
+      for (const t of targets) {
+        const abs = sh.abs(t);
+        if (!sh.fs.lookup(abs)) {
+          ctx.err(`error: failed to read file '${t}': No such file or directory\n`);
+          code = 1;
+          continue;
+        }
+        const name = abs.startsWith('/usr/bin/') ? abs.slice(9) : '';
+        const owner = ARCH_OWNERS[name] ?? (PACKAGES[name] && installed(sh, name) ? name : null);
+        const hit = owner ? local.find(([k]) => k === owner) : null;
+        if (hit) ctx.out(`${abs} is owned by ${hit[0]} ${hit[1]}\n`);
+        else {
+          ctx.err(`error: No package owns ${abs}\n`);
+          code = 1;
+        }
+      }
+      return code;
     }
     let code = 0;
     for (const t of targets) {
@@ -313,6 +339,28 @@ def('rpm', { env: 'fedora', dir: '/usr/bin', fn: (ctx) => {
     for (const [k, v] of FEDORA_BASE) ctx.out(`${k}-${v}.x86_64\n`);
     for (const [k, p] of Object.entries(PACKAGES)) if (installed(sh, k)) ctx.out(`${k}-${p.fedora}.x86_64\n`);
     return 0;
+  }
+  if (a[0] === '-qf') {
+    // the package that owns a file
+    let code = 0;
+    for (const t of a.slice(1)) {
+      const abs = sh.abs(t);
+      if (!sh.fs.lookup(abs)) {
+        ctx.out(`error: file ${abs}: No such file or directory\n`);
+        code = 1;
+        continue;
+      }
+      const name = abs.startsWith('/usr/bin/') ? abs.slice(9) : '';
+      const owner = FEDORA_OWNERS[name];
+      const base = owner ? FEDORA_BASE.find(([k]) => k === owner) : null;
+      if (base) ctx.out(`${base[0]}-${base[1]}.x86_64\n`);
+      else if (PACKAGES[name] && installed(sh, name)) ctx.out(`${name}-${PACKAGES[name].fedora}.x86_64\n`);
+      else {
+        ctx.out(`file ${abs} is not owned by any package\n`);
+        code = 1;
+      }
+    }
+    return code;
   }
   if (a[0] === '-q') {
     let code = 0;

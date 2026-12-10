@@ -167,7 +167,7 @@ export class Shell {
   /** dash: the name before the line number ("sh", or the script path) */
   errName?: string;
   /** shells started inside this one with `sh` or `bash` (exit returns to the outer one) */
-  nest: { name: ShellName; vars: Map<string, string>; aliases: Map<string, string>; funcs: Map<string, Node>; root?: boolean; cwd?: string; remote?: { fs: VFS; opt: ShellOptions; history: string[]; exported: Set<string> } }[] = [];
+  nest: { name: ShellName; vars: Map<string, string>; aliases: Map<string, string>; funcs: Map<string, Node>; root?: boolean; cwd?: string; remote?: { fs: VFS; opt: ShellOptions; history: string[]; exported: Set<string>; cnfHook?: Shell['cnfHook'] } }[] = [];
 
   constructor(fs: VFS, opt: ShellOptions, host: Host) {
     this.fs = fs;
@@ -286,15 +286,16 @@ export class Shell {
   }
 
   /** ssh: a login shell on another computer (its own files, user and host) */
-  enterRemote(fs: VFS, opt: ShellOptions, vars: Record<string, string>) {
-    this.nest.push({ name: this.opt.name, vars: new Map(this.vars), aliases: this.aliases, funcs: this.funcs, root: this.root, cwd: this.cwd, remote: { fs: this.fs, opt: this.opt, history: this.history, exported: this.exported } });
+  enterRemote(fs: VFS, opt: ShellOptions, vars: Record<string, string>, aliases: Record<string, string> = {}, cnfHook?: Shell['cnfHook']) {
+    this.nest.push({ name: this.opt.name, vars: new Map(this.vars), aliases: this.aliases, funcs: this.funcs, root: this.root, cwd: this.cwd, remote: { fs: this.fs, opt: this.opt, history: this.history, exported: this.exported, cnfHook: this.cnfHook } });
+    this.cnfHook = cnfHook;
     this.fs = fs;
     this.opt = opt;
     this.root = false;
     this.cwd = opt.home;
     this.vars = new Map(Object.entries(vars));
     this.exported = new Set(Object.keys(vars));
-    this.aliases = new Map();
+    this.aliases = new Map(Object.entries(aliases));
     this.funcs = new Map();
     this.history = [];
   }
@@ -317,6 +318,7 @@ export class Shell {
       this.cwd = top.cwd!;
       this.vars = top.vars;
       this.exported = top.remote.exported;
+      this.cnfHook = top.remote.cnfHook;
       this.aliases = top.aliases;
       this.funcs = top.funcs;
       if (!quiet) this.write(`Connection to ${host} closed.\n`);

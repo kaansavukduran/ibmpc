@@ -636,6 +636,30 @@ const apt = async (ctx: Ctx) => {
 def('apt', { fn: apt, only: 'gnu', dir: '/usr/bin' });
 def('apt-get', { fn: apt, only: 'gnu', dir: '/usr/bin' });
 
+// dpkg -S: which package owns a file (Ubuntu); the base files are left out, as /usr/bin/ls is /bin/ls in noble's dpkg database
+def('dpkg', { only: 'gnu', dir: '/usr/bin', fn: (ctx) => {
+  const { sh } = ctx;
+  const [op, ...rest] = ctx.args;
+  if (op === '-S' || op === '--search') {
+    if (!rest.length) {
+      ctx.err('dpkg-query: error: --search needs at least one file name pattern argument\n\nUse --help for help about querying packages.\n');
+      return 2;
+    }
+    let code = 0;
+    for (const t of rest) {
+      const owner = t === '/usr/bin/apt' || t === '/usr/bin/apt-get' ? 'apt' : t.startsWith('/usr/bin/') && PACKAGES[t.slice(9)] && sh.fs.lookup(t) ? t.slice(9) : null;
+      if (owner) ctx.out(`${owner}: ${t}\n`);
+      else {
+        ctx.err(`dpkg-query: no path found matching pattern ${t}\n`);
+        code = 1;
+      }
+    }
+    return code;
+  }
+  ctx.err('dpkg: error: need an action option\n\nType dpkg --help for help about installing and deinstalling packages [*];\nUse \'apt\' or \'aptitude\' for user-friendly package management;\nType dpkg -Dhelp for a list of dpkg debug flag values;\nType dpkg --force-help for a list of forcing options;\nType dpkg-deb --help for help about manipulating *.deb files;\n\nOptions marked [*] produce a lot of output - pipe it through \'less\' or \'more\' !\n');
+  return 2;
+} });
+
 def('brew', { fn: async (ctx) => {
   const { sh } = ctx;
   const [sub, ...rest] = ctx.args;

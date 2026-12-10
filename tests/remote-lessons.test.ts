@@ -6,6 +6,7 @@ import { VIMGIT } from '../src/lessons/vimgit';
 import { COMPARE } from '../src/lessons/compare';
 import { MUX } from '../src/lessons/mux';
 import { CONSOLE } from '../src/lessons/console';
+import { DISTROS } from '../src/lessons/distro';
 import { IncompleteInput } from '../src/shell/parser';
 import { fill } from '../src/lessons/engine';
 import { createFs, addSampleFiles, homeOf, createShell, hostName } from '../src/shell/setup';
@@ -15,16 +16,16 @@ import { tx, setLang } from '../src/i18n';
 import { testHost } from './helpers';
 
 // steps that show an error on purpose, or that need a terminal (pagers, editors)
-const EXPECTED_ERR = /^(kill %1)$/;
+const EXPECTED_ERR = /^(kill %1|apt install tree)$/;
 
-for (const os of ['linux', 'macos'] as const)
-  describe(`${os} remote lessons`, () => {
-    for (const m of [...REMOTE, ...TOOLS, ...VIMGIT, ...COMPARE, ...MUX, ...CONSOLE].filter((x) => !x.only || x.only === os))
+for (const [os, unix] of [['linux'], ['macos'], ['linux', 'wsl']] as const)
+  describe(`${unix ?? os} remote lessons`, () => {
+    for (const m of [...REMOTE, ...TOOLS, ...VIMGIT, ...COMPARE, ...MUX, ...CONSOLE, DISTROS].filter((x) => !x.only || x.only === os))
       for (const l of m.lessons.filter((x) => !x.only || x.only === os))
         it(`${l.id} ${tx(l.title)}`, async () => {
           setLang('en');
-          const spec = { os, user: 'kaan' };
-          const vars = { user: 'kaan', host: hostName(os), home: homeOf(spec), os };
+          const spec = { os, user: 'kaan', unix };
+          const vars = { user: 'kaan', host: hostName(os, unix), home: homeOf(spec), os };
           const fs = createFs(spec);
           addSampleFiles(fs, spec);
           const home = homeOf(spec);
