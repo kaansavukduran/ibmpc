@@ -11,7 +11,7 @@
   "scene.label": "3D workbench: motherboard on an antistatic mat",
   "board.label": "Form factor",
   "board.size": "Size",
-  "status.dev": "v0.34.0: polish round",
+  "status.dev": "v1.0.0: Tier A complete (2015–2026)",
   "note.model": "Benchmark results are model estimates, not real measurements.",
   "note.brand": "This project is not affiliated with Intel, AMD, NVIDIA or any motherboard maker.",
   "pick.socket": "Socket",

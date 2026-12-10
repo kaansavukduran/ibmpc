@@ -1,6 +1,6 @@
 # PC Topla · Plan v0.2
 
-Tarih: 2026-12-10 · Uygulama sürümü: 0.34.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
+Tarih: 2026-12-10 · Uygulama sürümü: 1.0.0 · Durum: v1.0 — Katman A tamam; Katman B, kalibrasyon ve oyun FPS v1.x (§16) · Önceki sürüm: v0.1 (SUPERSEDED)
 
 ## v0.2 kararları (Kaan, 2026-12-09, CONFIRMED)
 
@@ -50,6 +50,7 @@ Ek karar (Kaan, 2026-12-09, CONFIRMED): **Dönemler katmanı** eklenir. Zaman ç
 | v0.32.0 · Ekran kartı bellek sürümleri ve güç fişi | Bitti | AMD tablolarında tek hücrede yazan bellek boyutları ('8 GB 16 GB') ayrı kayıt oldu: 17 yeni kart (toplam 152). Bant genişliği, güç, veri yolu ve fiyat aynı sırayla eşlenir (ör. RX 9060 XT 8 GB 150 W $299, 16 GB 160 W $349). Eski kayıtların hepsi aynı kaldı; eski paylaşım bağlantısı kartın ilk bellek sürümünü açar. Güç fişi: RTX 50 12V-2x6 (SOURCED, Wikipedia '12VHPWR'), RTX 40 12VHPWR (ASSUMED), diğerleri 8 pin sayısı güçten (ASSUMED). Yeni bulgu: 16 pinli kart + 16 pin kablosu olmayan güç kaynağı → çevirici notu. |
 | v0.33.0 · Anakart sınıfı görünür | Bitti | Anakart sınıfının tipik değerleri (M.2, SATA, fan başlığı, ARGB/RGB, görüntü çıkışı) kart bilgisinde ASSUMED etiketiyle görünür. Sınıf artık yonga seti kaydını kullanır: SATA sayısı yonga setinin girişini aşmaz (SOURCED); PCIe 3.0 hattı olmayan yonga setinde (ör. H110) M.2 SSD için uyarı ve SATA SSD önerisi. |
 | v0.34.0 · Düzeltme turu | Bitti | Her ekran TR ve EN dilinde, 390 px ve 1280 px'te tarandı: eksik metin, 'undefined', hata ve yana taşma yok (3B parça sekmeleri telefonda bilerek yana kayar). e2e'ye iki dilde 12 ekran denetimi eklendi (11 denetim). Testi olmayan tek kural (cpuMem) için test eklendi: 26 kuralın hepsinin testi var. README durum bölümü bugünkü sayılarla yeniden yazıldı. |
+| v1.0.0 · Katman A tamam | Bitti | §16 kabul tablosu: fazlar 1–6, 8, 9 ve 11 bitti; faz 0 ve 7 kısmen (koşullar okunamadı; kalibrasyon kaynağı yok); faz 10 (Katman B) v1.x'e taşındı. 152 test, 11 e2e denetimi geçer. |
 | 2 · 3B kit | Başladı | `src/scene/kit.ts`, `src/scene/parts/motherboard.ts`. Yerleşim testi: parçalar kart içinde ve çakışmıyor (`tests/board-layout.test.ts`). |
 
 v0.5.0: form faktör boyutları ve yuva sayısı SOURCED (Wikipedia "ATX" rev 1389040985, "Variants" tablosu). Not: Wikipedia bu bölümü "doğruluğu tartışmalı" olarak işaretli; ATX belirtim belgesi okunmadı. Yuva aralığı ve DIMM çentik konumları hâlâ ASSUMED (JEDEC belgeleri okunmadı).
@@ -527,3 +528,26 @@ Sıra Kaan'ın v0.13.0 kararına göre: önce görsel öğretim, sonra veri ve k
 | 0.24+ | Katman B (2006–2015); 1995–2005 dönem görselleri; benchmark kalibrasyonu ve oyun FPS (kaynak bulunursa) | §11 kabul ölçütleri | L |
 
 Engeller: oyun FPS ve kalibrasyon için lisansı uygun ölçüm kaynağı yok. AMD ve Intel koşulları elle okunmalı. Wikipedia sık 429 verir; veri sürümleri yavaş ilerleyebilir.
+
+---
+
+## 16. v1.0 kabul durumu (2026-12-10)
+
+Tanım (Kaan'ın "v1.0'a kadar devam et" isteği ile): v1.0 = Katman A (2015/2016–2026) tam ve her şey görsel. Katman B, kalibrasyon ve oyun FPS v1.x'e taşındı, çünkü engelleri bu oturumda çözülemez. Kanıt: `npm test` 152 test, `npm run e2e` 11 denetim, `npm run build`; hepsi geçti (CONFIRMED, v0.34.0).
+
+| Faz (§11) | Durum | Kanıt veya engel |
+|---|---|---|
+| 0 Veri kaynakları, şema | Kısmen | Şema testleri geçer. AMD ve Intel kullanım koşulları okunamadı (OPEN): bu yüzden üretici verisi kullanılmaz, yalnız Wikipedia (CC BY-SA 4.0) ve NVIDIA bağlantısı. |
+| 1 İskelet | Bitti | Vite + TS + Three.js + Vitest; Pages `main` dalından yayınlanır. |
+| 2 3B kit | Bitti | 18 parça yakından + ATX dönemi kartı ve güç fişleri; ana sahnede kasa, kablolar, monitör. |
+| 3 Katman A ilk dilim | Bitti | 451 işlemci (hedef ≥ 150), 152 ekran kartı (hedef ≥ 80), 62 yonga seti. |
+| 4 Uyumluluk motoru | Bitti | §5'in 22 kuralı 26 kural işlevinde; her işlevin testi var; metinler TR + EN; 3B'de kırmızı. |
+| 5 Toplama ve sökme | Bitti | Rehberli tam kurulum ve tam sökme e2e'de geçer. Sürükle-bırak yok: tıkla-yerleştir seçildi (telefonda daha kolay). |
+| 6 POST ve BIOS | Bitti | POST, debug LED, bip, EZ/gelişmiş/metin teması, XMP, TPM, CSM, önyükleme sırası testleri. |
+| 7 Performans ve kalibrasyon | Kısmen, ENGEL | Kuramsal model ve benchmark ekranı var, "model tahmini" etiketli. Kalibrasyon ve oyun FPS: lisansı uygun ölçüm kaynağı yok → v1.x. |
+| 8 Kurs | Bitti (değişti) | 55 ders, 10 bölüm, ▶ ile 3B'de oynar. Kaan'ın kararı (2026-12-09): sınav ve otomatik kontrol yok; ders izlenir ve uygulamada denenir. |
+| 9 Katman A tamamlama | Bitti, sınırlarla | Soket boşluğu yok (AM4, AM5, LGA1151, LGA1200, LGA1700, LGA1851). Kapsam dışı: Threadripper/HEDT, iş istasyonu yonga setleri. Wikipedia tablosunda eksik hücreli birkaç model atlandı (araç çıktısında SKIPPED). Intel iGPU değeri 120/236 modelde. |
+| 10 Katman B (2006–2015) | v1.x'e taşındı | Büyük veri işi; Wikipedia sık 429 veriyor. Dönemler katmanı ve ATX dönemi 3B kartı bu yılları görsel olarak tanıtıyor. |
+| 11 Telefon, erişilebilirlik, A4 | Bitti, bir ölçüt UNKNOWN | 390 px'te adsız düğme 0, etiketsiz giriş 0, yana kayma yok; A4 kontrol listesi ve PDF. Orta telefonda ≥ 30 FPS: gerçek telefonda ölçülmedi (UNKNOWN); yazılım çizimde düşük detay 60 sayfa karesi. |
+
+**v1.x sırası (PLANNED):** 1) Katman B verisi, soket soket (LGA775, AM2/AM3, LGA1155/1150, FM1/FM2; DDR2/DDR3). 2) Kaynak bulunursa kalibrasyon ve oyun FPS. 3) Gerçek telefonda FPS ölçümü (Kaan'ın telefonunda). 4) AMD ve Intel koşulları elle okunduktan sonra üretici verisi.
