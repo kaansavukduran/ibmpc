@@ -13,7 +13,10 @@
     "test:z80": "node tools/test-z80.mjs",
     "solve:museum": "node tools/museum-solve.mjs",
     "test:a11y": "node tools/museum-a11y.mjs",
-    "test:tk": "vitest run tests/tk"
+    "test:tk": "vitest run tests/tk",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "test:shared": "vitest run tests/shared"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.1",
@@ -26,7 +29,8 @@
   "devDependencies": {
     "axe-core": "^4.14.1",
     "three-mesh-bvh": "^0.10.1",
+    "typescript": "^7.0.2",
     "vite": "^8.4.2",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   }
 }

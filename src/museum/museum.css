@@ -89,3 +89,6 @@ body.museum { margin: 0; background: var(--bg); color: var(--text); font: 15px/1
 .ft-bar { display: flex; gap: 6px; max-width: 760px; margin-top: 6px; }
 .ft-bar input { flex: 1; min-width: 0; font: 14px ui-monospace, Menlo, monospace; padding: 8px; background: #111; color: var(--text); border: 1px solid var(--line); border-radius: 6px; }
 .ft-bar button { font: 500 13px var(--sans); padding: 8px 14px; border-radius: 6px; border: 1px solid var(--line); background: rgba(255,255,255,.08); color: var(--text); cursor: pointer; }
+.stub { max-width: 860px; margin: 0 auto; padding: 28px 18px 40px; }
+.stub h1 { margin: 0 0 8px; font-size: 30px; }
+.stub p { color: var(--dim); max-width: 60ch; }

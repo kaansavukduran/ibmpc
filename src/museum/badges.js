@@ -27,8 +27,8 @@ export const BADGES = [
     goalEn: "In the workshop, build a compatible PC for three different eras, with no compatibility error left." },
 ];
 
-export const earnedBadges = () => { try { return JSON.parse(localStorage.getItem("muze-rozet") || "{}"); } catch { return {}; } };
-export function earnBadge(id) { const all = earnedBadges(); if (!all[id]) { all[id] = new Date().toISOString().slice(0, 10); localStorage.setItem("muze-rozet", JSON.stringify(all)); } }
+// earned badges live in the shared progress record (src/shared/progress.ts), which the apps write to as well
+export { earnedBadges, earnBadge } from "../shared/progress.ts";
 /** Eras with a finished build in the workshop (lab.js stores them under atolye-built). */
 export function labBuilt() { try { return Object.keys(JSON.parse(localStorage.getItem("atolye-built") || "{}")).length; } catch { return 0; } }
 /** IBM PC course (ibm-pc.html, tutor.js): [full-score chapter quizzes, chapters with a quiz]. Loads the lesson data on demand. */

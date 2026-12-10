@@ -205,9 +205,16 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 | B1.5 | Bitti | Altair, Apple II, PET, C64, TRS-80, Spectrum, Mac 128K, Amiga, Atari ST (içi boş kama); tam tarama 49 cihaz 0 hata |
 | B1.6 | Kısmen | Kasa açık görüntüleri: Atari 2600, iPhone, Nokia 9000, PS2, IBM PC/AT, Windows 95 göz denetiminden geçti; kalanlar sırada |
 | B1.7 | Bitti | `.github/workflows/museum-test.yml` denetimi koşar |
+| B0.1 | Bitti | `tsconfig.json` (allowJs, checkJs kapalı, strict; `src/shared`, `src/apps`, `tests/shared`), `npm run typecheck` yeşil, CI'da |
+| B0.2 | Bitti | Vitest 5.1, tek `vitest.config.js`; `npm test` 380 test (tk 373 + ortak 7), CI'da |
+| B0.3 | Bitti | `src/shared/lang.ts`: `?lang=` → `muze-dil` → eski anahtarlar (`pctopla.lang`, `gearsgears.lang`, `terminal-kadikoy.v1`) → tarayıcı; `setLang` hepsini yazar. Müze `i18n.js` bunu kullanır. Dört uygulamada e2e, uygulamalar gelince (B2–B4) |
+| B0.4 | Bitti (sapma) | `src/shared/nav.ts` + `nav.css`: ana sayfa, Atölye ve üç iskelet sayfada. Cihaz ve IBM PC sayfaları tam ekran; onlarda eski "‹ Müze" bağı ve dil düğmesi kalır |
+| B0.5 | Bitti | `src/shared/progress.ts`: `muze-ilerleme` (rozet + uygulama başına tamamlanan iş), `muze-rozet`ten taşıma, `muze:progress` olayı; ana sayfa uygulama rozetlerini canlı gösterir |
+| B0.6 | Bitti | `terminal.html`, `pc-topla.html`, `disliler.html` iskelet ("Hazırlanıyor") + vite girişleri; a11y taramasında |
 
 ## Değişiklik geçmişi
 
 - 0.1 · 2026-12-10 · İlk plan.
   - Kaynak: üç deponun incelemesi (pctopla 23fbcbd, gearsgears d5a182c, terminalkadikoy 640a7b9) ve ibmpc 4.5.
   - 3D fizik denetiminin ilk sonucu.
+- 0.2 · 2026-12-10 · B1 (B1.6 hariç) ve B0 bitti; gerçek ilerleme tablosu güncellendi.

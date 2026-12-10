@@ -24,8 +24,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run test:6502 && npm run test:z80
-      - name: Terminal Kadıköy parity tests on the museum's shell copy (real bash and fish as reference)
-        run: sudo apt-get install -y fish && npm run test:tk
+      - name: Type check (src/shared, src/apps)
+        run: npm run typecheck
+      - name: Unit tests (shared modules; Terminal Kadıköy parity on the museum's shell copy, real bash and fish as reference)
+        run: sudo apt-get install -y fish && npm test
       - run: npm run build
       - run: npm install --no-save playwright && npx playwright install --with-deps chromium
       - name: Open every device, power it on, check for page errors; accessibility audit and keyboard pass

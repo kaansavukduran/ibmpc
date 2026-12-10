@@ -2,12 +2,14 @@ import "./museum.css";
 import { DEVICES, KINDS, deviceUrl } from "./catalog.js";
 import { READY } from "./devices/index.js";
 import { EN } from "./catalog-en.js";
-import { t, lang, applyStatic, langButton } from "./i18n.js";
+import { t, lang, applyStatic } from "./i18n.js";
+import { mountNav } from "../shared/nav.ts";
 import { PATHS, doneLessons } from "./paths.js";
 import { BADGES, earnedBadges, earnBadge, labBuilt, ibmQuiz } from "./badges.js";
+import { onProgress } from "../shared/progress.ts";
 
+mountNav("museum");
 applyStatic();
-document.querySelector("#lang").append(langButton());
 if (lang === "en") { document.title = t("Bilgisayar Müzesi"); document.querySelector(".dilnot").hidden = false; }
 const story = (d) => (lang === "en" && EN[d.id]?.story) || d.story;
 const specs = (d) => (lang === "en" && EN[d.id]?.specs) || d.specs;
@@ -77,6 +79,10 @@ async function renderBadges() {
   const got = earnedBadges();
   $("#rozetler").innerHTML = `<h2 id="rozet-h">${t("Ustalık rozetleri")} <span class="m-pcount">${BADGES.filter((b) => got[b.id]).length} / ${BADGES.length}</span></h2><p class="m-pnote">${t("Her rozet kapalı kitap bir sınav: yalnız hedef yazar, yardım yok.")}</p>
     <div class="m-badges">${BADGES.map((b) => { const dev = byId[b.d];
+      // app badges (terminal, PC builder, gears) are earned inside the app; they say where in where / whereEn
+      if (b.app) return `<div class="m-badge${got[b.id] ? " got" : ""}"><span class="m-medal" aria-hidden="true">${got[b.id] ? "🏅" : "○"}</span><div><b>${lang === "en" ? b.titleEn : b.title}</b>
+        <small>${lang === "en" ? b.whereEn : b.where}${got[b.id] ? ` · ✓ ${t("kazanıldı")} ${got[b.id]}` : ""}</small><p>${lang === "en" ? b.goalEn : b.goal}</p>
+        <a href="${b.href}">${t("Uygulamaya git →")}</a></div></div>`;
       const where = b.lab ? `${t("Atölye")} · ${Math.min(built, b.lab)} / ${b.lab} ${t("dönem")}` : b.quiz ? `IBM PC 5150 · ${quizOk} / ${quizAll} ${t("bölüm")}` : `${(lang === "en" && dev?.nameEn) || dev?.name}`;
       const href = b.lab ? "./lab.html" : b.quiz ? "./ibm-pc.html" : `./device.html?d=${b.d}&sinav=${b.id}`;
       return `<div class="m-badge${got[b.id] ? " got" : ""}"><span class="m-medal" aria-hidden="true">${got[b.id] ? "🏅" : "○"}</span><div><b>${lang === "en" ? b.titleEn : b.title}</b>
@@ -84,3 +90,5 @@ async function renderBadges() {
         <a href="${href}">${b.lab ? t("Atölyeye git →") : b.quiz ? t("IBM PC kursuna git →") : t("Sınava gir →")}</a></div></div>`; }).join("")}</div>`;
 }
 renderBadges();
+// a badge earned in another tab (an app page) shows up here without a reload
+onProgress(() => renderBadges());
