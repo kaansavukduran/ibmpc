@@ -8,7 +8,7 @@ import { FISH } from './fish';
 import { NU } from './nu';
 import { WSL, GITBASH } from './winbash';
 import { WINDOWS } from './windows';
-import { ARCH, FEDORA, ARCH_DIFF, FEDORA_DIFF } from './distro';
+import { ARCH, FEDORA, ARCH_DIFF, FEDORA_DIFF, DISTROS } from './distro';
 import { FREEBSD, TCSH } from './bsd';
 import { OPENBSD, ALPINE } from './obsd';
 import { REMOTE } from './remote';
@@ -725,6 +725,7 @@ export const CURRICULUM: Module[] = [
   ...COMPARE,
   ...MUX,
   ...CONSOLE,
+  DISTROS,
   // ------------------------------------------------------------ 13 (macOS only)
   {
     id: 'm13',
@@ -788,8 +789,8 @@ export function modulesFor(os: Track): Module[] {
   if (os === 'freebsd') return FREEBSD;
   if (os === 'tcsh') return TCSH;
   if (os === 'arch' || os === 'fedora') {
-    // the apt lesson (m11) is replaced by the distribution's own package manager
-    const linux = withoutConsole(retext(modulesFor('linux').filter((m) => m.id !== 'm11'), DISTRO_TEXT[os]));
+    // the apt lesson (m11) is replaced by the distribution's own package manager; their own differences module replaces m26
+    const linux = withoutConsole(retext(modulesFor('linux').filter((m) => m.id !== 'm11' && m.id !== 'm26'), DISTRO_TEXT[os]));
     return os === 'arch' ? [...ARCH, ARCH_DIFF, ...linux] : [...FEDORA, FEDORA_DIFF, ...linux];
   }
   if (os === 'nu') return NU;

@@ -97,7 +97,7 @@ const OS_RELEASE: Record<'ubuntu' | 'arch' | 'fedora', string> = {
 };
 
 /** Ubuntu's programs that Arch and Fedora do not have */
-const UBUNTU_ONLY = ['apt', 'apt-get'];
+const UBUNTU_ONLY = ['apt', 'apt-get', 'dpkg'];
 
 /** /etc/skel/.bashrc of Arch Linux */
 const ARCH_BASHRC = `#

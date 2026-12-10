@@ -173,3 +173,99 @@ function differences(d: 'arch' | 'fedora'): Module {
 
 export const ARCH_DIFF = differences('arch');
 export const FEDORA_DIFF = differences('fedora');
+
+// ============================================================ Ubuntu path: the same work on three distributions
+// fedora-lab and arch-lab are ssh servers (src/shell/commands/ssh.ts)
+export const DISTROS: Module = {
+  id: 'm26',
+  title: t('Dağıtım farkları', 'Distribution differences'),
+  only: 'linux',
+  lessons: [
+    {
+      id: 'm26.l1',
+      title: t('Hangi dağıtımdasın?', 'Which distribution are you on?'),
+      steps: [
+        ex(
+          "Bir Linux **dağıtımı** (distribution), Linux çekirdeği ile birlikte gelen programlar, ayarlar ve paket yöneticisidir. Dağıtımlar **ailelere** ayrılır. Bir ailedeki dağıtımlar aynı paket yöneticisini kullanır.\n\n| Aile | Dağıtımlar | Paket yöneticisi | Paket dosyası |\n|---|---|---|---|\n| Debian | Debian, Ubuntu, Linux Mint | `apt` | `.deb` |\n| Red Hat | Fedora, RHEL, Rocky Linux, AlmaLinux | `dnf` | `.rpm` |\n| Arch | Arch Linux, Manjaro, EndeavourOS | `pacman` | `.pkg.tar.zst` |\n| Alpine | Alpine Linux | `apk` | `.apk` |\n\nTemel komutlar (`ls`, `cd`, `cp`, `grep`, borular, yönlendirme) her dağıtımda aynıdır. Bu yolda öğrendiklerin hepsinde çalışır.\n\nUbuntu, Debian'dan gelir. Bu yoldaki komutlar Debian'da da aynıdır.",
+          "A Linux **distribution** is the programs, the settings and the package manager that come with the Linux kernel. Distributions are in **families**. The distributions of one family use the same package manager.\n\n| Family | Distributions | Package manager | Package file |\n|---|---|---|---|\n| Debian | Debian, Ubuntu, Linux Mint | `apt` | `.deb` |\n| Red Hat | Fedora, RHEL, Rocky Linux, AlmaLinux | `dnf` | `.rpm` |\n| Arch | Arch Linux, Manjaro, EndeavourOS | `pacman` | `.pkg.tar.zst` |\n| Alpine | Alpine Linux | `apk` | `.apk` |\n\nThe basic commands (`ls`, `cd`, `cp`, `grep`, pipes, redirection) are the same on each distribution. What you learn on this path works on all of them.\n\nUbuntu comes from Debian. The commands on this path are the same on Debian.",
+        ),
+        ty('cat /etc/os-release', 'Her dağıtım adını ve sürümünü `/etc/os-release` dosyasına yazar.', 'Each distribution writes its name and its version in the file `/etc/os-release`.'),
+        ty('grep ^ID /etc/os-release', '`ID` dağıtımın adıdır. `ID_LIKE` ailesini gösterir: `debian`.', '`ID` is the name of the distribution. `ID_LIKE` shows its family: `debian`.'),
+        ty('command -v apt', 'Bu sistemin paket yöneticisi `apt`. `command -v` programın yerini yazar. Program yoksa bir şey yazmaz.', 'The package manager of this system is `apt`. `command -v` prints the location of a program. If the program is not there, it prints nothing.'),
+        quiz(
+          'Bir bilgisayarda `ID=linuxmint` ve `ID_LIKE="ubuntu debian"` yazıyor. Hangi paket yöneticisini kullanırsın?',
+          'A computer shows `ID=linuxmint` and `ID_LIKE="ubuntu debian"`. Which package manager do you use?',
+          [['`apt`', '`apt`'], ['`dnf`', '`dnf`'], ['`pacman`', '`pacman`']],
+          0,
+          'Doğru. Linux Mint, Debian ailesindendir. Bu ailenin paket yöneticisi `apt`.',
+          'Correct. Linux Mint is in the Debian family. The package manager of this family is `apt`.',
+        ),
+      ],
+    },
+    {
+      id: 'm26.l2',
+      title: t('Aynı iş, üç bilgisayar', 'One task, three computers'),
+      steps: [
+        ex(
+          'Bu ağda iki sunucu daha var:\n\n- `fedora-lab`: Fedora Linux\n- `arch-lab`: Arch Linux\n\nİkisine de `ssh` ile bağlanırsın. Kullanıcı adın ve parolan aynıdır. `exit` seni Ubuntu bilgisayarına geri getirir.\n\nBu derste aynı programı (`tree`) farklı dağıtımlara kurarsın.',
+          'This network has two more servers:\n\n- `fedora-lab`: Fedora Linux\n- `arch-lab`: Arch Linux\n\nYou connect to both with `ssh`. Your user name and your password are the same. `exit` brings you back to the Ubuntu computer.\n\nIn this lesson, you install the same program (`tree`) on different distributions.',
+        ),
+        ty('ssh fedora-lab', 'Fedora sunucusuna bağlan. Soru gelirse `yes` yaz, sonra parolanı yaz.', 'Connect to the Fedora server. If a question comes, type `yes`, then type your password.'),
+        ty('grep ^ID= /etc/os-release', 'Artık Fedora\'dasın. İstem de değişti: Fedora `[kullanıcı@bilgisayar klasör]$` biçimini kullanır.', 'Now you are on Fedora. The prompt changed too: Fedora uses the form `[user@computer folder]$`.'),
+        ty('apt install tree', 'Ubuntu alışkanlığıyla `apt` dene. Fedora\'da `apt` yoktur: `command not found` görürsün.', 'Try `apt` from your Ubuntu habit. Fedora has no `apt`: you see `command not found`.'),
+        ty('sudo dnf install tree', 'Fedora\'nın paket yöneticisi `dnf`. Soruya `y` yaz.', 'The package manager of Fedora is `dnf`. Type `y` at the question.'),
+        ty('tree', 'Program çalışır. Programın kendisi her dağıtımda aynıdır. Yalnız kurma komutu farklıdır.', 'The program runs. The program itself is the same on each distribution. Only the install command is different.'),
+        ty('exit', 'Fedora\'dan çık. Ubuntu istemine dönersin.', 'Leave Fedora. You come back to the Ubuntu prompt.'),
+        ty('ssh arch-lab', 'Şimdi Arch sunucusuna bağlan.', 'Now connect to the Arch server.'),
+        task(
+          'Bu sunucuya `cowsay` programını kur. Doğru paket yöneticisini kendin seç.',
+          'Install the program `cowsay` on this server. Choose the correct package manager yourself.',
+          (c) => c.sh.opt.host === 'arch-lab' && c.exists('/usr/bin/cowsay'),
+          [['Arch\'ın paket yöneticisi `pacman`.', 'The package manager of Arch is `pacman`.'], ['`pacman` ile kurmak için `-S` kullanılır: `sudo pacman -S cowsay`', 'To install with `pacman`, use `-S`: `sudo pacman -S cowsay`']],
+          'sudo pacman -S cowsay',
+        ),
+        ty('exit', 'Arch\'tan çık.', 'Leave Arch.'),
+        quiz(
+          'Fedora sunucusunda `apt install tree` yazdın. Ne oldu ve neden?',
+          'On the Fedora server, you typed `apt install tree`. What happened, and why?',
+          [['`command not found`: Fedora `apt` kullanmaz, `dnf` kullanır', '`command not found`: Fedora does not use `apt`, it uses `dnf`'], ['Program kuruldu: `apt` her dağıtımda çalışır', 'The program was installed: `apt` works on each distribution'], ['Parola yanlıştı', 'The password was wrong']],
+          0,
+          'Doğru. Bağlandığın bilgisayarın dağıtımını önce `/etc/os-release` ile öğren. Sonra o dağıtımın paket yöneticisini kullan.',
+          'Correct. First, find the distribution of the computer with `/etc/os-release`. Then use the package manager of that distribution.',
+        ),
+      ],
+    },
+    {
+      id: 'm26.l3',
+      title: t('Öbür farklar', 'Other differences'),
+      steps: [
+        ex(
+          "Paket yöneticisinden başka farklar da vardır:\n\n| İş | Ubuntu, Debian | Fedora | Arch |\n|---|---|---|---|\n| Bu dosya hangi paketten? | `dpkg -S dosya` | `rpm -qf dosya` | `pacman -Qo dosya` |\n| Paket bilgisi | `apt show paket` | `dnf info paket` | `pacman -Si paket` |\n| Derleme araçları | `build-essential` | `sudo dnf group install development-tools` | `base-devel` |\n| Yönetici grubu | `sudo` | `wheel` | `wheel` |\n\nPaket adları da bazen farklıdır. Örnek: Python geliştirme dosyaları Ubuntu'da `python3-dev`, Fedora'da `python3-devel` paketindedir.\n\nBir paketin adını bilmiyorsan önce ara: `apt search`, `dnf search`, `pacman -Ss`.",
+          "There are other differences than the package manager:\n\n| Task | Ubuntu, Debian | Fedora | Arch |\n|---|---|---|---|\n| Which package has this file? | `dpkg -S file` | `rpm -qf file` | `pacman -Qo file` |\n| Package data | `apt show package` | `dnf info package` | `pacman -Si package` |\n| Build tools | `build-essential` | `sudo dnf group install development-tools` | `base-devel` |\n| Administrator group | `sudo` | `wheel` | `wheel` |\n\nPackage names are sometimes different too. Example: the Python development files are in the package `python3-dev` on Ubuntu and in `python3-devel` on Fedora.\n\nIf you do not know the name of a package, search first: `apt search`, `dnf search`, `pacman -Ss`.",
+        ),
+        ty('dpkg -S /usr/bin/apt', 'Ubuntu\'da `/usr/bin/apt` dosyası `apt` paketinden gelir.', 'On Ubuntu, the file `/usr/bin/apt` comes from the package `apt`.'),
+        ty('groups', 'Ubuntu\'da yönetici izni veren grup `sudo` grubudur. Listede bu grubu bul.', 'On Ubuntu, the group that gives administrator rights is the group `sudo`. Find this group in the list.'),
+        ty('ssh fedora-lab', 'Fedora sunucusuna yine bağlan.', 'Connect to the Fedora server again.'),
+        ty('rpm -qf /usr/bin/bash', 'Fedora\'da aynı soruyu `rpm -qf` sorar. Cevap paket adı ve sürümüdür.', 'On Fedora, `rpm -qf` asks the same question. The answer is the package name and its version.'),
+        ty('groups', 'Fedora\'da yönetici grubu `wheel` grubudur.', 'On Fedora, the administrator group is the group `wheel`.'),
+        ty('exit', 'Fedora\'dan çık.', 'Leave Fedora.'),
+        quiz(
+          'Arch\'ta `/usr/bin/ls` dosyasının hangi paketten geldiğini hangi komut gösterir?',
+          'On Arch, which command shows the package of the file `/usr/bin/ls`?',
+          [['`pacman -Qo /usr/bin/ls`', '`pacman -Qo /usr/bin/ls`'], ['`dpkg -S /usr/bin/ls`', '`dpkg -S /usr/bin/ls`'], ['`rpm -qf /usr/bin/ls`', '`rpm -qf /usr/bin/ls`']],
+          0,
+          'Doğru. `-Q` yerel veritabanını sorgular, `o` (owner) dosyanın sahibini bulur. `dpkg` Debian ailesinin, `rpm` Red Hat ailesinin aracıdır.',
+          'Correct. `-Q` queries the local database, and `o` (owner) finds the owner of the file. `dpkg` is the tool of the Debian family, `rpm` is the tool of the Red Hat family.',
+        ),
+        quiz(
+          'Bir Debian sunucusunda `tree` programını hangi komut kurar?',
+          'On a Debian server, which command installs the program `tree`?',
+          [['`sudo apt install tree`', '`sudo apt install tree`'], ['`sudo dnf install tree`', '`sudo dnf install tree`'], ['`sudo pacman -S tree`', '`sudo pacman -S tree`']],
+          0,
+          'Doğru. Debian ve Ubuntu aynı aileden. İkisi de `apt` kullanır.',
+          'Correct. Debian and Ubuntu are in the same family. Both use `apt`.',
+        ),
+      ],
+    },
+  ],
+};
