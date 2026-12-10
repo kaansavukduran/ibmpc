@@ -1,0 +1,343 @@
+{
+  "vendor": "Intel",
+  "note": "Family-level facts. Tables and facts come from each architecture article. pcieLanes = lanes for devices, without the DMI chipset link.",
+  "igpuPage": "List_of_Intel_graphics_processing_units",
+  "families": [
+    {
+      "id": "skylake-s",
+      "page": "Skylake_(microarchitecture)",
+      "heading": "Mainstream desktop processors",
+      "layout": "classic",
+      "socketMatch": "LGA 1151",
+      "year": 2015,
+      "socket": "LGA1151",
+      "arch": "Skylake",
+      "mem": [
+        "DDR4"
+      ],
+      "memMaxMTs": 2133,
+      "pcieGen": 3,
+      "pcieLanes": 16,
+      "note": "Skylake also supports DDR3L-1600; boards with DDR3L are left out (this app models the DDR4 boards).",
+      "source": {
+        "page": "Skylake_(microarchitecture)",
+        "revision": 1387724229,
+        "quote": "I/O LGA 1151 socket for mainstream desktop processors ... Common features of the mainstream desktop Skylake CPUs: DMI 3.0 and PCIe 3.0 interfaces Dual-channel memory support in the following configurations: DDR3L-1600 1.35 V (32 GB maximum) or DDR4-2133 1.2 V (64 GB maximum). ... 16 PCIe 3.0 lanes"
+      },
+      "chipsetKey": "Skylake"
+    },
+    {
+      "id": "kaby-lake-s",
+      "page": "Kaby_Lake",
+      "heading": "Desktop processors",
+      "layout": "classic",
+      "socketMatch": "LGA 1151",
+      "year": 2017,
+      "released": "2017-01",
+      "socket": "LGA1151",
+      "arch": "Skylake",
+      "mem": [
+        "DDR4"
+      ],
+      "memMaxMTs": 2400,
+      "pcieGen": 3,
+      "pcieLanes": 16,
+      "note": "Kaby Lake uses the Skylake core design (arch = core, for the performance model). DDR3L boards are left out.",
+      "source": {
+        "page": "Kaby_Lake",
+        "revision": 1381066005,
+        "quote": "Features common to desktop Kaby Lake CPUs: LGA 1151 socket DMI 3.0 and PCIe 3.0 interfaces Dual channel memory support in the following configurations: DDR3L-1600 1.35 V (32 GB maximum) or DDR4-2400 1.2 V (64 GB maximum) A total of 16 PCIe lanes ... A release date of January 3, 2017"
+      },
+      "chipsetKey": "Kaby Lake"
+    },
+    {
+      "page": "Coffee_Lake",
+      "layout": "classic",
+      "socketMatch": "LGA 1151",
+      "socket": "LGA1151",
+      "arch": "Skylake",
+      "mem": [
+        "DDR4"
+      ],
+      "pcieGen": 3,
+      "pcieLanes": 16,
+      "chipsetKey": "Coffee Lake",
+      "id": "coffee-lake-s",
+      "heading": "Coffee Lake-S (Desktop processors)",
+      "year": 2017,
+      "memMaxMTs": 2666,
+      "note": "Coffee Lake uses the Skylake core design. It fits the same LGA 1151 socket but only 300-series boards (chipset support). Memory speed per CPU from the table's memory column. PCIe lanes: 16 as on the other LGA 1151 families (ASSUMED: not in the table).",
+      "fieldStatus": {
+        "pcieLanes": "ASSUMED"
+      },
+      "source": {
+        "page": "Coffee_Lake",
+        "revision": 1371764863,
+        "quote": "Although desktop Coffee Lake processors use the same physical LGA 1151 socket as Skylake and Kaby Lake , the pinout is electrically incompatible with these older processors and motherboards. ... DDR4 memory support updated for 2666 MT/s (for i5, i7 and i9 parts) and 2400 MT/s (for i3 parts)"
+      }
+    },
+    {
+      "page": "Coffee_Lake",
+      "layout": "classic",
+      "socketMatch": "LGA 1151",
+      "socket": "LGA1151",
+      "arch": "Skylake",
+      "mem": [
+        "DDR4"
+      ],
+      "pcieGen": 3,
+      "pcieLanes": 16,
+      "chipsetKey": "Coffee Lake Refresh",
+      "id": "coffee-lake-s-refresh",
+      "heading": "Coffee Lake-S (desktop processors)",
+      "year": 2018,
+      "released": "2018",
+      "memMaxMTs": 2666,
+      "note": "9th generation (Coffee Lake Refresh). The table has no release dates; the family date is the quarter the article gives (year only).",
+      "fieldStatus": {
+        "pcieLanes": "ASSUMED"
+      },
+      "overrides": {
+        "9900KS": {
+          "released": "2019-10"
+        }
+      },
+      "source": {
+        "page": "Coffee_Lake",
+        "revision": 1371764863,
+        "quote": "Although desktop Coffee Lake processors use the same physical LGA 1151 socket as Skylake and Kaby Lake , the pinout is electrically incompatible with these older processors and motherboards. ... DDR4 memory support updated for 2666 MT/s (for i5, i7 and i9 parts) and 2400 MT/s (for i3 parts) ... The first 9th generation Coffee Lake CPUs were released in the fourth quarter of 2018. ... The Intel Core i9-9900KS CPU, released at the end of October 2019"
+      }
+    },
+    {
+      "page": "Comet_Lake",
+      "layout": "classic",
+      "socketMatch": "LGA 1200",
+      "socket": "LGA1200",
+      "arch": "Skylake",
+      "mem": [
+        "DDR4"
+      ],
+      "pcieGen": 3,
+      "pcieLanes": 16,
+      "chipsetKey": "Comet Lake",
+      "id": "comet-lake-s",
+      "heading": "Comet Lake-S",
+      "year": 2020,
+      "released": "2020",
+      "memMaxMTs": 2933,
+      "note": "Comet Lake uses the Skylake core design on the new LGA 1200 socket with 400-series boards. Memory speed per CPU from the table's memory column. Release month not in the table: year only (ASSUMED 2020 for desktop parts). PCIe 3.0 ×16 (ASSUMED: not in the table).",
+      "fieldStatus": {
+        "pcieLanes": "ASSUMED",
+        "released": "ASSUMED"
+      },
+      "source": {
+        "page": "Comet_Lake",
+        "revision": 1370488598,
+        "quote": "DDR4-2933 memory support for Core i7 and i9; DDR4-2666 for Core i3, Core i5, Pentium Gold, Celeron 400-series chipset based on the LGA 1200 socket"
+      }
+    },
+    {
+      "page": "Comet_Lake",
+      "layout": "classic",
+      "socketMatch": "LGA 1200",
+      "socket": "LGA1200",
+      "arch": "Skylake",
+      "mem": [
+        "DDR4"
+      ],
+      "pcieGen": 3,
+      "pcieLanes": 16,
+      "chipsetKey": "Comet Lake",
+      "id": "comet-lake-s-refresh",
+      "heading": "Desktop processors",
+      "year": 2021,
+      "released": "2021",
+      "memMaxMTs": 2666,
+      "note": "Comet Lake Refresh: late low-end 10th-generation desktop parts. Release year ASSUMED 2021. PCIe 3.0 ×16 ASSUMED.",
+      "fieldStatus": {
+        "pcieLanes": "ASSUMED",
+        "released": "ASSUMED"
+      },
+      "source": {
+        "page": "Comet_Lake",
+        "revision": 1370488598,
+        "quote": "DDR4-2933 memory support for Core i7 and i9; DDR4-2666 for Core i3, Core i5, Pentium Gold, Celeron 400-series chipset based on the LGA 1200 socket"
+      }
+    },
+    {
+      "page": "Rocket_Lake",
+      "layout": "classic",
+      "socketMatch": "LGA 1200",
+      "socket": "LGA1200",
+      "arch": "Cypress Cove",
+      "mem": [
+        "DDR4"
+      ],
+      "pcieGen": 4,
+      "pcieLanes": 20,
+      "chipsetKey": "Rocket Lake",
+      "id": "rocket-lake-s",
+      "heading": "Rocket Lake-S (Desktop processors)",
+      "year": 2021,
+      "released": "2021-03",
+      "memMaxMTs": 3200,
+      "note": "Rocket Lake backports the Sunny Cove design (Cypress Cove) to 14 nm. Same LGA 1200 socket; works on 500-series and most 400-series boards. The table has no memory column: DDR4-3200 for all parts from the feature list.",
+      "source": {
+        "page": "Rocket_Lake",
+        "revision": 1359904771,
+        "quote": "Rocket Lake features the same LGA 1200 socket and 400-series chipset compatibility as Comet Lake , except H410 and B460 chipsets. ... Up to 20 CPU lanes of PCI Express 4.0 DDR4-3200 memory support ... Intel officially launched the Rocket Lake desktop family on March 16, 2021, with sales commencing on March 30."
+      }
+    },
+    {
+      "id": "alder-lake-s",
+      "page": "Alder_Lake",
+      "heading": "Desktop processors (Alder Lake-S)",
+      "layout": "intel",
+      "year": 2021,
+      "socket": "LGA1700",
+      "arch": "Golden Cove + Gracemont",
+      "mem": [
+        "DDR4",
+        "DDR5"
+      ],
+      "memMaxMTs": 4800,
+      "pcieGen": 5,
+      "pcieLanes": 20,
+      "note": "The desktop table has no release dates: released is ASSUMED (family year).",
+      "source": {
+        "page": "Alder_Lake",
+        "revision": 1384313871,
+        "quote": "I/O LGA 1700 socket for desktop processors. ... All the CPUs support up to 128 GB of DDR4-3200 or DDR5-4800 RAM in dual channel mode ... All the CPUs support 16x PCI Express Gen 5 and 4x PCI Express Gen 4 lanes ... Chipset link DMI 4.0 ×8"
+      },
+      "memMaxByType": {
+        "DDR4": 3200,
+        "DDR5": 4800
+      },
+      "chipsetKey": "Alder Lake"
+    },
+    {
+      "id": "raptor-lake-s",
+      "page": "Raptor_Lake",
+      "heading": "Raptor Lake-S",
+      "layout": "intel",
+      "year": 2022,
+      "socket": "LGA1700",
+      "arch": "Raptor Cove + Gracemont",
+      "mem": [
+        "DDR4",
+        "DDR5"
+      ],
+      "memMaxMTs": 4800,
+      "pcieGen": 5,
+      "pcieLanes": 20,
+      "overridesRegex": [
+        {
+          "match": "^Core i[79] |^Core i5 13600",
+          "set": {
+            "memMaxMTs": 5600,
+            "memMaxByType": {
+              "DDR4": 3200,
+              "DDR5": 5600
+            }
+          }
+        }
+      ],
+      "source": {
+        "page": "Raptor_Lake",
+        "revision": 1384563389,
+        "quote": "Common features of Raptor Lake desktop CPUs: Socket: LGA 1700 . ... All models support up to DDR4-3200 or DDR5-4800. The i5-13600 (K/KF/T) and all models above it support DDR5 speeds up to 5600 MT/s with max 2 DIMMs slotted, 4400 MT/s if 4 DIMMs are slotted. All models provide 28 PCI Express lanes: 16 PCIe 5.0 lanes 4 PCIe 4.0 lanes 8 DMI lanes"
+      },
+      "memMaxByType": {
+        "DDR4": 3200,
+        "DDR5": 4800
+      },
+      "chipsetKey": "Raptor Lake"
+    },
+    {
+      "id": "raptor-lake-s-refresh",
+      "page": "Raptor_Lake",
+      "heading": "Raptor Lake-S Refresh",
+      "layout": "intel",
+      "year": 2023,
+      "socket": "LGA1700",
+      "arch": "Raptor Cove + Gracemont",
+      "mem": [
+        "DDR4",
+        "DDR5"
+      ],
+      "memMaxMTs": 4800,
+      "pcieGen": 5,
+      "pcieLanes": 20,
+      "overridesRegex": [
+        {
+          "match": "^Core i[79] |^Core i5 14600",
+          "set": {
+            "memMaxMTs": 5600,
+            "memMaxByType": {
+              "DDR4": 3200,
+              "DDR5": 5600
+            }
+          }
+        }
+      ],
+      "fieldStatus": {
+        "memMaxMTs": "ASSUMED"
+      },
+      "note": "The refresh section states the same silicon as Raptor Lake but no memory limits: memMaxMTs follows the Raptor Lake-S rule and is ASSUMED. Some 14th-gen models use Alder Lake silicon (listed in the article).",
+      "source": {
+        "page": "Raptor_Lake",
+        "revision": 1384563389,
+        "quote": "Raptor Lake-S Refresh uses the same B0 and C0 silicon steppings as Raptor Lake with no physical changes. (Raptor Lake: Socket: LGA 1700 . All models support up to DDR4-3200 or DDR5-4800. ... 16 PCIe 5.0 lanes 4 PCIe 4.0 lanes 8 DMI lanes)"
+      },
+      "memMaxByType": {
+        "DDR4": 3200,
+        "DDR5": 4800
+      },
+      "chipsetKey": "Raptor Lake"
+    },
+    {
+      "id": "arrow-lake-s",
+      "page": "Arrow_Lake_(microprocessor)",
+      "heading": "Arrow Lake-S",
+      "headingIndex": 0,
+      "layout": "intel",
+      "year": 2024,
+      "socket": "LGA1851",
+      "arch": "Lion Cove + Skymont",
+      "mem": [
+        "DDR5"
+      ],
+      "memMaxMTs": 5600,
+      "pcieGen": 5,
+      "pcieLanes": 24,
+      "source": {
+        "page": "Arrow_Lake_(microprocessor)",
+        "revision": 1388009853,
+        "quote": "Socket(s) LGA 1851 ... Arrow Lake is Intel's first desktop architecture to feature DDR5 memory support exclusively ... Arrow Lake-S desktop processors support the same DDR5-5600 UDIMM speeds as Raptor Lake ... PCIe lanes 20 PCIe 5.0 lanes 4 PCIe 4.0 lanes DMI version DMI 4.0 x8"
+      },
+      "chipsetKey": "Arrow Lake"
+    },
+    {
+      "id": "arrow-lake-s-refresh",
+      "page": "Arrow_Lake_(microprocessor)",
+      "heading": "Arrow Lake-S",
+      "headingIndex": 1,
+      "layout": "intel",
+      "year": 2026,
+      "socket": "LGA1851",
+      "arch": "Lion Cove + Skymont",
+      "mem": [
+        "DDR5"
+      ],
+      "memMaxMTs": 5600,
+      "pcieGen": 5,
+      "pcieLanes": 24,
+      "source": {
+        "page": "Arrow_Lake_(microprocessor)",
+        "revision": 1388009853,
+        "quote": "Socket(s) LGA 1851 ... Arrow Lake is Intel's first desktop architecture to feature DDR5 memory support exclusively ... Arrow Lake-S desktop processors support the same DDR5-5600 UDIMM speeds as Raptor Lake ... PCIe lanes 20 PCIe 5.0 lanes 4 PCIe 4.0 lanes DMI version DMI 4.0 x8"
+      },
+      "chipsetKey": "Arrow Lake"
+    }
+  ]
+}
