@@ -23,6 +23,7 @@ export class ExploreView {
   private explodeTo = 0;
   private k = 0;
   private working = false;
+  private wk = 0;
   private dots: { flow: number; mesh: THREE.Mesh; phase: number }[] = [];
   private dotGroup = new THREE.Group();
   private last = 0;
@@ -68,14 +69,28 @@ export class ExploreView {
     this.base.clear();
     for (const c of this.b.comps) this.base.set(c.id, c.obj.position.clone());
     this.sel = null;
-    this.k = this.explodeTo = 0;
+    this.k = this.explodeTo = this.wk = 0;
     this.stage!.setSubject(this.b.root);
-    this.stage!.camera.position.copy(this.b.camera);
-    this.stage!.controls.target.copy(this.b.target);
+    this.fit();
     this.makeDots();
     this.marks.innerHTML = this.b.comps.map((c, i) => `<button type="button" class="xmark" data-x="sel:${c.id}" title="${esc(pick(c.label))}">${i + 1}</button>`).join("");
     for (const b of this.el.querySelectorAll<HTMLElement>(".xtabs button")) b.classList.toggle("on", b.dataset.x === "part:" + this.model.id);
     this.renderInfo();
+  }
+
+  /** Frame the whole part: keep the model's view direction, set the distance from its size. */
+  private fit() {
+    const cam = this.stage!.camera;
+    const sphere = new THREE.Box3().setFromObject(this.b.root).getBoundingSphere(new THREE.Sphere());
+    const center = sphere.center.clone();
+    center.y += 0.3; // the stage lifts the subject onto the mat
+    const dir = this.b.camera.clone().sub(this.b.target).normalize();
+    const vfov = THREE.MathUtils.degToRad(cam.fov) / 2;
+    const hfov = Math.atan(Math.tan(vfov) * Math.max(0.5, cam.aspect));
+    const dist = (sphere.radius * 1.08) / Math.sin(Math.min(vfov, hfov));
+    cam.position.copy(center).addScaledVector(dir, dist);
+    this.stage!.controls.target.copy(center);
+    this.stage!.controls.maxDistance = Math.max(this.stage!.controls.maxDistance, dist * 2.5);
   }
 
   private makeDots() {
@@ -141,7 +156,9 @@ export class ExploreView {
     const e = this.k * this.k * (3 - 2 * this.k);
     for (const c of this.b.comps) c.obj.position.copy(this.base.get(c.id)!).addScaledVector(c.explode, e);
     // Working: fans turn, chips glow, flows run.
-    for (const s of this.b.spinners) s.rotation.y += dt * (this.working ? 14 : 0);
+    this.wk += ((this.working ? 1 : 0) - this.wk) * Math.min(1, dt * 2.5);
+    for (const s of this.b.spinners) s.rotation.y += dt * 14 * this.wk;
+    this.b.tick?.(t, this.wk);
     for (const g of this.b.glows) {
       if (g.userData.selected) continue;
       const mm = g.material as THREE.MeshStandardMaterial;

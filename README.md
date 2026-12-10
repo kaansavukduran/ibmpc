@@ -18,7 +18,7 @@ Plan: [docs/PLAN.md](docs/PLAN.md) · Veri kaynakları / data sources: [docs/res
 - Arıza örnekleri: 10 örnek; belirtiyi gör, nedeni ve onarımı adım adım izle.
 - Kurs: 8 ders, 3B gösterim ve uygulamada deneme; sınav yok.
 - Dönemler: 1981'den bugüne PC toplama; 1981 IBM PC projesine bağlanır.
-- Parçaları 3B tanı: SSD, ekran kartı, işlemci, bellek; içini aç, çalışırken izle. Sürüm / version: 0.13.0.
+- Parçaları 3B tanı: 13 parça (SSD, ekran kartı, işlemci, bellek, anakart, güç kaynağı, kule ve sıvı soğutucu, kasa fanı, HDD, SATA SSD, monitör, termal macun); içini aç, çalışırken izle. Sürüm / version: 0.14.0.
 
 ## Geliştirme / Development
 

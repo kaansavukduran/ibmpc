@@ -356,7 +356,17 @@ function refreshHighlight() {
 }
 
 /** Board feature → the part shown up close in 3D. */
-const EXPLORE_OF = (part: string) => (part === "socket" ? "cpu" : part.startsWith("dimm") ? "ram" : part === "m2" ? "ssd" : part.startsWith("pcie16") ? "gpu" : null);
+const EXPLORE_OF = (part: string): string | null => {
+  if (part === "socket") return "cpu";
+  if (part.startsWith("dimm")) return "ram";
+  if (part === "m2") return "ssd";
+  if (part.startsWith("pcie16")) return "gpu";
+  if (part === "atx24" || part === "eps") return "psu";
+  if (part === "cpufan") return "air";
+  if (part === "sata") return "hdd";
+  if (part === "motherboard" || part === "chipset" || part.startsWith("vrm") || part.startsWith("pcie1")) return "board";
+  return null;
+};
 let pickedExplore: string | null = null;
 function onPick(part: string) {
   if (guide && guide.step && !guide.step.confirm) return onResult(guide.click(part));

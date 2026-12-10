@@ -11,7 +11,7 @@
   "scene.label": "3B çalışma masası: anakart antistatik matın üstünde",
   "board.label": "Form faktör",
   "board.size": "Boyut",
-  "status.dev": "Geliştirme sürümü 0.13.0: parçaları 3B tanı (SSD, ekran kartı, işlemci, bellek), rehberli toplama, BIOS, benchmark modeli, arıza örnekleri, kurs, dönemler. Sınav yok.",
+  "status.dev": "Geliştirme sürümü 0.14.0: 13 parçayı 3B tanı, rehberli toplama, BIOS, benchmark modeli, arıza örnekleri, kurs, dönemler. Sınav yok.",
   "note.model": "Benchmark sonuçları model tahminidir, gerçek ölçüm değildir.",
   "note.brand": "Bu proje Intel, AMD, NVIDIA veya bir anakart üreticisi ile bağlantılı değildir.",
   "pick.socket": "Soket",
@@ -140,6 +140,6 @@
   "eras.note": "PC toplamanın tarihi. 1981–2006 IBM PC projesinde.",
   "explore.title": "Parçaları tanı",
   "explore.open": "Parçaları 3B'de yakından gör",
-  "explore.note": "SSD, ekran kartı, işlemci, bellek: içini aç, çalışırken izle.",
+  "explore.note": "SSD, ekran kartı, işlemci, bellek, anakart, güç kaynağı, soğutucular, fan, HDD, monitör, termal macun: içini aç, çalışırken izle.",
   "explore.near": "Bu parçayı 3B'de yakından gör"
 }

@@ -11,7 +11,7 @@
   "scene.label": "3D workbench: motherboard on an antistatic mat",
   "board.label": "Form factor",
   "board.size": "Size",
-  "status.dev": "Development build 0.13.0: parts up close in 3D (SSD, graphics card, CPU, memory), guided build, BIOS, benchmark model, fault examples, course, eras. No tests.",
+  "status.dev": "Development build 0.14.0: 13 parts up close in 3D, guided build, BIOS, benchmark model, fault examples, course, eras. No tests.",
   "note.model": "Benchmark results are model estimates, not real measurements.",
   "note.brand": "This project is not affiliated with Intel, AMD, NVIDIA or any motherboard maker.",
   "pick.socket": "Socket",
@@ -140,6 +140,6 @@
   "eras.note": "The history of building a PC. 1981–2006 in the IBM PC project.",
   "explore.title": "Know the parts",
   "explore.open": "See the parts up close in 3D",
-  "explore.note": "SSD, graphics card, CPU, memory: open them, watch them work.",
+  "explore.note": "SSD, graphics card, CPU, memory, motherboard, power supply, coolers, fan, HDD, monitor, thermal paste: open them up and watch them work.",
   "explore.near": "See this part up close in 3D"
 }
