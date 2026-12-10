@@ -85,6 +85,8 @@ export class LessonRunner {
   showSolution = false;
   quizPick: number | null = null;
   demoPlayed = false;
+  /** steps of this run where the learner needed help: hint, solution, a wrong answer, a skip, many tries */
+  struggled = new Set<number>();
   private advanceTimer: number | undefined;
   private execHook = (r: ExecRecord) => this.onExec(r);
   private startHook = (line: string) => this.onStart(line);
@@ -129,6 +131,7 @@ export class LessonRunner {
     this.attach();
     this.stepIdx = 0;
     this.finished = false;
+    this.struggled.clear();
     this.resetStep();
     this.onChange();
   }
@@ -184,6 +187,7 @@ export class LessonRunner {
 
   private success() {
     if (this.stepDone && this.step.kind !== 'demo') return;
+    if (this.step.kind === 'task' && this.runs.filter((r) => r.line.trim()).length > TRIES + 1) this.struggled.add(this.stepIdx);
     this.stepDone = true;
     this.feedback = { kind: 'ok', text: 'wellDone' };
     this.onChange();
@@ -271,7 +275,10 @@ export class LessonRunner {
     if (i === s.answer) {
       this.stepDone = true;
       this.feedback = { kind: 'ok', text: 'wellDone' };
-    } else this.feedback = { kind: 'err', text: 'wrong' };
+    } else {
+      this.feedback = { kind: 'err', text: 'wrong' };
+      this.struggled.add(this.stepIdx);
+    }
     this.onChange();
   }
 
@@ -279,11 +286,13 @@ export class LessonRunner {
     const s = this.step;
     if (s.kind !== 'task') return;
     this.hintIdx = Math.min(this.hintIdx + 1, s.hints.length);
+    this.struggled.add(this.stepIdx);
     this.onChange();
   }
 
   solution() {
     this.showSolution = true;
+    this.struggled.add(this.stepIdx);
     this.onChange();
   }
 
@@ -320,6 +329,7 @@ export class LessonRunner {
   }
 
   skip() {
+    if (this.step?.kind === 'task' || this.step?.kind === 'quiz') this.struggled.add(this.stepIdx);
     this.stepDone = true;
     this.next();
   }

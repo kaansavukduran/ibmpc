@@ -1,4 +1,4 @@
-import { enroll, grade, dueItems, order, DAY, INTERVALS, type ReviewItem } from '../lessons/review';
+import { enroll, grade, dueItems, order, hardCount, DAY, HARD_WAIT, INTERVALS, type ReviewItem } from '../lessons/review';
 import { t, tx, setLang, lang, Key } from '../i18n';
 import { TermSession } from '../term/session';
 import { waitFonts } from './fonts';
@@ -626,7 +626,7 @@ export class App {
       () => this.renderPanel(),
       () => {
         this.s.done[`${this.track}:${found.lesson.id}`] = true;
-        enroll(this.s.review, this.track, found.lesson, Date.now() + DAY);
+        enroll(this.s.review, this.track, found.lesson, Date.now() + DAY, this.runner?.struggled, Date.now() + HARD_WAIT);
         this.persist();
       },
     );
@@ -740,6 +740,7 @@ export class App {
           h('div', { class: 'big-ok' }, '✓'),
           h('p', {}, t('lessonDone')),
           h('p', { class: 'p-note' }, `${doneCount} / ${total} ${t('completedCount')}`),
+          hardCount(r.lesson, r.struggled) ? h('p', { class: 'p-note hard-note' }, t('hardNote').replace('{n}', String(hardCount(r.lesson, r.struggled)))) : null,
           nid ? null : h('p', {}, t('courseDone')),
         ),
         h(

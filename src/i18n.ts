@@ -121,6 +121,7 @@ const S = {
   challengeTask: { tr: 'Görev: kendin dene', en: 'Task: try it yourself' },
   challengeNote: { tr: 'İpucu {n} denemeden sonra açılır. Bir komut yaz ve sonucuna bak.', en: 'The hint opens after {n} more tries. Type a command and look at its result.' },
   lineHelpHead: { tr: 'Bu satır ne yaptı?', en: 'What did this line do?' },
+  hardNote: { tr: 'Yardım aldığın {n} adım 1 saat sonra tekrara gelir. Zorlandığın şeyi kısa bir aradan sonra yeniden hatırlamak, onu kalıcı yapar.', en: 'The {n} steps where you needed help come back for review in 1 hour. To remember a hard thing again after a short gap makes it stay.' },
   errHelpHead: { tr: 'Hata ne diyor?', en: 'What the error says' },
   reviewSkip: { tr: 'Bilmiyorum, geç', en: "I don't know, skip" },
   reviewEnd: { tr: 'Tekrar bitti: {r} / {n} doğru.', en: 'Review finished: {r} / {n} correct.' },
