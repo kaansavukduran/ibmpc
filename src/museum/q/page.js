@@ -14,6 +14,7 @@ const id = new URLSearchParams(location.search).get("d") || "pascaline";
 const meta = DEVICES.find((d) => d.id === id);
 const back = document.querySelector("#q-back");
 const h1 = document.querySelector("#title");
+if (lang === "en") back.textContent = "‹ Museum";
 if (meta) { back.href = deviceUrl(meta); back.textContent = lang === "en" ? `‹ ${meta.nameEn || meta.name}` : `‹ ${meta.name}`; }
 const root = document.querySelector("#q-root");
 
@@ -25,5 +26,5 @@ if (!Q_LOADERS[id]) {
   h1.textContent = c.title;
   document.title = `${c.title} · ${lang === "en" ? "Computer Museum" : "Bilgisayar Müzesi"}`;
   skeleton(root, UI[lang] || UI.tr);
-  mountQ({ parts: c.parts, motions: c.motions || [], lang });
+  mountQ({ parts: c.parts, motions: c.motions || [], lang, title: c.short || c.title });
 }

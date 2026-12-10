@@ -11,12 +11,12 @@ export const UI = {
   tr: {
     diy: "Kendin yap", mod: "Hazırı uyarla", buy: "Hazır al",
     diyL: "Bu parçayı kendin yapabilirsin.", modL: "Hazır bir parça al ve onu değiştir ya da ona bir parça ekle.", buyL: "Bu parçayı evde yapmanın pratik bir yolu yok. Satın al.",
-    summary: (n, c) => `${n} parça: ${c.diy} kendin yap · ${c.mod} uyarla · ${c.buy} hazır al`,
+    summary: (n, c) => `${n} parça: ` + [[c.diy, "kendin yap"], [c.mod, "uyarla"], [c.buy, "hazır al"]].filter((x) => x[0]).map((x) => x.join(" ")).join(" · "),
     visible: (n) => `${n} görünür`, none: "Yok.", diff: "Zorluk", time: "Süre", qty: "Adet", nth: (i, n) => `${n} parçanın ${i}.'si`,
     what: "Ne işe yarar", like: "Benzetme", without: "Bu parça olmazsa", detail: "Ayrıntı", can: "Yapılabilir mi?",
-    howMod: "Nasıl uyarlanır", howDiy: "Nasıl yapılır", mat: "Malzeme", tools: "Araç", steps: "Adımlar", check: "Doğru oldu mu",
-    srcDiy: "Malzemeyi nereden bulursun", srcBuy: "Nereden temin edilir", names: "Piyasadaki adı", spec: "Alırken bak",
-    search: "Arama terimleri (dokun: kopyala)", where: "Nerelerde bulunur", alt: "Alternatif", joins: "Nasıl bağlanır", safety: "Güvenlik",
+    howMod: "Nasıl uyarlanır?", howDiy: "Nasıl yapılır?", mat: "Malzeme", tools: "Araç", steps: "Adımlar", check: "Doğru oldu mu",
+    srcDiy: "Malzemeyi nereden bulursun?", srcBuy: "Nereden bulunur?", names: "Piyasadaki adı", spec: "Alırken bak",
+    search: "Arama terimleri (dokun: kopyala)", where: "Nerelerde bulunur", alt: "Alternatif", joins: "Neye nasıl bağlanır?", safety: "Güvenlik",
     prev: "Önceki parça", next: "Sonraki parça", copied: "Kopyalandı",
     pick: "Bir parça seç", pickT: "Modele tıkla ya da listeden bir ad seç. Kart; parçanın ne işe yaradığını, nasıl yapıldığını ya da nereden alınacağını gösterir.",
     bomT: "Satıra dokun: parçanın kartı açılır. \"Ne gerekir\" sütunu: hazır alınacak parçada piyasa adı, yapılacak parçada ana malzeme.",
@@ -26,18 +26,21 @@ export const UI = {
     explode: "Parçalara ayır", explodeAria: "Parçalara ayırma miktarı", btnExplode: "Ayır", btnColor: "Renk kodu", btnLabels: "Etiketler",
     btnIsolate: "Sadece seçili", btnMotion: "Hareket", btnReset: "Sıfırla", toCard: "Açıklamaya in",
     tabPart: "Parça", tabBom: "Malzeme listesi", tabBuild: "Montaj sırası", parts: "Parçalar", view: "Görünüm",
-    hint: "Sürükle: döndür · Tekerlek ya da iki parmak: yakınlaştır · Tıkla: parçayı aç (açıklama aşağıda)",
+    hint: "Sürükle: döndür · Parçaya dokun: tanı",
     canvas: "Döndürülebilir 3B model. Parçaları aşağıdaki listeden de seçebilirsin.",
+    more: "Diğer araçlar", partN: (i, n) => `Parça ${i} / ${n}`, back: "‹ Geri", fwd: "İleri ›", done: "Bitti: bütün model",
+    start: (t) => `${t}: parça parça tanı`, startT: (n) => `${n} parça var. Her adımda bir parça öne çıkar, altında kısa açıklaması yazar. İstediğin an modeli döndürebilirsin.`,
+    startB: "Başla", orTap: "ya da modelde bir parçaya dokun", whyMake: "Neden bu yol", moreInfo: "Bu parça olmazsa ne olur",
   },
   en: {
     diy: "Make it", mod: "Adapt", buy: "Buy",
     diyL: "You can make this part yourself.", modL: "Buy a ready part and change it or add a piece to it.", buyL: "There is no practical way to make this part at home. Buy it.",
-    summary: (n, c) => `${n} parts: ${c.diy} make · ${c.mod} adapt · ${c.buy} buy`,
+    summary: (n, c) => `${n} parts: ` + [[c.diy, "make"], [c.mod, "adapt"], [c.buy, "buy"]].filter((x) => x[0]).map((x) => x.join(" ")).join(" · "),
     visible: (n) => `${n} visible`, none: "None.", diff: "Difficulty", time: "Time", qty: "Qty", nth: (i, n) => `part ${i} of ${n}`,
     what: "What it does", like: "It is like", without: "Without this part", detail: "Detail", can: "Can you make it?",
-    howMod: "How to adapt it", howDiy: "How to make it", mat: "Materials", tools: "Tools", steps: "Steps", check: "Is it right",
-    srcDiy: "Where to get the materials", srcBuy: "Where to get it", names: "Market names", spec: "When buying, check",
-    search: "Search terms (tap to copy)", where: "Where it is sold", alt: "Alternative", joins: "How it connects", safety: "Safety",
+    howMod: "How to adapt it?", howDiy: "How to make it?", mat: "Materials", tools: "Tools", steps: "Steps", check: "Is it right",
+    srcDiy: "Where to get the materials?", srcBuy: "Where to get it?", names: "Market names", spec: "When buying, check",
+    search: "Search terms (tap to copy)", where: "Where it is sold", alt: "Alternative", joins: "What does it connect to?", safety: "Safety",
     prev: "Previous part", next: "Next part", copied: "Copied",
     pick: "Pick a part", pickT: "Click the model or pick a name from the list. The card shows what the part does and how to make it or where to get it.",
     bomT: "Tap a row to open the part's card. \"What you need\": the market name for a part you buy, the main material for a part you make.",
@@ -47,8 +50,11 @@ export const UI = {
     explode: "Take apart", explodeAria: "How far apart", btnExplode: "Explode", btnColor: "Colour code", btnLabels: "Labels",
     btnIsolate: "Selected only", btnMotion: "Motion", btnReset: "Reset", toCard: "Go to the card",
     tabPart: "Part", tabBom: "Bill of materials", tabBuild: "Assembly order", parts: "Parts", view: "View",
-    hint: "Drag: rotate · Wheel or two fingers: zoom · Click: open a part (card below)",
+    hint: "Drag: rotate · Tap a part: learn it",
     canvas: "A 3D model you can rotate. You can also pick the parts from the list below.",
+    more: "More tools", partN: (i, n) => `Part ${i} / ${n}`, back: "‹ Back", fwd: "Next ›", done: "Done: whole model",
+    start: (t) => `${t}: one part at a time`, startT: (n) => `There are ${n} parts. Each step brings one part forward with a short note below. You can rotate the model at any time.`,
+    startB: "Start", orTap: "or tap a part on the model", whyMake: "Why this way", moreInfo: "What happens without it",
   },
 };
 
@@ -65,13 +71,16 @@ export function skeleton(el, L) {
   <div id="stepBadge"></div>
   <button id="toCard">${esc(L.toCard)}</button>
   <div id="bar" role="toolbar" aria-label="${esc(L.view)}">
-    <label>${esc(L.explode)} <input id="explode" type="range" min="0" max="1" step="0.01" value="0" aria-label="${esc(L.explodeAria)}"></label>
     <button id="btnExplode" aria-pressed="false" title="E">${esc(L.btnExplode)}</button>
-    <button id="btnColor" aria-pressed="false" title="C">${esc(L.btnColor)}</button>
-    <button id="btnLabels" aria-pressed="true" title="L">${esc(L.btnLabels)}</button>
-    <button id="btnIsolate" aria-pressed="false" title="I">${esc(L.btnIsolate)}</button>
     <button id="btnMotion" aria-pressed="false" title="M" hidden>${esc(L.btnMotion)}</button>
     <button id="btnReset" title="R">${esc(L.btnReset)}</button>
+    <button id="btnMore" aria-expanded="false" aria-controls="barMore">${esc(L.more)}</button>
+    <div id="barMore" hidden>
+      <label>${esc(L.explode)} <input id="explode" type="range" min="0" max="1" step="0.01" value="0" aria-label="${esc(L.explodeAria)}"></label>
+      <button id="btnColor" aria-pressed="false" title="C">${esc(L.btnColor)}</button>
+      <button id="btnLabels" aria-pressed="true" title="L">${esc(L.btnLabels)}</button>
+      <button id="btnIsolate" aria-pressed="false" title="I">${esc(L.btnIsolate)}</button>
+    </div>
   </div>
   <div id="labels"></div>
 </div>
@@ -95,7 +104,7 @@ export function skeleton(el, L) {
 <div id="tip" hidden></div>`;
 }
 
-export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", background = 0xd9d2be }) {
+export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", background = 0xd9d2be, title = "" }) {
   const L = UI[lang] || UI.tr;
   const MODES = { diy: { t: L.diy, long: L.diyL }, mod: { t: L.mod, long: L.modL }, buy: { t: L.buy, long: L.buyL } };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -185,7 +194,7 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
     if (def.group !== lastGroup) { lastGroup = def.group; const g = document.createElement("li"); g.className = "grp"; g.textContent = def.group; list.append(g); }
     const mode = def.make?.mode || "buy";
     const li = document.createElement("li");
-    li.innerHTML = `<input type="checkbox" checked aria-label="${esc(L.visible(def.name))}"><span class="sw" style="background:${def.color}"></span><button class="name"><span>${esc(def.name)}</span><span class="tag ${mode}">${MODES[mode].t}</span></button>`;
+    li.innerHTML = `<input type="checkbox" checked aria-label="${esc(L.visible(def.name))}"><span class="sw" style="background:${def.color}"></span><button class="name"><span class="num">${PARTS.indexOf(def) + 1}</span><span class="nm">${esc(def.name)}</span><span class="tag ${mode}">${MODES[mode].t}</span></button>`;
     li.querySelector("input").addEventListener("change", (e) => { P.get(def.id).vis = e.target.checked; });
     const b = li.querySelector("button.name");
     b.addEventListener("click", () => { showTab("card"); select(def.id, true); });
@@ -201,48 +210,59 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
   const ul = (a) => (a?.length ? `<ul>${a.map((x) => `<li>${esc(x)}</li>`).join("")}</ul>` : `<p class="muted">${L.none}</p>`);
   const ol = (a) => (a?.length ? `<ol>${a.map((x) => `<li>${esc(x)}</li>`).join("")}</ol>` : "");
   const sw = (c, n = 14) => `<span class="sw" style="display:inline-block;width:${n}px;height:${n}px;background:${c}"></span>`;
+  // One part at a time: the short teaching text and Back/Next stay in view; making, sourcing, joining and the
+  // "without it" note sit in closed drawers the learner opens when they want them (the open ones stay open).
+  const openSec = new Set();
+  const drawer = (k, title, body, cls = "") => `<details data-k="${k}" class="${cls}"${openSec.has(k) ? " open" : ""}><summary>${title}</summary><div class="dbody">${body}</div></details>`;
   function cardHTML(d) {
     const m = d.make || {}, mode = m.mode || "buy", i = PARTS.indexOf(d);
     const neighbours = (m.connects || []).map((id) => P.get(id)?.def).filter(Boolean);
-    let h = `<h2>${sw(d.color)}${esc(d.name)}<span class="tag ${mode}">${MODES[mode].t}</span></h2>
-    <div class="meta">${m.difficulty ? `<span>${L.diff}: ${m.difficulty}/5</span>` : ""}${m.time ? `<span>${L.time}: ${esc(m.time)}</span>` : ""}${m.qty ? `<span>${L.qty}: ${esc(m.qty)}</span>` : ""}<span>${L.nth(i + 1, PARTS.length)}</span></div>
-    <section><h3>${L.what}</h3><p>${esc(d.plain)}</p>${d.like ? `<p class="like">${L.like}: ${esc(d.like)}</p>` : ""}${d.without ? `<p class="without">${L.without}: ${esc(d.without)}</p>` : ""}
-      ${d.detail ? `<details><summary>${L.detail}</summary><p>${esc(d.detail)}</p></details>` : ""}</section>
-    <section><h3>${L.can}</h3><p><b>${MODES[mode].t}.</b> ${esc(m.why || MODES[mode].long)}</p></section>`;
-    if (mode !== "buy" || m.steps?.length) {
-      h += `<section><h3>${mode === "mod" ? L.howMod : L.howDiy}</h3>
-        <div class="two"><div><h4>${L.mat}</h4>${ul(m.materials)}</div><div><h4>${L.tools}</h4>${ul(m.tools)}</div></div>
+    let h = `<div class="nav"><button data-nav="-1" ${i === 0 ? "disabled" : ""}>${L.back}</button>
+      <span class="prog">${L.partN(i + 1, PARTS.length)}<span class="pbar"><i style="width:${((i + 1) / PARTS.length) * 100}%"></i></span></span>
+      <button class="primary" data-nav="1">${i === PARTS.length - 1 ? L.done : L.fwd}</button></div>
+    <h2>${sw(d.color)}${esc(d.name)}<span class="tag ${mode}">${MODES[mode].t}</span></h2>
+    <p class="lead">${esc(d.plain)}</p>${d.like ? `<p class="like">${L.like}: ${esc(d.like)}</p>` : ""}
+    <div class="drawers">`;
+    let how = `<p><b>${MODES[mode].t}.</b> ${esc(m.why || MODES[mode].long)}</p>
+      <div class="meta">${m.difficulty ? `<span>${L.diff}: ${m.difficulty}/5</span>` : ""}${m.time ? `<span>${L.time}: ${esc(m.time)}</span>` : ""}${m.qty ? `<span>${L.qty}: ${esc(m.qty)}</span>` : ""}</div>`;
+    if (m.safety) how += `<div class="safety"><b>${L.safety}:</b> ${esc(m.safety)}</div>`;
+    if (mode !== "buy" || m.steps?.length) how += `<div class="two"><div><h4>${L.mat}</h4>${ul(m.materials)}</div><div><h4>${L.tools}</h4>${ul(m.tools)}</div></div>
         ${m.steps?.length ? `<h4 class="h4s">${L.steps}</h4>${ol(m.steps)}` : ""}
-        ${m.check ? `<p class="chk"><b>${L.check}:</b> ${esc(m.check)}</p>` : ""}</section>`;
-    }
+        ${m.check ? `<p class="chk"><b>${L.check}:</b> ${esc(m.check)}</p>` : ""}`;
+    h += drawer("how", mode === "mod" ? L.howMod : mode === "buy" ? L.can : L.howDiy, how);
     const s = m.source;
-    if (s) {
-      h += `<section><h3>${mode === "diy" ? L.srcDiy : L.srcBuy}</h3>
+    if (s) h += drawer("src", mode === "diy" ? L.srcDiy : L.srcBuy, `
         ${s.names?.length ? `<p><b>${L.names}:</b> ${s.names.map(esc).join(" · ")}</p>` : ""}
         ${s.spec ? `<p><b>${L.spec}:</b> ${esc(s.spec)}</p>` : ""}
         ${s.search?.length ? `<p class="muted mb0">${L.search}</p><div class="chips">${s.search.map((q) => `<button class="chip" data-copy="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : ""}
         ${s.where?.length ? `<p class="mb2"><b>${L.where}:</b></p>${ul(s.where)}` : ""}
         ${s.alt ? `<p class="mt8"><b>${L.alt}:</b> ${esc(s.alt)}</p>` : ""}
-        ${s.links?.length ? `<p class="mt8">${s.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join(" · ")}</p>` : ""}</section>`;
-    }
-    if (m.joins || neighbours.length) h += `<section><h3>${L.joins}</h3>${m.joins ? `<p>${esc(m.joins)}</p>` : ""}
-        ${neighbours.length ? `<div class="chips">${neighbours.map((n) => `<button class="chip" data-go="${n.id}" style="border-color:${n.color}">${esc(n.name)}</button>`).join("")}</div>` : ""}</section>`;
-    if (m.safety) h += `<section class="safety"><h3>${L.safety}</h3><p>${esc(m.safety)}</p></section>`;
-    h += `<div class="nav"><button data-nav="-1" ${i === 0 ? "disabled" : ""}>${L.prev}</button><button data-nav="1" ${i === PARTS.length - 1 ? "disabled" : ""}>${L.next}</button></div>`;
-    return h;
+        ${s.links?.length ? `<p class="mt8">${s.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join(" · ")}</p>` : ""}`);
+    if (m.joins || neighbours.length) h += drawer("join", L.joins, `${m.joins ? `<p>${esc(m.joins)}</p>` : ""}
+        ${neighbours.length ? `<div class="chips">${neighbours.map((n) => `<button class="chip" data-go="${n.id}" style="border-color:${n.color}">${esc(n.name)}</button>`).join("")}</div>` : ""}`);
+    if (d.without || d.detail) h += drawer("more", L.moreInfo, `${d.without ? `<p>${esc(d.without)}</p>` : ""}${d.detail ? `<p class="like">${esc(d.detail)}</p>` : ""}`);
+    return h + "</div>";
   }
+  const startHTML = () => `<h2>${esc(L.start(title || L.parts))}</h2><p class="lead">${L.startT(PARTS.length)}</p>
+    <div class="nav start"><button class="primary" data-nav="first">${L.startB}</button><span class="muted">${L.orTap}</span></div>`;
   const card = $("#card");
-  card.innerHTML = `<h2>${L.pick}</h2><p class="muted">${L.pickT}</p>`;
+  card.innerHTML = startHTML();
+  card.addEventListener("toggle", (e) => { const k = e.target.dataset?.k; if (k) e.target.open ? openSec.add(k) : openSec.delete(k); }, true);
   card.addEventListener("click", async (e) => {
     const t = e.target.closest("button"); if (!t) return;
-    if (t.dataset.nav) { const i = PARTS.findIndex((d) => d.id === S.sel) + +t.dataset.nav; if (PARTS[i]) select(PARTS[i].id, true); }
+    if (t.dataset.nav === "first") select(PARTS[0].id, true);
+    else if (t.dataset.nav) {
+      const i = PARTS.findIndex((d) => d.id === S.sel) + +t.dataset.nav;
+      if (PARTS[i]) select(PARTS[i].id, true);
+      else if (i >= PARTS.length) { select(null); card.innerHTML = startHTML(); overview(false); }
+    }
     else if (t.dataset.go) select(t.dataset.go, true);
     else if (t.dataset.copy) { try { await navigator.clipboard.writeText(t.dataset.copy); t.textContent = L.copied; setTimeout(() => (t.textContent = t.dataset.copy), 1200); } catch { /* clipboard blocked: the text stays visible */ } }
   });
   function select(id, focus = false) {
     S.sel = id;
     for (const [k, p] of P) p.btn.setAttribute("aria-current", k === id ? "true" : "false");
-    if (!id) return;
+    if (!id) { if (S.step === null) card.innerHTML = startHTML(); return; }
     P.get(id).btn.scrollIntoView({ block: "nearest", inline: "nearest" });
     card.innerHTML = cardHTML(P.get(id).def);
     if (focus) {
@@ -347,6 +367,10 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
   slider.addEventListener("input", () => { S.explodeGoal = +slider.value; $("#btnExplode").setAttribute("aria-pressed", S.explodeGoal > 0.5); });
   $("#btnExplode").addEventListener("click", () => { S.explodeGoal = S.explodeGoal > 0.5 ? 0 : 1; slider.value = S.explodeGoal; $("#btnExplode").setAttribute("aria-pressed", S.explodeGoal > 0.5); if (!S.sel) overview(S.explodeGoal > 0.5); });
   slider.addEventListener("change", () => { if (!S.sel) overview(S.explodeGoal > 0.5); });
+  $("#btnMore").addEventListener("click", (e) => {
+    const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
+    e.currentTarget.setAttribute("aria-expanded", open); $("#barMore").hidden = !open; $("#learn").classList.toggle("adv", open);
+  });
   $("#btnColor").addEventListener("click", (e) => toggle(e.currentTarget, "color"));
   $("#btnLabels").addEventListener("click", (e) => toggle(e.currentTarget, "labels"));
   $("#btnIsolate").addEventListener("click", (e) => toggle(e.currentTarget, "isolate"));

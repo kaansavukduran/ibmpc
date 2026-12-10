@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.21.0 · 2026-12-10
+- TR: Parça sayfası sadeleşti: önce tek bir "Başla" düğmesi, sonra her adımda tek parça, tek kısa açıklama ve üstte Geri / İleri. Yapım, temin, bağlantı ve ayrıntı kapalı çekmecelerde; araç çubuğunda dört düğme, gerisi "Diğer araçlar"da.
+- EN: The parts page is simpler: first a single Start button, then one part per step with one short note and Back / Next on top. Making, sourcing, joining and detail sit in closed drawers; the toolbar has four buttons, the rest under "More tools".
+
 ## 4.20.0 · 2026-12-10
 - TR: X0–X1: exploded-3d-q motoru müzede. Yeni `parca.html?d=<cihaz>` sayfası: üstte döndürülebilir ve parçalara ayrılan model, altta Parça, Malzeme listesi ve Montaj sırası sekmeleri. İlk sayfa: Pascaline (9 parça, her biri kendin yap bilgisiyle; elde zinciri 999 + 1 hareketi). `tools/q-check.mjs`: skill'in fizik denetimi, içerik kuralları ve 7 görüntü; CI'da.
 - EN: X0–X1: the exploded-3d-q engine in the museum. A new page, `parca.html?d=<device>`: a model you can rotate and take apart on top; Part, Bill of materials and Assembly order tabs below. First page: the Pascaline (9 parts, each with how to make it; the 999 + 1 carry chain as a motion). `tools/q-check.mjs` runs the skill's physics audit, content rules and seven screenshots, in CI.

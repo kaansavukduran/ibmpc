@@ -297,5 +297,5 @@ export function content(lang = "tr") {
     for (let k = 3; k < N - 1; k++) liftLever(k, 0);
     showNumber(digits.map((d) => d % 10));
   } }];
-  return { title: l("Pascaline (1642): parçaları, yapımı, montajı", "Pascaline (1642): its parts, how to make them, assembly"), parts, motions };
+  return { title: l("Pascaline (1642): parça parça", "Pascaline (1642): part by part"), short: "Pascaline", parts, motions };
 }
