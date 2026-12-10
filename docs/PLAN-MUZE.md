@@ -362,3 +362,4 @@ Terminal Kadıköy, PC Topla ve GearsGears bu depoya, bu müzenin yapısında bi
 - 4.10 · 2026-12-10 · Müze ve PC Topla iki yönlü bağlı (dönem şeridi ↔ cihazlar). Baştan sona tamamlama planı: PLAN-BIRLESIK 1.2.
 - 4.11 · 2026-12-10 · Omurga: ana sayfa üç bölüm (Bilgisayardan önce, Bilgisayar çağı, PC'yi kendin topla), menü zaman sırasında, ortak renkler. `package.json` sürümü müzeyle aynı (4.11.0), `CHANGELOG.md` iki dilli.
 - 4.12 · 2026-12-10 · E0: GearsGears envanteri ve karar kaydı (`docs/PLAN-ONCESI.md`): motorlar TS, cihazlar JS, tek oynatıcı, `mech` gerçeklik seviyesi.
+- 4.13 · 2026-12-10 · E2: GearsGears motorları (dişli çözücü, başyapıtlar, basit makine, yapım) ve verisi `src/museum/pre` altında; içerik, motor, başyapıt ve yapım testleri (46) `tests/pre` içinde geçer; tip denetimine dahil.

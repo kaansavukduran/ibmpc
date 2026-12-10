@@ -57,7 +57,7 @@ Kaynak: Kaan'ın 2026-12-10 devir talimatı. GearsGears deposunda aynı metin `d
 |---|---|---|---|
 | E0 | Bu belge | İki deponun durumu tabloda, dil kararı gerekçeli | Bitti (4.12) |
 | E1 | Katalog: `mekanik` türü, 39 istasyon kartı (TR/EN, tarih, yer, mekanizma, 'bilgisayardaki karşılığı', kaynaklar, durum), 6 çağ başlığı, 'Hazırlanıyor' | İki dil, konsol 0 hata, 390 px taşma yok | |
-| E2 | Motorlar + testler (`tests/pre`) | GearsGears testlerinin hepsi müzede geçer, tip denetimi temiz | |
+| E2 | Motorlar + testler (`tests/pre`) | GearsGears testlerinin hepsi müzede geçer, tip denetimi temiz | Bitti (4.13): içerik, motor, başyapıt, yapım testleri 46/46. Arayüz testleri (SVG dişli figürü 3, i18n sözlüğü 5, yedek kodu 3, gecikmeli yükleme 2, kit biçimi 2) taşınmadı: o arayüz taşınmıyor. Yedek kodu (GG1-) gerekirse E6'da |
 | E3 | Pascaline cihazı | 999 + 1 = 1000 elde zinciri 3B'de; dersler kendiliğinden; parça sökülünce açıklanan arıza; 3B denetim 0 | |
 | E4 | 9 başyapıt | Her biri GearsGears PLAN ölçütüyle; 3B denetim 0 | |
 | E5 | 26 istasyon | 39'un hepsi açılır, kaynak listeli | |

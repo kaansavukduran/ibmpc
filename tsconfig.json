@@ -14,5 +14,5 @@
     "skipLibCheck": true,
     "types": ["vite/client"]
   },
-  "include": ["src/shared", "src/apps", "tests/shared"]
+  "include": ["src/shared", "src/apps", "src/museum/pre", "tests/shared", "tests/pre"]
 }

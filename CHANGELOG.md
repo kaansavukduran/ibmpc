@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.13.0 · 2026-12-10
+- TR: E2: GearsGears hesap motorları ve verisi müzede (`src/museum/pre`), 46 test geçer.
+- EN: E2: GearsGears engines and data in the museum (`src/museum/pre`); 46 tests pass.
+
 ## 4.12.0 · 2026-12-10
 - TR: E0: GearsGears envanteri ve karar kaydı (`docs/PLAN-ONCESI.md`).
 - EN: E0: GearsGears inventory and decision record (`docs/PLAN-ONCESI.md`).
