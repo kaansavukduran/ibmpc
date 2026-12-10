@@ -1,6 +1,6 @@
 import { Terminal } from '@xterm/xterm';
 import { FitAddon } from '@xterm/addon-fit';
-import { Shell, Host, ExitSignal, registry } from '../shell/shell';
+import { Shell, Host, ExitSignal, registry, type ExecRecord } from '../shell/shell';
 import { IncompleteInput } from '../shell/parser';
 import { createShell, SystemSpec, OsId, AnyShell, FREEBSD_MOTD, OPENBSD_MOTD } from '../shell/setup';
 import type { PwshShell } from '../pwsh/shell';
@@ -35,6 +35,8 @@ export interface SessionEvents {
   onMenu?(x: number, y: number, hasSelection: boolean): void;
   /** a Linux text console is on the screen (its look), or the desktop again (null) */
   onConsole?(p: Profile | null): void;
+  /** a command line finished in the shell of the window */
+  onExec?(r: ExecRecord, sh: AnyShell): void;
   /** the sticky Ctrl key of the key bar was used (it is off again) */
   onCtrl?(on: boolean): void;
   /** F6 / Shift+F6: the keyboard leaves the terminal (Tab stays in it) */
@@ -184,6 +186,8 @@ export class TermSession implements Host {
     this.profileEnv();
     if (cwd) this.sh.cwd = cwd;
     this.sh.write = (s) => this.out(s);
+    const sh = this.sh;
+    sh.onExec.push((r: ExecRecord) => this.ev.onExec?.(r, sh));
     this.mode = 'prompt';
     this.term.write('\x1bc'); // full reset through the write queue, after pending output
     if (this.spec.os === 'windows' && this.spec.ps === 'cmd') {

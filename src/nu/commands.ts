@@ -280,6 +280,9 @@ export const NU_COMMANDS: Record<string, Cmd> = {
     return NOTHING;
   },
   cp: (c) => {
+    // a missing path is a parse error in Nushell, not an I/O error
+    if (c.pos.length < 2)
+      fail('nu::parser::missing_positional', 'Missing required positional argument.', [{ span: { s: c.callSpan.e, e: c.callSpan.e + 1 }, text: c.pos.length ? 'missing destination' : 'missing source' }], 'Usage: cp {flags} <source> <destination>');
     const [a, b] = c.pos.map(toText);
     const src = c.sh.abs(a);
     if (!c.sh.fs.lookup(src)) fail('nu::shell::io::not_found', 'I/O error', [{ span: c.posSpans[0], text: 'Not found' }], `'${src}' does not exist`);
@@ -290,6 +293,9 @@ export const NU_COMMANDS: Record<string, Cmd> = {
     return NOTHING;
   },
   mv: (c) => {
+    // a missing path is a parse error in Nushell, not an I/O error
+    if (c.pos.length < 2)
+      fail('nu::parser::missing_positional', 'Missing required positional argument.', [{ span: { s: c.callSpan.e, e: c.callSpan.e + 1 }, text: c.pos.length ? 'missing destination' : 'missing source' }], 'Usage: mv {flags} <source> <destination>');
     const [a, b] = c.pos.map(toText);
     const src = c.sh.abs(a);
     if (!c.sh.fs.lookup(src, false)) fail('nu::shell::io::not_found', 'I/O error', [{ span: c.posSpans[0], text: 'Not found' }], `'${src}' does not exist`);
