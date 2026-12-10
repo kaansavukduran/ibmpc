@@ -9,10 +9,11 @@ import { Guide, partName, type ClickResult, type GuideMode, type Install } from 
 import { BiosView } from "./bios/view";
 import { renderBench, type Run } from "./bench/view";
 import { LabView } from "./lab/view";
+import { FAULTS } from "./lab/faults";
 import { CourseView } from "./course/view";
 import { ErasView } from "./eras/view";
 import { bench } from "./engine/perf";
-import { DEFAULTS as BIOS_DEFAULTS, effects, type BiosSettings } from "./bios/model";
+import { DEFAULTS as BIOS_DEFAULTS, effects, post, postLines, type BiosSettings } from "./bios/model";
 import { CASES, COOLERS, PSU_WATTS, psuPreset, type CaseKind, type CoolerKind, type PsuStd } from "./data/classes";
 
 const SPEEDS: Record<MemType, number[]> = { DDR2: [800], DDR3: [1600], DDR4: [2666, 3200, 3600], DDR5: [4800, 5600, 6000, 6400] };
@@ -267,10 +268,11 @@ let gmsg: Msg = null;
 let installedParts: Install[] = [];
 
 const guideCtx = () => ({ dimmSlots: boardLayout(state.form, state.mem).dimmCount as 2 | 4, cooler: state.coolerKind, hasGpu: !!gpu() });
-const guideKey = () => (guide ? `|g|${state.coolerKind}|${!!gpu()}|${state.caseKind}` : "");
+const guideKey = () => (guide || faultShown ? `|g|${state.coolerKind}|${!!gpu()}|${state.caseKind}|${faultShown ?? ""}` : "");
 // A part change during disassembly restarts the build guide (the parts on the board no longer match).
 
 function startGuide(mode: GuideMode = "build") {
+  faultShown = null;
   guide = new Guide(guideCtx(), mode);
   gmsg = null;
   if (mode === "remove") {
@@ -286,6 +288,7 @@ function startGuide(mode: GuideMode = "build") {
 }
 
 function stopGuide() {
+  faultShown = null;
   guide = null;
   installedParts = [];
   gmsg = null;
@@ -344,6 +347,12 @@ type InstMod = typeof import("./scene/parts/installed");
 type CaseMod = typeof import("./scene/parts/case");
 type AnimMod = typeof import("./scene/anim");
 type CableMod = typeof import("./scene/parts/cables");
+type DeskMod = typeof import("./scene/parts/desk");
+type BoardMod = typeof import("./scene/parts/motherboard");
+let deskMod: DeskMod | null = null;
+let boardMod: BoardMod | null = null;
+let monitorObj: import("three").Object3D | null = null;
+let powered = false;
 let anim: AnimMod | null = null;
 let cableMod: CableMod | null = null;
 let inst: InstMod | null = null;
@@ -385,8 +394,132 @@ function placeBoard(animate = false) {
   }
 }
 
+const MONITOR_AT = { x: -30, z: -12 };
+
+/** Monitor on the desk and its cable to the output the user chose. */
+function addMonitor(at: string, animate: boolean) {
+  if (!deskMod || !caseObj || !sceneRoot) return;
+  monitorObj = deskMod.buildMonitor();
+  monitorObj.position.set(MONITOR_AT.x, 0, MONITOR_AT.z);
+  sceneRoot.add(monitorObj);
+  if (animate && anim) anim.from(monitorObj, { p: monitorObj.position.clone().add({ x: 0, y: 30, z: 0 } as never), s: monitorObj.scale.clone().multiplyScalar(0.01) }, 0.7);
+  const out = caseObj.children.find((c) => c.userData.part === at);
+  if (!out) return;
+  sceneRoot.updateMatrixWorld(true);
+  const from = out.getWorldPosition(out.position.clone());
+  from.x -= 0.8;
+  const to = monitorObj.position.clone().add({ x: 0, y: 22, z: -4 } as never);
+  const cable = deskMod.monitorCable(sceneRoot.worldToLocal(from), to);
+  sceneRoot.add(cable);
+  if (animate && anim && cableMod) anim.run((k) => cableMod!.grow(cable, k), 0.9, 0.5);
+}
+
+function removeMonitor() {
+  for (const o of [monitorObj, sceneRoot?.getObjectByName("monitorcable")]) o?.parent?.remove(o);
+  monitorObj = null;
+}
+
+/** Power-on: fans start, the debug lights run CPU → DRAM → VGA → BOOT, the monitor shows the POST or stays dark. */
+function powerOn(animate: boolean): ReturnType<typeof post> {
+  const b = build();
+  const f = faultShown ? FAULTS.find((x) => x.id === faultShown) : null;
+  const res: ReturnType<typeof post> = f
+    ? { ok: !f.symptoms.led && !FAULT_3D[f.id]?.dark, led: f.symptoms.led ?? null, beep: null, why: null, needsFlashback: false }
+    : post(b, biosFlash.updated);
+  if (f && !f.symptoms.fans) {
+    powered = false; // nothing happens: no power reaches the board
+    return { ...res, ok: false, led: null };
+  }
+  const order = ["CPU", "DRAM", "VGA", "BOOT"];
+  const stopAt = res.ok || !res.led ? 4 : order.indexOf(res.led);
+  const lines = postLines(b, biosSettings);
+  const T = 0.55 * (stopAt + 1) + (res.ok ? 1.6 : 0.6);
+  const show = (k: number) => {
+    if (!boardObj || !boardMod || !deskMod) return;
+    const tt = k * T;
+    const step = Math.min(stopAt, Math.floor(tt / 0.55));
+    boardMod.setLed(boardObj, (res.ok || !res.led) && step >= 4 ? null : order[step] ?? null);
+    if (!monitorObj) return;
+    if (!res.ok) deskMod.setScreen(monitorObj, tt > 0.55 * (stopAt + 1) ? { kind: "nosignal" } : { kind: "off" });
+    else if (f && FAULT_3D[f.id]?.dark && step >= 4) deskMod.setScreen(monitorObj, { kind: "nosignal" });
+    else if (step >= 4) deskMod.setScreen(monitorObj, { kind: "post", lines, hint: pick({ tr: "DEL veya F2: BIOS ayarları", en: "DEL or F2: BIOS setup" }), progress: Math.min(1, (tt - 2.2) / 1.2) });
+    else deskMod.setScreen(monitorObj, { kind: "off" });
+  };
+  powered = true;
+  if (animate && anim) anim.run(show, T);
+  else show(1);
+  return res;
+}
+
+// ---------------------------------------------------------------- fault examples in the 3D scene
+let faultShown: string | null = null;
+/** How each lab fault looks in the scene: parts left out, and changes to parts that are in. */
+const FAULT_3D: Record<string, { drop?: { part: Install["part"]; at?: string }[]; dark?: boolean; monitorAt?: string; tweak?: () => void; mark: string[] }> = {
+  "psu-off": { drop: [{ part: "mains" }], mark: ["psubay"] },
+  fpanel: { drop: [{ part: "fpplug" }], mark: ["fpanel", "powerbtn"] },
+  "no-eps": { drop: [{ part: "epsplug" }], mark: ["eps", "debugled"] },
+  "loose-ram": { tweak: () => lift("ram", "dimm3", 0.9), mark: ["dimm3", "debugled"] },
+  "gpu-power": { tweak: () => caseObj?.getObjectByName("cable:pcie")?.removeFromParent(), mark: ["pcie16-0", "debugled"] },
+  "monitor-igpu": { monitorAt: "ioslot", dark: true, mark: ["ioslot", "gpuout"] },
+  "bios-old": { mark: ["debugled", "cmos"] },
+  "fan-reversed": { tweak: () => installedOn(caseObj, "casefan").filter((o) => String(o.userData.at).startsWith("fan-front")).forEach((o) => o.rotateZ(Math.PI)), mark: ["fan-front-0", "fan-front-1"] },
+  "xmp-unstable": { mark: ["dimm1", "dimm3"] },
+  "single-channel": { drop: [{ part: "ram", at: "dimm3" }], mark: ["dimm1", "dimm3"] },
+};
+/** Board features and case places by id (first match). */
+const featureObj = (id: string) => boardObj?.children.find((c) => c.userData.part === id && !c.userData.installed) ?? caseObj?.children.find((c) => c.userData.part === id) ?? boardObj?.getObjectByName(id);
+const installedOn = (host: import("three").Object3D | null, part: string) => host?.children.filter((c) => c.userData.installed === part) ?? [];
+function lift(part: string, at: string, dy: number) {
+  const o = boardObj?.children.find((c) => c.userData.installed === part && c.userData.part === at);
+  if (o) (o.position.y += dy, o.rotation.z = 0.06);
+}
+
+/** Build the whole PC in the case, put the fault in, and press the power button. */
+function showFault(id: string) {
+  const fault = FAULTS.find((f) => f.id === id);
+  if (!fault || !stage) return;
+  const g = new Guide(guideCtx(), "build");
+  const list: Install[] = [];
+  while (!g.finished) {
+    const s = g.step!;
+    const r = s.confirm ? g.confirm() : g.click(g.pending[0]!);
+    if (r.kind === "ok") list.push(...r.install);
+  }
+  const fx = FAULT_3D[id] ?? {};
+  installedParts = list
+    .filter((i) => !(fx.drop ?? []).some((d) => d.part === i.part && (!d.at || d.at === i.at)))
+    .map((i) => (i.part === "monitor" && fx.monitorAt ? { ...i, at: fx.monitorAt } : i));
+  if (!fault.symptoms.fans) installedParts = installedParts.filter((i) => i.part !== "poweron").concat({ part: "poweron", at: "powerbtn" });
+  guide = null;
+  faultShown = id;
+  shown = "";
+  gmsg = { kind: "info", text: `${pick({ tr: "Arıza örneği", en: "Fault example" })}: ${pick(fault.title)}. ${pick({ tr: "Onarım", en: "Fix" })}: ${pick(fault.fix)}` };
+  update();
+  fx.tweak?.();
+  powerOn(true);
+  const marks = fx.mark.map(featureObj).filter((o): o is import("three").Object3D => !!o);
+  if (caseMod && sceneRoot) sceneRoot.add(caseMod.markBoxes(marks));
+  glide(marks, 0.93, stage.camera.position.clone().set(0.1, 0.93, 0.4));
+}
+
+function powerOff() {
+  powered = false;
+  if (boardObj && boardMod) boardMod.setLed(boardObj, null);
+  if (monitorObj && deskMod) deskMod.setScreen(monitorObj, { kind: "off" });
+}
+
 function addInstalled(i: Install, animate = false) {
   if (!inst || !boardObj) return;
+  if (i.part === "monitor") return addMonitor(i.at, animate);
+  if (i.part === "mains") return;
+  if (i.part === "poweron") {
+    const res = powerOn(animate);
+    if (animate && stage) glide([monitorObj, caseObj], 0.45, stage.camera.position.clone().set(0.15, 0.45, 1));
+    if (animate) gmsg = res.ok
+      ? { kind: "ok", text: pick({ tr: "Açıldı. Işıklar sırayla yanıp söndü; monitörde açılış ekranı var.", en: "It started. The lights ran in turn; the monitor shows the start screen." }) }
+      : { kind: "wrong", text: pick({ tr: `Açılış ${res.led} ışığında durdu. `, en: `The start stopped at the ${res.led} light. ` }) + (res.why ? pick(res.why) : "") };
+    return;
+  }
   if (isCasePart(i.part)) {
     if (!caseObj || !caseMod) return;
     const o = caseMod.buildCasePart(i, caseObj);
@@ -400,6 +533,9 @@ function addInstalled(i: Install, animate = false) {
 }
 
 function removeInstalled(i: Install) {
+  if (i.part === "monitor") return removeMonitor();
+  if (i.part === "poweron") return powerOff();
+  if (i.part === "mains") return;
   const host = isCasePart(i.part) ? caseObj : boardObj;
   const o = host?.children.find((c) => c.userData.installed === i.part && (c.userData.part === i.at || c.userData.at === i.at));
   if (o && inst) inst.animateOut(o, () => o.parent?.remove(o));
@@ -446,17 +582,21 @@ function refreshHighlight() {
 /** When a new step starts, glide the camera towards the places to click. */
 let focused = "";
 function focusStep() {
-  if (!stage || !anim || !caseMod || !guide?.step || guide.step.confirm) return;
+  if (!guide?.step || guide.step.confirm) return;
   const key = `${guide.mode}|${guide.index}`;
   if (key === focused || (!hl && !chl)) return;
   focused = key;
-  const box = caseMod.worldBox([hl, chl, ...(guide.step.id === "board" ? [boardObj] : [])]);
+  glide([hl, chl, ...(guide.step.id === "board" ? [boardObj] : [])], chl || has("board") ? 0.93 : 0.8);
+}
+
+/** Glide the camera to frame some objects, keeping its heading; minY sets how steeply it looks down. */
+function glide(objs: (import("three").Object3D | null | undefined)[], minY: number, heading?: import("three").Vector3) {
+  if (!stage || !anim || !caseMod) return;
+  const box = caseMod.worldBox(objs);
   if (!box) return;
   const c = box.center;
-  const dist = Math.min(110, Math.max(40, box.radius * 2.6));
-  const dir = stage.camera.position.clone().sub(stage.controls.target).normalize();
-  // Look down over the case walls: keep the heading, raise the angle (steeper for places inside the case).
-  const minY = chl || has("board") ? 0.93 : 0.8;
+  const dist = Math.min(130, Math.max(40, box.radius * 2.6));
+  const dir = (heading ?? stage.camera.position.clone().sub(stage.controls.target)).clone().normalize();
   if (dir.y < minY) {
     const h = Math.hypot(dir.x, dir.z) || 1;
     const k = Math.sqrt(1 - minY * minY) / h;
@@ -519,7 +659,7 @@ function openBios() {
 let lab: LabView | null = null;
 function openLab() {
   if (lab && !lab.closed) lab.close();
-  lab = new LabView(app.querySelector<HTMLElement>("#scene")!, new URLSearchParams(location.search).get("fault") ?? undefined);
+  lab = new LabView(app.querySelector<HTMLElement>("#scene")!, new URLSearchParams(location.search).get("fault") ?? undefined, showFault);
 }
 let course: CourseView | null = null;
 let eras: ErasView | null = null;
@@ -580,9 +720,11 @@ let buildBoard: typeof import("./scene/parts/motherboard").buildMotherboard | nu
 async function mountScene() {
   panels();
   const host = app.querySelector<HTMLElement>("#scene")!;
-  const [{ createStage, webglAvailable }, mb, im, cm, am, cb] = await Promise.all([
-    import("./scene/stage"), import("./scene/parts/motherboard"), import("./scene/parts/installed"), import("./scene/parts/case"), import("./scene/anim"), import("./scene/parts/cables"),
+  const [{ createStage, webglAvailable }, mb, im, cm, am, cb, dk] = await Promise.all([
+    import("./scene/stage"), import("./scene/parts/motherboard"), import("./scene/parts/installed"), import("./scene/parts/case"), import("./scene/anim"), import("./scene/parts/cables"), import("./scene/parts/desk"),
   ]);
+  deskMod = dk;
+  boardMod = mb;
   inst = im;
   anim = am;
   cableMod = cb;
@@ -597,11 +739,15 @@ async function mountScene() {
   stage.onPick(onPick);
   // Test hook (only with ?test in the address): lets browser tests click a board feature by name.
   if (new URLSearchParams(location.search).has("test")) (window as unknown as { __pick: typeof onPick }).__pick = onPick;
+  let lastT = 0;
   stage.onFrame((tt) => {
     am.step(tt);
+    if (powered) for (const r of cm.caseRotors) r.rotation.y += Math.min(0.05, tt - lastT) * 18;
+    lastT = tt;
     if (focusProxy && focusing) stage!.controls.target.copy(focusProxy.position);
     im.pulseHighlight(tt);
     cm.pulseCaseHighlight(tt);
+    cm.pulseMarks(tt);
   });
   shown = ""; // a new stage is empty: draw the board again
   update();
@@ -619,10 +765,12 @@ function update() {
       gmsg = { kind: "info", text: t("guide.reset") };
     }
     anim?.finishAll();
+    powered = false;
+    monitorObj = null;
     boardObj = buildBoard(state.form, state.mem);
     hl = chl = null;
     sceneRoot = caseMod!.sceneGroup();
-    caseObj = guide && caseMod ? caseMod.buildCase(state.caseKind, boardObj.userData.layout) : null;
+    caseObj = (guide || faultShown) && caseMod ? caseMod.buildCase(state.caseKind, boardObj.userData.layout) : null;
     if (caseObj) (caseObj.position.x = CASE_X, sceneRoot.add(caseObj));
     placeBoard();
     stage.setSubject(sceneRoot);

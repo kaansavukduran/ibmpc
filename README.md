@@ -18,7 +18,7 @@ Plan: [docs/PLAN.md](docs/PLAN.md) · Veri kaynakları / data sources: [docs/res
 - Arıza örnekleri: 10 örnek; belirtiyi gör, nedeni ve onarımı adım adım izle.
 - Kurs: 8 ders, 3B gösterim ve uygulamada deneme; sınav yok.
 - Dönemler: 1981'den bugüne PC toplama; 1981 IBM PC projesine bağlanır.
-- Parçaları 3B tanı: 14 parça (ön panel başlığı dahil); rehberli toplama 3B kasada, animasyonlu takma ve kablolarla. Sürüm / version: 0.17.0.
+- Parçaları 3B tanı: 14 parça yakından çalışırken; rehberde kasa, kablolar, monitör ve güç düğmesi; PC açılır, debug ışıkları yanar, monitörde POST ekranı çıkar; arızalar 3B sahnede kırmızı işaretle gösterilir.
 
 ## Geliştirme / Development
 

@@ -31,9 +31,9 @@ export interface CaseGeo {
 }
 
 /** Target ids the case can show and the guide can ask for. */
-export const CASE_TARGETS = ["panel", "standoffs", "ioslot", "tray", "psubay", "fan-front-0", "fan-front-1", "fan-rear"] as const;
+export const CASE_TARGETS = ["panel", "standoffs", "ioslot", "tray", "psubay", "fan-front-0", "fan-front-1", "fan-rear", "gpuout", "powerbtn"] as const;
 /** Installed parts that live on the case, not on the board. */
-export const CASE_PARTS: Install["part"][] = ["panel", "panelon", "standoffs", "ioshield", "board", "psu", "casefan"];
+export const CASE_PARTS: Install["part"][] = ["panel", "panelon", "standoffs", "ioshield", "board", "psu", "casefan", "monitor", "mains", "poweron"];
 
 export function caseGeo(kind: CaseKind, L: BoardLayout): CaseGeo {
   const max = FORM_FACTORS[CASES[kind].maxForm];
@@ -90,8 +90,20 @@ export function buildCase(kind: CaseKind, L: BoardLayout): THREE.Group {
   // Rear I/O opening and expansion slot covers.
   g.add(tag(box(0.25, G.io.h, G.io.len, mat(0x0b0c0e, 0.9), G.io.pos.x, G.io.pos.y, G.io.pos.z, 0.02), "ioslot"));
   const covers = new THREE.Group();
-  for (const r of L.rects.filter((r) => r.id.startsWith("pcie"))) covers.add(box(0.2, 11, 1.7, M.steel, -Dc / 2 + 0.35, 6.6, G.boardAt.z - L.W / 20 + (r.v + r.dv / 2) / 10 + 1.2, 0.02));
+  const coverZ = (r: { v: number; dv: number }) => G.boardAt.z - L.W / 20 + (r.v + r.dv / 2) / 10 + 1.2;
+  for (const r of L.rects.filter((r) => r.id.startsWith("pcie") && r.id !== "pcie16-0")) covers.add(box(0.2, 11, 1.7, M.steel, -Dc / 2 + 0.35, 6.6, coverZ(r), 0.02));
   g.add(tag(covers, "slots"));
+  // The first x16 slot's bracket: where the graphics card's outputs show at the back.
+  const x16 = L.rects.find((r) => r.id === "pcie16-0");
+  if (x16) {
+    const o = group(box(0.2, 11, 1.7, M.steel, 0, 0, 0, 0.02), box(0.5, 1.0, 1.2, M.black, -0.3, 2.5, 0, 0.03), box(0.5, 1.0, 1.2, M.black, -0.3, 0.5, 0, 0.03), box(0.5, 1.0, 1.2, M.black, -0.3, -1.5, 0, 0.03));
+    o.position.set(-Dc / 2 + 0.35, 6.6, coverZ(x16));
+    g.add(tag(o, "gpuout"));
+  }
+  // Power button on the front edge near the top.
+  const pb = group(box(1.2, 2.2, 2.2, M.black, 0, 0, 0, 0.3), new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.4, 24), mat(0xb9c0c8, 0.3, 0.7)).rotateZ(Math.PI / 2).translateY(-0.5));
+  pb.position.set(Dc / 2 + 0.4, Wc - 3, -Hc / 2 + 3.5);
+  g.add(tag(pb, "powerbtn"));
   for (const [id, f] of Object.entries(G.fans)) {
     const m = fanRing(5.8);
     m.position.copy(f.pos);
@@ -222,4 +234,27 @@ export function worldBox(objs: (THREE.Object3D | null | undefined)[]) {
   if (b.isEmpty()) return null;
   const s = b.getBoundingSphere(new THREE.Sphere());
   return { center: s.center, radius: s.radius };
+}
+
+const redMat = new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.35, depthWrite: false });
+
+/** Red boxes around objects, in world space (for showing where a fault is). Add the result to an untransformed root. */
+export function markBoxes(objs: THREE.Object3D[]): THREE.Group {
+  const g = new THREE.Group();
+  g.name = "faultmarks";
+  for (const o of objs) {
+    o.updateWorldMatrix(true, true);
+    const b = new THREE.Box3().setFromObject(o);
+    if (b.isEmpty()) continue;
+    const s = b.getSize(new THREE.Vector3()).addScalar(0.8);
+    const m = new THREE.Mesh(new THREE.BoxGeometry(s.x, s.y, s.z), redMat);
+    b.getCenter(m.position);
+    m.raycast = () => {};
+    g.add(m);
+  }
+  return g;
+}
+
+export function pulseMarks(t: number) {
+  redMat.opacity = 0.2 + 0.25 * (0.5 + 0.5 * Math.sin(t * 5));
 }

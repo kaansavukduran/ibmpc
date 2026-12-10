@@ -82,5 +82,34 @@ export function buildMotherboard(form: FormFactor, mem: MemType = "DDR5") {
     lbl.position.set(L.D / 20 - 6, PCB_T + 0.01, L.W / 20 - 1.5);
     g.add(lbl);
   }
+  g.add(debugLeds(L));
   return tag(g, "motherboard", { form, mem, layout: L });
+}
+
+/** Four debug LEDs (CPU, DRAM, VGA, BOOT) beside the 24-pin header, as on many current boards (ASSUMED place). */
+export const LED_NAMES = ["CPU", "DRAM", "VGA", "BOOT"] as const;
+const LED_COLOR: Record<string, number> = { CPU: 0xff3b30, DRAM: 0xffcc00, VGA: 0xffffff, BOOT: 0x34c759 };
+
+function debugLeds(L: BoardLayout) {
+  const atx = L.rects.find((r) => r.id === "atx24")!;
+  const g = new THREE.Group();
+  LED_NAMES.forEach((n, i) => {
+    const m = box(0.35, 0.15, 0.22, mat(0x2a2a2a, 0.4, 0, { emissive: LED_COLOR[n], emissiveIntensity: 0 }).clone(), 0, 0.08, i * 0.45, 0.02);
+    m.name = "led:" + n;
+    g.add(m);
+    const lbl = silk(n, 0.9, 0.3);
+    lbl.position.set(-0.75, 0.01, i * 0.45);
+    g.add(lbl);
+  });
+  const u = atx.u - 9, v = atx.v + atx.dv + 6;
+  g.position.set((u - L.D / 2) / 10, PCB_T, (v - L.W / 2) / 10);
+  return tag(g, "debugled");
+}
+
+/** Light one debug LED (or none). */
+export function setLed(board: THREE.Object3D, led: string | null) {
+  for (const n of LED_NAMES) {
+    const m = board.getObjectByName("led:" + n) as THREE.Mesh | undefined;
+    if (m) (m.material as THREE.MeshStandardMaterial).emissiveIntensity = n === led ? 2.5 : 0;
+  }
 }

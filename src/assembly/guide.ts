@@ -12,7 +12,7 @@ export interface GuideCtx {
 /** A 3D part the scene must add after a correct click. */
 export interface Install {
   part: "cpu" | "ram" | "ssd" | "paste" | "cooler" | "fanplug" | "gpu" | "epsplug" | "atxplug" | "fpplug"
-    | "panel" | "panelon" | "standoffs" | "ioshield" | "board" | "psu" | "casefan";
+    | "panel" | "panelon" | "standoffs" | "ioshield" | "board" | "psu" | "casefan" | "monitor" | "mains" | "poweron";
   /** Board feature or case target the part goes on (layout rect id or CASE_TARGETS id). */
   at: string;
   /** "remove" in disassembly mode. */
@@ -32,6 +32,8 @@ export interface StepDef {
   confirm?: boolean;
   /** Text of that button, when it differs from the default. */
   confirmLabel?: L;
+  /** Answer after that button, when it differs from the default. */
+  confirmMsg?: L;
   install: (target: string) => Install[];
   /** Common mistake the coach explains (PLAN §6.3 last column). */
   mistake: L;
@@ -284,6 +286,7 @@ export function steps(ctx: GuideCtx): StepDef[] {
       id: "cables",
       title: l("Kabloları düzenle", "Tidy the cables"),
       confirmLabel: l("Kabloları düzenledim", "The cables are tidy"),
+      confirmMsg: l("Tamam. Kablolar düzenli.", "Done. The cables are tidy."),
       how: [
         l("Kabloları anakart tablasının arkasından geçir.", "Route the cables behind the board tray."),
         l("Kablo bağlarıyla demetle. Fan kanatlarına değmesin.", "Bundle them with cable ties. Keep them away from fan blades."),
@@ -303,6 +306,51 @@ export function steps(ctx: GuideCtx): StepDef[] {
       targets: ["panel"],
       install: (t) => [{ part: "panelon", at: t }],
       mistake: l("Vidaları çok sıkmak cam kapağı çatlatabilir.", "Overtightening the screws can crack the glass panel."),
+      wrong: () => null,
+    },
+    {
+      id: "monitor",
+      title: l("Monitörü bağla", "Connect the monitor"),
+      how: ctx.hasGpu
+        ? [
+            l("Monitör kablosunu (DisplayPort veya HDMI) ekran kartının çıkışına tak.", "Plug the monitor cable (DisplayPort or HDMI) into the graphics card's output."),
+            l("Anakartın arka çıkışlarına takma. Kasanın arkasında ekran kartının çıkışlarına tıkla.", "Do not use the board's rear outputs. Click the graphics card's outputs at the back of the case."),
+          ]
+        : [
+            l("Bu sistemde ekran kartı yok. Görüntü işlemcinin grafik biriminden gelir.", "This system has no graphics card. The picture comes from the CPU's graphics."),
+            l("Monitör kablosunu anakartın arka çıkışına tak. Arka G/Ç paneline tıkla.", "Plug the monitor cable into the board's rear output. Click the rear I/O panel."),
+          ],
+      targets: [ctx.hasGpu ? "gpuout" : "ioslot"],
+      install: (t) => [{ part: "monitor", at: t }],
+      mistake: l("Ekran kartı varken kabloyu anakarta takmak: ekran gelmez ve bilgisayar bozuk sanılır.", "With a graphics card, plugging into the board: there is no picture and the PC looks broken."),
+      wrong: (p) => (ctx.hasGpu && (p === "ioslot" || p === "io") ? l("Bu anakartın çıkışı. Ekran kartı varken görüntü ekran kartından çıkar: kartın arkadaki çıkışlarına tıkla.", "These are the board's outputs. With a graphics card the picture comes from the card: click the card's outputs at the back.") : null),
+    },
+    {
+      id: "mains",
+      title: l("Elektriği bağla", "Connect the power"),
+      how: [
+        l("Elektrik kablosunu güç kaynağının arkasına ve prize tak.", "Plug the mains cable into the back of the power supply and into the wall."),
+        l("Güç kaynağının şalterini I konumuna getir.", "Turn the power supply switch to I."),
+      ],
+      targets: [],
+      confirm: true,
+      confirmLabel: l("Şalteri açtım", "The switch is on"),
+      confirmMsg: l("Tamam. Anakart bekleme gücü alıyor; bilgisayar henüz kapalı.", "Done. The board gets standby power; the PC is still off."),
+      install: () => [{ part: "mains", at: "psubay" }],
+      mistake: l("Şalteri açmayı unutmak: düğmeye basınca hiçbir şey olmaz.", "Forgetting the switch: pressing the button does nothing."),
+      wrong: () => null,
+    },
+    {
+      id: "poweron",
+      title: l("Bilgisayarı aç", "Turn the PC on"),
+      how: [
+        l("Kasanın önündeki güç düğmesine kısa bas.", "Press the power button on the front of the case briefly."),
+        l("Anakarttaki hata ışıklarını izle: CPU, DRAM, VGA, BOOT sırayla yanar ve söner.", "Watch the debug lights on the board: CPU, DRAM, VGA and BOOT light and go out in turn."),
+        l("Güç düğmesine tıkla.", "Click the power button."),
+      ],
+      targets: ["powerbtn"],
+      install: (t) => [{ part: "poweron", at: t }],
+      mistake: l("Işıklardan biri yanık kalırsa açılış orada durmuştur. Hangi ışık yanıyorsa o parçayı kontrol et.", "If one light stays on, the start stopped there. Check the part that light names."),
       wrong: () => null,
     },
   );
@@ -326,8 +374,20 @@ export function removalSteps(ctx: GuideCtx): StepDef[] {
       ],
       targets: [],
       confirm: true,
-      install: () => [],
+      install: () => [
+        { part: "poweron", at: "powerbtn", remove: true },
+        { part: "mains", at: "psubay", remove: true },
+      ],
       mistake: l("Fişi takılı bırakmak: anakart bekleme gücü (5 V standby) alır. Parça çıkarırken kısa devre olabilir.", "Leaving the plug in: the board still gets standby power (5 V). Removing a part can cause a short circuit."),
+      wrong: () => null,
+    },
+    {
+      id: "monitor",
+      title: l("Monitör kablosunu çıkar", "Unplug the monitor"),
+      how: [l("Kabloyu kasanın arkasından çıkar. Çıkışa tıkla.", "Unplug the cable at the back of the case. Click the output.")],
+      targets: [ctx.hasGpu ? "gpuout" : "ioslot"],
+      install: (t) => [{ part: "monitor", at: t, remove: true }],
+      mistake: l("DisplayPort fişinin kilidi vardır: düğmesine basmadan çekme.", "A DisplayPort plug has a latch: press its button before you pull."),
       wrong: () => null,
     },
     {
@@ -476,8 +536,8 @@ export class Guide {
     const s = this.step;
     if (!s?.confirm) return { kind: "ignored" };
     this.next();
-    const msg = s.id === "cables" ? l("Tamam. Kablolar düzenli.", "Done. The cables are tidy.") : this.mode === "build" ? l("Tamam. Statik boşaldı.", "Done. The static charge is gone.") : l("Tamam. Sistemde elektrik yok.", "Done. The system has no power.");
-    return { kind: "ok", msg, install: [], stepDone: true };
+    const msg = s.confirmMsg ?? (this.mode === "build" ? l("Tamam. Statik boşaldı.", "Done. The static charge is gone.") : l("Tamam. Sistemde elektrik yok.", "Done. The system has no power."));
+    return { kind: "ok", msg, install: s.install(""), stepDone: true };
   }
 
   click(part: string): ClickResult {
@@ -538,6 +598,10 @@ export function partName(id: string): L {
     rear: l("Kasanın arka yüzü", "Back of the case"),
     front: l("Kasanın ön yüzü", "Front of the case"),
     case: l("Kasa", "Case"),
+    gpuout: l("Ekran kartının görüntü çıkışları", "Graphics card display outputs"),
+    powerbtn: l("Güç düğmesi", "Power button"),
+    monitor: l("Monitör", "Monitor"),
+    debugled: l("Hata ışıkları (CPU, DRAM, VGA, BOOT)", "Debug lights (CPU, DRAM, VGA, BOOT)"),
     motherboard: l("Anakart", "Motherboard"),
   };
   return names[base] ?? names[id] ?? l(id, id);

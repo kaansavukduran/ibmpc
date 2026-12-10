@@ -1,6 +1,6 @@
 # PC Topla · Plan v0.2
 
-Tarih: 2026-12-10 · Uygulama sürümü: 0.17.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
+Tarih: 2026-12-10 · Uygulama sürümü: 0.18.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
 
 ## v0.2 kararları (Kaan, 2026-12-09, CONFIRMED)
 
@@ -33,6 +33,7 @@ Ek karar (Kaan, 2026-12-09, CONFIRMED): **Dönemler katmanı** eklenir. Zaman ç
 | 15 · v0.15 3B kasa | Bitti (v0.15.0) | Yan yatık orta kule (`src/scene/parts/case.ts`): cam kapak açılır ve arkada durur, ayakçıklar, G/Ç açıklığı, yuva kapakları, güç kaynağı bölmesi, disk kafesi, fan yerleri. Rehber 17 adım: kasayı aç, kartı masada doldur, ayakçık, G/Ç kalkanı, kartı kasaya indir, güç kaynağı, ekran kartı, güç ve ön panel kabloları, 3 kasa fanı, kablo düzeni, kapağı kapat. Sökme: kapak açılır, kart kasadan çıkar, sonra masada sökülür. Kasa ölçüleri genel (ASSUMED). |
 | 15 · v0.16 Takma animasyonları | Bitti (v0.16.0) | `src/scene/anim.ts` (tween). Parça yukarıdan süzülüp yerine iner; işlemci kolu iner; RAM mandalları kapanır; M.2 SSD 30° açıyla girip yatar; soğutucu ve ekran kartı iner; anakart masadan kalkıp kasaya iner; cam kapak kalkıp arkaya geçer; sökmede parça kalkar. Her yeni adımda kamera tıklanacak yere yumuşakça yaklaşır. Sürükle-bırak yok (tıkla-tak kaldı; ertelendi). |
 | 15 · v0.17 Kablolar | Bitti (v0.17.0) | `src/scene/parts/cables.ts`: 24 pin, EPS, PCIe (ekran kartına), ön panel ve kasa fanı kabloları güç kaynağından tablaya, oradan fişe tüp eğrisiyle gider; takılınca uçtan uca büyüyerek çizilir. Yollar genel düzen (ASSUMED). Yeni 3B tanıtım: ön panel başlığı (2 × 5 pin, yaygın Intel düzeni; fişler iner, düğmeye basılır, ışıklar yanar). Kablo adımı kendi onay düğmesini aldı. |
+| 15 · v0.18 Açılış ve arızalar 3B | Bitti (v0.18.0) | 3B monitör (canvas ekran), monitör kablosu, kasa güç düğmesi, anakartta debug LED (CPU/DRAM/VGA/BOOT), açılış sırası, POST ekranı; rehber 21 adım (monitör, şalter, güç düğmesi); arıza laboratuvarında '3B sahnede göster': arızalı PC toplanır, açılır, arıza yeri kırmızı işaretlenir |
 | 2 · 3B kit | Başladı | `src/scene/kit.ts`, `src/scene/parts/motherboard.ts`. Yerleşim testi: parçalar kart içinde ve çakışmıyor (`tests/board-layout.test.ts`). |
 
 v0.5.0: form faktör boyutları ve yuva sayısı SOURCED (Wikipedia "ATX" rev 1389040985, "Variants" tablosu). Not: Wikipedia bu bölümü "doğruluğu tartışmalı" olarak işaretli; ATX belirtim belgesi okunmadı. Yuva aralığı ve DIMM çentik konumları hâlâ ASSUMED (JEDEC belgeleri okunmadı).

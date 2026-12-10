@@ -15,7 +15,7 @@ export class LabView {
   private step = 0;
   closed = false;
 
-  constructor(host: HTMLElement, first?: string) {
+  constructor(host: HTMLElement, first?: string, private on3d?: (faultId: string) => void) {
     this.lab = new Lab(first ?? Math.floor(Math.random() * FAULTS.length));
     this.el = document.createElement("div");
     this.el.className = "lab";
@@ -47,6 +47,11 @@ export class LabView {
     if (!b) return;
     const [kind, arg] = b.dataset.l!.split(":");
     if (kind === "close") return this.close();
+    if (kind === "show3d") {
+      const id = this.lab.fault.id;
+      this.close();
+      return this.on3d?.(id);
+    }
     if (kind === "check") {
       const id = arg as CheckId;
       if (!this.lab.done.includes(id)) this.log.push({ check: id, text: this.lab.check(id) });
@@ -91,6 +96,7 @@ export class LabView {
       <div class="lab-in">
         <h2>${pick(l("Arıza örnekleri", "Fault examples"))}</h2>
         <p class="note">${pick(l("Bu PC'de bir arıza var. Belirtilere bakın. İsterseniz kontrollere tıklayıp kendiniz arayın; \"Nedenini göster\" doğru kontrolü sizin için yapar. LED ve bip anlamları karta göre değişir.", "This PC has a fault. Look at the symptoms. You can click checks to search yourself; \"Show the cause\" runs the right check for you. LED and beep meanings differ by board."))}</p>
+        ${this.on3d ? `<p><button type="button" class="primary" data-l="show3d">${pick(l("Bu arızayı 3B sahnede göster", "Show this fault in the 3D scene"))}</button></p>` : ""}
         <h3>${pick(l("Belirtiler", "Symptoms"))}</h3>${symptoms}
         <h3>${pick(l("Kontroller", "Checks"))}</h3><div class="lchecks">${checks}</div>${log}
         ${result}

@@ -15,7 +15,7 @@ describe("guided assembly", () => {
       expect(r.kind, s.id).toBe("ok");
       if (r.kind === "ok") installed.push(...r.install.map((i) => i.part));
     }
-    expect(installed).toEqual(["panel", "cpu", "ram", "ram", "ssd", "paste", "cooler", "fanplug", "standoffs", "ioshield", "board", "psu", "gpu", "epsplug", "atxplug", "fpplug", "casefan", "casefan", "casefan", "panelon"]);
+    expect(installed).toEqual(["panel", "cpu", "ram", "ram", "ssd", "paste", "cooler", "fanplug", "standoffs", "ioshield", "board", "psu", "gpu", "epsplug", "atxplug", "fpplug", "casefan", "casefan", "casefan", "panelon", "monitor", "mains", "poweron"]);
   });
   it("memory needs both dual-channel slots; A1 gets the dual-channel answer", () => {
     const g = new Guide(ctx);
@@ -57,13 +57,12 @@ describe("guided assembly", () => {
     const g = new Guide(ctx, "remove");
     expect(g.step!.id).toBe("poweroff");
     expect(g.click("socket").kind).toBe("ignored"); // nothing before the power is cut
-    g.confirm();
     const removed: string[] = [];
     while (!g.finished) {
       const r = g.step!.confirm ? g.confirm() : g.click(g.pending[0]!);
       if (r.kind === "ok") for (const i of r.install) (expect(i.remove).toBe(true), removed.push(i.part));
     }
-    expect(removed.sort()).toEqual(["atxplug", "board", "cooler", "cpu", "epsplug", "fanplug", "fpplug", "gpu", "panelon", "paste", "ram", "ram", "ssd"]);
+    expect(removed.sort()).toEqual(["atxplug", "board", "cooler", "cpu", "epsplug", "fanplug", "fpplug", "gpu", "mains", "monitor", "panelon", "paste", "poweron", "ram", "ram", "ssd"]);
   });
   it("disassembly removes the cooler before the CPU", () => {
     const ids = removalSteps(ctx).map((s) => s.id);
@@ -77,6 +76,6 @@ describe("guided assembly", () => {
     expect(ids.indexOf("standoffs")).toBeLessThan(ids.indexOf("board"));
     expect(ids.indexOf("ioshield")).toBeLessThan(ids.indexOf("board"));
     expect(ids.indexOf("board")).toBeLessThan(ids.indexOf("gpu"));
-    expect(ids.at(-1)).toBe("close");
+    expect(ids.slice(-4)).toEqual(["close", "monitor", "mains", "poweron"]);
   });
 });
