@@ -323,3 +323,99 @@ export function postLines(b: Build, s: BiosSettings): string[] {
     `Storage: M.2 NVMe SSD (${s.sata})`,
   ];
 }
+
+// ---------------------------------------------------------------- hardware monitor: a teaching thermal model
+// All numbers here are ASSUMED teaching values, not measurements: they show the direction of each change
+// (more power → hotter, faster fan → cooler and louder), not a real CPU's temperature.
+
+export const AMBIENT_C = 25;
+/** Temperature where the CPU starts to lower its clock (ASSUMED; makers use about 95–100 °C). */
+export const THROTTLE_C = 95;
+/** Share of peak power the CPU draws at idle (ASSUMED). */
+const IDLE_SHARE = 0.12;
+/** Power limit factors of the BIOS power modes on CPU power draw (ASSUMED). */
+export const POWER_SHARE: Record<PowerMode, number> = { eco: 0.65, default: 1, max: 1.25 };
+
+/** Fan curves: [CPU °C, fan %] points. "full" is 100 % everywhere (ASSUMED shapes of common defaults). */
+export const FAN_CURVES: Record<FanMode, [number, number][]> = {
+  silent: [[30, 20], [60, 30], [75, 60], [90, 100]],
+  standard: [[30, 30], [50, 40], [70, 70], [85, 100]],
+  full: [[30, 100], [90, 100]],
+};
+
+/** Fan duty (0–1) for a temperature on a curve: straight lines between the points. */
+export function fanAt(mode: FanMode, tempC: number): number {
+  const c = FAN_CURVES[mode];
+  if (tempC <= c[0]![0]) return c[0]![1] / 100;
+  for (let i = 1; i < c.length; i++) {
+    const [t0, f0] = c[i - 1]!, [t1, f1] = c[i]!;
+    if (tempC <= t1) return (f0 + ((f1 - f0) * (tempC - t0)) / (t1 - t0)) / 100;
+  }
+  return c.at(-1)![1] / 100;
+}
+
+export interface Thermal {
+  cpuW: number;
+  tempC: number;
+  /** Fan duty 0–1. */
+  fan: number;
+  rpm: number;
+  /** Rough noise level, dB(A) at 1 m (ASSUMED). */
+  dbA: number;
+  throttle: boolean;
+}
+
+/**
+ * Steady state of CPU power, temperature and fan at a load (0 idle → 1 all-core load).
+ * Cooler: at full fan it holds its class capacity at 90 °C; a slower fan raises its thermal resistance (ASSUMED).
+ */
+export function thermal(b: Build, s: Pick<BiosSettings, "power" | "fan">, load: number): Thermal | null {
+  if (!b.cpu || !b.cooler) return null;
+  const peak = (b.cpu.maxPowerW ?? b.cpu.tdpW) * POWER_SHARE[s.power];
+  let w = peak * (IDLE_SHARE + (1 - IDLE_SHARE) * Math.max(0, Math.min(1, load)));
+  const r100 = (90 - AMBIENT_C) / b.cooler.capacityW;
+  const tempOf = (fan: number, watts: number) => AMBIENT_C + watts * r100 * (1 + 0.8 * (1 - fan));
+  let t = AMBIENT_C, fan = fanAt(s.fan, t);
+  for (let i = 0; i < 40; i++) {
+    t = tempOf(fan, w);
+    fan = fanAt(s.fan, t);
+  }
+  let throttle = false;
+  if (t > THROTTLE_C) {
+    // The CPU lowers its clock until the temperature holds at the limit: power falls to what the cooler moves.
+    throttle = true;
+    fan = fanAt(s.fan, THROTTLE_C);
+    w = (THROTTLE_C - AMBIENT_C) / (r100 * (1 + 0.8 * (1 - fan)));
+    t = THROTTLE_C;
+  }
+  return { cpuW: Math.round(w), tempC: Math.round(t), fan, rpm: Math.round(400 + 1400 * fan), dbA: Math.round(18 + 24 * fan), throttle };
+}
+
+// ---------------------------------------------------------------- saved settings (the board keeps them, like CMOS)
+
+export const BIOS_KEY = "pctopla.bios.v1";
+
+/** Read saved settings; unknown keys and wrong value types are dropped, missing keys take the default. */
+export function loadSettings(store: Pick<Storage, "getItem"> | undefined): BiosSettings {
+  const out = { ...DEFAULTS };
+  try {
+    const raw = JSON.parse(store?.getItem(BIOS_KEY) ?? "null") as Record<string, unknown> | null;
+    if (raw && typeof raw === "object")
+      for (const k of Object.keys(DEFAULTS) as (keyof BiosSettings)[]) {
+        const v = raw[k];
+        const ok = tabs({}).flatMap((t) => t.items).find((it) => it.key === k)?.options.some((o) => o.v === v);
+        if (ok) (out as Record<string, unknown>)[k] = v;
+      }
+  } catch {
+    /* broken JSON: defaults */
+  }
+  return out;
+}
+
+export function saveSettings(store: Pick<Storage, "setItem"> | undefined, s: BiosSettings) {
+  try {
+    store?.setItem(BIOS_KEY, JSON.stringify(s));
+  } catch {
+    /* private mode or full storage: settings stay for this visit only */
+  }
+}

@@ -97,6 +97,38 @@ button.primary { background: var(--accent); color: #0b0d10; border-color: var(--
 .bios .bdlg { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); width: min(420px, 90%); background: #0c1520; border: 1px solid #3d86c8; border-radius: 6px; padding: 14px; box-shadow: 0 8px 40px #000a; }
 .bios .bdlg h3 { margin: 0 0 8px; font-size: 14px; }
 .bios .bdlg ul { margin: 0 0 10px; padding-left: 18px; }
+/* BIOS EZ mode and hardware monitor */
+.bios .ez { flex: 1; display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; padding: 12px; align-content: start; }
+.bios .ezc { border: 1px solid #1f3348; border-radius: 6px; padding: 10px 12px; background: #0a121b; }
+.bios .ezc h4 { margin: 0 0 6px; color: #6fb6ff; font-size: 13px; }
+.bios .ezc p, .bios .ezc ol, .bios .ezc ul { margin: 0 0 8px; }
+.bios .ezc ol, .bios .ezc ul { padding-left: 20px; }
+.bios .ezc ul.ticks { list-style: none; padding-left: 0; }
+.bios .ezfan { grid-column: 1 / -1; }
+.bios .ezc button, .bios .bmon button { background: #0f1e2e; color: #d7e3ee; border: 1px solid #2d5f8f; border-radius: 4px; padding: 5px 10px; margin: 0 4px 4px 0; cursor: pointer; min-height: 32px; }
+.bios .ezc button.on, .bios .bmon button.on { background: #1d4f80; color: #fff; }
+.bios .ezc button:disabled { opacity: 0.5; cursor: not-allowed; }
+.bios .bmon { margin-top: 8px; border-top: 1px solid #1f3348; padding-top: 8px; }
+.bios .bmon-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.bios .bfan { width: 34px; height: 34px; fill: #9fb2c4; animation: bfan-spin 1s linear infinite; }
+@keyframes bfan-spin { to { transform: rotate(360deg); } }
+.bios .bmon-live { display: grid; grid-template-columns: minmax(0, 1fr) minmax(200px, 300px); gap: 12px; align-items: start; margin-top: 6px; }
+.bios .gauges { display: flex; flex-direction: column; gap: 6px; }
+.bios .gauge { position: relative; display: flex; justify-content: space-between; gap: 8px; padding: 4px 8px; border: 1px solid #1f3348; border-radius: 4px; overflow: hidden; }
+.bios .gauge span, .bios .gauge b { position: relative; z-index: 1; }
+.bios .gauge i { position: absolute; left: 0; top: 0; bottom: 0; background: #17406a; transition: width 0.25s linear; }
+.bios .gauge.warm i { background: #7a5a14; }
+.bios .gauge.hot i { background: #8a1f1f; }
+.bios .bcurve { width: 100%; height: auto; }
+.bios .bcurve .ax { stroke: #4a5a6a; }
+.bios .bcurve .tk { fill: #8a98a8; font-size: 9px; }
+.bios .bcurve .cv { fill: none; stroke: #6fb6ff; stroke-width: 2; }
+.bios .bcurve .lim { stroke: #c44; stroke-dasharray: 3 3; }
+.bios .bcurve .lim-t { fill: #e66; }
+.bios .bcurve .dot { fill: #f2a33a; }
+.bios .bmon .warn, .bios .ezc .warn { color: #ff9a9a; }
+@media (prefers-reduced-motion: reduce) { .bios .bfan { animation: none; } .bios .gauge i { transition: none; } }
+@media (max-width: 700px) { .bios .bmon-live { grid-template-columns: 1fr; } }
 @media (max-width: 700px) { .bios { position: fixed; z-index: 50; } .bios .bbody { grid-template-columns: 1fr; } .bios .bhelp { border-left: 0; border-top: 1px solid #1f3348; } }
 /* Benchmark overlay. Series colours: categorical slots 1–2 (dark), validated on the panel surface. */
 .bench { position: absolute; inset: 0; z-index: 4; overflow: auto; background: var(--bg); padding: 16px 20px; outline: none; --s1: #338ced; --s2: #e76624; }

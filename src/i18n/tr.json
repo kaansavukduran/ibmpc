@@ -11,7 +11,7 @@
   "scene.label": "3B çalışma masası: anakart antistatik matın üstünde",
   "board.label": "Form faktör",
   "board.size": "Boyut",
-  "status.dev": "v0.24.0: ATX dönemi (1995–2005) 3B modelleri",
+  "status.dev": "v0.25.0: BIOS EZ modu, canlı izleme ve fan eğrisi",
   "note.model": "Benchmark sonuçları model tahminidir, gerçek ölçüm değildir.",
   "note.brand": "Bu proje Intel, AMD, NVIDIA veya bir anakart üreticisi ile bağlantılı değildir.",
   "pick.socket": "Soket",

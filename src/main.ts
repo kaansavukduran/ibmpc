@@ -15,7 +15,7 @@ import { LESSONS } from "./course/lessons";
 import { CourseView } from "./course/view";
 import { ErasView } from "./eras/view";
 import { bench } from "./engine/perf";
-import { DEFAULTS as BIOS_DEFAULTS, effects, post, postLines, type BiosSettings } from "./bios/model";
+import { effects, loadSettings, post, postLines, saveSettings, type BiosSettings } from "./bios/model";
 import { CABLES, CASES, COOLERS, MONITORS, PSU_WATTS, RAM_HEIGHT_MM, psuPreset, type Cable, type CaseKind, type CoolerKind, type Lighting, type Os, type PsuStd } from "./data/classes";
 
 const SPEEDS: Record<MemType, number[]> = { DDR2: [800], DDR3: [1600], DDR4: [2666, 3200, 3600], DDR5: [4800, 5600, 6000, 6400] };
@@ -948,7 +948,9 @@ async function openExplore(part?: string) {
 }
 
 // ---------------------------------------------------------------- BIOS
-const biosSettings: BiosSettings = { ...BIOS_DEFAULTS };
+// BIOS settings stay between visits, like the board's CMOS memory.
+const biosStore = typeof localStorage === "undefined" ? undefined : localStorage;
+const biosSettings: BiosSettings = loadSettings(biosStore);
 // Flashback state belongs to the board: a new chipset means a board that was not updated.
 const biosFlash = { updated: false, chipset: "" };
 let bios: BiosView | null = null;
@@ -957,6 +959,7 @@ function openBios() {
   const host = app.querySelector<HTMLElement>("#scene")!;
   bios = new BiosView(host, build, biosSettings, biosFlash, () => {
     if (bios?.closed) bios = null;
+    saveSettings(biosStore, biosSettings);
     drawBench(); // BIOS changes (XMP/EXPO, power mode) show in an open benchmark
     panels(); // and in the findings (TPM, Secure Boot, CSM for Windows 11)
     markFindings();
