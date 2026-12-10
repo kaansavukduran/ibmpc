@@ -1,4 +1,4 @@
-// Guided assembly (PLAN §6.3), board-on-the-mat part: steps 1 and 3–7, 11, 12 and 15.
+// Guided assembly (PLAN §6.3): the board is filled on the mat, then goes into the case (steps 1–12, 15–17 and 19).
 // Pure logic, no Three.js: the scene sends the part the user clicked, the guide answers and says what to install.
 import type { L } from "../data/schema";
 import type { CoolerKind } from "../data/classes";
@@ -11,8 +11,9 @@ export interface GuideCtx {
 
 /** A 3D part the scene must add after a correct click. */
 export interface Install {
-  part: "cpu" | "ram" | "ssd" | "paste" | "cooler" | "fanplug" | "gpu" | "epsplug" | "atxplug" | "fpplug";
-  /** Board feature the part goes on (layout rect id). */
+  part: "cpu" | "ram" | "ssd" | "paste" | "cooler" | "fanplug" | "gpu" | "epsplug" | "atxplug" | "fpplug"
+    | "panel" | "panelon" | "standoffs" | "ioshield" | "board" | "psu" | "casefan";
+  /** Board feature or case target the part goes on (layout rect id or CASE_TARGETS id). */
   at: string;
   /** "remove" in disassembly mode. */
   remove?: boolean;
@@ -61,6 +62,19 @@ export function steps(ctx: GuideCtx): StepDef[] {
       confirm: true,
       install: () => [],
       mistake: l("Halı ve yün giysi statik elektrik toplar. Bir kıvılcım bir çipi görünmez biçimde bozabilir.", "Carpets and wool clothes collect static charge. One spark can damage a chip without visible marks."),
+      wrong: () => null,
+    },
+    {
+      id: "case",
+      title: l("Kasayı aç", "Open the case"),
+      how: [
+        l("Kasayı yan yatır. Açık tarafı yukarı baksın.", "Lay the case on its side. The open side faces up."),
+        l("Arkadaki iki vidayı sök. Yan kapağı geriye kaydırıp kaldır.", "Remove the two screws at the back. Slide the side panel back and lift it."),
+        l("Cam kapağı yumuşak bir yere dik koy. Kasanın yan kapağına tıkla.", "Stand the glass panel on a soft surface. Click the case's side panel."),
+      ],
+      targets: ["panel"],
+      install: (t) => [{ part: "panel", at: t }],
+      mistake: l("Cam kapağı sert zemine yatırmak: kenarı çarparsa cam kırılabilir.", "Laying the glass panel on a hard floor: a knock on its edge can break it."),
       wrong: () => null,
     },
     {
@@ -150,6 +164,58 @@ export function steps(ctx: GuideCtx): StepDef[] {
       mistake: l("Fanı SYS_FAN'a takınca BIOS 'CPU fan error' der ve açılışta durur.", "With the fan on SYS_FAN the BIOS reports 'CPU fan error' and stops at start-up."),
       wrong: (p) => (p === "sata" ? l("Bu SATA veri bağlantısı. Fan başlığı 4 pinli küçük bir başlıktır, soketin yakınındadır.", "This is a SATA data port. The fan header is a small 4-pin header near the socket.") : null),
     },
+    {
+      id: "standoffs",
+      title: l("Ayakçıkları kontrol et", "Check the standoffs"),
+      how: [
+        l("Kasadaki pirinç ayakçıkları say.", "Count the brass standoffs in the case."),
+        l("Her ayakçık anakartın bir vida deliğine denk gelmeli.", "Each standoff must line up with a screw hole in the board."),
+        l("Fazla ayakçığı sök. Eksik varsa ekle. Ayakçıklara tıkla.", "Remove any extra standoff. Add any missing one. Click the standoffs."),
+      ],
+      targets: ["standoffs"],
+      install: (t) => [{ part: "standoffs", at: t }],
+      mistake: l("Deliğe denk gelmeyen bir ayakçık anakartın altına değer ve kısa devre yapar. Bilgisayar açılmaz.", "A standoff with no hole above it touches the back of the board and causes a short circuit. The PC does not start."),
+      wrong: (p) => (p === "tray" ? l("Bu anakart tablası. Küçük pirinç ayakçıklar tablanın üstündedir.", "This is the board tray. The small brass standoffs sit on it.") : null),
+    },
+    {
+      id: "ioshield",
+      title: l("G/Ç kalkanını tak", "Fit the I/O shield"),
+      how: [
+        l("Anakartın kutusundaki ince metal plakayı al. Bazı anakartlarda plaka kartın üstünde hazırdır.", "Take the thin metal plate from the board's box. Some boards have it fitted already."),
+        l("Plakayı kasanın arkasındaki dikdörtgen deliğe içeriden bastır. Dört köşesi 'klik' etmeli.", "Press the plate into the rectangular hole at the back, from the inside. All four corners must click."),
+        l("Kasanın arkasındaki G/Ç açıklığına tıkla.", "Click the I/O opening at the back of the case."),
+      ],
+      targets: ["ioslot"],
+      install: (t) => [{ part: "ioshield", at: t }],
+      mistake: l("Kalkanı unutmak: anakart takılınca kalkan artık girmez, kartı yeniden sökmen gerekir.", "Forgetting the shield: once the board is in, the shield cannot go in, so the board must come out again."),
+      wrong: () => null,
+    },
+    {
+      id: "board",
+      title: l("Anakartı kasaya yerleştir", "Put the board into the case"),
+      how: [
+        l("Anakartı kenarlarından tut. Soğutucudan tutma.", "Hold the board by its edges. Do not hold it by the cooler."),
+        l("Arka bağlantıları G/Ç kalkanına doğru eğik sok, sonra kartı ayakçıklara indir.", "Slide the rear ports into the I/O shield at an angle, then lower the board onto the standoffs."),
+        l("Vidaları çapraz sırayla tak. Çok sıkma. Anakart tablasına tıkla.", "Fit the screws in a cross pattern. Do not overtighten. Click the board tray."),
+      ],
+      targets: ["tray"],
+      install: (t) => [{ part: "board", at: t }],
+      mistake: l("G/Ç kalkanının küçük yayları USB veya ağ yuvasının içine girebilir. Kartı indirince arkadan bak.", "The shield's small springs can slip into a USB or network port. Look from the back after the board is down."),
+      wrong: (p) => (p === "standoffs" ? l("Ayakçıklar kontrol edildi. Şimdi anakartı tablaya indir: tablaya tıkla.", "The standoffs are checked. Now lower the board onto the tray: click the tray.") : null),
+    },
+    {
+      id: "psu",
+      title: l("Güç kaynağını tak", "Install the power supply"),
+      how: [
+        l("Güç kaynağının fanı aşağı, kasanın havalandırma deliğine baksın.", "Point the power supply's fan down, at the case's vent."),
+        l("Güç kaynağını alttaki bölmeye kaydır. Arkadan dört vidayla vidala.", "Slide the supply into the bottom bay. Screw it in with four screws at the back."),
+        l("Alttaki güç kaynağı bölmesine tıkla.", "Click the power supply bay at the bottom."),
+      ],
+      targets: ["psubay"],
+      install: (t) => [{ part: "psu", at: t }],
+      mistake: l("Fanı yukarı çevirip altta toz filtresi olmayan kasada çalıştırmak: sıcak kart havası güç kaynağına girer.", "Turning the fan up in a case: it pulls in the warm air from the graphics card."),
+      wrong: (p) => (p === "bay35" ? l("Bu disk kafesi: 3,5\" HDD buraya girer. Güç kaynağı arkadaki bölmeye girer.", "This is the drive cage: a 3.5\" HDD goes here. The power supply goes in the bay at the back.") : null),
+    },
   ];
   if (ctx.hasGpu)
     out.push({
@@ -198,6 +264,44 @@ export function steps(ctx: GuideCtx): StepDef[] {
       mistake: l("En sık hata: POWER SW yanlış pinde. Düğmeye basınca hiçbir şey olmaz.", "The most common mistake: POWER SW on the wrong pins. Pressing the button does nothing."),
       wrong: () => null,
     },
+    {
+      id: "fans",
+      title: l("Kasa fanlarını tak", "Fit the case fans"),
+      how: [
+        l("Ön fanlar havayı içeri alır. Arka fan havayı dışarı atar.", "Front fans pull air in. The rear fan pushes air out."),
+        l("Fanın çerçevesindeki oka bak. Ok havanın gittiği yönü gösterir.", "Look at the arrow on the fan frame. It shows where the air goes."),
+        l("Fanları dört vidayla tak. Kablolarını SYS_FAN başlıklarına tak.", "Fit each fan with four screws. Plug its cable into a SYS_FAN header."),
+        l("İki ön fan yerine ve arka fan yerine tıkla.", "Click the two front fan places and the rear fan place."),
+      ],
+      targets: ["fan-front-0", "fan-front-1", "fan-rear"],
+      install: (t) => [{ part: "casefan", at: t }],
+      mistake: l("Bütün fanları dışarı üfletmek: kasa içi düşük basınçta kalır ve her aralıktan toz çeker.", "Making every fan blow out: the case stays at low pressure and pulls dust in through every gap."),
+      wrong: () => null,
+    },
+    {
+      id: "cables",
+      title: l("Kabloları düzenle", "Tidy the cables"),
+      how: [
+        l("Kabloları anakart tablasının arkasından geçir.", "Route the cables behind the board tray."),
+        l("Kablo bağlarıyla demetle. Fan kanatlarına değmesin.", "Bundle them with cable ties. Keep them away from fan blades."),
+      ],
+      targets: [],
+      confirm: true,
+      install: () => [],
+      mistake: l("Gevşek bir kablo fan kanadına değer: tıkırtı yapar ve fanı durdurabilir.", "A loose cable touches a fan blade: it clicks and can stop the fan."),
+      wrong: () => null,
+    },
+    {
+      id: "close",
+      title: l("Kasayı kapat", "Close the case"),
+      how: [
+        l("Yan kapağı yerine kaydır. Arkadaki vidaları tak. Yan kapağa tıkla.", "Slide the side panel back on. Fit the screws at the back. Click the side panel."),
+      ],
+      targets: ["panel"],
+      install: (t) => [{ part: "panelon", at: t }],
+      mistake: l("Vidaları çok sıkmak cam kapağı çatlatabilir.", "Overtightening the screws can crack the glass panel."),
+      wrong: () => null,
+    },
   );
   return out;
 }
@@ -221,6 +325,15 @@ export function removalSteps(ctx: GuideCtx): StepDef[] {
       confirm: true,
       install: () => [],
       mistake: l("Fişi takılı bırakmak: anakart bekleme gücü (5 V standby) alır. Parça çıkarırken kısa devre olabilir.", "Leaving the plug in: the board still gets standby power (5 V). Removing a part can cause a short circuit."),
+      wrong: () => null,
+    },
+    {
+      id: "case",
+      title: l("Kasayı aç", "Open the case"),
+      how: [l("Kasayı yan yatır. Arkadaki vidaları sök. Yan kapağı kaldır. Yan kapağa tıkla.", "Lay the case on its side. Remove the screws at the back. Lift the side panel. Click the side panel.")],
+      targets: ["panel"],
+      install: (t) => [{ part: "panelon", at: t, remove: true }],
+      mistake: l("Bilgisayar yeni kapandıysa soğutucu ve ekran kartı sıcak olabilir. Birkaç dakika bekle.", "If the PC has just been turned off, the cooler and graphics card can be hot. Wait a few minutes."),
       wrong: () => null,
     },
     {
@@ -260,6 +373,18 @@ export function removalSteps(ctx: GuideCtx): StepDef[] {
       wrong: () => null,
     });
   out.push(
+    {
+      id: "board",
+      title: l("Anakartı kasadan çıkar", "Take the board out of the case"),
+      how: [
+        l("Anakartın bütün vidalarını sök. Vidaları bir kaba koy.", "Remove all board screws. Put them in a cup."),
+        l("Kartı kenarlarından tut. Önce öne kaydır, sonra kaldır. Anakart tablasına tıkla.", "Hold the board by its edges. Slide it forward, then lift it. Click the board tray."),
+      ],
+      targets: ["tray"],
+      install: (t) => [{ part: "board", at: t, remove: true }],
+      mistake: l("Bir vidayı unutmak: kart kalkarken eğilir ve kırılabilir.", "Missing one screw: the board bends as it lifts and can crack."),
+      wrong: () => null,
+    },
     {
       id: "cpufan",
       title: l("Fan kablosunu çıkar", "Unplug the fan cable"),
@@ -348,7 +473,7 @@ export class Guide {
     const s = this.step;
     if (!s?.confirm) return { kind: "ignored" };
     this.next();
-    const msg = this.mode === "build" ? l("Tamam. Statik boşaldı.", "Done. The static charge is gone.") : l("Tamam. Sistemde elektrik yok.", "Done. The system has no power.");
+    const msg = s.id === "cables" ? l("Tamam. Kablolar düzenli.", "Done. The cables are tidy.") : this.mode === "build" ? l("Tamam. Statik boşaldı.", "Done. The static charge is gone.") : l("Tamam. Sistemde elektrik yok.", "Done. The system has no power.");
     return { kind: "ok", msg, install: [], stepDone: true };
   }
 
@@ -398,6 +523,19 @@ export function partName(id: string): L {
     cmos: l("CMOS pili (BIOS ayarlarını ve saati tutar)", "CMOS battery (keeps BIOS settings and the clock)"),
     io: l("Arka G/Ç paneli (USB, ses, ağ, görüntü)", "Rear I/O panel (USB, audio, network, video)"),
     pcb: l("Anakart devre kartı", "Motherboard circuit board"),
+    panel: l("Kasanın cam yan kapağı", "Case glass side panel"),
+    standoffs: l("Ayakçıklar (anakartı kasadan ayırır)", "Standoffs (keep the board off the case)"),
+    ioslot: l("Arka G/Ç açıklığı (G/Ç kalkanı buraya girer)", "Rear I/O opening (the I/O shield goes here)"),
+    tray: l("Anakart tablası", "Motherboard tray"),
+    psubay: l("Güç kaynağı bölmesi", "Power supply bay"),
+    "fan-front": l("Ön fan yeri (hava içeri)", "Front fan place (air in)"),
+    "fan-rear": l("Arka fan yeri (hava dışarı)", "Rear fan place (air out)"),
+    bay35: l("3,5\" disk kafesi", "3.5\" drive cage"),
+    slots: l("Genişleme yuvası kapakları", "Expansion slot covers"),
+    rear: l("Kasanın arka yüzü", "Back of the case"),
+    front: l("Kasanın ön yüzü", "Front of the case"),
+    case: l("Kasa", "Case"),
+    motherboard: l("Anakart", "Motherboard"),
   };
   return names[base] ?? names[id] ?? l(id, id);
 }

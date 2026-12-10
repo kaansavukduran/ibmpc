@@ -267,7 +267,7 @@ let gmsg: Msg = null;
 let installedParts: Install[] = [];
 
 const guideCtx = () => ({ dimmSlots: boardLayout(state.form, state.mem).dimmCount as 2 | 4, cooler: state.coolerKind, hasGpu: !!gpu() });
-const guideKey = () => (guide ? `|g|${state.coolerKind}|${!!gpu()}` : "");
+const guideKey = () => (guide ? `|g|${state.coolerKind}|${!!gpu()}|${state.caseKind}` : "");
 // A part change during disassembly restarts the build guide (the parts on the board no longer match).
 
 function startGuide(mode: GuideMode = "build") {
@@ -281,6 +281,7 @@ function startGuide(mode: GuideMode = "build") {
   installedParts = [];
   shown = "";
   update();
+  if (stage) (stage.camera.position.set(6, 92, 80), stage.controls.target.set(6, 0, -4));
 }
 
 function stopGuide() {
@@ -303,8 +304,7 @@ function onResult(r: ClickResult) {
       }
       const k = installedParts.findIndex((x) => x.part === i.part && x.at === i.at);
       if (k >= 0) installedParts.splice(k, 1);
-      const o = boardObj?.children.find((c) => c.userData.installed === i.part && c.userData.part === i.at);
-      if (o) boardObj!.remove(o);
+      removeInstalled(i);
     }
   refreshHighlight();
   renderGuide();
@@ -339,20 +339,64 @@ function renderGuide() {
 }
 
 type InstMod = typeof import("./scene/parts/installed");
+type CaseMod = typeof import("./scene/parts/case");
 let inst: InstMod | null = null;
+let caseMod: CaseMod | null = null;
 let boardObj: import("three").Object3D | null = null;
+let caseObj: import("three").Object3D | null = null;
+let sceneRoot: import("three").Object3D | null = null;
 let hl: import("three").Object3D | null = null;
+let chl: import("three").Object3D | null = null;
+/** With the case on the desk: the board waits on the mat to the left, the case stands to the right. */
+const MAT_X = -19, CASE_X = 22;
+
+const isCasePart = (p: Install["part"]) => !!caseMod && caseMod.CASE_PARTS.includes(p);
+const has = (p: Install["part"]) => installedParts.some((x) => x.part === p);
+
+/** Put the board on the mat or into the case, and the panel open or shut, from the installed list. */
+function placeBoard() {
+  if (!boardObj || !sceneRoot) return;
+  boardObj.parent?.remove(boardObj);
+  if (caseObj && caseMod) {
+    caseMod.setPanel(caseObj, has("panel") && !has("panelon"));
+    if (has("board")) {
+      caseObj.add(boardObj);
+      boardObj.position.copy((caseObj.userData.geo as import("./scene/parts/case").CaseGeo).boardAt);
+      return;
+    }
+    boardObj.position.set(MAT_X, 0, 0);
+  } else boardObj.position.set(0, 0, 0);
+  sceneRoot.add(boardObj);
+}
 
 function addInstalled(i: Install) {
   if (!inst || !boardObj) return;
+  if (isCasePart(i.part)) {
+    if (!caseObj || !caseMod) return;
+    const o = caseMod.buildCasePart(i, caseObj);
+    if (o) caseObj.add(o);
+    else placeBoard();
+    return;
+  }
   boardObj.add(inst.buildPart(i, boardObj.userData.layout, { cooler: state.coolerKind, gpuLenMm: state.gpuLen ?? 285 }));
+}
+
+function removeInstalled(i: Install) {
+  const host = isCasePart(i.part) ? caseObj : boardObj;
+  const o = host?.children.find((c) => c.userData.installed === i.part && (c.userData.part === i.at || c.userData.at === i.at));
+  if (o) host!.remove(o);
+  if (isCasePart(i.part)) placeBoard();
 }
 
 function refreshHighlight() {
   if (!inst || !boardObj) return;
   if (hl) boardObj.remove(hl);
-  hl = guide && guide.step && !guide.step.confirm ? inst.buildHighlight(boardObj.userData.layout, guide.pending) : null;
+  if (chl) caseObj?.remove(chl);
+  const pending = guide && guide.step && !guide.step.confirm ? guide.pending : [];
+  hl = pending.length ? inst.buildHighlight(boardObj.userData.layout, pending) : null;
   if (hl) boardObj.add(hl);
+  chl = caseObj && caseMod && pending.length ? caseMod.caseHighlight(caseObj, pending) : null;
+  if (chl) caseObj!.add(chl);
 }
 
 /** Board feature → the part shown up close in 3D. */
@@ -363,7 +407,9 @@ const EXPLORE_OF = (part: string): string | null => {
   if (part.startsWith("pcie16")) return "gpu";
   if (part === "atx24" || part === "eps") return "psu";
   if (part === "cpufan") return "air";
-  if (part === "sata") return "hdd";
+  if (part === "sata" || part === "bay35") return "hdd";
+  if (part === "psubay") return "psu";
+  if (part.startsWith("fan-")) return "casefan";
   if (part === "motherboard" || part === "chipset" || part.startsWith("vrm") || part.startsWith("pcie1")) return "board";
   return null;
 };
@@ -461,8 +507,9 @@ let buildBoard: typeof import("./scene/parts/motherboard").buildMotherboard | nu
 async function mountScene() {
   panels();
   const host = app.querySelector<HTMLElement>("#scene")!;
-  const [{ createStage, webglAvailable }, mb, im] = await Promise.all([import("./scene/stage"), import("./scene/parts/motherboard"), import("./scene/parts/installed")]);
+  const [{ createStage, webglAvailable }, mb, im, cm] = await Promise.all([import("./scene/stage"), import("./scene/parts/motherboard"), import("./scene/parts/installed"), import("./scene/parts/case")]);
   inst = im;
+  caseMod = cm;
   if (!webglAvailable()) {
     host.querySelector(".msg")!.textContent = t("scene.nowebgl");
     return;
@@ -473,7 +520,7 @@ async function mountScene() {
   stage.onPick(onPick);
   // Test hook (only with ?test in the address): lets browser tests click a board feature by name.
   if (new URLSearchParams(location.search).has("test")) (window as unknown as { __pick: typeof onPick }).__pick = onPick;
-  stage.onFrame((tt) => im.pulseHighlight(tt));
+  stage.onFrame((tt) => (im.pulseHighlight(tt), cm.pulseCaseHighlight(tt)));
   shown = ""; // a new stage is empty: draw the board again
   update();
 }
@@ -490,9 +537,14 @@ function update() {
       gmsg = { kind: "info", text: t("guide.reset") };
     }
     boardObj = buildBoard(state.form, state.mem);
-    hl = null;
-    stage.setSubject(boardObj);
+    hl = chl = null;
+    sceneRoot = caseMod!.sceneGroup();
+    caseObj = guide && caseMod ? caseMod.buildCase(state.caseKind, boardObj.userData.layout) : null;
+    if (caseObj) (caseObj.position.x = CASE_X, sceneRoot.add(caseObj));
+    placeBoard();
+    stage.setSubject(sceneRoot);
     for (const i of installedParts) addInstalled(i);
+    placeBoard();
     refreshHighlight();
     shown = key;
   }

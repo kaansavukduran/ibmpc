@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { Guide, removalSteps, steps } from "../src/assembly/guide";
 import { boardLayout } from "../src/scene/parts/board-layout";
+import { CASE_TARGETS } from "../src/scene/parts/case";
 
 const ctx = { dimmSlots: 4 as const, cooler: "tower" as const, hasGpu: true };
 
@@ -14,11 +15,12 @@ describe("guided assembly", () => {
       expect(r.kind, s.id).toBe("ok");
       if (r.kind === "ok") installed.push(...r.install.map((i) => i.part));
     }
-    expect(installed).toEqual(["cpu", "ram", "ram", "ssd", "paste", "cooler", "fanplug", "gpu", "epsplug", "atxplug", "fpplug"]);
+    expect(installed).toEqual(["panel", "cpu", "ram", "ram", "ssd", "paste", "cooler", "fanplug", "standoffs", "ioshield", "board", "psu", "gpu", "epsplug", "atxplug", "fpplug", "casefan", "casefan", "casefan", "panelon"]);
   });
   it("memory needs both dual-channel slots; A1 gets the dual-channel answer", () => {
     const g = new Guide(ctx);
     g.confirm();
+    g.click("panel");
     g.click("socket");
     expect(g.step!.id).toBe("ram");
     const wrong = g.click("dimm0");
@@ -44,7 +46,7 @@ describe("guided assembly", () => {
   it("every target exists on every board layout", () => {
     for (const form of ["E-ATX", "ATX", "mATX", "ITX"] as const) {
       const L = boardLayout(form);
-      const ids = new Set(L.rects.map((r) => r.id));
+      const ids = new Set<string>([...L.rects.map((r) => r.id), ...CASE_TARGETS]);
       for (const s of steps({ dimmSlots: L.dimmCount as 2 | 4, cooler: "tower", hasGpu: true })) for (const t of s.targets) expect(ids.has(t), `${form} ${s.id} ${t}`).toBe(true);
     }
   });
@@ -61,11 +63,20 @@ describe("guided assembly", () => {
       const r = g.step!.confirm ? g.confirm() : g.click(g.pending[0]!);
       if (r.kind === "ok") for (const i of r.install) (expect(i.remove).toBe(true), removed.push(i.part));
     }
-    expect(removed.sort()).toEqual(["atxplug", "cooler", "cpu", "epsplug", "fanplug", "fpplug", "gpu", "paste", "ram", "ram", "ssd"]);
+    expect(removed.sort()).toEqual(["atxplug", "board", "cooler", "cpu", "epsplug", "fanplug", "fpplug", "gpu", "panelon", "paste", "ram", "ram", "ssd"]);
   });
   it("disassembly removes the cooler before the CPU", () => {
     const ids = removalSteps(ctx).map((s) => s.id);
     expect(ids.indexOf("cooler")).toBeLessThan(ids.indexOf("cpu"));
     expect(ids.indexOf("gpu")).toBeLessThan(ids.indexOf("m2"));
+    expect(ids.indexOf("board")).toBeLessThan(ids.indexOf("cooler"));
+  });
+  it("the board goes into the case after the standoffs and the I/O shield", () => {
+    const ids = steps(ctx).map((s) => s.id);
+    expect(ids.slice(0, 2)).toEqual(["prep", "case"]);
+    expect(ids.indexOf("standoffs")).toBeLessThan(ids.indexOf("board"));
+    expect(ids.indexOf("ioshield")).toBeLessThan(ids.indexOf("board"));
+    expect(ids.indexOf("board")).toBeLessThan(ids.indexOf("gpu"));
+    expect(ids.at(-1)).toBe("close");
   });
 });

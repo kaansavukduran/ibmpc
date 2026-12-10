@@ -98,6 +98,8 @@ export function buildPart(inst: Install, L: BoardLayout, o: InstallOpts): THREE.
       obj = g;
       break;
     }
+    default:
+      obj = new THREE.Group(); // case parts are built by case.ts
   }
   // Clicking an installed part counts as clicking the board feature under it.
   return tag(obj, inst.at, { installed: inst.part });
