@@ -14,6 +14,8 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.5 var(--sans); overflow: hidden; }
 #scene { position: fixed; inset: 0; width: 100vw; height: 100dvh; display: block; touch-action: none; cursor: grab; }
+#scene:focus { outline: none; }
+#scene:focus-visible { outline: 3px solid var(--accent); outline-offset: -3px; }
 #v86 { position: fixed; left: -10000px; top: 0; }
 #v86[aria-hidden] { pointer-events: auto; }
 
@@ -190,6 +192,7 @@ body.use .card { display: none; }
 body.tour #guide { display: none; }
 .tour-card { border-color: rgba(130, 190, 255, 0.5); }
 .tour-card .g-tag { color: #9cc8ff; }
+.t-lesson { margin: 6px 0 4px; padding: 6px 8px; border-radius: 8px; background: rgba(156, 200, 255, 0.1); font-size: 13px; }
 .tour-card .g-steps i.n { background: #9cc8ff; }
 .t-name { font-size: 19px; font-weight: 800; margin-bottom: 4px; }
 .t-like { margin: 8px 0 0; color: #d9d3c3; font-size: 14px; }

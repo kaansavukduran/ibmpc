@@ -15,6 +15,7 @@ const only = process.argv.slice(2);
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const fails = [], manual = [];
 let solved = 0;
+const T0 = Date.now();
 
 async function solve(d) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
@@ -35,20 +36,21 @@ async function solve(d) {
         return { l: prog.l, s: prog.s, done: prog.l >= LESSONS.length, text: s ? s.t.replace(/<[^>]+>/g, "").slice(0, 70) : "",
           btn: ["[data-next]", "[data-do]", "[data-type]", "[data-ack]"].find((q) => g?.querySelector(q)) || "", hasCheck: !!s?.check };
       });
-      if (process.env.V) console.log(d.id, JSON.stringify(st));
+      if (process.env.V) console.log(((Date.now() - T0) / 1000).toFixed(1), d.id, JSON.stringify(st));
       if (st.done) break;
       const key = `${st.l}.${st.s}`;
       if (key !== last) { last = key; since = Date.now(); tries = 0; }
       const stuck = Date.now() - since;
-      if (!st.btn || (st.btn === "[data-ack]" && st.hasCheck && tries > 0)) {
+      if ((!st.btn && (!st.hasCheck || stuck > 3000)) || (st.btn === "[data-ack]" && st.hasCheck && tries > 0)) {
         // nothing the card can do for the visitor: count it as a manual step and move on
         manual.push(`${d.id} ${st.l + 1}.${st.s + 1}: ${st.text}`);
         await page.evaluate(() => window.__dev.skipStep());
         continue;
       }
-      if (stuck > 25000) { fails.push(`${d.id} ${st.l + 1}.${st.s + 1}: did not pass after ${st.btn} · ${st.text}`); await page.evaluate(() => window.__dev.skipStep()); continue; }
+      if (stuck > 25000) { fails.push(`${d.id} ${st.l + 1}.${st.s + 1}: did not pass after ${st.btn} · ${st.text}`); if (process.env.V) console.log("FAIL " + fails.at(-1)); await page.evaluate(() => window.__dev.skipStep()); continue; }
       if (tries === 0 || (st.btn !== "[data-type]" && stuck > tries * 4000)) {
-        await page.click(`#guide ${st.btn}`).catch(() => {});
+        // during the hardware tour the tour card covers the guide card, so press the button through the DOM
+        await page.evaluate((q) => document.querySelector(q)?.click(), `#guide ${st.btn}`);
         tries++;
       }
       await page.waitForTimeout(st.btn === "[data-type]" ? 1500 : 500);
@@ -59,7 +61,7 @@ async function solve(d) {
     for (const m of manual.filter((x) => x.startsWith(d.id + " "))) console.log("MANUAL " + m);
     for (const f of fails.filter((x) => x.startsWith(d.id + " ") || x.startsWith(d.id + ":"))) console.log("FAIL " + f);
     console.log(`DONE ${d.id} ${done}/${total}`);
-  } catch (e) { fails.push(`${d.id}: ${e.message.split("\n")[0]}`); }
+  } catch (e) { fails.push(`${d.id}: ${e.message.split("\n")[0]}`); console.log("FAIL " + fails.at(-1)); }
   if (errs.length) fails.push(`${d.id}: page errors ${[...new Set(errs)].join(" | ")}`);
   await page.close();
 }

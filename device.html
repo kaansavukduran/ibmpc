@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='3' y='5' width='26' height='18' rx='2' fill='%23d8d1bd'/%3E%3Crect x='6' y='8' width='20' height='12' fill='%23123'/%3E%3Crect x='4' y='25' width='24' height='4' rx='1' fill='%23bdb5a0'/%3E%3C/svg%3E" />
 </head>
 <body>
-  <canvas id="scene" aria-label="3 boyutlu cihaz. Sürükleyerek döndür, tekerlekle yaklaş, parçalara tıkla."></canvas>
+  <canvas id="scene" aria-label="3 boyutlu cihaz. Buradayken tuşlar cihaza gider; fareyle girildiyse Tab da cihazındır, Shift+Tab ile çıkılır. Sürükleyerek döndür, tekerlekle yaklaş, parçalara tıkla."></canvas>
   <header class="bar">
     <div class="brand">
       <strong><a class="home" href="./index.html" title="Müzeye dön" data-tt data-t>‹ Müze</a> <span id="dev-name"></span></strong>
@@ -43,7 +43,7 @@
     <section id="lesson-list" class="pane toc"></section>
   </aside>
 
-  <div id="guide" class="guide" hidden></div>
+  <div id="guide" class="guide" role="region" aria-label="Ders kartı" aria-live="polite" hidden></div>
   <div id="tour" class="guide tour-card" hidden></div>
   <button id="pointer" type="button" hidden><span>Buraya tıkla</span><b>▼</b></button>
   <div id="screen2d" hidden></div>

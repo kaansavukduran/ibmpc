@@ -56,7 +56,7 @@ body.museum { margin: 0; background: var(--bg); color: var(--text); font: 15px/1
 .lang-btn { margin-left: 12px; vertical-align: 6px; font: 600 12px/1 var(--sans, system-ui); color: inherit; background: rgba(255,255,255,.08);
   border: 1px solid rgba(255,255,255,.2); border-radius: 999px; padding: 6px 10px; cursor: pointer; }
 .lang-btn:hover { background: rgba(255,255,255,.16); }
-.dilnot { opacity: .75; }
+.dilnot { opacity: .82; }
 .m-paths { max-width: 860px; margin: 0 auto; padding: 6px 18px 4px; }
 .m-paths h2 { margin: 12px 0 2px; font-size: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
 .m-pnote { margin: 0 0 8px; color: var(--dim); font-size: 13px; }

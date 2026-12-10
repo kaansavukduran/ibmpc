@@ -11,7 +11,8 @@
     "test:museum": "node tools/museum-test.mjs",
     "test:6502": "node tools/test-6502.mjs",
     "test:z80": "node tools/test-z80.mjs",
-    "solve:museum": "node tools/museum-solve.mjs"
+    "solve:museum": "node tools/museum-solve.mjs",
+    "test:a11y": "node tools/museum-a11y.mjs"
   },
   "dependencies": {
     "@fontsource/press-start-2p": "^5.3.1",
@@ -22,6 +23,7 @@
     "v86": "^0.5.494"
   },
   "devDependencies": {
+    "axe-core": "^4.14.1",
     "vite": "^8.4.2"
   }
 }

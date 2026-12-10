@@ -241,6 +241,7 @@ function run(dev) {
     $("#tour").innerHTML = `
       <div class="g-head"><span class="g-tag">${t("Donanım turu")} · ${tourI + 1} / ${tourStops.length}</span><span class="g-title"></span><button class="g-list" id="tour-x" aria-label="${t("Turu kapat")}">×</button></div>
       <div class="g-steps">${tourStops.map((_, i) => `<i class="${i < tourI ? "d" : i === tourI ? "n" : ""}"></i>`).join("")}</div>
+      ${cur() && !exam ? `<p class="t-lesson">📘 ${cur().t}</p>` : ""}
       <div class="t-name">${st.name}</div>
       <div class="g-text">${st.t}</div>
       ${st.like ? `<p class="t-like">💡 ${st.like}</p>` : ""}
@@ -408,9 +409,29 @@ function run(dev) {
     return { key: k, ctrl: false, alt: false, shift: false };
   }
   const noKeys = () => tourStops.some((s) => s.effect === "noKeys" && partOut(s.part));
+  // Keyboard access (plan F4.5): the 3D canvas is focusable and stands for the device's own keyboard. While a page
+  // control has focus, Tab, Enter and Space belong to the page, so the toolbar and the guide card work without a
+  // mouse; from the canvas Shift+Tab leaves it. A control clicked with the mouse hands focus back to the canvas, so
+  // typing after a click still reaches the device.
+  const sceneEl = $("#scene");
+  sceneEl.tabIndex = 0;
+  $("#guide").setAttribute("aria-label", t("Ders kartı"));
+  sceneEl.setAttribute("aria-label", t(sceneEl.getAttribute("aria-label")));
+  // Tab stays with the device only when the canvas was entered with the pointer; reached with Tab it passes through,
+  // so the canvas never traps a keyboard user
+  let sceneGrab = false;
+  sceneEl.addEventListener("pointerdown", () => { sceneGrab = true; });
+  sceneEl.addEventListener("blur", () => { sceneGrab = false; });
+  document.addEventListener("click", (e) => {
+    const c = e.detail && e.target.closest?.("button, summary");
+    if (c && P.on && !c.closest(".more, #lessons, .typebar")) { sceneEl.focus({ preventScroll: true }); sceneGrab = true; }
+  }, true);
   addEventListener("keydown", (e) => {
     if (!P.on || !os.key || !P.booted || noKeys()) return;
     if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) return;
+    const t = e.target, onScene = t === sceneEl;
+    if (!onScene && t !== document.body && t.closest?.("button, a, summary, select, [tabindex]") && (e.key === "Tab" || e.key === "Enter" || e.key === " ")) return;
+    if (e.key === "Tab" && (t === document.body || (onScene && (e.shiftKey || !sceneGrab)))) return;
     if (e.metaKey) return;
     const k = { key: e.key, code: e.code, ctrl: e.ctrlKey, alt: e.altKey, shift: e.shiftKey };
     if (os.key(k) !== false) e.preventDefault();
@@ -566,6 +587,7 @@ function run(dev) {
   }
   function startStep() {
     acked = false;
+    if (P.tourOn) renderTour();
     const s = cur();
     s?.onStart?.(os, S());
     renderGuide();
@@ -624,8 +646,15 @@ function run(dev) {
       </div>`;
     bindGuide();
   }
+  // a keyboard user who pressed a card button keeps the focus on the card when it changes to the next step
+  let guideKb = false;
+  $("#guide").addEventListener("click", (e) => { guideKb = e.detail === 0; }, true);
   function bindGuide() {
     const el = $("#guide");
+    if (guideKb && !el.contains(document.activeElement)) {
+      const b = ["[data-next]", "[data-type]", "[data-do]", "[data-ack]", "[data-exit]"].map((q) => el.querySelector(q)).find(Boolean);
+      if (b) b.focus(); else { el.tabIndex = -1; el.focus({ preventScroll: true }); }
+    }
     el.querySelector("[data-panel]")?.addEventListener("click", () => openPanel(true));
     el.querySelector("[data-next]")?.addEventListener("click", () => { prog.l++; prog.s = 0; saveProg(); startStep(); });
     el.querySelector("[data-ack]")?.addEventListener("click", () => { acked = true; tick(); });

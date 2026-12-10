@@ -31,7 +31,7 @@ export function basicLessons(o = {}) {
       { t: 'Yaz: <code>10 INPUT "ADIN";A$</code>, <code>20 PRINT "MERHABA ";A$</code>, sonra <code>RUN</code>',
         type: '10 INPUT "ADIN";A$\n20 PRINT "MERHABA ";A$\nRUN\n', check: (S) => S.inputs >= 1,
         why: "INPUT program çalışırken senden bilgi ister. Sonu $ olan değişken (A$) yazı tutar." },
-      { t: `Bir isim yaz ve <b>${enter}</b>.`, check: (S) => S.printed.filter((p) => p === "MERHABA ").length >= 1 },
+      { t: `Bir isim yaz ve <b>${enter}</b>.`, type: "DUNYA\n", check: (S) => S.printed.filter((p) => p === "MERHABA ").length >= 1 },
     ] },
   ];
 }
