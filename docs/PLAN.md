@@ -1,6 +1,6 @@
 # PC Topla · Plan v0.2
 
-Tarih: 2026-12-10 · Uygulama sürümü: 0.19.1 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
+Tarih: 2026-12-10 · Uygulama sürümü: 0.20.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
 
 ## v0.2 kararları (Kaan, 2026-12-09, CONFIRMED)
 
@@ -36,6 +36,7 @@ Ek karar (Kaan, 2026-12-09, CONFIRMED): **Dönemler katmanı** eklenir. Zaman ç
 | 15 · v0.18 Açılış ve arızalar 3B | Bitti (v0.18.0) | 3B monitör (canvas ekran), monitör kablosu, kasa güç düğmesi, anakartta debug LED (CPU/DRAM/VGA/BOOT), açılış sırası, POST ekranı; rehber 21 adım (monitör, şalter, güç düğmesi); arıza laboratuvarında '3B sahnede göster': arızalı PC toplanır, açılır, arıza yeri kırmızı işaretlenir |
 | 16 · v0.19 Kurs izle dersleri (1. dilim) | Bitti (v0.19.0) | Derslerde ▶ izleme: yakın plan kamera turu (parça, bölüm seçimi, ayırma, çalışma, altyazı) ve rehberli toplamanın kendi kendine oynaması (adım altyazısı, duraklat); Bölüm 1, 3, 4 tam; 25 ders, 5 bölüm |
 | 17 · v0.19 Kurs izle dersleri (2. dilim) | Bitti (v0.19.1) | 52 ders, 10 bölüm (PLAN §9); her derste ▶ izleme: yakın plan tur, kendi kendine toplama, sökme izleme (önce PC toplanır, sonra sökme oynar) veya arıza 3B'de; Bölüm 10 Dönemler ekranına bağlanır |
+| 18 · v0.20 Kalan kurallar ve 3B uyarı | Bitti (v0.20.0) | 9 yeni kural, toplam 26 kural fonksiyonu, PLAN §5 kural 1–22'nin hepsi: bellek yüksekliği (8), montaj kiti (14), M.2–SATA paylaşımı (15), M.2–x16 paylaşımı (16), monitör–çıkış–kablo (18), kablo bant genişliği (19; DisplayPort SOURCED, HDMI ASSUMED), Windows 11 (20; SOURCED: TPM 2.0, Zen+ / 8. nesil Core), fan başlığı (21), ARGB 5 V – RGB 12 V (22; ASSUMED). Temsilci anakart sınıfları (giriş/orta/üst, `src/data/boards.ts`, ASSUMED), monitör ve kablo sınıfları. HATA ve UYARI bulguları sahnede kırmızı yanıp söner; her bulguda '3B'de göster' |
 | 2 · 3B kit | Başladı | `src/scene/kit.ts`, `src/scene/parts/motherboard.ts`. Yerleşim testi: parçalar kart içinde ve çakışmıyor (`tests/board-layout.test.ts`). |
 
 v0.5.0: form faktör boyutları ve yuva sayısı SOURCED (Wikipedia "ATX" rev 1389040985, "Variants" tablosu). Not: Wikipedia bu bölümü "doğruluğu tartışmalı" olarak işaretli; ATX belirtim belgesi okunmadı. Yuva aralığı ve DIMM çentik konumları hâlâ ASSUMED (JEDEC belgeleri okunmadı).

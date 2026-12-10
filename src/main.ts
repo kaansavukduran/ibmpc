@@ -15,7 +15,7 @@ import { CourseView } from "./course/view";
 import { ErasView } from "./eras/view";
 import { bench } from "./engine/perf";
 import { DEFAULTS as BIOS_DEFAULTS, effects, post, postLines, type BiosSettings } from "./bios/model";
-import { CASES, COOLERS, PSU_WATTS, psuPreset, type CaseKind, type CoolerKind, type PsuStd } from "./data/classes";
+import { CABLES, CASES, COOLERS, MONITORS, PSU_WATTS, RAM_HEIGHT_MM, psuPreset, type Cable, type CaseKind, type CoolerKind, type Lighting, type Os, type PsuStd } from "./data/classes";
 
 const SPEEDS: Record<MemType, number[]> = { DDR2: [800], DDR3: [1600], DDR4: [2666, 3200, 3600], DDR5: [4800, 5600, 6000, 6400] };
 
@@ -23,7 +23,9 @@ const byDate = (a: Cpu | Gpu | Chipset, b: Cpu | Gpu | Chipset) => b.released.lo
 const firstSocket = sockets().includes("AM5") ? "AM5" : sockets()[0]!;
 const state = { form: "ATX" as FormFactor, socket: firstSocket, cpuId: cpusForSocket(firstSocket).sort(byDate)[0]!.id, mem: "DDR5" as MemType, mts: 6000, chipsetId: "",
   gpuVendor: "none" as Gpu["vendor"] | "none", gpuId: "", gpuLen: null as number | null, caseMaxGpu: CASES.mid.maxGpuMm,
-  caseKind: "mid" as CaseKind, coolerKind: "tower" as CoolerKind, psuW: 750, psuStd: "ATX 3.x" as PsuStd, pcie8: psuPreset(750, "ATX 3.x").pcie8 };
+  caseKind: "mid" as CaseKind, coolerKind: "tower" as CoolerKind, psuW: 750, psuStd: "ATX 3.x" as PsuStd, pcie8: psuPreset(750, "ATX 3.x").pcie8,
+  // v0.20: details for PLAN §5 rules 8, 14, 15, 16, 18–22 (class values, ASSUMED unless a source is named)
+  ramTall: false, coolerKit: "current" as "current" | "old", m2: 1, sata: 0, monitor: "1440p144", cable: "DP 1.4" as Cable, os: "win11" as Os, caseFans: 3, lighting: "none" as Lighting };
 
 const app = document.querySelector<HTMLDivElement>("#app")!;
 document.documentElement.lang = getLang();
@@ -93,6 +95,26 @@ function render() {
           <label>${t("psu.pcie8")}<select id="pcie8">${options([0, 1, 2, 3, 4, 5, 6], state.pcie8)}</select></label>
         </div>
         <p class="note">${t("class.note")}</p>
+        <details class="more"><summary>${pick({ tr: "Ek ayrıntılar: bellek boyu, diskler, monitör, işletim sistemi, fanlar", en: "More details: memory height, drives, monitor, operating system, fans" })}</summary>
+          <div class="row">
+            <label>${pick({ tr: "Bellek boyu", en: "Memory height" })}<select id="ramh">${options(["low", "tall"], state.ramTall ? "tall" : "low", (v) => (v === "tall" ? pick({ tr: "Yüksek soğutuculu (44 mm)", en: "Tall spreader (44 mm)" }) : pick({ tr: "Alçak (32 mm)", en: "Low profile (32 mm)" })))}</select></label>
+            <label>${pick({ tr: "Soğutucu montaj kiti", en: "Cooler mounting kit" })}<select id="ckit">${options(["current", "old"], state.coolerKit, (v) => (v === "old" ? pick({ tr: "Eski (LGA1700 öncesi)", en: "Older (before LGA1700)" }) : pick({ tr: "Güncel", en: "Current" })))}</select></label>
+          </div>
+          <div class="row">
+            <label>${pick({ tr: "M.2 SSD sayısı", en: "M.2 SSDs" })}<select id="nm2">${options([0, 1, 2, 3, 4], state.m2)}</select></label>
+            <label>${pick({ tr: "SATA disk sayısı", en: "SATA drives" })}<select id="nsata">${options([0, 1, 2, 3, 4, 5, 6], state.sata)}</select></label>
+          </div>
+          <div class="row">
+            <label>${pick({ tr: "Monitör", en: "Monitor" })}<select id="mon">${options(MONITORS.map((m) => m.id), state.monitor, (id) => { const m = MONITORS.find((x) => x.id === id)!; return `${m.w}×${m.h} ${m.hz} Hz`; })}</select></label>
+            <label>${pick({ tr: "Kablo", en: "Cable" })}<select id="cable">${options(CABLES, state.cable)}</select></label>
+          </div>
+          <div class="row">
+            <label>${pick({ tr: "İşletim sistemi", en: "Operating system" })}<select id="os">${options(["win11", "win10", "linux"] as Os[], state.os, (v) => ({ win11: "Windows 11", win10: "Windows 10", linux: "Linux" })[v])}</select></label>
+            <label>${pick({ tr: "Kasa fanı", en: "Case fans" })}<select id="cfans">${options([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], state.caseFans)}</select></label>
+            <label>${pick({ tr: "Fan ışığı", en: "Fan lighting" })}<select id="light">${options(["none", "argb", "rgb12"] as Lighting[], state.lighting, (v) => ({ none: pick({ tr: "Yok", en: "None" }), argb: "ARGB 5 V", rgb12: "RGB 12 V" })[v])}</select></label>
+          </div>
+          <p class="note">${pick({ tr: "Anakart değerleri yonga setinin sınıfından gelir (giriş, orta, üst); gerçek kartlar farklıdır. Kılavuza bakın.", en: "Board values come from the chipset's class (entry, mid, high); real boards differ. See the manual." })}</p>
+        </details>
         <section aria-labelledby="h-compat"><h2 id="h-compat">${t("compat.title")}</h2><ul id="findings" class="findings"></ul></section>
         <section aria-labelledby="h-cpu"><h2 id="h-cpu" class="cpu-name"></h2><dl id="cpufacts"></dl><p class="note" id="cpusrc"></p></section>
         <section aria-labelledby="h-gpu" id="gpusec"><h2 id="h-gpu" class="cpu-name"></h2><dl id="gpufacts"></dl><p class="note" id="gpusrc"></p></section>
@@ -134,6 +156,18 @@ function render() {
     stage = null;
     render();
   });
+  app.querySelector("#findings")!.addEventListener("click", (e) => {
+    const ids = (e.target as HTMLElement).closest<HTMLElement>("[data-parts]")?.dataset.parts?.split(",");
+    if (!ids || !stage) return;
+    const objs = ids.map(findingObj).filter((o): o is import("three").Object3D => !!o);
+    if (!objs.length) return;
+    if (!guide && !faultShown && caseMod && sceneRoot) {
+      findMarks?.removeFromParent();
+      findMarks = caseMod.markBoxes(objs);
+      sceneRoot.add(findMarks);
+    }
+    glide(objs, 0.8);
+  });
   on("socket", (v) => (state.socket = v));
   on("cpu", (v) => (state.cpuId = v));
   on("chipset", (v) => (state.chipsetId = v));
@@ -160,7 +194,39 @@ function render() {
   on("psuw", (v) => ((state.psuW = Number(v)), resetPsu()));
   on("psustd", (v) => ((state.psuStd = v as PsuStd), resetPsu()));
   on("pcie8", (v) => (state.pcie8 = Number(v)));
+  on("ramh", (v) => (state.ramTall = v === "tall"));
+  on("ckit", (v) => (state.coolerKit = v as "current" | "old"));
+  on("nm2", (v) => (state.m2 = Number(v)));
+  on("nsata", (v) => (state.sata = Number(v)));
+  on("mon", (v) => (state.monitor = v));
+  on("cable", (v) => (state.cable = v as Cable));
+  on("os", (v) => (state.os = v as Os));
+  on("cfans", (v) => (state.caseFans = Number(v)));
+  on("light", (v) => (state.lighting = v as Lighting));
   void mountScene();
+}
+
+// ---------------------------------------------------------------- rule findings in 3D (red, pulsing boxes)
+/** Scene object for a part name used in findings. */
+function findingObj(id: string): import("three").Object3D | null {
+  if (!boardObj) return null;
+  if (id === "pcb") return boardObj;
+  if (id === "monitor") return monitorObj;
+  if (id === "psu") return caseObj?.children.find((c) => c.userData.part === "psubay") ?? null;
+  return featureObj(id) ?? null;
+}
+let findMarks: import("three").Object3D | null = null;
+/** Mark the places of errors and warnings on the board, unless the guide, a watch or a fault example uses the scene. */
+function markFindings() {
+  findMarks?.removeFromParent();
+  findMarks = null;
+  if (!sceneRoot || !caseMod || guide || faultShown || watching) return;
+  const parts = [...new Set(check(build()).filter((x) => x.level !== "info").flatMap((x) => x.parts))];
+  const objs = parts.map(findingObj).filter((o): o is import("three").Object3D => !!o);
+  if (!objs.length) return;
+  findMarks = caseMod.markBoxes(objs);
+  findMarks.name = "findmarks";
+  sceneRoot.add(findMarks);
 }
 
 function build(): Build {
@@ -168,7 +234,11 @@ function build(): Build {
   const cs = chipset();
   const dimms = state.form === "ITX" || (cs.dimmsMax ?? 4) < 4 ? 2 : 4;
   const board: BoardSpec = { socket: state.socket, mem: state.mem, form: state.form, dimmSlots: dimms, pcieGen: cs.gpuSlotGen ?? c.pcieGen, chipset: cs };
-  return { cpu: c, board, ram: { type: state.mem, modules: 2, mts: state.mts, slots: dualChannelSlots(board.dimmSlots) },
+  return { cpu: c, board, ram: { type: state.mem, modules: 2, mts: state.mts, slots: dualChannelSlots(board.dimmSlots), heightMm: state.ramTall ? RAM_HEIGHT_MM.tall : RAM_HEIGHT_MM.low },
+    coolerKit: state.coolerKit, storage: { m2: state.m2, sata: state.sata },
+    display: { monitor: MONITORS.find((m) => m.id === state.monitor) ?? MONITORS[0]!, cable: state.cable },
+    os: state.os, firmware: { tpm: biosSettings.tpm, secureBoot: biosSettings.secureBoot, csm: biosSettings.csm },
+    caseFans: state.caseFans, lighting: state.lighting,
     gpu: gpu(), gpuLengthMm: state.gpuLen ?? undefined,
     case: { ...CASES[state.caseKind], maxGpuMm: state.caseMaxGpu },
     cooler: COOLERS[state.coolerKind],
@@ -190,7 +260,7 @@ function panels() {
 
   const findings = check(build());
   $("findings").innerHTML = findings.length
-    ? findings.map((f) => `<li class="lvl-${f.level}"><b>${t(("level." + f.level) as Key)}</b> ${esc(pick(f.msg))}</li>`).join("")
+    ? findings.map((f) => `<li class="lvl-${f.level}"><b>${t(("level." + f.level) as Key)}</b> ${esc(pick(f.msg))}${f.parts.some((x) => findingObj(x)) ? ` <button type="button" class="see" data-parts="${f.parts.join(",")}">${pick({ tr: "3B'de göster", en: "Show in 3D" })}</button>` : ""}</li>`).join("")
     : `<li class="lvl-ok">${t("compat.ok")}</li>`;
 
   const c = cpu();
@@ -758,6 +828,8 @@ function openBios() {
   bios = new BiosView(host, build, biosSettings, biosFlash, () => {
     if (bios?.closed) bios = null;
     drawBench(); // BIOS changes (XMP/EXPO, power mode) show in an open benchmark
+    panels(); // and in the findings (TPM, Secure Boot, CSM for Windows 11)
+    markFindings();
   });
 }
 
@@ -894,7 +966,9 @@ function update() {
     drawCables(false);
     refreshHighlight();
     shown = key;
+    panels(); // the findings' "show in 3D" buttons need the new board
   }
+  markFindings();
   renderGuide();
   drawBench();
 }

@@ -86,3 +86,67 @@ export const CASES: Record<CaseKind, CaseClass> = {
 };
 
 export const CLASS_STATUS: Status = "ASSUMED";
+
+// ---------------------------------------------------------------- display links (PLAN §5 rules 18 and 19)
+export type Cable = "HDMI 1.4" | "HDMI 2.0" | "HDMI 2.1" | "DP 1.2" | "DP 1.4" | "DP 2.1" | "VGA";
+export type Port = "HDMI" | "DP" | "VGA";
+export const portOf = (c: Cable): Port => (c.startsWith("HDMI") ? "HDMI" : c.startsWith("DP") ? "DP" : "VGA");
+
+/** Effective data rate of a link after encoding overhead, in Gbit/s. VGA is analogue: no digital rate. */
+export const LINK_GBPS: Record<Exclude<Cable, "VGA">, Sourced<number>> = {
+  "HDMI 1.4": { value: 8.16, status: "ASSUMED", basis: "Wikipedia 'HDMI' rev 1390383248, version table 'Max. data rate' 8.16 (read through a summary, not word for word)" },
+  "HDMI 2.0": { value: 14.4, status: "ASSUMED", basis: "Wikipedia 'HDMI' rev 1390383248, version table 'Max. data rate' 14.4 (read through a summary, not word for word)" },
+  "HDMI 2.1": { value: 42, status: "ASSUMED", basis: "Wikipedia 'HDMI' rev 1390383248, version table 'Max. data rate' 42.0 (read through a summary, not word for word)" },
+  "DP 1.2": { value: 17.28, status: "SOURCED", basis: "Wikipedia 'DisplayPort' rev 1388133916: 'the doubling of the data rate to 17.28 Gbit/s in High Bit Rate 2 (HBR2) mode'" },
+  "DP 1.4": { value: 25.92, status: "SOURCED", basis: "Wikipedia 'DisplayPort' rev 1388133916: 'for a total data throughput of 25.92 Gbit/s after factoring in 8b/10b encoding overhead'" },
+  "DP 2.1": { value: 77.37, status: "SOURCED", basis: "Wikipedia 'DisplayPort' rev 1388133916: main table 'Maximum total data rate 77.37 Gbit/s' (2.0–2.1a)" },
+};
+
+/** Blanking overhead on top of the visible pixels (reduced-blanking timings, about 8 %). ASSUMED. */
+export const BLANKING = 1.08;
+
+/** Data rate a mode needs at 8 bits per colour (24 bit/pixel), in Gbit/s, without compression (DSC). */
+export const modeGbps = (w: number, h: number, hz: number) => Math.round(((w * h * hz * 24 * BLANKING) / 1e9) * 100) / 100;
+
+export interface MonitorClass {
+  id: string;
+  w: number;
+  h: number;
+  hz: number;
+  /** Inputs and the newest link each one takes. */
+  inputs: Cable[];
+}
+
+/** Typical monitors (ASSUMED class figures). */
+export const MONITORS: MonitorClass[] = [
+  { id: "1080p60", w: 1920, h: 1080, hz: 60, inputs: ["HDMI 1.4", "VGA"] },
+  { id: "1080p144", w: 1920, h: 1080, hz: 144, inputs: ["HDMI 2.0", "DP 1.2"] },
+  { id: "1440p144", w: 2560, h: 1440, hz: 144, inputs: ["HDMI 2.0", "DP 1.4"] },
+  { id: "1440p240", w: 2560, h: 1440, hz: 240, inputs: ["HDMI 2.1", "DP 1.4"] },
+  { id: "2160p60", w: 3840, h: 2160, hz: 60, inputs: ["HDMI 2.0", "DP 1.2"] },
+  { id: "2160p144", w: 3840, h: 2160, hz: 144, inputs: ["HDMI 2.1", "DP 1.4"] },
+];
+export const CABLES: Cable[] = ["HDMI 1.4", "HDMI 2.0", "HDMI 2.1", "DP 1.2", "DP 1.4", "DP 2.1", "VGA"];
+
+/** Outputs of a current graphics card: HDMI and DisplayPort, no VGA (ASSUMED: the GPU records have no output list yet). */
+export const GPU_PORTS: Port[] = ["HDMI", "DP"];
+
+// ---------------------------------------------------------------- operating system (rule 20)
+export type Os = "win11" | "win10" | "linux";
+export const WIN11 = {
+  status: "SOURCED" as Status,
+  basis: "Wikipedia 'Windows 11' rev 1390463662: 'The operating system requires features such as UEFI, Secure Boot, and Trusted Platform Module (TPM) version 2.0.' and 'Official support is limited to devices with an eighth-generation Intel Core or newer processor, a second-generation AMD Ryzen or newer processor'",
+  /** CPU architectures in the catalogue that are older than the official list (first-generation Ryzen = Zen). */
+  unsupportedArch: ["Zen"],
+};
+
+// ---------------------------------------------------------------- memory height, cooler mounting, fans, lighting (rules 8, 14, 21, 22)
+/** Module heights (ASSUMED): low-profile kits and kits with tall heat spreaders. */
+export const RAM_HEIGHT_MM = { low: 32, tall: 44 };
+/** Room under an air cooler's fin stack over the first memory slots, in mm (ASSUMED). undefined = no overhang. */
+export const RAM_CLEARANCE_MM: Partial<Record<CoolerKind, number>> = { "dual-tower": 40 };
+/** Fans a cooler brings, pump included (ASSUMED). */
+export const COOLER_FANS: Record<CoolerKind, number> = { stock: 1, "low-profile": 1, tower: 1, "dual-tower": 2, aio240: 3, aio360: 4 };
+/** Sockets an older cooler kit (sold before LGA1700) mounts on. AM5 keeps the AM4 cooler holes (ASSUMED common knowledge). */
+export const OLD_KIT_SOCKETS = ["AM4", "AM5", "LGA1151", "LGA1200"];
+export type Lighting = "none" | "argb" | "rgb12";

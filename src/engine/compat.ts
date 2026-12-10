@@ -2,7 +2,8 @@
 import { cpuMemMax, type Chipset, type Cpu, type FormFactor, type Gpu, type L, type MemType, type PcieGen } from "../data/schema";
 import { cpuGen } from "../data/catalog";
 import { boardFitsCase } from "../data/formfactors";
-import { POWER, type CoolerSpec, type PsuSpec } from "../data/classes";
+import { COOLER_FANS, GPU_PORTS, LINK_GBPS, OLD_KIT_SOCKETS, RAM_CLEARANCE_MM, WIN11, modeGbps, portOf, type Cable, type Lighting, type MonitorClass, type Os, POWER, type CoolerSpec, type PsuSpec } from "../data/classes";
+import { boardClass } from "../data/boards";
 
 export type Level = "error" | "warning" | "info";
 
@@ -30,6 +31,8 @@ export interface RamKit {
   mts: number;
   /** Slot indices used, 0-based in board order (A1, A2, B1, B2 on a 4-slot board). */
   slots: number[];
+  /** Module height in mm (heat spreader included). */
+  heightMm?: number;
 }
 
 export interface CaseSpec {
@@ -49,6 +52,19 @@ export interface Build {
   case?: CaseSpec;
   psu?: PsuSpec;
   cooler?: CoolerSpec;
+  /** "old": a cooler mounting kit sold before LGA1700. */
+  coolerKit?: "current" | "old";
+  /** Drives the user fits. */
+  storage?: { m2: number; sata: number };
+  /** Monitor and the cable between it and the PC. */
+  display?: { monitor: MonitorClass; cable: Cable };
+  os?: Os;
+  /** BIOS settings the operating system rule needs. */
+  firmware?: { tpm: boolean; secureBoot: boolean; csm: boolean };
+  /** Case fans (the cooler's own fans are counted from its class). */
+  caseFans?: number;
+  /** Lighting of the case fans. */
+  lighting?: Lighting;
 }
 
 /** CPU power the cooler and power supply must handle: the short-term limit when the source gives it, else TDP. */
@@ -63,6 +79,9 @@ export function peakPowerW(b: Build): number {
 export const gpuCableW = (g: Gpu) => Math.max(0, g.boardPowerW - POWER.slotW.value);
 
 type Rule = (b: Build) => Finding[];
+
+/** Turkish decimal comma. */
+const trNum = (n: number) => String(n).replace(".", ",");
 
 const f = (rule: string, level: Level, tr: string, en: string, parts: string[]): Finding => ({ rule, level, msg: { tr, en }, parts });
 
@@ -210,6 +229,101 @@ export const RULES: Record<string, Rule> = {
     return link < gpu.pcieGen
       ? [f("pcieGen", "info", `Kart PCIe ${gpu.pcieGen}.0, bağlantı PCIe ${link}.0 hızında çalışır. Kart çalışır; ${gpu.pcieLanes < 16 ? "x" + gpu.pcieLanes + " kartlarda kayıp daha belirgindir." : "kayıp genelde küçüktür."}`, `The card is PCIe ${gpu.pcieGen}.0; the link runs at PCIe ${link}.0. The card works; ${gpu.pcieLanes < 16 ? "the loss is larger on x" + gpu.pcieLanes + " cards." : "the loss is usually small."}`, ["pcie16-0"])]
       : [];
+  },
+  // ---------------------------------------------------------------- v0.20: PLAN §5 rules 8 (memory), 14, 15, 16, 18–22
+  ramHeight: ({ ram, cooler }) => {
+    const room = cooler ? RAM_CLEARANCE_MM[cooler.kind] : undefined;
+    return ram?.heightMm && room && ram.heightMm > room
+      ? [f("ramHeight", "warning", `Bellek ${ram.heightMm} mm yüksek. Çift kuleli soğutucunun altında yaklaşık ${room} mm yer var. Ön fan yukarı kaydırılır veya alçak bellek seçilir.`, `The memory is ${ram.heightMm} mm tall. There is about ${room} mm under a dual-tower cooler. Move the front fan up, or choose low-profile memory.`, ["dimm0", "dimm1", "socket"])]
+      : [];
+  },
+
+  coolerMount: ({ cpu, cooler, coolerKit }) =>
+    cpu && cooler && cooler.kind !== "stock" && coolerKit === "old" && !OLD_KIT_SOCKETS.includes(cpu.socket)
+      ? [f("coolerMount", "warning", `Eski montaj kiti ${cpu.socket} soketine uymaz: delik aralığı farklı. Üreticiden ${cpu.socket} kitini isteyin; çoğu üretici bu kiti ayrıca verir.`, `The older mounting kit does not fit ${cpu.socket}: the hole spacing is different. Ask the maker for the ${cpu.socket} kit; most makers supply it separately.`, ["socket"])]
+      : [],
+
+  m2Sata: ({ board, storage }) => {
+    if (!board || !storage) return [];
+    const bc = boardClass(board.chipset?.name, board.form);
+    const out: Finding[] = [];
+    if (storage.m2 > bc.m2)
+      out.push(f("m2Sata", "error", `Bu sınıftaki kartta ${bc.m2} M.2 yuvası var; ${storage.m2} M.2 SSD sığmaz.`, `A board of this class has ${bc.m2} M.2 slot(s); ${storage.m2} M.2 SSDs do not fit.`, ["m2"]));
+    const lost = bc.m2SharesSata && storage.m2 >= bc.m2SharesSata.m2 ? bc.m2SharesSata.sata.length : 0;
+    if (storage.sata > bc.sata - lost)
+      out.push(f("m2Sata", lost ? "warning" : "error", lost
+        ? `Birçok kartta M2_${bc.m2SharesSata!.m2} yuvası SATA ${bc.m2SharesSata!.sata.join(" ve ")} ile hat paylaşır. Bu yuva kullanılınca o girişler kapanır: ${storage.sata} SATA disk için ${bc.sata - lost} giriş kalır. Kılavuzdaki tabloya bakın.`
+        : `Bu sınıftaki kartta ${bc.sata} SATA girişi var; ${storage.sata} disk takılamaz.`, lost
+        ? `On many boards slot M2_${bc.m2SharesSata!.m2} shares lanes with SATA ${bc.m2SharesSata!.sata.join(" and ")}. Using that slot turns those ports off: ${bc.sata - lost} ports remain for ${storage.sata} SATA drives. See the table in the manual.`
+        : `A board of this class has ${bc.sata} SATA ports; ${storage.sata} drives cannot be connected.`, ["sata", "m2"]));
+    return out;
+  },
+
+  pcieShare: ({ board, storage, gpu }) => {
+    if (!board || !storage || !gpu) return [];
+    const at = boardClass(board.chipset?.name, board.form).m2SharesX16;
+    return at && storage.m2 >= at
+      ? [f("pcieShare", "info", `Bazı üst sınıf kartlarda M2_${at} yuvası hatlarını üst x16 yuvasından alır. Bu yuva kullanılınca ekran kartı x8 çalışır. Kayıp genelde küçüktür; kılavuza bakın.`, `On some high-end boards slot M2_${at} takes its lanes from the top x16 slot. With that slot in use, the graphics card runs at x8. The loss is usually small; see the manual.`, ["pcie16-0", "m2"])]
+      : [];
+  },
+
+  displayLink: ({ cpu, gpu, board, display }) => {
+    if (!display || !cpu) return [];
+    const port = portOf(display.cable);
+    const out: Finding[] = [];
+    const ports = gpu ? ((gpu.outputs?.filter((x) => x === "HDMI" || x === "DP" || x === "VGA") as ("HDMI" | "DP" | "VGA")[] | undefined) ?? GPU_PORTS) : board ? boardClass(board.chipset?.name, board.form).video : [];
+    const where = gpu ? { tr: "Ekran kartında", en: "The graphics card has" } : { tr: "Anakartta", en: "The board has" };
+    if (!gpu && cpu.igpu === null) return []; // rule "display" already says there is no picture
+    if (!ports.includes(port))
+      out.push(f("displayLink", "error", `${where.tr} ${port} çıkışı yok. ${port === "VGA" ? "VGA monitör için etkin (aktif) HDMI/DP → VGA dönüştürücü gerekir." : "Başka bir kablo veya dönüştürücü gerekir."}`, `${where.en} no ${port} output. ${port === "VGA" ? "A VGA monitor needs an active HDMI/DP to VGA converter." : "Use another cable or a converter."}`, [gpu ? "pcie16-0" : "io", "monitor"]));
+    if (!display.monitor.inputs.some((c) => portOf(c) === port))
+      out.push(f("displayLink", "error", `Monitörde ${port} girişi yok. Girişleri: ${display.monitor.inputs.map(portOf).join(", ")}.`, `The monitor has no ${port} input. Its inputs: ${display.monitor.inputs.map(portOf).join(", ")}.`, ["monitor"]));
+    return out;
+  },
+
+  displayRate: ({ display }) => {
+    if (!display || display.cable === "VGA") return [];
+    const m = display.monitor;
+    const input = m.inputs.find((c) => portOf(c) === portOf(display.cable));
+    if (!input || input === "VGA") return [];
+    // The link runs at the older of the cable and the monitor input.
+    const link = (LINK_GBPS[input].value < LINK_GBPS[display.cable].value ? input : display.cable) as Exclude<Cable, "VGA">;
+    const need = modeGbps(m.w, m.h, m.hz);
+    const have = LINK_GBPS[link].value;
+    if (need <= have) return [];
+    const hzMax = Math.floor((have * 1e9) / (m.w * m.h * 24 * 1.08));
+    return [f("displayRate", "warning", `${m.w}×${m.h} ${m.hz} Hz yaklaşık ${trNum(need)} Gbit/s ister; ${link} bağlantısı ${trNum(have)} Gbit/s taşır. Görüntü gelir ama en çok yaklaşık ${hzMax} Hz olur. ${link.startsWith("DP 1.4") ? "Monitör ve kart DSC sıkıştırmasını destekliyorsa tam hız mümkündür." : "Daha yeni bir kablo veya DisplayPort kullanın."}`, `${m.w}×${m.h} at ${m.hz} Hz needs about ${need} Gbit/s; a ${link} link carries ${have} Gbit/s. You get a picture, but at most about ${hzMax} Hz. ${link.startsWith("DP 1.4") ? "If the monitor and card support DSC compression, full speed is possible." : "Use a newer cable or DisplayPort."}`, ["monitor"])];
+  },
+
+  os: ({ os, cpu, firmware }) => {
+    if (os !== "win11") return [];
+    const out: Finding[] = [];
+    if (cpu && WIN11.unsupportedArch.includes(cpu.arch))
+      out.push(f("os", "warning", `${cpu.name} (${cpu.arch}) Windows 11'in resmî işlemci listesinde değil. Liste AMD'de ikinci nesil Ryzen'den (Zen+), Intel'de 8. nesil Core'dan başlar.`, `${cpu.name} (${cpu.arch}) is not on Windows 11's official CPU list. The list starts at second-generation Ryzen (Zen+) for AMD and 8th-generation Core for Intel.`, ["socket"]));
+    if (firmware && !firmware.tpm)
+      out.push(f("os", "warning", "Windows 11 TPM 2.0 ister. BIOS'ta TPM'i açın (AMD'de fTPM, Intel'de PTT).", "Windows 11 needs TPM 2.0. Turn TPM on in the BIOS (fTPM on AMD, PTT on Intel).", ["cmos"]));
+    if (firmware && (!firmware.secureBoot || firmware.csm))
+      out.push(f("os", "info", "Windows 11 UEFI ve Secure Boot desteği ister; Secure Boot'un açık olması önerilir. Secure Boot yalnız CSM kapalıyken açılır.", "Windows 11 needs UEFI and Secure Boot support; Secure Boot on is recommended. Secure Boot turns on only with CSM off.", ["cmos"]));
+    return out;
+  },
+
+  fanHeaders: ({ board, cooler, caseFans }) => {
+    if (!board || caseFans === undefined) return [];
+    const need = caseFans + (cooler ? COOLER_FANS[cooler.kind] : 0);
+    const have = boardClass(board.chipset?.name, board.form).fanHeaders;
+    return need > have
+      ? [f("fanHeaders", "info", `${need} fan ve pompa bağlantısı gerekiyor; bu sınıftaki kartta yaklaşık ${have} fan başlığı var. Bir fan çoklayıcısı (hub) veya Y kablo kullanın; başlığın akım sınırına dikkat edin.`, `${need} fan and pump connections are needed; a board of this class has about ${have} fan headers. Use a fan hub or a Y cable; mind the header's current limit.`, ["fpanel"])]
+      : [];
+  },
+
+  lighting: ({ board, lighting }) => {
+    if (!board || !lighting || lighting === "none") return [];
+    const bc = boardClass(board.chipset?.name, board.form);
+    if (lighting === "argb" && bc.argb === 0)
+      return [f("lighting", "warning", "Bu sınıftaki kartta 5 V ARGB başlığı yok; yalnız 12 V RGB başlığı var. 3 pin 5 V ARGB fişini 4 pin 12 V başlığa takmak LED'leri yakar. Bir ARGB denetleyicisi kullanın.", "A board of this class has no 5 V ARGB header, only a 12 V RGB header. Plugging a 3-pin 5 V ARGB lead into a 4-pin 12 V header burns the LEDs. Use an ARGB controller.", ["fpanel"])];
+    if (lighting === "rgb12" && bc.rgb12 === 0)
+      return [f("lighting", "info", "Bu sınıftaki kartta 12 V RGB başlığı yok. Fanların kendi denetleyicisini kullanın.", "A board of this class has no 12 V RGB header. Use the fans' own controller.", ["fpanel"])];
+    return [];
   },
 };
 
