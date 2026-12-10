@@ -586,3 +586,178 @@ export function explainCmd(line: string): Part[] {
   }
   return parts;
 }
+
+// ------------------------------------------------------------------ Nushell
+// commands of the Nushell lessons; two-word commands (str upcase) are one key
+export const NU_DICT: Record<string, CmdInfo> = {
+  ls: { d: t('klasörün içini bir tablo olarak verir', 'gives the contents of a folder as a table'), o: { '-a': t('gizli dosyaları da alır', 'also takes hidden files'), '-l': t('daha çok sütun verir', 'gives more columns') } },
+  cd: { d: t('bulunduğun klasörü değiştirir', 'changes the folder you are in') },
+  pwd: { d: t('bulunduğun klasörü yazar', 'prints the folder you are in') },
+  mkdir: { d: t('klasör oluşturur (eksik üst klasörlerle)', 'creates folders (with missing parent folders)') },
+  touch: { d: t('boş dosya oluşturur', 'creates an empty file') },
+  rm: { d: t('siler', 'removes'), o: { '-r': t('klasörü içindekilerle siler', 'removes a folder with its contents'), '-t': t('çöp kutusuna gönderir', 'sends to the trash'), '-f': t('sormaz', 'does not ask') } },
+  cp: { d: t('kopyalar: önce kaynak, sonra hedef', 'copies: first the source, then the target'), o: { '-r': t('klasörü içindekilerle kopyalar', 'copies a folder with its contents') } },
+  mv: { d: t('taşır veya adını değiştirir', 'moves or renames') },
+  open: { d: t('dosyayı açar; JSON ve CSV gibi biçimleri tabloya çevirir', 'opens a file; turns formats like JSON and CSV into a table'), o: { '-r': t('çevirmez, düz metin verir', 'does not convert, gives plain text'), '--raw': t('çevirmez, düz metin verir', 'does not convert, gives plain text') } },
+  save: { d: t('girdiyi dosyaya yazar (uzantıya göre biçimler)', 'writes the input into a file (formats by the extension)'), o: { '-f': t('var olan dosyanın üzerine yazar', 'overwrites a file that exists'), '-a': t('dosyanın sonuna ekler', 'adds to the end of the file') } },
+  glob: { d: t('jokere uyan yolların listesini verir', 'gives the list of paths that match a wildcard') },
+  where: { d: t('satırları bir koşulla süzer', 'filters the rows by a condition') },
+  get: { d: t('bir sütunu veya alanı alır', 'takes a column or a field') },
+  select: { d: t('yalnız verilen sütunları tutar', 'keeps only the given columns') },
+  reject: { d: t('verilen sütunları atar', 'drops the given columns') },
+  'sort-by': { d: t('satırları bir sütuna göre sıralar', 'sorts the rows by a column'), o: { '-r': t('ters sıralar', 'sorts in reverse'), '--reverse': t('ters sıralar', 'sorts in reverse') } },
+  sort: { d: t('listeyi sıralar', 'sorts a list'), o: { '-r': t('ters sıralar', 'sorts in reverse') } },
+  reverse: { d: t('sırayı ters çevirir', 'reverses the order') },
+  first: { d: t('ilk N öğeyi verir (sayı yoksa 1)', 'gives the first N items (1 without a number)') },
+  last: { d: t('son N öğeyi verir', 'gives the last N items') },
+  skip: { d: t('ilk N öğeyi atlar', 'skips the first N items') },
+  take: { d: t('ilk N öğeyi alır', 'takes the first N items') },
+  length: { d: t('öğeleri (satırları) sayar', 'counts the items (rows)') },
+  uniq: { d: t('tekrar edenleri bir kez verir', 'gives repeated items once'), o: { '-c': t('her öğenin kaç kez geçtiğini verir', 'gives how many times each item occurs') } },
+  'group-by': { d: t('satırları bir sütuna göre gruplar', 'groups the rows by a column') },
+  each: { d: t('her öğe için bir blok çalıştırır', 'runs a block for each item') },
+  insert: { d: t('yeni bir sütun ekler', 'adds a new column') },
+  update: { d: t('bir sütunun değerini değiştirir', 'changes the value of a column') },
+  rename: { d: t('sütunların adını değiştirir', 'renames columns') },
+  columns: { d: t('sütun adlarını verir', 'gives the column names') },
+  flatten: { d: t('iç içe listeleri tek liste yapar', 'turns nested lists into one list') },
+  describe: { d: t('verinin türünü yazar', 'prints the type of the data') },
+  find: { d: t('metin arar, eşleşen satırları verir', 'searches for text, gives the matching rows') },
+  lines: { d: t('metni satırlara böler (liste)', 'splits text into lines (a list)') },
+  'split row': { d: t('metni bir ayraçla böler', 'splits text by a separator') },
+  'split column': { d: t('metni sütunlara böler', 'splits text into columns') },
+  'str upcase': { d: t('büyük harfe çevirir', 'turns into upper case') },
+  'str downcase': { d: t('küçük harfe çevirir', 'turns into lower case') },
+  'str trim': { d: t('baştaki ve sondaki boşlukları siler', 'removes the spaces at the start and the end') },
+  'str replace': { d: t('metnin bir parçasını değiştirir', 'replaces a part of the text'), o: { '-a': t('hepsini değiştirir', 'replaces all') } },
+  'str contains': { d: t('metin içeriyor mu: true veya false', 'does it contain the text: true or false') },
+  'str join': { d: t('listeyi bir ayraçla tek metin yapar', 'joins a list into one text with a separator') },
+  'str length': { d: t('metnin uzunluğunu verir', 'gives the length of the text') },
+  'math sum': { d: t('sayıları toplar', 'adds the numbers') },
+  'math avg': { d: t('ortalamayı verir', 'gives the average') },
+  'math max': { d: t('en büyüğü verir', 'gives the largest') },
+  'math min': { d: t('en küçüğü verir', 'gives the smallest') },
+  'from json': { d: t('JSON metnini tabloya çevirir', 'turns JSON text into a table') },
+  'from csv': { d: t('CSV metnini tabloya çevirir', 'turns CSV text into a table') },
+  'to json': { d: t('veriyi JSON metnine çevirir', 'turns data into JSON text') },
+  'to csv': { d: t('veriyi CSV metnine çevirir', 'turns data into CSV text') },
+  'to text': { d: t('veriyi düz metne çevirir', 'turns data into plain text') },
+  'into int': { d: t('tam sayıya çevirir', 'turns into an integer') },
+  'into string': { d: t('metne çevirir', 'turns into text') },
+  'path exists': { d: t('yol var mı: true veya false', 'does the path exist: true or false') },
+  'date now': { d: t('şimdiki tarihi ve saati verir', 'gives the date and time now') },
+  'http get': { d: t('bir adresten veri indirir (JSON ise tablo)', 'downloads data from an address (a table if JSON)') },
+  'sys host': { d: t('bilgisayar bilgisini verir', 'gives information on the computer') },
+  echo: { d: t('değeri boruya verir', 'gives the value into the pipeline') },
+  print: { d: t('ekrana yazar', 'prints to the screen') },
+  table: { d: t('veriyi tablo olarak gösterir', 'shows data as a table') },
+  let: { d: t('değişmez bir değişken tanımlar', 'defines a variable that does not change') },
+  mut: { d: t('değişebilen bir değişken tanımlar', 'defines a variable that can change') },
+  def: { d: t('yeni bir komut tanımlar', 'defines a new command') },
+  if: { d: t('koşula göre bir blok çalıştırır', 'runs a block by a condition') },
+  for: { d: t('listedeki her öğe için bir blok çalıştırır', 'runs a block for each item of a list') },
+  help: { d: t('bir komutun yardımını yazar', 'prints the help of a command') },
+  ps: { d: t('süreçleri tablo olarak verir', 'gives the processes as a table') },
+  history: { d: t('önceki komutları verir', 'gives the earlier commands') },
+  clear: { d: t('ekranı temizler', 'clears the screen') },
+  which: { d: t('bir komutun ne olduğunu yazar', 'prints what a command is') },
+  seq: { d: t('bir sayı dizisi verir', 'gives a list of numbers') },
+};
+
+const NU_TWO = new Set(['str', 'math', 'split', 'to', 'from', 'into', 'path', 'date', 'http', 'sys', 'random', 'format', 'url']);
+const NU_CMP = /^(==|!=|<=|>=|<|>|=~|!~|in|not-in|and|or|like|not-like|starts-with|ends-with)$/;
+
+export function explainNu(line: string): Part[] {
+  const parts: Part[] = [];
+  let atCmd = true;
+  let cmd = '';
+  const words = split(line.trim(), ['|', ';']);
+  for (let i = 0; i < words.length; i++) {
+    const w = words[i];
+    if (w === '|') {
+      parts.push({ text: w, kind: 'op', info: t('boru: soldaki komutun verisi (tablo, liste, metin) sağdakinin girdisi olur', 'pipe: the data of the left command (table, list, text) becomes the input of the right one') });
+      atCmd = true;
+      continue;
+    }
+    if (w === ';') {
+      parts.push({ text: w, kind: 'op', info: t('komutları sırayla çalıştırır', 'runs the commands one after another') });
+      atCmd = true;
+      continue;
+    }
+    if (atCmd) {
+      atCmd = false;
+      const two = NU_TWO.has(w) && words[i + 1] && !/^[-|;]/.test(words[i + 1]) ? `${w} ${words[i + 1]}` : '';
+      if (two && NU_DICT[two]) {
+        parts.push({ text: two, kind: 'cmd', info: NU_DICT[two].d });
+        cmd = two;
+        i++;
+        continue;
+      }
+      if (w.startsWith('^')) {
+        parts.push({ text: w, kind: 'cmd', info: t('`^` ile: Nushell komutu değil, dışarıdaki program çalışır', 'with `^`: the outside program runs, not the Nushell command') });
+        cmd = '';
+        continue;
+      }
+      cmd = '';
+      // a value at the start of a pipeline ($x, (..), [..], {..}, "text", 3): the value rules below
+      if (!(/^[$([{"'0-9]/.test(w))) {
+        cmd = w;
+        const d = NU_DICT[w];
+        parts.push(d ? { text: w, kind: 'cmd', info: d.d } : { text: w, kind: 'unknown', info: t('komut (bu sözlükte açıklaması yok)', 'command (this dictionary has no text for it)') });
+        continue;
+      }
+    }
+    if (/^--?[A-Za-z]/.test(w) && !/^-\d/.test(w)) {
+      const o = NU_DICT[cmd]?.o?.[w];
+      parts.push({ text: w, kind: 'opt', info: o ?? t('bayrak: komutun davranışını değiştirir', 'flag: it changes how the command works') });
+      continue;
+    }
+    if (NU_CMP.test(w)) {
+      const cmp: Record<string, T> = {
+        '==': t('eşittir', 'is equal to'), '!=': t('eşit değildir', 'is not equal to'), '<': t('küçüktür', 'is less than'), '>': t('büyüktür', 'is greater than'), '<=': t('küçük veya eşittir', 'is less than or equal to'), '>=': t('büyük veya eşittir', 'is greater than or equal to'),
+        '=~': t('içerir (düzenli ifade)', 'contains (regular expression)'), '!~': t('içermez (düzenli ifade)', 'does not contain (regular expression)'), in: t('listede var', 'is in the list'), and: t('ve: iki koşul da doğru', 'and: both conditions are true'), or: t('veya: koşullardan biri doğru', 'or: one of the conditions is true'),
+      };
+      parts.push({ text: w, kind: 'op', info: cmp[w] ?? t('karşılaştırma', 'comparison') });
+      continue;
+    }
+    if (w.startsWith('{')) {
+      parts.push({ text: w, kind: 'arg', info: /^\{\s*\|/.test(w) ? t('kapanış (closure): her öğe için çalışan kod; `|x|` öğenin adıdır', 'closure: code that runs for each item; `|x|` is the name of the item') : t('blok veya kayıt (record): `{ad: değer}`', 'block or record: `{name: value}`') });
+      continue;
+    }
+    if (w.startsWith('[')) {
+      parts.push({ text: w, kind: 'arg', info: t('liste', 'a list') });
+      continue;
+    }
+    if (w.startsWith('(')) {
+      parts.push({ text: w, kind: 'arg', info: t('alt ifade: içindeki komut önce çalışır', 'subexpression: the command inside runs first') });
+      continue;
+    }
+    if (w.startsWith('$')) {
+      const v: T = w === '$it' ? t('`$it`: `where` içinde o anki satır', '`$it`: the current row in `where`') : w === '$in' ? t('`$in`: borudan gelen değer', '`$in`: the value from the pipeline') : w.startsWith('$env.') ? t('ortam değişkeni', 'an environment variable') : t('değişken', 'a variable');
+      parts.push({ text: w, kind: 'var', info: v });
+      continue;
+    }
+    if (/^\d+(\.\d+)?(b|kb|mb|gb|kib|mib|gib)$/i.test(w)) {
+      parts.push({ text: w, kind: 'arg', info: t('dosya boyutu değeri (1kb = 1000 bayt)', 'a file size value (1kb = 1000 bytes)') });
+      continue;
+    }
+    if (/^\d+(\.\d+)?(ns|us|ms|sec|min|hr|day|wk)$/.test(w)) {
+      parts.push({ text: w, kind: 'arg', info: t('süre değeri', 'a duration value') });
+      continue;
+    }
+    if (/^["']/.test(w)) {
+      parts.push({ text: w, kind: 'arg', info: t('metin (string)', 'text (a string)') });
+      continue;
+    }
+    if (/[*?]/.test(w)) {
+      parts.push({ text: w, kind: 'glob', info: t('joker: eşleşen adları seçer', 'wildcard: selects the matching names') });
+      continue;
+    }
+    if (/^-?\d+(\.\d+)?$/.test(w)) {
+      parts.push({ text: w, kind: 'arg', info: t('sayı', 'a number') });
+      continue;
+    }
+    parts.push({ text: w, kind: 'arg', info: ['where', 'get', 'select', 'reject', 'sort-by', 'group-by', 'update', 'insert'].includes(cmd) ? t('sütun adı', 'a column name') : t('argüman: komutun üzerinde çalıştığı şey', 'argument: what the command works on') });
+  }
+  return parts;
+}

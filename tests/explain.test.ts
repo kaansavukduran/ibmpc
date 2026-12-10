@@ -54,3 +54,13 @@ it('cmd: commands, switches, variables', () => {
   expect(explainCmd('rd /s /q eski')[1].info.en).toContain('contents');
   expect(Object.keys(CMD_DICT).length).toBeGreaterThan(40);
 });
+
+import { explainNu } from '../src/lessons/explain';
+const nk = (l: string) => explainNu(l).map((p) => `${p.text}:${p.kind}`).join(' ');
+it('Nushell: pipelines of tables, two-word commands, conditions, closures', () => {
+  expect(nk('ls | where size > 1kb | sort-by size -r | first 3')).toBe('ls:cmd |:op where:cmd size:arg >:op 1kb:arg |:op sort-by:cmd size:arg -r:opt |:op first:cmd 3:arg');
+  expect(nk('open web.log | lines | where $it =~ ERROR | length | save n.txt')).toBe('open:cmd web.log:arg |:op lines:cmd |:op where:cmd $it:var =~:op ERROR:arg |:op length:cmd |:op save:cmd n.txt:arg');
+  expect(nk('"a,b" | split row ","')).toBe('"a,b":arg |:op split row:cmd ",":arg');
+  expect(nk('ls | each { |f| $f.name | str upcase }')).toBe('ls:cmd |:op each:cmd { |f| $f.name | str upcase }:arg');
+  expect(explainNu('ls | each { |f| $f.name }')[3].info.en).toContain('closure');
+});
