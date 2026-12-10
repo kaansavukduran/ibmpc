@@ -2,7 +2,7 @@
 import type { Module, Step, CheckCtx } from './types';
 import type { T } from '../i18n';
 import type { VFS } from '../shell/vfs';
-import { downloadsPractice, WILD_SHELL } from './practice';
+import { downloadsPractice, WILD_SHELL, logsPractice, posixLogKit } from './practice';
 
 const t = (tr: string, en: string): T => ({ tr, en });
 const ex = (tr: string, en: string): Step => ({ kind: 'explain', text: t(tr, en) });
@@ -409,3 +409,4 @@ export const FISH: Module[] = [
 
 // practice lessons: a real job with known commands, hints after some tries
 FISH.find((m) => m.id === 'f1')!.lessons.push(downloadsPractice('f1.c1', { shell: 'fish', look: 'ls -R ~/indirilenler', wild: { tr: 'fish jokeri komut çalışmadan önce açar: `mv` artık `deniz.jpg` ve `tatil.jpg` adlarını görür. Eşleşen dosya yoksa fish komutu hiç çalıştırmaz ve hata verir.', en: 'fish expands the wildcard before the command runs: `mv` sees the names `deniz.jpg` and `tatil.jpg`. If no file matches, fish does not run the command and gives an error.' } }));
+FISH.find((m) => m.id === 'f4')!.lessons.push(logsPractice('f4.c1', posixLogKit('fish')));

@@ -95,3 +95,113 @@ export const WILD_SHELL: T = t(
   'Kabuk joker karakterini komut çalışmadan önce açar: `mv` artık `deniz.jpg` ve `tatil.jpg` adlarını görür. Joker alt klasörlere inmez.',
   'The shell expands the wildcard before the command runs: `mv` sees the names `deniz.jpg` and `tatil.jpg`. The wildcard does not go into subfolders.',
 );
+
+// ------------------------------------------------------------------ log files
+// The practice lesson "find errors in log files": the files, then a kit of commands for
+// each shell (the hints and the solutions). The checks look at the result.
+const LOG_WEB = '09:00 INFO start\n09:05 ERROR disk full\n09:10 INFO user login\n09:15 ERROR timeout\n09:20 ERROR disk full\n';
+const LOG_DB = '10:00 INFO start\n10:30 ERROR lock wait\n';
+
+export interface LogTask {
+  /** the hint that names the tool */
+  hint: T;
+  /** the command(s) of the solution, after a cd into the folder; one per line */
+  sol: string;
+}
+
+export interface LogKit {
+  shell: string;
+  /** the tools of this shell, for the first text */
+  tools: T;
+  /** line endings of the files (Windows: \r\n) */
+  crlf?: boolean;
+  /** cd into the folder */
+  cd: string;
+  archive: LogTask;
+  count: LogTask;
+  all?: LogTask;
+  pipe: LogTask & { ok: (out: string) => boolean };
+  quiz: { text: T; options: T[]; answer: number; explain: T };
+}
+
+const clean = (s: string | null) => (s ?? '').replace(/^﻿/, '').replace(/\0/g, '').trim();
+
+export function logsPractice(id: string, k: LogKit): Lesson {
+  const task = (tr: string, en: string, check: (c: CheckCtx) => boolean, x: LogTask): Step => ({
+    kind: 'task',
+    text: t(tr, en),
+    check,
+    hints: [x.hint, { tr: `\`${x.sol.split('\n').join('`, sonra `')}\``, en: `\`${x.sol.split('\n').join('`, then `')}\`` }],
+    solution: `${k.cd}\n${x.sol}`,
+  });
+  const nl = (s: string) => (k.crlf ? s.replace(/\n/g, '\r\n') : s);
+  return {
+    id,
+    title: t('Uygulama: kayıt dosyalarında hata ara', 'Practice: find errors in log files'),
+    challenge: true,
+    cwd: 'kayitlar',
+    setup: (fs, home) => {
+      fs.mkdir(`${home}/kayitlar`, true);
+      fs.writeFile(`${home}/kayitlar/web.log`, nl(LOG_WEB));
+      fs.writeFile(`${home}/kayitlar/db.log`, nl(LOG_DB));
+      fs.writeFile(`${home}/kayitlar/notlar.txt`, nl('Pazartesi yedek al.\n'));
+    },
+    steps: [
+      {
+        kind: 'explain',
+        text: t(
+          `Bu bir **uygulama** dersi. Bir sunucunun kayıt (log) dosyalarında hataları bul. ${k.shell} içinde ${k.tools.tr} kullanırsın.\n\nKomutları sen seçersin. Sonuç doğruysa görev tamamlanır. İpucu düğmesi 3 denemeden sonra açılır.`,
+          `This is a **practice** lesson. Find the errors in the log files of a server. In ${k.shell} you use ${k.tools.en}.\n\nYou choose the commands. If the result is correct, the task is complete. The hint button opens after 3 tries.`,
+        ),
+      },
+      task(
+        'Bir `arsiv` klasörü oluştur. Sonra **yalnız** `.log` dosyalarını bir joker (`*`) ile oraya kopyala.',
+        'Create a folder `arsiv`. Then copy **only** the `.log` files into it with a wildcard (`*`).',
+        (c) => c.exists('kayitlar/arsiv/web.log') && c.exists('kayitlar/arsiv/db.log') && !c.exists('kayitlar/arsiv/notlar.txt') && c.runs.some((r) => r.line.includes('*')),
+        k.archive,
+      ),
+      task(
+        '`web.log` içinde `ERROR` geçen satırları say. Sayıyı `hata-sayisi.txt` dosyasına yaz.',
+        'Count the lines with `ERROR` in `web.log`. Write the number into the file `hata-sayisi.txt`.',
+        (c) => clean(c.read('kayitlar/hata-sayisi.txt')) === '3',
+        k.count,
+      ),
+      ...(k.all
+        ? [
+            task(
+              'İki `.log` dosyasındaki bütün `ERROR` satırlarını tek bir `hatalar.txt` dosyasına yaz.',
+              'Write all the `ERROR` lines of the two `.log` files into one file `hatalar.txt`.',
+              (c) => clean(c.read('kayitlar/hatalar.txt')).split(/\r?\n/).filter((l) => l.includes('ERROR')).length === 4,
+              k.all,
+            ),
+          ]
+        : []),
+      task(
+        'Hangi hata en çok tekrar ediyor? `web.log` içindeki `disk full` satırlarını bir boru (`|`) kullanarak say.',
+        'Which error repeats most? Count the `disk full` lines in `web.log` with a pipe (`|`).',
+        (c) => c.runs.some((r) => r.line.includes('|') && /disk full/i.test(r.line) && r.code === 0 && k.pipe.ok(r.out.replace(/\x1b\[[0-9;]*m/g, ''))),
+        k.pipe,
+      ),
+      { kind: 'quiz', ...k.quiz },
+    ],
+  };
+}
+
+/** the log lesson for the POSIX-style shells (grep, wc) */
+export function posixLogKit(shell: string): LogKit {
+  return {
+    shell,
+    tools: t('`grep`, yönlendirme (`>`), boru (`|`) ve joker (`*`)', '`grep`, redirection (`>`), the pipe (`|`) and wildcards (`*`)'),
+    cd: 'cd ~/kayitlar',
+    archive: { hint: t('Joker `*` her adla eşleşir. `*.log`, `.log` ile biten bütün adları seçer.', 'The wildcard `*` matches any name. `*.log` selects all names that end in `.log`.'), sol: 'mkdir -p arsiv\ncp *.log arsiv' },
+    count: { hint: t('`grep -c` eşleşen satırları sayar. `>` çıktıyı bir dosyaya yazar.', '`grep -c` counts the matching lines. `>` writes the output into a file.'), sol: 'grep -c ERROR web.log > hata-sayisi.txt' },
+    all: { hint: t('`grep` birden çok dosya alır. Joker burada da çalışır.', '`grep` takes many files. The wildcard works here too.'), sol: 'grep ERROR *.log > hatalar.txt' },
+    pipe: { hint: t('Boşluklu bir aramayı tırnak içine al: `"disk full"`. `wc -l` satırları sayar.', 'Put a search with a space in quotes: `"disk full"`. `wc -l` counts lines.'), sol: 'grep "disk full" web.log | wc -l', ok: (o) => o.trim() === '2' },
+    quiz: {
+      text: t('`grep ERROR *.log` komutunda jokeri kim açar?', 'In `grep ERROR *.log`, who expands the wildcard?'),
+      options: [t('Kabuk, `grep` çalışmadan önce', 'The shell, before `grep` runs'), t('`grep` kendisi', '`grep` itself'), t('Hiç kimse: `*` düz bir harftir', 'Nobody: `*` is a plain character')],
+      answer: 0,
+      explain: t('Kabuk `*.log` yerine eşleşen adları koyar: `grep` yalnız `db.log` ve `web.log` adlarını görür.', 'The shell puts the matching names in place of `*.log`: `grep` sees only the names `db.log` and `web.log`.'),
+    },
+  };
+}

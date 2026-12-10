@@ -3,7 +3,7 @@
 import type { Module, Step, CheckCtx } from './types';
 import type { T } from '../i18n';
 import type { VFS } from '../shell/vfs';
-import { downloadsPractice, WILD_SHELL } from './practice';
+import { downloadsPractice, WILD_SHELL, logsPractice } from './practice';
 
 const t = (tr: string, en: string): T => ({ tr, en });
 const ex = (tr: string, en: string): Step => ({ kind: 'explain', text: t(tr, en) });
@@ -406,3 +406,19 @@ export const NU: Module[] = [
 
 // practice lessons: a real job with known commands, hints after some tries
 NU.find((m) => m.id === 'n1')!.lessons.push(downloadsPractice('n1.c1', { shell: 'Nushell', look: undefined, wild: { tr: 'Nushell jokeri kendisi açar: `mv` bu klasörde adı `.jpg` ile biten dosyaları alır. Joker alt klasörlere inmez.', en: 'Nushell expands the wildcard itself: `mv` takes the files in this folder whose name ends in `.jpg`. The wildcard does not go into subfolders.' } }));
+NU.find((m) => m.id === 'n2')!.lessons.push(
+  logsPractice('n2.c1', {
+    shell: 'Nushell',
+    tools: { tr: '`open`, `lines`, `where`, `length` ve `save`', en: '`open`, `lines`, `where`, `length` and `save`' },
+    cd: 'cd ~/kayitlar',
+    archive: { hint: { tr: 'Joker `*` her adla eşleşir. Nushell `cp` içinde jokeri kendisi açar.', en: 'The wildcard `*` matches any name. Nushell expands the wildcard in `cp` itself.' }, sol: 'mkdir arsiv\ncp *.log arsiv' },
+    count: { hint: { tr: '`open web.log | lines` dosyayı satırlara böler. `where $it =~ ERROR` süzer, `length` sayar, `save` dosyaya yazar.', en: '`open web.log | lines` splits the file into lines. `where $it =~ ERROR` filters, `length` counts, `save` writes into a file.' }, sol: 'open web.log | lines | where $it =~ ERROR | length | save hata-sayisi.txt' },
+    pipe: { hint: { tr: 'Bir önceki görevle aynı boru, `save` olmadan. Boşluklu metni tırnak içine al.', en: 'The same pipeline as the task before, without `save`. Put the text with a space in quotes.' }, sol: 'open web.log | lines | where $it =~ "disk full" | length', ok: (o) => o.trim() === '2' },
+    quiz: {
+      text: { tr: '`open web.log | lines` ne verir?', en: 'What does `open web.log | lines` give?' },
+      options: [{ tr: 'Her satırı bir öğe olan bir liste', en: 'A list with one item for each line' }, { tr: 'Dosyanın satır sayısı', en: 'The number of lines of the file' }, { tr: 'Bir tablo, her sütun bir kelime', en: 'A table, one column for each word' }],
+      answer: 0,
+      explain: { tr: '`lines` metni satırlara böler. Sonra `where` ile süzer, `length` ile sayarsın.', en: '`lines` splits the text into lines. Then you filter with `where` and count with `length`.' },
+    },
+  }),
+);

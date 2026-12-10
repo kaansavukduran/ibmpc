@@ -47,5 +47,5 @@ it('every practice lesson works when its tasks are done in order', async () => {
       }
     }
   }
-  expect(n).toBeGreaterThanOrEqual(15);
+  expect(n).toBeGreaterThanOrEqual(26);
 });

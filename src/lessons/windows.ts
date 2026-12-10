@@ -2,6 +2,7 @@
 import type { Module, Step, CheckCtx } from './types';
 import type { T } from '../i18n';
 import type { VFS } from '../shell/vfs';
+import { logsPractice } from './practice';
 
 const t = (tr: string, en: string): T => ({ tr, en });
 const ex = (tr: string, en: string): Step => ({ kind: 'explain', text: t(tr, en) });
@@ -845,3 +846,21 @@ export const WINDOWS: Module[] = [
     ],
   },
 ];
+WINDOWS.find((m) => m.id === 'w7')!.lessons.push(
+  logsPractice('w7.c1', {
+    shell: 'PowerShell',
+    tools: { tr: '`Select-String`, `Measure-Object`, yönlendirme (`>`) ve joker (`*`)', en: '`Select-String`, `Measure-Object`, redirection (`>`) and wildcards (`*`)' },
+    crlf: true,
+    cd: 'Set-Location ~\\kayitlar',
+    archive: { hint: { tr: '`Copy-Item` jokeri anlar: `*.log`, `.log` ile biten bütün adları seçer.', en: '`Copy-Item` understands wildcards: `*.log` selects all names that end in `.log`.' }, sol: 'New-Item -ItemType Directory arsiv\nCopy-Item *.log arsiv' },
+    count: { hint: { tr: '`Select-String` eşleşen satırları verir. Parantez içindeki komutun `.Count` özelliği sayıdır.', en: '`Select-String` gives the matching lines. The `.Count` property of the command in brackets is the number.' }, sol: '(Select-String ERROR web.log).Count > hata-sayisi.txt' },
+    all: { hint: { tr: '`Select-String` jokerle birden çok dosyada arar.', en: '`Select-String` searches many files with a wildcard.' }, sol: 'Select-String ERROR *.log > hatalar.txt' },
+    pipe: { hint: { tr: '`Measure-Object` borudan gelen nesneleri sayar.', en: '`Measure-Object` counts the objects that come through the pipe.' }, sol: 'Select-String "disk full" web.log | Measure-Object', ok: (o) => /Count\s*:\s*2\b/.test(o) },
+    quiz: {
+      text: { tr: '`Select-String` hangi Unix komutuna benzer?', en: 'Which Unix command is `Select-String` like?' },
+      options: [{ tr: '`grep`', en: '`grep`' }, { tr: '`wc`', en: '`wc`' }, { tr: '`cp`', en: '`cp`' }],
+      answer: 0,
+      explain: { tr: 'İkisi de bir metni satırlarda arar. `Select-String` metin değil, nesne verir: dosya adı, satır numarası ve satır.', en: 'Both search lines for a text. `Select-String` gives objects, not text: the file name, the line number and the line.' },
+    },
+  }),
+);
