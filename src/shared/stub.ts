@@ -8,14 +8,6 @@ const COPY: Record<string, { tr: Copy; en: Copy }> = {
     tr: { title: "Terminal Kadıköy", text: "Gerçek bir kabuğu (fish) adım adım öğreten uygulama buraya taşınıyor. Hazırlanıyor." },
     en: { title: "Terminal Kadıköy", text: "The app that teaches a real shell (fish) step by step is moving here. Coming soon." },
   },
-  pctopla: {
-    tr: { title: "PC Topla", text: "Parça seçip uyumluluk kurallarıyla bilgisayar topladığın uygulama buraya taşınıyor. Hazırlanıyor." },
-    en: { title: "PC Builder", text: "The app where you pick parts and build a PC with real compatibility rules is moving here. Coming soon." },
-  },
-  gears: {
-    tr: { title: "Dişliler", text: "Dişli, kaldıraç ve mekanizma bulmacaları buraya taşınıyor. Hazırlanıyor." },
-    en: { title: "Gears", text: "Gear, lever and mechanism puzzles are moving here. Coming soon." },
-  },
 };
 
 export function mountStub(id: NavId): void {

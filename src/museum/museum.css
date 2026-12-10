@@ -1,5 +1,4 @@
-:root { --bg: #17181b; --text: #e9e5da; --dim: #a7a294; --line: rgba(255,255,255,.09); --accent: #6fd58f;
-  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color-scheme: dark; }
+@import "../shared/theme.css";
 * { box-sizing: border-box; }
 body.museum { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 var(--sans); }
 .m-head { max-width: 860px; margin: 0 auto; padding: 28px 18px 8px; }
@@ -94,3 +93,17 @@ body.museum { margin: 0; background: var(--bg); color: var(--text); font: 15px/1
 .stub p { color: var(--dim); max-width: 60ch; }
 .m-app { margin-left: 8px; background: rgba(79,163,255,.12); border-color: rgba(79,163,255,.55); }
 .m-app:hover { background: rgba(79,163,255,.22); }
+
+/* Wings of the timeline: before computers, the computer age, build it yourself (PLAN-BIRLESIK 1.2, O1) */
+.m-wing { max-width: 860px; margin: 0 auto; padding: 10px 18px 4px; }
+.m-wing > h2 { margin: 22px 0 2px; font-size: 22px; letter-spacing: -.01em; color: var(--text); border-left: 4px solid var(--w); padding-left: 10px; }
+.m-wing > .m-pnote { margin: 2px 0 10px 14px; }
+.m-eras { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.m-era { background: rgba(255,255,255,.035); border: 1px solid var(--line); border-top: 3px solid var(--w); border-radius: 10px; padding: 10px 12px; }
+.m-era h3 { margin: 0 0 2px; font-size: 15px; }
+.m-era .m-span { font: 600 12px ui-monospace, Menlo, monospace; color: var(--dim); }
+.m-era p { margin: 6px 0 0; font-size: 13px; color: #d6d1c3; }
+.m-era a { color: var(--text); }
+.m-bridge { margin: 10px 0 0 14px; font-size: 13px; color: var(--dim); }
+.m-bridge a { color: var(--text); }
+#oncesi { --w: var(--wing-pre); } #cag { --w: var(--wing-pc); } #topla { --w: var(--wing-build); }

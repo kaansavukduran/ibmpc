@@ -5,12 +5,13 @@ import "./nav.css";
 
 export type NavId = "museum" | "lab" | "terminal" | "pctopla" | "gears";
 
+// In the order of the timeline: before computers, the museum, the workshop, building a PC; the terminal is a layer of every era.
 const ITEMS: { id: NavId; href: string; tr: string; en: string }[] = [
+  { id: "gears", href: "./index.html#oncesi", tr: "Bilgisayardan önce", en: "Before computers" },
   { id: "museum", href: "./index.html", tr: "Müze", en: "Museum" },
   { id: "lab", href: "./lab.html", tr: "Atölye", en: "Workshop" },
-  { id: "terminal", href: "./terminal.html", tr: "Terminal", en: "Terminal" },
   { id: "pctopla", href: "./pc-topla.html", tr: "PC Topla", en: "PC Builder" },
-  { id: "gears", href: "./disliler.html", tr: "Dişliler", en: "Gears" },
+  { id: "terminal", href: "./terminal.html", tr: "Terminal", en: "Terminal" },
 ];
 
 export function buildNav(current: NavId, opts: { langButton?: boolean } = {}): HTMLElement {

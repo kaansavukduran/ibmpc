@@ -8,6 +8,7 @@ import { PATHS, doneLessons } from "./paths.js";
 import { BADGES, earnedBadges, earnBadge, labBuilt, ibmQuiz } from "./badges.js";
 import { onProgress } from "../shared/progress.ts";
 
+
 mountNav("museum");
 applyStatic();
 if (lang === "en") { document.title = t("Bilgisayar Müzesi"); document.querySelector(".dilnot").hidden = false; }
@@ -96,3 +97,27 @@ async function renderBadges() {
 renderBadges();
 // a badge earned in another tab (an app page) shows up here without a reload
 onProgress(() => renderBadges());
+
+// Wings 1 and 3 load their data in a separate chunk, so the home page entry does not grow (PLAN-BIRLESIK B5.4).
+renderWings();
+async function renderWings() {
+  const [{ ERAS: PRE_ERAS, STATIONS }, { ERAS: BUILD_ERAS }] = await Promise.all([
+    import("./pre/data/stations.ts"), import("../apps/pctopla/src/eras/eras.ts")]);
+  // Wing 1: before computers (GearsGears content, PLAN-BIRLESIK 1.2 E1). Until the stations open here, each era lists them.
+  const L = (o) => o[lang === "en" ? "en" : "tr"];
+  const GG_SITE = "https://kaansavukduran.github.io/gearsgears/";
+  $("#oncesi").innerHTML = `<h2 id="oncesi-h">${t("Bilgisayardan önce")}</h2>
+    <p class="m-pnote">${t("Kaldıraçtan Curta'ya 39 durak, 6 çağ. Dişli çarpar, kam program okur, elde zinciri taşar: bilgisayarın fikirleri makinelerde doğdu.")}</p>
+    <ul class="m-eras">${PRE_ERAS.map((e) => { const st = STATIONS.filter((x) => x.era === e.id);
+      return `<li class="m-era"><h3>${L(e.name)}</h3><span class="m-span">${L(e.span)} · ${st.length} ${t("durak")}</span>
+        <p>${st.map((x) => L(x.name)).join(" · ")}</p></li>`; }).join("")}</ul>
+    <p class="m-bridge">${t("Duraklar müzeye taşınıyor; o zamana kadar")} <a href="${GG_SITE}" target="_blank" rel="noopener">${t("GearsGears sitesinde")} ↗</a>. ${t("Sonrası")}: <a href="#cag">${t("Bilgisayar çağı")} ↓</a></p>`;
+
+  // Wing 3: build it yourself (PC Topla eras, one source: src/apps/pctopla/src/eras/eras.ts).
+  $("#topla").innerHTML = `<h2 id="topla-h">${t("PC'yi kendin topla")}</h2>
+    <p class="m-pnote">${t("Müzede kullandığın PC'lerin içini kendin kur: parçayı seç, 3B'de tak, BIOS'u ayarla, çalıştır.")}</p>
+    <ul class="m-eras">${BUILD_ERAS.map((e) => `<li class="m-era"><h3>${L(e.title)}</h3><span class="m-span">${e.from}–${e.to}</span>
+        <p>${L(e.summary)}</p><p><a href="./pc-topla.html?view=eras&amp;era=${e.id}">${t("Bu dönemi aç →")}</a></p></li>`).join("")}</ul>
+    <p class="m-bridge">${t("Öncesi")}: <a href="#cag">${t("Bilgisayar çağı")} ↑</a> · <a href="./lab.html">${t("Atölye: 1981 ve 1993 PC'sini topla")}</a></p>`;
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}

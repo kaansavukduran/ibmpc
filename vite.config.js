@@ -14,7 +14,6 @@ export default defineConfig({
         lab: resolve(import.meta.dirname, "lab.html"),
         terminal: resolve(import.meta.dirname, "terminal.html"),
         pctopla: resolve(import.meta.dirname, "pc-topla.html"),
-        gears: resolve(import.meta.dirname, "disliler.html"),
       },
     },
   },

@@ -1,0 +1,24 @@
+# Değişiklik günlüğü / Changelog
+
+Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
+Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
+
+## 4.11.0 · 2026-12-10
+- TR: Omurga: ana sayfa üç bölüm (Bilgisayardan önce · Bilgisayar çağı · PC'yi kendin topla); menü zaman sırasında; ortak renkler `src/shared/theme.css`.
+- EN: Backbone: the home page has three wings (Before computers · The computer age · Build a PC yourself); the menu follows the timeline; shared colours in `src/shared/theme.css`.
+
+## 4.10.0 · 2026-12-10
+- TR: Müze ve PC Topla iki yönlü bağlı; baştan sona tamamlama planı.
+- EN: The museum and PC Topla link both ways; one completion plan.
+
+## 4.9.0 · 2026-12-10
+- TR: PC Topla geçmişiyle müzede (`pc-topla.html`), 152 test ve 11 e2e geçer.
+- EN: PC Topla joins the museum with its history (`pc-topla.html`); 152 tests and 11 e2e checks pass.
+
+## 4.8.0 · 2026-12-10
+- TR: Ortak dil, ilerleme ve üst menü; TypeScript tip denetimi; Vitest 5.
+- EN: Shared language, progress and top menu; TypeScript type check; Vitest 5.
+
+## 4.7.0 · 2026-12-10
+- TR: 3B fizik: 49 cihazda iç içe geçme yok, sökme yolları temiz.
+- EN: 3D physics: no interpenetration on 49 devices, clean take-out paths.

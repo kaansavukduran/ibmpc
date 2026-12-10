@@ -1,0 +1,10 @@
+/* Shared look of the museum and its apps (PLAN-BIRLESIK B5.6). The museum is the skeleton: these are its colours. */
+:root {
+  --bg: #17181b; --text: #e9e5da; --dim: #a7a294; --line: rgba(255,255,255,.09); --accent: #6fd58f;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  /* the three wings of the timeline */
+  --wing-pre: #d9a55b;   /* before computers (gears, levers, clocks) */
+  --wing-pc: #6fd58f;    /* the computer age (museum devices) */
+  --wing-build: #4fa3ff; /* build it yourself (PC Topla) */
+  color-scheme: dark;
+}
