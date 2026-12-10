@@ -27,6 +27,7 @@
     "v86": "^0.5.494"
   },
   "devDependencies": {
+    "@types/three": "^0.187.0",
     "axe-core": "^4.14.1",
     "three-mesh-bvh": "^0.10.1",
     "typescript": "^7.0.2",

@@ -43,7 +43,8 @@ export interface Era {
   where: "ibmpc" | "planned" | "app";
 }
 
-export const IBMPC_SITE = "https://kaansavukduran.github.io/ibmpc/";
+/** PC Topla now lives in the museum (PLAN-BIRLESIK B3): IBM PC pages are on the same site. */
+export const IBMPC_SITE = "./";
 
 export const ERAS: Era[] = [
   {

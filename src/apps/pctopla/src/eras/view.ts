@@ -49,7 +49,7 @@ export class ErasView {
             ? `<button type="button" class="primary" data-e="app">${esc(pick(k.label))}</button>`
             : k.explore
             ? `<button type="button" data-e="x:${esc(k.explore)}">${esc(pick(k.label))}</button>`
-            : `<a class="btn" href="${esc(IBMPC_SITE + k.ibmpc)}" target="_blank" rel="noopener">${esc(pick(k.label))} ↗</a>`,
+            : `<a class="btn" href="${esc(IBMPC_SITE + k.ibmpc)}">${esc(pick(k.label))} →</a>`,
         )
         .join("");
       return `<article class="era era-${e.where}" id="era-${e.id}">

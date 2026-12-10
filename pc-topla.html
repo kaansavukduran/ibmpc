@@ -3,14 +3,23 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="description" content="PC Topla: bilgisayarı parça parça seç, 3B topla, BIOS'u ayarla, benchmark çalıştır." />
   <title>PC Topla</title>
+  <style>
+    /* The app fills the screen under the shared museum menu. */
+    body.app-page { display: flex; flex-direction: column; height: 100dvh; }
+    body.app-page > #app { flex: 1; min-height: 0; height: auto; }
+    body.app-page > .app-nav { max-width: none; width: 100%; padding: 6px 16px 4px; border-bottom: 1px solid #2a3038; }
+    @media (max-width: 700px) { body.app-page { height: auto; min-height: 100dvh; } }
+  </style>
 </head>
-<body class="museum">
-  <main class="stub"><h1>PC Topla</h1></main>
+<body class="app-page">
+  <div id="app"></div>
   <script type="module">
-    import "./src/museum/museum.css";
-    import { mountStub } from "./src/shared/stub.ts";
-    mountStub("pctopla");
+    import { mountNav } from "./src/shared/nav.ts";
+    import "./src/apps/pctopla/src/main.ts";
+    // PC Topla has its own TR/EN button (it switches without a reload); it writes the shared key.
+    mountNav("pctopla", { langButton: false });
   </script>
 </body>
 </html>

@@ -40,3 +40,7 @@ jobs:
         run: |
           curl -sf http://localhost:4173/ >/dev/null || { npx vite preview --port 4173 & sleep 5; }
           BASE=http://localhost:4173 node tools/museum-3d-audit.mjs
+      - name: PC Topla e2e in the museum (guided build, BIOS, 3D parts, course, eras, TR/EN, phone)
+        run: |
+          curl -sf http://localhost:4173/ >/dev/null || { npx vite preview --port 4173 & sleep 5; }
+          BASE=http://localhost:4173 node src/apps/pctopla/e2e/run.cjs

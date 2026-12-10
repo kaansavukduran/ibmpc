@@ -5,7 +5,10 @@ const { spawn } = require("node:child_process");
 const { chromium } = require("playwright");
 
 const PORT = 4321;
-const URL = `http://localhost:${PORT}/pctopla/?test`;
+// In the museum the app is pc-topla.html. BASE points at a running server (e.g. vite preview of the museum);
+// without it this script starts `vite preview` itself from the repository root.
+const BASE = process.env.BASE;
+const URL = `${BASE || `http://localhost:${PORT}`}/pc-topla.html?test`;
 const results = [];
 
 async function check(name, fn) {
@@ -51,7 +54,7 @@ async function runGuide(p, startSel) {
 }
 
 (async () => {
-  const server = spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort", "--bypass-lock"], { stdio: "ignore" });
+  const server = BASE ? { kill() {} } : spawn("npx", ["vite", "preview", "--port", String(PORT), "--strictPort"], { stdio: "ignore", cwd: require("node:path").resolve(__dirname, "../../../..") });
   let up = false;
   for (let i = 0; i < 50 && !up; i++) {
     await new Promise((r) => setTimeout(r, 200));

@@ -13,7 +13,7 @@ const ITEMS: { id: NavId; href: string; tr: string; en: string }[] = [
   { id: "gears", href: "./disliler.html", tr: "Dişliler", en: "Gears" },
 ];
 
-export function buildNav(current: NavId): HTMLElement {
+export function buildNav(current: NavId, opts: { langButton?: boolean } = {}): HTMLElement {
   const en = lang === "en";
   const nav = document.createElement("nav");
   nav.className = "app-nav";
@@ -29,6 +29,7 @@ export function buildNav(current: NavId): HTMLElement {
     ul.append(li);
   }
   nav.append(ul);
+  if (opts.langButton === false) return nav;
   const b = document.createElement("button");
   b.type = "button";
   b.className = "app-nav-lang";
@@ -41,9 +42,9 @@ export function buildNav(current: NavId): HTMLElement {
 }
 
 /** Puts the menu at the very top of <body> (before the skip target). */
-export function mountNav(current: NavId): HTMLElement {
+export function mountNav(current: NavId, opts: { langButton?: boolean } = {}): HTMLElement {
   document.documentElement.lang = lang;
-  const nav = buildNav(current);
+  const nav = buildNav(current, opts);
   document.body.prepend(nav);
   return nav;
 }

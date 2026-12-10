@@ -20,7 +20,7 @@ describe("eras", () => {
     const e = ERAS.find((x) => x.id === "1981")!;
     expect(e.where).toBe("ibmpc");
     expect(e.links.map((k) => k.ibmpc)).toContain("ibm-pc.html");
-    expect(IBMPC_SITE).toBe("https://kaansavukduran.github.io/ibmpc/");
+    expect(IBMPC_SITE).toBe("./"); // same site since the museum merge
     expect(e.facts[0]!.text.en).toContain("12 August 1981");
   });
 

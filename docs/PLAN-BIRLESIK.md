@@ -1,6 +1,6 @@
 # Birleşik müze planı: ibmpc + Terminal Kadıköy + PC Topla + GearsGears
 
-Sürüm 0.1 · 2026-12-10 · Sahibi: Kaan · Yazan: Claude (plan, uygulama Kaan'ın 'onay bekleme, devam et' yetkisiyle)
+Sürüm 0.3 · 2026-12-10 · Sahibi: Kaan · Yazan: Claude (plan, uygulama Kaan'ın 'onay bekleme, devam et' yetkisiyle)
 
 ## 1. Amaç
 
@@ -10,6 +10,17 @@ Dört ayrı öğretim sitesini tek bir müzede birleştirmek:
 - **Zaman çizgisi:** kaldıraçtan (GearsGears) IBM PC'ye, terminale (Terminal Kadıköy) ve bugünün PC'sini toplamaya (PC Topla) kadar kesintisiz.
 - **Yazılım açısından:** tek depo, tek derleme, tek CI, tek 3D kiti, tek test zinciri.
 - **Ölçüt:** bir ziyaretçi müzede Pascaline'den Panther Lake'e yürürken hiçbir yerde başka bir siteye geçtiğini hissetmez. Her uygulamanın bugünkü bütün özellikleri ve testleri yeni yerinde de çalışır.
+
+### 1.1 Tek bütün (Kaan'ın yönü, 2026-12-10, CONFIRMED)
+
+Kaan: "Pctopla ibmpc'nin devamı, gearsgears öncesi, terminalkadıkoy de parçamız. Bunlar bir arada tek bir bütün olmalı, ibmpc reposunda, ama uyumlu olmalı. ibmpc ana iskeletimiz, onun tarzı, kodu vesaire önemli. Öncesi sonrası bir bütün olmalı. Bilgisayar müzesi ama aynı zamanda öğretici, eğitici."
+
+Bundan çıkan kurallar (bütün B aşamalarına uygulanır):
+
+1. **Omurga müzenin zaman çizgisidir.** Sıra: **önce** Dişliler (GearsGears: kaldıraçtan mekanik hesap makinesine), **orta** ibmpc müzesi (1972–1994 cihazları, IBM PC), **sonra** PC Topla (1995–2026: PC'yi parça parça toplamak). Terminal Kadıköy ayrı bir dönem değil, bir **parçadır**: her çağın komut satırı (cihaz terminalleri, 'Komut satırı' kavram yolu).
+2. **Uygulama adası yok.** Her uygulama ana sayfanın zaman çizgisinden, kavram yollarından ve cihaz sayfalarından girilir. Her uygulamada 'öncesi' ve 'sonrası' bağlantısı vardır (ör. PC Topla 1995 kartı ← IBM PC/AT; Dişliler Curta → Altair).
+3. **İskelet ibmpc'dir.** Ortak katman (`src/shared`: dil, menü, ilerleme, tema, 3D kiti) ibmpc'nin yaklaşımını izler. Uygulamalar müzenin renklerini, menüsünü, rozet sistemini ve 3D kurallarını (exploded-3d) alır; kendi görünümlerini müzeninkine yaklaştırır (B5.6).
+4. **Öğretici.** Her yeni bağlantı bir şey öğretir: 'neden bu sonra geldi?' sorusuna bir cümle ve bir görsel (3D, animasyon ya da kart).
 
 ## 2. Mevcut durum (gözlenen, 2026-12-10)
 
@@ -124,6 +135,20 @@ Büyüklük birimi: **1 F = PLAN-MUZE'deki bir Faz (4-5 iş paketi)**. Bu bir g�
 | B3.5 | Müze bağlantısı | 2006-2026 PC cihazlarında (core, athlon64, win10, win11, m1, copilotpc, pantherlake) 'Bu dönemin PC'sini topla' hazır ayarla; PC Topla dönem kartları göreli bağlantıya döner | Bağlantılar doğru hazır ayarı açar |
 | B3.6 | Rozet | 'Bir PC toplayabilirim' rozeti PC Topla'da başarılı montaj + POST ile kazanılır | Rozet ana sayfada görünür |
 
+#### B3 devam: PC Topla DEVAM-PLANI eşlemesi (Kaan'ın 2026-12-10 talimatı)
+
+PC Topla'nın kendi devam planı (`src/apps/pctopla/docs/DEVAM-PLANI.md`) B3 içinde uygulanır. Onun değişmez kuralları PC Topla için geçerlidir: sınav yok (puan ve quiz yok, her şey gösterilir ve denenir); her şey görsel; her değer SOURCED / ASSUMED / UNKNOWN; TechPowerUp yok; Intel 403 aşılmaz; Wikipedia `oldid` ile ve istekler arası en az 15 sn; `data/` CC BY-SA 4.0. Sürüm: PC Topla kendi numarasını sürdürür (1.0.x, 1.1…), müze sürümü de artar.
+
+| DEVAM | B3 karşılığı | Not |
+|---|---|---|
+| P6 küçük işler | B3.7 | M.2'siz kartta M.2 yuvası çizilmez; iGPU boşlukları yalnız kaynakla |
+| P1 Katman B (2006–2015) | B3.8 (1.1 LGA1155 → 1.8 GPU'lar) | Müzedeki 2006–2015 cihazları (core, athlon64) PC Topla verisine bağlanır |
+| P2 1995–2005 ATX | B3.9 | Müzedeki 1993–2005 cihazlarıyla (pentium, win95, win98…) aynı dönem: tek anlatım, iki tekrar yok |
+| P3 IBM PC bağlantısı | B3.5 + B3.10 | Kaan'ın kararı: tek site (bu depo). Bağlantılar artık aynı sitede göreli; 'öncesi/sonrası' her iki yönde |
+| P4 kalibrasyon | engelli | Lisanslı ölçüm kaynağı yok; 'model tahmini' etiketi kalır |
+| P5 telefon FPS | Kaan gerekir | `?fps` göstergesi eklenir; ölçümü Kaan yapar |
+| P7 kullanım koşulları | Kaan gerekir | Karar gelene kadar üretici verisi kopyalanmaz |
+
 ### B4 · GearsGears
 
 | Kimlik | İş | Çıktı | Kabul ölçütü |
@@ -143,6 +168,7 @@ Büyüklük birimi: **1 F = PLAN-MUZE'deki bir Faz (4-5 iş paketi)**. Bu bir g�
 | B5.2 | Windows eşlik iş akışı (Terminal Kadıköy `win-parity.yml`) taşınır | `golden.json` yeni yola yazılır |
 | B5.3 | Lisans kaydı: `docs/LISANSLAR.md` her alt sistemi listeler (MIT, CC BY-SA veri, GPL lab, v86, jsnes, gameboy-emulator, Anatomy kiti) | Her paketin lisans dosyası derlemede |
 | B5.4 | Performans: ana sayfa ilk yükte uygulama kodu indirmez | Ana sayfa paketi bugünkünden büyük değil |
+| B5.6 | Görünüm birliği: uygulamalar müzenin renk ve yazı belirteçlerini (`src/shared/theme.css`) kullanır; menü, düğme ve kart dili aynı | Yan yana ekran görüntüsünde aynı aile; axe 0 ciddi |
 | B5.5 | Eski adresler: her eski sitede 'Müzeye taşındı' notu (Kaan'ın kararıyla, bölüm 9) | Not eski depoda Kaan tarafından ya da yetki verilirse yayınlanır |
 
 ## 6. Sıra ve bağımlılıklar
@@ -153,6 +179,7 @@ B0 (ortak altyapı) ─► B2 (Terminal) ─► B3 (PC Topla) ─► B4 (GearsGe
                               B5 her aşamanın sonunda
 ```
 
+- **Sıra değişikliği (0.3):** B3 (PC Topla) B2'den önce yapılır. Gerekçe: PC Topla oturumu işi devretti (`src/apps/pctopla/docs/DEVAM-PLANI.md`, Kaan bu planla entegre edilmesini istedi) ve PC Topla zaten Vite 8 / Vitest 5 / three 0.187 üzerinde. Terminal Kadıköy ise başka bir oturumda hâlâ gelişiyor (v1.25 → v1.27 aynı gün); B2 onun hızı yavaşlayınca alınır, sonraki değişiklikler `git subtree pull` ile gelir.
 - **B1 önce:** Kaan'ın doğrudan isteği ve diğerlerinden bağımsız.
 - **B2, B3'ten önce:** motorlar zaten müzede kullanılıyor; eski kopyayı kaldırmak teknik borcu ilk sırada kapatır.
 - **B3, B4'ten önce:** 3D kiti birleşmesi B4.6'nın (Pascaline 3D) önkoşulu.
@@ -210,6 +237,9 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 | B0.3 | Bitti | `src/shared/lang.ts`: `?lang=` → `muze-dil` → eski anahtarlar (`pctopla.lang`, `gearsgears.lang`, `terminal-kadikoy.v1`) → tarayıcı; `setLang` hepsini yazar. Müze `i18n.js` bunu kullanır. Dört uygulamada e2e, uygulamalar gelince (B2–B4) |
 | B0.4 | Bitti (sapma) | `src/shared/nav.ts` + `nav.css`: ana sayfa, Atölye ve üç iskelet sayfada. Cihaz ve IBM PC sayfaları tam ekran; onlarda eski "‹ Müze" bağı ve dil düğmesi kalır |
 | B0.5 | Bitti | `src/shared/progress.ts`: `muze-ilerleme` (rozet + uygulama başına tamamlanan iş), `muze-rozet`ten taşıma, `muze:progress` olayı; ana sayfa uygulama rozetlerini canlı gösterir |
+| B3.1 | Bitti | `git subtree add --prefix=src/apps/pctopla` (pctopla main 5652e10, 42 commit; geçmiş `git log 9b9b73d^2`); 152 test kökten geçer, tip denetimi temiz |
+| B3.3 | Bitti | `pc-topla.html` uygulamayı çalıştırır (ortak menü üstte, sayfa kaymaz); PC Topla e2e 11/11 müze adresinde, CI'da; axe 0 ciddi (TR, EN) |
+| B3.5 | Kısmen | Dönem kartlarının IBM PC bağlantıları aynı siteye göreli (`IBMPC_SITE = './'`); müze → PC Topla yönü sırada |
 | B0.6 | Bitti | `terminal.html`, `pc-topla.html`, `disliler.html` iskelet ("Hazırlanıyor") + vite girişleri; a11y taramasında |
 
 ## Değişiklik geçmişi
@@ -218,3 +248,4 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
   - Kaynak: üç deponun incelemesi (pctopla 23fbcbd, gearsgears d5a182c, terminalkadikoy 640a7b9) ve ibmpc 4.5.
   - 3D fizik denetiminin ilk sonucu.
 - 0.2 · 2026-12-10 · B1 (B1.6 hariç) ve B0 bitti; gerçek ilerleme tablosu güncellendi.
+- 0.3 · 2026-12-10 · Kaan'ın yönü (1.1 Tek bütün) ve PC Topla devam planının eşlemesi eklendi; B3, B2'den önceye alındı (gerekçe bölüm 6); B5.6 görünüm birliği.
