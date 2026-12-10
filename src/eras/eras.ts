@@ -1,5 +1,5 @@
 // Eras layer: how "building a PC" changed, from the IBM PC (1981) to today.
-// Every dated fact carries a Wikipedia revision. The 1981–2006 eras are taught in the IBM PC project
+// Every dated fact carries a Wikipedia revision. The 1981–1994 eras are taught in the IBM PC project; the ATX era has 3D models here
 // (kaansavukduran/ibmpc): this app links there instead of copying it.
 import type { L, Status } from "../data/schema";
 
@@ -26,6 +26,8 @@ export interface EraLink {
   label: L;
   ibmpc?: string;
   inApp?: true;
+  /** A 3D model in "parts up close" (src/explore). */
+  explore?: string;
 }
 
 export interface Era {
@@ -91,8 +93,11 @@ export const ERAS: Era[] = [
       l("Güç düğmesi artık anakarta bağlanır (ön panel pinleri).", "The power button now connects to the board (front-panel pins)."),
       l("Arka paneldeki bağlantılar anakartın üstündedir; kasaya G/Ç plakası takılır.", "The rear connectors sit on the board; an I/O shield goes in the case."),
     ],
-    links: [],
-    where: "planned",
+    links: [
+      { label: l("3B'de bak: eski ATX anakart", "See in 3D: old ATX board"), explore: "board-old" },
+      { label: l("3B'de bak: AT ve ATX güç fişleri", "See in 3D: AT and ATX power plugs"), explore: "power-old" },
+    ],
+    where: "app",
   },
   {
     id: "2006", from: 2006, to: 2015, title: l("DDR2–DDR3, PCIe, SATA (Katman B)", "DDR2–DDR3, PCIe, SATA (Tier B)"),

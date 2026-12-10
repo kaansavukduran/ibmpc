@@ -155,7 +155,7 @@ function render() {
   app.querySelector("#explore-open")!.addEventListener("click", () => void openExplore());
   app.querySelector("#eras-open")!.addEventListener("click", () => {
     if (eras && !eras.closed) eras.close();
-    eras = new ErasView(app.querySelector<HTMLElement>("#scene")!);
+    eras = new ErasView(app.querySelector<HTMLElement>("#scene")!, (id) => void openExplore(id));
   });
   app.querySelector("#low")!.addEventListener("click", () => {
     setLow(!isLow());

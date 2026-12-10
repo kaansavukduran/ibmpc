@@ -1,6 +1,6 @@
 # PC Topla · Plan v0.2
 
-Tarih: 2026-12-10 · Uygulama sürümü: 0.23.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
+Tarih: 2026-12-10 · Uygulama sürümü: 0.24.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
 
 ## v0.2 kararları (Kaan, 2026-12-09, CONFIRMED)
 
@@ -39,6 +39,7 @@ Ek karar (Kaan, 2026-12-09, CONFIRMED): **Dönemler katmanı** eklenir. Zaman ç
 | 18 · v0.20 Kalan kurallar ve 3B uyarı | Bitti (v0.20.0) | 9 yeni kural, toplam 26 kural fonksiyonu, PLAN §5 kural 1–22'nin hepsi: bellek yüksekliği (8), montaj kiti (14), M.2–SATA paylaşımı (15), M.2–x16 paylaşımı (16), monitör–çıkış–kablo (18), kablo bant genişliği (19; DisplayPort SOURCED, HDMI ASSUMED), Windows 11 (20; SOURCED: TPM 2.0, Zen+ / 8. nesil Core), fan başlığı (21), ARGB 5 V – RGB 12 V (22; ASSUMED). Temsilci anakart sınıfları (giriş/orta/üst, `src/data/boards.ts`, ASSUMED), monitör ve kablo sınıfları. HATA ve UYARI bulguları sahnede kırmızı yanıp söner; her bulguda '3B'de göster' |
 | 19 · v0.22 Serbest mod, senaryolar, paylaşım | Bitti (v0.22.0) | Serbest toplama: bütün adımlar açık, parlayan her yere tıklanır; bekleyen adım nedenini söyler (`NEEDS`); kapak kapanınca içeride iş yapılmaz. Yükseltme senaryoları (puan yok): ekran kartını değiştir, M.2 SSD ekle, termal macunu yenile; PC hazır toplanır, sökme ve takma adımları oynar, sonunda PC yeniden açılır. Kayıtlı PC'ler (yalnız bu tarayıcıda, en çok 20) ve paylaşım bağlantısı (#pc=…; bilinmeyen anahtar ve yanlış tür atılır) |
 | 20 · v0.23 Telefon, erişilebilirlik, düşük detay, A4 | Bitti (v0.23.0) | Hata düzeltmesi: telefonda sahne 50 px idi (sonraki bir CSS kuralı telefon kuralını eziyordu); şimdi 390 px'te sahne tam genişlik (Playwright ölçümü 390 × 506), sayfa kayar, dokunma hedefleri ≥ 40 px. Playwright denetimi: adsız düğme 0, etiketsiz giriş 0 (ana ekran, kurs, yakın plan, BIOS, laboratuvar). Düşük detay modu (piksel oranı 1, kenar yumuşatma ve gölge kapalı, ≤ 30 kare/sn). Azaltılmış hareket isteğinde animasyonlar kısalır. A4 kontrol listesi: bu PC'nin özeti, uyumluluk, 21 adım kutucuklu, ön panel pin haritası; ?print=checklist; hazır PDF TR/EN (Türkçe harfler ve sayfa numarası kontrol edildi). Orta telefonda 30 kare/sn ölçülmedi (UNKNOWN: gerçek cihaz yok) |
+| v0.24.0 · ATX dönemi 3B | Bitti | Eski ATX anakart (AGP, PCI, ISA, IDE, disket, kuzey/güney köprüsü, jumper) ve AT/ATX güç fişleri 3B modelleri; Dönemler kartından açılır; yeni ders c10-atx, güç dersine AT/ATX çekimleri. Genel bilgi, tarihsiz (ASSUMED görünüm). |
 | 2 · 3B kit | Başladı | `src/scene/kit.ts`, `src/scene/parts/motherboard.ts`. Yerleşim testi: parçalar kart içinde ve çakışmıyor (`tests/board-layout.test.ts`). |
 
 v0.5.0: form faktör boyutları ve yuva sayısı SOURCED (Wikipedia "ATX" rev 1389040985, "Variants" tablosu). Not: Wikipedia bu bölümü "doğruluğu tartışmalı" olarak işaretli; ATX belirtim belgesi okunmadı. Yuva aralığı ve DIMM çentik konumları hâlâ ASSUMED (JEDEC belgeleri okunmadı).

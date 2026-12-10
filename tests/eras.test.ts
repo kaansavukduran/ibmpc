@@ -23,4 +23,12 @@ describe("eras", () => {
     expect(IBMPC_SITE).toBe("https://kaansavukduran.github.io/ibmpc/");
     expect(e.facts[0]!.text.en).toContain("12 August 1981");
   });
+
+  it("links the ATX era to real 3D models", async () => {
+    const { MODELS } = await import("../src/explore/models");
+    const e = ERAS.find((x) => x.id === "1995")!;
+    const ids = e.links.flatMap((k) => (k.explore ? [k.explore] : []));
+    expect(ids.length).toBeGreaterThan(1);
+    for (const id of ids) expect(MODELS.some((m) => m.id === id), id).toBe(true);
+  });
 });

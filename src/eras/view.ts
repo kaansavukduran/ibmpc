@@ -16,7 +16,7 @@ export class ErasView {
   private el: HTMLDivElement;
   closed = false;
 
-  constructor(host: HTMLElement) {
+  constructor(host: HTMLElement, private onExplore?: (id: string) => void) {
     this.el = document.createElement("div");
     this.el.className = "eras";
     this.el.tabIndex = 0;
@@ -25,6 +25,7 @@ export class ErasView {
     this.el.addEventListener("click", (e) => {
       const a = (e.target as HTMLElement).closest<HTMLElement>("[data-e]")?.dataset.e;
       if (a === "close" || a === "app") this.close();
+      else if (a?.startsWith("x:")) (this.close(), this.onExplore?.(a.slice(2)));
     });
     this.el.addEventListener("keydown", (e) => e.key === "Escape" && this.close());
     host.append(this.el);
@@ -46,6 +47,8 @@ export class ErasView {
         .map((k) =>
           k.inApp
             ? `<button type="button" class="primary" data-e="app">${esc(pick(k.label))}</button>`
+            : k.explore
+            ? `<button type="button" data-e="x:${esc(k.explore)}">${esc(pick(k.label))}</button>`
             : `<a class="btn" href="${esc(IBMPC_SITE + k.ibmpc)}" target="_blank" rel="noopener">${esc(pick(k.label))} ↗</a>`,
         )
         .join("");
@@ -59,7 +62,7 @@ export class ErasView {
     this.el.innerHTML = `<button class="bios-x" data-e="close" type="button" aria-label="${pick(l("Kapat", "Close"))}">×</button>
       <div class="eras-in">
         <h2>${pick(l("Dönemler: 1981'den bugüne PC toplama", "Eras: building a PC from 1981 to today"))}</h2>
-        <p class="note">${pick(l("1981–2006 dönemleri IBM PC projesinde öğretilir; bağlantılar orayı yeni sekmede açar. Tarihli bilgiler Wikipedia sürüm bağlantısı taşır.", "The 1981–2006 eras are taught in the IBM PC project; links open it in a new tab. Dated facts carry a Wikipedia revision link."))}</p>
+        <p class="note">${pick(l("1981–1994 dönemleri IBM PC projesinde öğretilir; bağlantılar orayı yeni sekmede açar. ATX dönemi (1995–2005) burada 3B olarak görünür. Tarihli bilgiler Wikipedia sürüm bağlantısı taşır.", "The 1981–1994 eras are taught in the IBM PC project; links open it in a new tab. The ATX era (1995–2005) is shown here in 3D. Dated facts carry a Wikipedia revision link."))}</p>
         <div class="timeline">${cards}</div>
       </div>`;
   }

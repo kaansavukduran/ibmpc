@@ -817,6 +817,27 @@ const RAW: Lesson[] = [
   },
   // ---------------------------------------------------------------- 10. Eras: what changed in 20 years
   {
+    id: "c10-atx", show: "board-old", chapter: 10, title: l("Eski ATX anakart: AGP, PCI, IDE", "Old ATX board: AGP, PCI, IDE"),
+    goal: l("1995–2005 dönemi anakartını bugünküyle karşılaştırabilmek.", "Compare a 1995–2005 era board with today's."),
+    steps: [
+      l("Boy aynı kaldı: eski ATX kart bugünkü kasaya sığar.", "The size stayed the same: an old ATX board fits today's case."),
+      l("Ekran kartı AGP'ye, diğer kartlar PCI'ya takılırdı; bugün ikisinin yerini PCIe aldı.", "The graphics card went in AGP, other cards in PCI; today PCIe replaced both."),
+      l("Diskler geniş IDE şerit kablosuyla bağlanırdı; bugün SATA ve M.2 var.", "Drives connected with a wide IDE ribbon cable; today there is SATA and M.2."),
+      l("Bellek denetleyicisi kuzey köprüsündeydi; bugün işlemcinin içinde.", "The memory controller was in the northbridge; today it is inside the CPU."),
+    ],
+    real: l("Bu kartlar bugün yalnız eski oyunlar ve koleksiyon için toplanır. Eski güç kaynağı ve kondansatörler yaşlanmıştır; önce kontrol edin.", "Today these boards are built only for old games and collecting. Old power supplies and capacitors have aged; check them first."),
+    action: "eras",
+    tour: [
+      sh("board-old", l("Bu dönemin kartı: boy bugünkü ATX ile aynı, yuvalar farklı.", "A board of this era: the same size as today's ATX, different slots."), { work: true }),
+      sh("board-old", l("Kahverengi AGP yuvası yalnız ekran kartı içindir.", "The brown AGP slot is only for the graphics card."), { sel: "agp" }),
+      sh("board-old", l("Beyaz PCI yuvaları ses, ağ ve modem kartları içindir; aynı yolu paylaşırlar.", "The white PCI slots are for sound, network and modem cards; they share one path."), { sel: "pci" }),
+      sh("board-old", l("Diskler mavi IDE bağlantısına geniş şerit kabloyla bağlanır.", "Drives connect to the blue IDE port with a wide ribbon cable."), { sel: "ide" }),
+      sh("board-old", l("Kırmızı çizgi 1 numaralı pini gösterir; kabloyu ona göre takın.", "The red stripe marks pin 1; fit the cable by it."), { ex: true, sel: "ribbon" }),
+      sh("board-old", l("Kuzey köprüsü işlemciyi belleğe ve AGP'ye bağlar. Bugün bu iş işlemcinin içinde.", "The northbridge links the CPU to memory and AGP. Today this job is inside the CPU."), { sel: "northbridge", work: true }),
+      sh("board-old", l("Arkada PS/2, seri ve paralel bağlantılar var; bugün çoğunun yerini USB aldı.", "At the back are PS/2, serial and parallel ports; today USB replaced most of them."), { sel: "io", turn: -60 }),
+    ],
+  },
+  {
     id: "c10-mem", show: "ram", chapter: 10, title: l("DDR2'den DDR5'e", "From DDR2 to DDR5"),
     goal: l("Bellek nesillerinin neden birbirine takılmadığını görebilmek.", "See why memory generations do not fit each other."),
     steps: [
@@ -858,6 +879,9 @@ const RAW: Lesson[] = [
     real: l("12V-2x6 fişi tam oturmazsa ısınabilir. Fişi sonuna kadar itin ve kabloyu fişin hemen yanında bükmeyin.", "A 12V-2x6 plug that is not fully in can heat up. Push it all the way and do not bend the cable right next to the plug."),
     action: "eras",
     tour: [
+      sh("power-old", l("AT dönemi: iki ayrı altı pinli fiş. Siyah kablolar ortada buluşmalıdır.", "The AT era: two separate six-pin plugs. The black wires must meet in the middle."), { sel: "at" }),
+      sh("power-old", l("ATX: tek parça 20 pin fiş, ters girmez. Yeşil kablo kartın güç kaynağını açmasını sağlar.", "ATX: a one-piece 20-pin plug that cannot go in backwards. The green wire lets the board switch the supply on."), { sel: "atx20" }),
+      sh("power-old", l("Sonra 24 pine çıktı ve işlemci için ayrı 12 V fişi geldi.", "Then it grew to 24 pins, and a separate 12 V plug came for the CPU."), { sel: "p4" }),
       sh("board", l("24 pin ana güç: bugünkü ATX standardı.", "24-pin main power: today's ATX standard."), { sel: "atx24" }),
       sh("board", l("EPS 8 pin: işlemcinin kendi güç hattı.", "EPS 8-pin: the CPU's own power line."), { sel: "eps" }),
       sh("gpu", l("Ekran kartı ek gücü: güçlü kartlarda tek fişte 600 W'a kadar (12V-2x6).", "Extra graphics power: up to 600 W through one plug on strong cards (12V-2x6)."), { sel: "plug" }),
