@@ -2,6 +2,7 @@
 // processor's real registers, flags, the next instruction with a plain explanation, a disassembly and memory.
 import { dis6502, gloss6502, hx } from "./dis6502.js";
 import { disSM83, glossSM83 } from "./dissm83.js";
+import { disZ80, glossZ80 } from "./disz80.js";
 
 const CPUS = {
   "6502": {
@@ -19,6 +20,15 @@ const CPUS = {
       "To see the processor, switch the Apple II on, enter the monitor with <code>CALL -151</code> and type a program (follow the lesson)."],
     note: ["Bu gerçek emülasyon: müzenin kendi yazdığı 6502 çekirdeği, monitörde girdiğin makine kodunu komut komut çalıştırır (6502 işlevsel testinin tamamından geçer). BASIC ise bizim yorumlayıcımızdır; Apple'ın ROM'u kullanılmaz. COUT ($FDED) gibi ROM giriş noktaları aynı işi yapan küçük tuzaklardır. Bayraklar: N eksi, V taşma, D ondalık, I kesme kapalı, Z sıfır, C elde. Apple II saniyede yaklaşık 1,02 milyon çevrim çalışır; 'Bir kare' 1/60 saniyedir (17.030 çevrim).",
       "This is real emulation: the museum's own 6502 core runs the machine code you enter in the monitor, instruction by instruction (it passes the whole 6502 functional test). BASIC is our own interpreter; Apple's ROM is not used. ROM entry points such as COUT ($FDED) are small traps that do the same job. Flags: N negative, V overflow, D decimal, I interrupts off, Z zero, C carry. The Apple II runs about 1.02 million cycles a second; 'One frame' is 1/60 second (17,030 cycles)."],
+  },
+  z80: {
+    name: "Zilog Z80A (ZX Spectrum)", dis: disZ80, gloss: glossZ80,
+    regs: [["A", 2], ["B", 2], ["C", 2], ["D", 2], ["E", 2], ["H", 2], ["L", 2]], wide: [["PC", 4], ["IX", 4], ["IY", 4]], sp: (v) => hx(v.SP, 4), flags: ["S", "Z", "H_", "PV", "N", "CY"],
+    rows: [[0x8000, "32768 ($8000): makine kodu için boş bellek", "32768 ($8000): free memory for machine code"], [0x8010]],
+    off: ["İşlemciyi görmek için Spectrum'u aç ve dersteki gibi POKE ile makine kodu yazıp <code>PRINT USR 32768</code> ile çalıştır.",
+      "To see the processor, switch the Spectrum on, POKE machine code as in the lesson and run it with <code>PRINT USR 32768</code>."],
+    note: ["Bu gerçek emülasyon: müzenin kendi yazdığı Z80 çekirdeği, POKE ile yazdığın baytları komut komut çalıştırır (zexdoc Z80 testinin 67 bölümünün hepsinden geçer). BASIC bizim yorumlayıcımızdır; Sinclair ROM'u kullanılmaz, RST $10 gibi ROM giriş noktaları aynı işi yapan küçük tuzaklardır. 'Tek komut' son USR adresinden başlar. Bayraklar: S işaret, Z sıfır, H yarım elde, PV eşlik/taşma, N çıkarma, CY elde. Spectrum saniyede 3,5 milyon çevrim çalışır.",
+      "This is real emulation: the museum's own Z80 core runs the bytes you POKE, instruction by instruction (it passes all 67 sections of the zexdoc Z80 test). BASIC is our own interpreter; the Sinclair ROM is not used, and ROM entry points such as RST $10 are small traps that do the same job. 'Step' starts at the last USR address. Flags: S sign, Z zero, H half carry, PV parity/overflow, N subtract, CY carry. The Spectrum runs 3.5 million cycles a second."],
   },
   sm83: {
     name: "Sharp SM83 (LR35902)", dis: disSM83, gloss: glossSM83,

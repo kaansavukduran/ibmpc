@@ -5,10 +5,10 @@ const KW = ["PRINT", "LET", "INPUT", "IF", "THEN", "ELSE", "GOTO", "GOSUB", "RET
   "REM", "CLS", "LIST", "RUN", "NEW", "DIM", "DATA", "READ", "RESTORE", "POKE", "CONT", "AND", "OR", "NOT", "ON",
   "BORDER", "PAPER", "INK", "BEEP", "HOME", "PAUSE", "GO TO", "GO SUB", "CLEAR", "WAIT", "SYS", "CALL", "COLOR", "PLOT",
   "INT", "ABS", "SQR", "SIN", "COS", "TAN", "ATN", "LOG", "EXP", "SGN", "RND", "LEN", "LEFT$", "RIGHT$", "MID$", "CHR$",
-  "ASC", "STR$", "VAL", "PEEK", "CODE", "TAB", "SPC", "FRE", "PI", "POS", "INKEY$", "GET", "LOAD", "SAVE", "VERIFY", "TEXT", "GR"];
+  "ASC", "STR$", "VAL", "PEEK", "CODE", "TAB", "SPC", "FRE", "PI", "POS", "INKEY$", "GET", "LOAD", "SAVE", "VERIFY", "TEXT", "GR", "USR"];
 const KWS = [...KW].sort((a, b) => b.length - a.length);
 const FUNCS = new Set(["INT", "ABS", "SQR", "SIN", "COS", "TAN", "ATN", "LOG", "EXP", "SGN", "RND", "LEN", "LEFT$", "RIGHT$", "MID$",
-  "CHR$", "ASC", "STR$", "VAL", "PEEK", "CODE", "FRE", "POS", "TAB", "SPC"]);
+  "CHR$", "ASC", "STR$", "VAL", "PEEK", "CODE", "FRE", "POS", "TAB", "SPC", "USR"]);
 
 class BasicError extends Error {
   constructor(code) { super(code); this.code = code; }
@@ -598,7 +598,9 @@ export class Basic {
       case "ASC": case "CODE": if (!s(0).length) throw new BasicError("FC"); return a[0].charCodeAt(0);
       case "STR$": return this.d.numFmt(n(0)).trim().replace(/^(?=\d)/, this.d.strSpace ? " " : "");
       case "VAL": return parseFloat(s(0)) || 0;
-      case "PEEK": return 0;
+      case "PEEK": return this.io.peek ? this.io.peek(Math.floor(n(0)) & 0xffff) : 0;
+      // USR runs machine code where the machine has a real CPU core (io.usr); elsewhere it is an illegal quantity
+      case "USR": if (!this.io.usr) throw new BasicError("FC"); return this.io.usr(Math.floor(n(0)) & 0xffff);
       case "FRE": return (this.d.free ?? 38911) - this.used();
       case "POS": return this.io.col();
       default: throw new BasicError("SN");

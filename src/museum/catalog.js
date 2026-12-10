@@ -40,7 +40,7 @@ export const DEVICES = [
   { id: "c64", sources: [["Wikipedia: Commodore 64", "https://en.wikipedia.org/wiki/Commodore_64"]], year: 1982, name: "Commodore 64", kind: "pc",
     specs: ["MOS 6510, ~1 MHz", "64 KB RAM", "SID ses yongası, sprite grafik"],
     story: "Tarihin en çok satan tek bilgisayar modeli." },
-  { id: "spectrum", sources: [["Wikipedia: ZX Spectrum", "https://en.wikipedia.org/wiki/ZX_Spectrum"]], year: 1982, name: "ZX Spectrum", kind: "pc",
+  { id: "spectrum", mon: true, sources: [["Wikipedia: ZX Spectrum", "https://en.wikipedia.org/wiki/ZX_Spectrum"]], year: 1982, name: "ZX Spectrum", kind: "pc",
     specs: ["Zilog Z80A, 3,5 MHz", "16 / 48 KB RAM", "Kauçuk tuşlar, tek tuşla BASIC komutları"],
     story: "Ucuz, küçük ve renkli. Avrupa'da bir neslin ilk bilgisayarı." },
   { id: "dynatac", sources: [["Wikipedia: Motorola DynaTAC", "https://en.wikipedia.org/wiki/Motorola_DynaTAC"]], year: 1983, name: "Motorola DynaTAC 8000X", kind: "telefon",

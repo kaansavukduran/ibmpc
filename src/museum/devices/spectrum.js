@@ -5,6 +5,8 @@ import { TextScreen, drawText } from "../kits/textscreen.js";
 import { tone, noise } from "../kits/sound.js";
 import "@fontsource/press-start-2p/400.css";
 import { grayPalette } from "../kits/gray.js";
+import { z80Machine } from "../kits/zxcode.js";
+import { emuCpuPanel } from "../kits/emupanel.js";
 
 const COLOR = ["#000000", "#0000d7", "#d70000", "#d700d7", "#00d700", "#00d7d7", "#d7d700", "#d7d7d7",
   "#000000", "#0000ff", "#ff0000", "#ff00ff", "#00ff00", "#00ffff", "#ffff00", "#ffffff"];
@@ -40,7 +42,7 @@ class SpectrumOS {
   constructor(ctx) {
     this.ctx = ctx;
     this.up = new TextScreen(32, 22, 0, 7);
-    this.state = { started: false, printed: [], lines: 0, ran: 0, breaks: 0, border: 7, beeps: 0, loaded: 0, saved: 0, errors: 0, typed: [] };
+    this.state = { started: false, printed: [], lines: 0, ran: 0, breaks: 0, border: 7, beeps: 0, loaded: 0, saved: 0, errors: 0, typed: [], usr: 0 };
     const self = this;
     this.io = {
       print: (s) => { self.up.print(s); self.state.printed.push(String(s)); if (self.state.printed.length > 60) self.state.printed.shift(); },
@@ -50,7 +52,15 @@ class SpectrumOS {
       inkey: () => self.keys.shift() ?? "",
       input: (prompt, cb) => { self.inputPrompt = prompt.replace(/\? $/, ""); self.inputCb = cb; self.edit = ""; },
       cmd: (name, args) => self.cmd(name, args),
+      // plan F4.4: POKE/PEEK reach 48 KB of RAM (16 KB on the 16K model) and USR runs a real Z80 core
+      peek: (a) => self.zx.peek(a),
+      usr: (a) => { self.state.usr++; return self.zx.usr(a); },
     };
+    // RST $10 is the ROM's print routine: the character in A goes to the screen
+    this.zx = z80Machine({ ramStart: 16384, ramTop: () => (self.ctx.missing("ramUpper") || self.ctx.swap?.("ramUpper") === "16" ? 32767 : 65535),
+      traps: { 0x10: (c) => { if (c.A === 13) self.io.newline(); else if (c.A >= 32 && c.A < 128) self.io.print(String.fromCharCode(c.A)); } } });
+    this.cpuKind = "z80";
+    this.emuHost = () => self.zx.host;
     this.basic = new Basic(this.io, {
       trueVal: 1, zone: 16, loose: true, undefinedVarError: true, inputMark: "", sinclair: true,
       // about 41 KB for BASIC on a 48K machine, under 9 KB on a 16K one (the screen alone takes 6.75 KB)
@@ -87,6 +97,7 @@ class SpectrumOS {
     this.up.fg = 0; this.up.bg = 7;
     this.up.cls();
     this.basic.prog.clear(); this.basic.reset();
+    this.zx.reset();
     this.mode = "copyright";
     this.edit = ""; this.rep = null; this.inputCb = null; this.loading = null;
     this.bootAt = performance.now();
@@ -117,7 +128,8 @@ class SpectrumOS {
       return "wait";
     } else if (name === "LOAD") return this.tape("load", a[0] || "");
     else if (name === "SAVE") return this.tape("save", a[0] || "PROGRAM");
-    else if (name === "POKE" || name === "PLOT") return;
+    else if (name === "POKE") this.zx.poke(n(0) & 0xffff, n(1));
+    else if (name === "PLOT") return;
   }
   tape(kind, name) {
     this.loading = { kind, name, t0: performance.now(), dur: kind === "load" ? 7000 : 5000 };
@@ -380,7 +392,9 @@ export default {
   screen: { w: 640, h: 480, size: [30, 22.5] },
   build,
   createOS: (ctx) => new SpectrumOS(ctx),
-  simNote: "Görsel simülasyon: Spectrum'un açılış ekranı, K/L imleci, raporları ve renkleri aslına göre canlandırıldı. BASIC'i yazdığımız bir yorumlayıcı çalıştırır, gerçek ROM çalışmaz.",
+  panel: emuCpuPanel,
+  simNote: "Görsel simülasyon: Spectrum'un açılış ekranı, K/L imleci, raporları ve renkleri aslına göre canlandırıldı. BASIC'i yazdığımız bir yorumlayıcı çalıştırır, gerçek ROM çalışmaz. POKE ile yazılıp <b>USR</b> ile çalıştırılan makine kodu ise gerçek emülasyondur: müzenin kendi Z80 çekirdeği baytları komut komut yürütür; RST 16 gibi ROM giriş noktaları aynı işi yapan küçük tuzaklardır.",
+  simNoteEn: "Visual simulation: the Spectrum's start-up screen, K/L cursor, reports and colours are recreated to match the original. BASIC runs on an interpreter we wrote; the real ROM does not run. Machine code you POKE and start with <b>USR</b> is real emulation: the museum's own Z80 core runs the bytes instruction by instruction; ROM entry points such as RST 16 are small traps that do the same job.",
   views: {
     genel: { pos: [34, 62, 104], target: [2, 8, 4] },
     ekran: { pos: [-7.5, 22, 40], target: [-7.5, 18.5, -9] },
@@ -443,5 +457,20 @@ export default {
       { t: "Yüklenen programı çalıştır: <code>RUN</code>", type: "RUN\n", check: (S) => S.ran >= 1 && S.loaded >= 1 },
       { t: 'Kendi programını kasete kaydet: <code>SAVE "BENIM"</code>', type: 'SAVE "BENIM"\n', check: (S) => S.saved >= 1, why: "Kayıt bu tarayıcıda saklanır. Sonra LOAD \"BENIM\" ile geri yükleyebilirsin." },
     ] },
+    { title: "Makine kodu: Z80'in içi", steps: [
+      { t: "Bir yükleyici yaz: <code>10 FOR I=0 TO 6: READ B: POKE 32768+I,B: NEXT I</code>", type: "10 FOR I=0 TO 6: READ B: POKE 32768+I,B: NEXT I\n", check: (S) => S.lines >= 1,
+        why: "Spectrum'da monitör yoktu: makine kodu sayılar hâlinde DATA satırına yazılır, POKE ile belleğe tek tek konurdu. 32768, 48K modelde BASIC'in dokunmadığı güvenli bir adres." },
+      { t: "Baytlar: <code>20 DATA 62,65,215,1,42,0,201</code>", type: "20 DATA 62,65,215,1,42,0,201\n", check: (S) => S.lines >= 2,
+        why: "62,65 = LD A,65 (A yazmacına 'A' harfinin kodu). 215 = RST 16 (ROM'un yazdırma yordamı). 1,42,0 = LD BC,42. 201 = RET (BASIC'e dön)." },
+      { t: "Çalıştır: <code>RUN</code>. Baytlar belleğe yazılır.", type: "RUN\n", check: (S, os) => [62, 65, 215, 1, 42, 0, 201].every((b, i) => os.zx.peek(32768 + i) === b) },
+      { t: "Belleğe bak: <code>PRINT PEEK 32768</code>. 62 çıkmalı.", type: "PRINT PEEK 32768\n", check: (S) => S.printed.includes("62"),
+        why: "PEEK bir adresteki baytı okur. Bellek yalnızca sayılardan oluşur; o sayının komut mu veri mi olduğuna işlemci karar verir." },
+      { t: "Makine kodunu çalıştır: <code>PRINT USR 32768</code>. Önce <b>A</b> yazılır (RST 16), sonra BC'nin değeri <b>42</b>.", type: "PRINT USR 32768\n",
+        check: (S) => S.usr >= 1 && S.printed.some((p) => p.includes("42")),
+        why: "USR işlemciyi o adrese gönderir. RET ile BASIC'e dönülünce BC yazmacındaki sayı USR'nin sonucu olur. Gerçek Spectrum'da da böyleydi." },
+      { t: "Üst çubukta <b>CPU penceresi</b>'ni aç, <b>Tek komut</b> ile programı adım adım yürüt: A'nın 41 (onaltılık 65) olduğunu gör.", check: (S, os) => os.zx.st.steps >= 3,
+        doIt: (os) => { for (let i = 0; i < 3; i++) os.zx.host.step(); },
+        why: "Z80 yazmaçları: A hesap yazmacı, BC/DE/HL çiftler hâlinde 16 bit tutar, PC sıradaki komutun adresidir. Pencere her komutu Türkçe açıklar." },
+    ], recap: "BASIC satırları da sonunda Z80 komutlarına dönüşür. Oyunların hızlı olması makine koduyla yazılmalarındandı." },
   ],
 };

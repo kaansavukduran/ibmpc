@@ -23,7 +23,7 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run test:6502
+      - run: npm run test:6502 && npm run test:z80
       - run: npm run build
       - run: npm install --no-save playwright && npx playwright install --with-deps chromium
       - name: Open every device, power it on, check for page errors
