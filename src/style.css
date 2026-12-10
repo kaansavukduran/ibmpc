@@ -275,6 +275,10 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 1
 .chrome-plain .win-title { font-weight: 500; }
 
 /* ---------- mobile key bar ---------- */
+.peek { display: none; }
+@media (max-width: 900px) {
+  .peek:not([hidden]) { display: block; width: 100%; text-align: left; border: 0; border-top: 1px solid var(--line); background: var(--bg2); color: var(--fg); font: 13px/1.4 var(--ui); padding: 7px 10px; cursor: pointer; }
+}
 .keybar { display: none; gap: 6px; padding: 6px 8px; overflow-x: auto; background: var(--bg2); border-top: 1px solid var(--line); }
 .kb { flex: none; border: 1px solid var(--line); background: var(--bg3); border-radius: 7px; padding: 7px 11px; font: 13px var(--mono); }
 .kb.on { background: var(--acc-btn); border-color: var(--acc-btn); color: #fff; }

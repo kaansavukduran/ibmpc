@@ -130,6 +130,8 @@ const S = {
   nbEmpty: { tr: 'Defter henüz boş. Bir derste veya serbest pratikte bir komut çalıştır; komut buraya gelir.', en: 'The notebook is empty. Run a command in a lesson or in free practice; it comes here.' },
   copied: { tr: 'Kopyalandı', en: 'Copied' },
   copyFail: { tr: 'Kopyalanamadı. Tarayıcı panoya izin vermedi.', en: 'Could not copy. The browser did not allow the clipboard.' },
+  peekErr: { tr: 'Hata açıklaması: {s} Ayrıntı aşağıda.', en: 'About the error: {s} More below.' },
+  peekLine: { tr: 'Bu satır: {s}. Ayrıntı aşağıda.', en: 'This line: {s}. More below.' },
   hardNote: { tr: 'Yardım aldığın {n} adım 1 saat sonra tekrara gelir. Zorlandığın şeyi kısa bir aradan sonra yeniden hatırlamak, onu kalıcı yapar.', en: 'The {n} steps where you needed help come back for review in 1 hour. To remember a hard thing again after a short gap makes it stay.' },
   errHelpHead: { tr: 'Hata ne diyor?', en: 'What the error says' },
   reviewSkip: { tr: 'Bilmiyorum, geç', en: "I don't know, skip" },

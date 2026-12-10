@@ -111,8 +111,27 @@ export class App {
     return this.runner ? `${this.runner.lesson.id}:${this.runner.stepIdx}` : '';
   }
 
+  /** narrow screens: the boxes are below the terminal; this line under the terminal says that one is there */
+  private peek = h('button', { class: 'peek', type: 'button', hidden: true, onclick: () => this.peekTarget()?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }) as HTMLButtonElement;
+
+  private peekTarget(): HTMLElement | null {
+    return !this.helpBox.hidden && this.helpBox.isConnected ? this.helpBox : !this.lineBox.hidden && this.lineBox.isConnected ? this.lineBox : null;
+  }
+
+  private peekKind: 'peekErr' | 'peekLine' | null = null;
+
+  private setPeek(kind: 'peekErr' | 'peekLine' | null, text = '') {
+    this.peekKind = kind;
+    const plain = text.replace(/[`*_]/g, '').replace(/\s+/g, ' ').trim();
+    const first = plain.match(/^.*?[.!?](\s|$)/)?.[0].trim() ?? plain;
+    this.peek.hidden = !kind;
+    this.peek.textContent = kind ? t(kind).replace('{s}', first.length > 90 ? first.slice(0, 89) + '…' : first) : '';
+  }
+
   private showHelp(text: string | null) {
     this.helpKey = this.panelKey();
+    if (text) this.setPeek('peekErr', text);
+    else if (this.peekKind === 'peekErr') this.setPeek(null);
     this.helpBox.hidden = !text;
     this.helpBox.replaceChildren(...(text ? [h('strong', {}, t('errHelpHead')), h('div', { class: 'md', html: md(text) })] : []));
   }
@@ -126,6 +145,9 @@ export class App {
 
   private showLine(line: string | null, fam: Fam = 'posix') {
     const parts = line ? this.explainer(fam)(line).slice(0, 14) : [];
+    const c = parts.find((p) => p.kind === 'cmd');
+    if (c) this.setPeek('peekLine', `${c.text}: ${tx(c.info)}`);
+    else if (this.helpBox.hidden) this.setPeek(null);
     this.lineBox.hidden = !parts.length;
     this.lineBox.replaceChildren(
       ...(parts.length
@@ -193,7 +215,7 @@ export class App {
     const drawer = h('div', { class: 'drawer hidden' });
     const keys = h('div', { class: 'keybar' });
     this.els = { top, panel, desk, win, title, termHost, drawer, keys };
-    this.root.replaceChildren(top, h('main', { class: 'main' }, panel, h('section', { class: 'stage' }, desk, this.labHost, keys)), drawer);
+    this.root.replaceChildren(top, h('main', { class: 'main' }, panel, h('section', { class: 'stage' }, desk, this.labHost, this.peek, keys)), drawer);
     this.renderChrome();
     this.session = new TermSession(termHost, this.profile, { os: this.os, user: this.s.user }, {
       onTitle: (tt) => (title.textContent = tt),
@@ -457,6 +479,7 @@ export class App {
   private openLab() {
     if (this.labOn) return;
     this.labOn = true;
+    this.setPeek(null);
     this.els.desk.hidden = true;
     this.els.keys.hidden = true;
     this.labHost.hidden = false;
@@ -540,6 +563,7 @@ export class App {
   private enterMode() {
     this.runner?.dispose();
     this.runner = null;
+    this.setPeek(null);
     if (this.s.mode === 'sandbox') this.startSandbox();
     else this.openLesson(this.s.current[this.track] ?? this.modules[0].lessons[0].id);
   }
