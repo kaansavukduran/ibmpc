@@ -4,6 +4,7 @@
 import type { T } from '../i18n';
 
 const t = (tr: string, en: string): T => ({ tr, en });
+const UNKNOWN: T = t('komut: bu sözlükte yok (kendi tanımladığın bir işlev, takma ad veya program olabilir)', 'command: not in this dictionary (it can be a function, an alias or a program of your own)');
 
 interface CmdInfo {
   d: T;
@@ -82,8 +83,82 @@ export const DICT: Record<string, CmdInfo> = {
   xargs: { d: t('girdideki satırları bir komuta argüman yapar', 'makes the input lines arguments of a command') },
   exit: { d: t('kabuktan çıkar', 'leaves the shell') },
   source: { d: t('bir betiği bu kabukta çalıştırır', 'runs a script in this shell') },
+  tmux: { d: t('terminal çoklayıcı: oturum, pencere ve bölme açar', 'terminal multiplexer: opens sessions, windows and panes') },
+  screen: { d: t('GNU screen: kopsa da süren terminal oturumu', 'GNU screen: a terminal session that stays after a disconnect') },
+  zellij: { d: t('terminal çoklayıcı (bölmeler ve sekmeler)', 'terminal multiplexer (panes and tabs)') },
+  hostname: { d: t('bilgisayarın adını yazar', 'prints the computer name') },
+  tree: { d: t('klasör ağacını çizer', 'draws the folder tree') },
+  sleep: { d: t('verilen saniye kadar bekler', 'waits for the given seconds') },
+  uname: { d: t('işletim sistemi bilgisini yazar', 'prints information on the operating system'), o: { '-a': t('bütün bilgiyi yazar', 'prints all the information'), '-r': t('çekirdek sürümünü yazar', 'prints the kernel version'), '-s': t('sistemin adını yazar', 'prints the name of the system') } },
+  env: { d: t('ortam değişkenlerini listeler', 'lists the environment variables') },
+  printenv: { d: t('ortam değişkenlerini yazar', 'prints the environment variables') },
+  set: { d: t('kabuk ayarlarını veya değişkenlerini verir (fish: değişken tanımlar)', 'sets shell options or variables (fish: defines a variable)') },
+  setenv: { d: t('ortam değişkeni tanımlar (tcsh)', 'defines an environment variable (tcsh)') },
+  unset: { d: t('değişkeni siler', 'removes a variable') },
+  command: { d: t('bir komutu takma ad ve işlevlere bakmadan çalıştırır', 'runs a command, not an alias or a function'), o: { '-v': t('komutun ne olduğunu yazar', 'prints what the command is') } },
+  help: { d: t('kabuğun yerleşik komutlarının yardımını yazar', 'prints the help of the shell builtins') },
+  'ssh-keygen': { d: t('SSH anahtar çifti oluşturur', 'creates an SSH key pair'), o: { '-t': t('anahtar türünü verir (ed25519)', 'gives the key type (ed25519)') } },
+  'ssh-copy-id': { d: t('açık anahtarını sunucuya kopyalar', 'copies your public key to a server') },
+  groups: { d: t('kullanıcının gruplarını yazar', 'prints the groups of the user') },
+  id: { d: t('kullanıcı ve grup numaralarını yazar', 'prints the user and group numbers') },
+  tty: { d: t('bu terminalin aygıt dosyasını yazar', 'prints the device file of this terminal') },
+  su: { d: t('başka bir kullanıcıya (normalde root) geçer', 'switches to another user (normally root)') },
+  rpm: { d: t('RPM paketlerini sorgular (Fedora)', 'queries RPM packages (Fedora)') },
+  dpkg: { d: t('Debian paketlerini sorgular', 'queries Debian packages') },
+  pkg_add: { d: t('OpenBSD paketi kurar', 'installs an OpenBSD package') },
+  pkg_info: { d: t('kurulu OpenBSD paketlerini listeler', 'lists the installed OpenBSD packages') },
+  sw_vers: { d: t('macOS sürümünü yazar', 'prints the macOS version') },
+  pbcopy: { d: t('girdiyi macOS panosuna kopyalar', 'copies the input to the macOS clipboard') },
+  pbpaste: { d: t('macOS panosundakini yazar', 'prints what is on the macOS clipboard') },
+  say: { d: t('metni sesli okur (macOS)', 'reads the text aloud (macOS)') },
+  open: { d: t('dosyayı veya klasörü kendi uygulamasıyla açar (macOS)', 'opens a file or folder with its app (macOS)') },
+  test: { d: t('bir koşulu dener; çıkış kodu 0 ise doğru', 'tests a condition; exit code 0 means true') },
+  '[': { d: t('`test` ile aynı: koşulu dener, `]` ile biter', 'the same as `test`: tests a condition, ends with `]`') },
+  '[[': { d: t('bash koşulu: `]]` ile biter', 'a bash condition: ends with `]]`') },
+  true: { d: t('hiçbir şey yapmaz, başarılı biter (kod 0)', 'does nothing and succeeds (code 0)') },
+  false: { d: t('hiçbir şey yapmaz, başarısız biter (kod 1)', 'does nothing and fails (code 1)') },
+  sysctl: { d: t('çekirdek ayarlarını yazar veya değiştirir', 'prints or changes kernel settings') },
+  readlink: { d: t('bir bağlantının hedefini yazar', 'prints the target of a link'), o: { '-f': t('tam yolu çözer', 'resolves the full path') } },
+  busybox: { d: t('tek dosyada birçok küçük Unix aracı', 'many small Unix tools in one file') },
+  wslpath: { d: t('Windows yolu ile Linux yolu arasında çevirir', 'converts between Windows and Linux paths') },
+  'explorer.exe': { d: t('Windows Dosya Gezgini\'ni açar (WSL içinden)', 'opens Windows File Explorer (from WSL)') },
+  cmd: { d: t('Windows komut istemini (cmd) başlatır', 'starts the Windows Command Prompt (cmd)') },
+  'cmd.exe': { d: t('Windows komut istemini çalıştırır (WSL içinden)', 'runs the Windows Command Prompt (from WSL)') },
+  'freebsd-version': { d: t('FreeBSD sürümünü yazar', 'prints the FreeBSD version') },
+  '.': { d: t('bir betiği bu kabukta çalıştırır (`source` gibi)', 'runs a script in this shell (like `source`)') },
+  abbr: { d: t('fish kısaltması tanımlar: yazınca açılır', 'defines a fish abbreviation: it expands as you type') },
+  functions: { d: t('fish işlevlerini listeler veya gösterir', 'lists or shows fish functions') },
+  funcsave: { d: t('fish işlevini kalıcı kaydeder', 'saves a fish function for good') },
+  string: { d: t('fish metin işlemleri (string upper, split, replace...)', 'fish text operations (string upper, split, replace...)') },
+  math: { d: t('fish hesap yapar', 'fish does arithmetic') },
+  count: { d: t('argümanları sayar (fish)', 'counts the arguments (fish)') },
+  contains: { d: t('bir değer listede var mı diye bakar (fish)', 'checks if a value is in a list (fish)') },
   bash: { d: t('yeni bir bash kabuğu başlatır (veya betik çalıştırır)', 'starts a new bash shell (or runs a script)') },
   sh: { d: t('POSIX kabuğu başlatır (veya betik çalıştırır)', 'starts a POSIX shell (or runs a script)') },
+};
+
+// shell keywords (bash, sh, fish, tcsh)
+const KEYWORDS: Record<string, T> = {
+  if: t('anahtar kelime: koşul başlar', 'keyword: a condition starts'),
+  then: t('anahtar kelime: koşul doğruysa çalışacak kısım', 'keyword: the part that runs if the condition is true'),
+  else: t('anahtar kelime: koşul yanlışsa çalışacak kısım', 'keyword: the part that runs if the condition is false'),
+  elif: t('anahtar kelime: başka bir koşul', 'keyword: another condition'),
+  fi: t('anahtar kelime: `if` bloğu biter', 'keyword: the `if` block ends'),
+  for: t('anahtar kelime: döngü; sonraki ad her öğeyi tutar', 'keyword: a loop; the next name holds each item'),
+  foreach: t('anahtar kelime: döngü (tcsh)', 'keyword: a loop (tcsh)'),
+  while: t('anahtar kelime: koşul doğru oldukça döner', 'keyword: loops while the condition is true'),
+  until: t('anahtar kelime: koşul doğru olana kadar döner', 'keyword: loops until the condition is true'),
+  do: t('anahtar kelime: döngünün gövdesi başlar', 'keyword: the body of the loop starts'),
+  done: t('anahtar kelime: döngü biter', 'keyword: the loop ends'),
+  case: t('anahtar kelime: bir değeri kalıplarla karşılaştırır', 'keyword: compares a value with patterns'),
+  esac: t('anahtar kelime: `case` biter', 'keyword: `case` ends'),
+  function: t('anahtar kelime: işlev tanımlar', 'keyword: defines a function'),
+  end: t('anahtar kelime: blok biter (fish, tcsh)', 'keyword: the block ends (fish, tcsh)'),
+  switch: t('anahtar kelime: bir değeri kalıplarla karşılaştırır (fish)', 'keyword: compares a value with patterns (fish)'),
+  and: t('fish: önceki komut başarılıysa çalışır', 'fish: runs if the command before succeeded'),
+  or: t('fish: önceki komut başarısızsa çalışır', 'fish: runs if the command before failed'),
+  not: t('fish: sonucu ters çevirir', 'fish: reverses the result'),
+  in: t('anahtar kelime: listeden önce gelir', 'keyword: comes before the list'),
 };
 
 export interface Part {
@@ -185,11 +260,44 @@ export function explainLine(line: string): Part[] {
         parts.push({ text: w, kind: 'var', info: t('bir değişkene değer verir', 'gives a value to a variable') });
         continue;
       }
+      if (KEYWORDS[w]) {
+        parts.push({ text: w, kind: 'op', info: KEYWORDS[w] });
+        // after for/foreach comes a name, after do/then/else a command
+        atCmd = !['for', 'foreach', 'case', 'function', 'select'].includes(w);
+        if (!atCmd) cmd = w;
+        continue;
+      }
+      if (w.startsWith('(')) {
+        parts.push({ text: w, kind: 'arg', info: t('koşul veya alt kabuk (parantez içinde)', 'a condition or a subshell (in brackets)') });
+        atCmd = false;
+        cmd = '';
+        continue;
+      }
+      if (w === '..' || (/\/$/.test(w) && !w.includes(' '))) {
+        parts.push({ text: w, kind: 'cmd', info: t('fish: yalnız bir klasör adı yazmak o klasöre geçer (`cd` gibi)', 'fish: a folder name alone goes into that folder (like `cd`)') });
+        atCmd = false;
+        cmd = '';
+        continue;
+      }
+      if (/^\.{0,2}\/\S/.test(w)) {
+        parts.push({ text: w, kind: 'cmd', info: t('bu yoldaki programı veya betiği çalıştırır', 'runs the program or script at this path') });
+        atCmd = false;
+        cmd = '';
+        continue;
+      }
       cmd = w;
       const info = DICT[w];
-      parts.push(info ? { text: w, kind: 'cmd', info: info.d } : { text: w, kind: 'unknown', info: t('komut (bu sözlükte açıklaması yok)', 'command (this dictionary has no text for it)') });
+      parts.push(info ? { text: w, kind: 'cmd', info: info.d } : { text: w, kind: 'unknown', info: UNKNOWN });
       // sudo and xargs: the next word is a command again
       atCmd = w === 'sudo' || w === 'doas' || w === 'xargs';
+      continue;
+    }
+    if ((cmd === 'for' || cmd === 'case') && w === 'in') {
+      parts.push({ text: w, kind: 'op', info: KEYWORDS.in });
+      continue;
+    }
+    if ((cmd === 'for' || cmd === 'foreach' || cmd === 'function') && parts[parts.length - 1]?.text === cmd) {
+      parts.push({ text: w, kind: 'var', info: cmd === 'function' ? t('işlevin adı', 'the name of the function') : t('döngü değişkeni: her turda bir öğeyi tutar', 'loop variable: holds one item in each round') });
       continue;
     }
     const opts = DICT[cmd]?.o ?? {};
@@ -273,6 +381,12 @@ export const PS_DICT: Record<string, T> = {
   'get-history': t('önceki komutları listeler', 'lists the earlier commands'),
   'out-file': t('çıktıyı dosyaya yazar', 'writes the output into a file'),
   'get-unique': t('art arda tekrar eden öğeleri bir kez verir', 'gives items that repeat one after another once'),
+  'get-executionpolicy': t('betik çalıştırma kuralını yazar', 'prints the rule for running scripts'),
+  'start-process': t('bir programı ayrı başlatır', 'starts a program on its own'),
+  whoami: t('kullanıcı adını yazar (Windows programı)', 'prints your user name (a Windows program)'),
+  ipconfig: t('ağ ayarlarını yazar (Windows programı)', 'prints the network settings (a Windows program)'),
+  ping: t('bir bilgisayara ulaşılıp ulaşılmadığını dener (Windows programı)', 'tests if a computer can be reached (a Windows program)'),
+  hostname: t('bilgisayarın adını yazar (Windows programı)', 'prints the computer name (a Windows program)'),
   'set-executionpolicy': t('betik çalıştırma kuralını değiştirir', 'changes the rule for running scripts'),
 };
 export const PS_ALIAS: Record<string, string> = {
@@ -280,7 +394,7 @@ export const PS_ALIAS: Record<string, string> = {
   cp: 'copy-item', copy: 'copy-item', cpi: 'copy-item', mv: 'move-item', move: 'move-item', mi: 'move-item', rm: 'remove-item', del: 'remove-item', erase: 'remove-item', ri: 'remove-item', rd: 'remove-item', rmdir: 'remove-item',
   ren: 'rename-item', rni: 'rename-item', cat: 'get-content', gc: 'get-content', type: 'get-content', sc: 'set-content', ac: 'add-content', echo: 'write-output', write: 'write-output', sls: 'select-string',
   where: 'where-object', '?': 'where-object', foreach: 'foreach-object', '%': 'foreach-object', select: 'select-object', sort: 'sort-object', measure: 'measure-object', group: 'group-object', ft: 'format-table', fl: 'format-list', gm: 'get-member',
-  man: 'help', gcm: 'get-command', ps: 'get-process', gps: 'get-process', kill: 'stop-process', spps: 'stop-process', cls: 'clear-host', clear: 'clear-host', gi: 'get-item', iwr: 'invoke-webrequest', gal: 'get-alias', sal: 'set-alias', h: 'get-history', history: 'get-history', ghy: 'get-history', gu: 'get-unique',
+  man: 'help', gcm: 'get-command', ps: 'get-process', gps: 'get-process', kill: 'stop-process', spps: 'stop-process', cls: 'clear-host', clear: 'clear-host', gi: 'get-item', iwr: 'invoke-webrequest', gal: 'get-alias', sal: 'set-alias', h: 'get-history', history: 'get-history', ghy: 'get-history', gu: 'get-unique', saps: 'start-process', start: 'start-process',
 };
 // parameters: one meaning for each name, whatever the cmdlet
 const PS_PARAMS: Record<string, T> = {
@@ -418,11 +532,27 @@ export function explainPwsh(line: string): Part[] {
         parts.push({ text: w, kind: 'arg', info: t('parantez: içindeki komut önce çalışır, sonucu burada kullanılır', 'brackets: the command inside runs first, its result is used here') });
         continue;
       }
+      if (/^\$env:/i.test(w)) {
+        parts.push({ text: w, kind: 'var', info: t('ortam değişkeni: değerini yazar', 'environment variable: prints its value') });
+        continue;
+      }
+      if (w.startsWith('$')) {
+        parts.push({ text: w, kind: 'var', info: /\.\w+$/.test(w) ? t('değişkenin bir özelliği (nokta ile)', 'a property of a variable (with a dot)') : t('değişken: değerini yazar', 'variable: prints its value') });
+        continue;
+      }
+      if (/^["']/.test(w)) {
+        parts.push({ text: w, kind: 'arg', info: w.startsWith("'") ? t('tek tırnaklı metin: olduğu gibi yazılır', 'single-quoted text: printed as it is') : t('çift tırnaklı metin: içindeki `$değişken` açılır, sonra yazılır', 'double-quoted text: the `$variable` inside expands, then it is printed') });
+        continue;
+      }
+      if (/^\.{1,2}[\\/]/.test(w)) {
+        parts.push({ text: w, kind: 'cmd', info: t('bu yoldaki betiği veya programı çalıştırır', 'runs the script or program at this path') });
+        continue;
+      }
       const lw = w.toLowerCase();
       const full = PS_ALIAS[lw] ?? lw;
       const d = PS_DICT[full];
       const alias = PS_ALIAS[lw] && PS_DICT[full] ? { tr: ` (\`${titleCase(full)}\` için takma ad)`, en: ` (an alias of \`${titleCase(full)}\`)` } : { tr: '', en: '' };
-      parts.push(d ? { text: w, kind: 'cmd', info: { tr: d.tr + alias.tr, en: d.en + alias.en } } : { text: w, kind: 'unknown', info: t('komut (bu sözlükte açıklaması yok)', 'command (this dictionary has no text for it)') });
+      parts.push(d ? { text: w, kind: 'cmd', info: { tr: d.tr + alias.tr, en: d.en + alias.en } } : { text: w, kind: 'unknown', info: UNKNOWN });
       continue;
     }
     if (/^-[A-Za-z]/.test(w)) {
@@ -504,6 +634,8 @@ export const CMD_DICT: Record<string, CmdCmd> = {
   whoami: { d: t('kullanıcı adını yazar', 'prints your user name') },
   hostname: { d: t('bilgisayarın adını yazar', 'prints the computer name') },
   systeminfo: { d: t('sistem bilgisini yazar', 'prints system information') },
+  doskey: { d: t('komut kısaltması (makro) tanımlar', 'defines a command shortcut (macro)') },
+  path: { d: t('program arama yolunu (PATH) yazar veya değiştirir', 'prints or changes the program search path (PATH)') },
   title: { d: t('pencere başlığını değiştirir', 'changes the window title') },
   color: { d: t('yazı ve arka plan rengini değiştirir', 'changes the text and background colour') },
   date: { d: t('tarihi yazar veya değiştirir', 'prints or changes the date'), s: { '/t': t('yalnız yazar, sormaz', 'only prints, does not ask') } },
@@ -561,7 +693,7 @@ export function explainCmd(line: string): Part[] {
       }
       cmd = w.toLowerCase();
       const d = CMD_DICT[cmd];
-      parts.push(d ? { text: w, kind: 'cmd', info: d.d } : { text: w, kind: 'unknown', info: t('komut (bu sözlükte açıklaması yok)', 'command (this dictionary has no text for it)') });
+      parts.push(d ? { text: w, kind: 'cmd', info: d.d } : { text: w, kind: 'unknown', info: UNKNOWN });
       continue;
     }
     const sw = CMD_DICT[cmd]?.s ?? {};
@@ -661,6 +793,7 @@ export const NU_DICT: Record<string, CmdInfo> = {
   history: { d: t('önceki komutları verir', 'gives the earlier commands') },
   clear: { d: t('ekranı temizler', 'clears the screen') },
   which: { d: t('bir komutun ne olduğunu yazar', 'prints what a command is') },
+  version: { d: t('Nushell sürüm bilgisini verir', 'gives the Nushell version information') },
   seq: { d: t('bir sayı dizisi verir', 'gives a list of numbers') },
 };
 
@@ -703,7 +836,7 @@ export function explainNu(line: string): Part[] {
       if (!(/^[$([{"'0-9]/.test(w))) {
         cmd = w;
         const d = NU_DICT[w];
-        parts.push(d ? { text: w, kind: 'cmd', info: d.d } : { text: w, kind: 'unknown', info: t('komut (bu sözlükte açıklaması yok)', 'command (this dictionary has no text for it)') });
+        parts.push(d ? { text: w, kind: 'cmd', info: d.d } : { text: w, kind: 'unknown', info: UNKNOWN });
         continue;
       }
     }
