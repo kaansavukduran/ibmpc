@@ -33,7 +33,7 @@ export function desktopLessons(spec) {
     L.push({ title: o.text.lessonTitle || "Metin ekranı ve komut istemi", steps: [
       { t: o.text.intro || "Açılış mesajlarından sonra yanıp sönen imleci gör. Burası <b>komut satırı</b>: yazdığını Enter ile çalıştırır.", check: (S) => S.started || S.desktop },
       ...(TERM_TASKS[o.text.shell] || []).slice(0, o.textOnly ? 6 : 3).map(([c, why]) => ({ t: `<b>${c}</b> yaz ve Enter'a bas.`, type: c, check: (S, os) => ran(os, c), why, doIt: (os) => os.typeLine(c) })),
-      ...(o.text.launch ? [{ t: `Şimdi grafik arayüzü başlat: <b>${o.text.launch}</b> yaz, Enter.`, type: o.text.launch, check: (S) => S.launched || S.desktop, why: o.text.launchWhy || "Bu sürümde pencereli arayüz, DOS'un üstünde çalışan bir programdı." }] : []),
+      ...(o.text.launch ? [{ t: `Şimdi grafik arayüzü başlat: <b>${o.text.launch}</b> yaz, Enter.`, type: o.text.launch, doIt: (os) => os.typeLine(o.text.launch), check: (S) => S.launched || S.desktop, why: o.text.launchWhy || "Bu sürümde pencereli arayüz, DOS'un üstünde çalışan bir programdı." }] : []),
     ] });
   }
   if (!o.textOnly) {
