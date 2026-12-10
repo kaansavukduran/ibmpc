@@ -10,7 +10,7 @@ import { modulesFor, loadLessons, NEXT_MODULES } from '../lessons/curriculum';
 import { loadEngine } from '../engines';
 import type { Lesson, Module } from '../lessons/types';
 import { LessonRunner, md, fill } from '../lessons/engine';
-import { Settings, Track, save, clearAll, loadFs, saveFs, dropFs } from './store';
+import { Settings, Track, save, clearAll, loadFs, saveFs, dropFs, exportBackup, importBackup } from './store';
 import { onboarding } from './onboarding';
 import { h } from './dom';
 
@@ -95,7 +95,17 @@ export class App {
   private labState: { s: LabState | 'idle'; info?: string } = { s: 'idle' };
   private labHost = h('div', { class: 'lab-host', hidden: true });
   /** the open review: its questions, the current one, the picked option, the right answers */
-  private rev: { items: ReviewItem[]; i: number; pick: number | null; right: number } | null = null;
+  private rev: {
+    items: ReviewItem[];
+    i: number;
+    /** the picked option of a question */
+    pick: number | null;
+    /** the result of the current item, once known */
+    result: 'right' | 'wrong' | null;
+    right: number;
+    /** a task item changed the terminal: the lesson starts again at the end */
+    touched: boolean;
+  } | null = null;
   /** the sticky Ctrl button of the key bar */
   private ctrlKey: HTMLElement | null = null;
   /** the look of a text console while one is on the screen */
@@ -785,14 +795,68 @@ export class App {
   startReview() {
     const items = this.dueReview();
     if (!items.length) return;
-    this.rev = { items, i: 0, pick: null, right: 0 };
+    this.rev = { items, i: 0, pick: null, result: null, right: 0, touched: false };
     this.closeOverlays();
+    this.enterItem();
+  }
+
+  /** the item is answered: the result moves its card to the next box or to the first one */
+  private gradeItem(right: boolean) {
+    const rv = this.rev!;
+    if (rv.result) return;
+    rv.result = right ? 'right' : 'wrong';
+    if (right) rv.right++;
+    grade(this.s.review, rv.items[rv.i].key, right, Date.now());
+    this.persist();
+  }
+
+  /** show the current item; a task starts in a new terminal with the start state of its lesson */
+  private enterItem() {
+    const rv = this.rev!;
+    const it = rv.items[rv.i];
+    if (it?.kind === 'task') {
+      rv.touched = true;
+      this.runner?.dispose();
+      const one = { ...it.lesson, steps: [it.step] };
+      const runner = new LessonRunner(
+        one,
+        this.session,
+        this.vars,
+        () => this.renderPanel(),
+        () => this.gradeItem(!runner.showSolution),
+      );
+      this.runner = runner;
+      runner.begin();
+      this.session.focus();
+      return;
+    }
     this.renderPanel();
-    (this.els.panel.querySelector('.p-body .opt') as HTMLElement | null)?.focus();
+    (this.els.panel.querySelector('.p-body .opt, .p-actions .btn.primary') as HTMLElement | null)?.focus();
+  }
+
+  private nextItem() {
+    const rv = this.rev!;
+    // a task can be left before it is solved: that counts as not known
+    if (!rv.result && rv.items[rv.i]?.kind === 'task') this.gradeItem(false);
+    rv.i++;
+    rv.pick = null;
+    rv.result = null;
+    if (rv.i < rv.items.length) this.enterItem();
+    else {
+      this.renderPanel();
+      (this.els.panel.querySelector('.p-actions .btn.primary') as HTMLElement | null)?.focus();
+    }
   }
 
   private endReview() {
+    const rv = this.rev;
+    if (rv && !rv.result && rv.items[rv.i]?.kind === 'task' && rv.i < rv.items.length) this.gradeItem(false);
     this.rev = null;
+    if (rv?.touched) {
+      // the terminal holds the task's files: start the current lesson again
+      this.openLesson(this.s.current[this.track] ?? this.modules[0].lessons[0].id);
+      return;
+    }
     this.renderPanel();
     this.session.focus();
   }
@@ -809,7 +873,7 @@ export class App {
       h(
         'div',
         { class: 'prog' },
-        h('div', { class: 'prog-bar' }, h('i', { style: `width:${(Math.min(rv.i + (rv.pick === null ? 0 : 1), n) / n) * 100}%` })),
+        h('div', { class: 'prog-bar' }, h('i', { style: `width:${(Math.min(rv.i + (rv.result ? 1 : 0), n) / n) * 100}%` })),
         h('span', {}, rv.i >= n ? t('done') : `${rv.i + 1}${t('of')}${n}`),
       ),
     );
@@ -822,67 +886,76 @@ export class App {
       return;
     }
     const it = rv.items[rv.i];
-    const st = it.step;
     const card = this.s.review[it.key];
+    const days = String(INTERVALS[card?.b ?? 0]);
     const parts: (Node | null)[] = [];
-    if (rv.i === 0 && rv.pick === null) parts.push(h('p', {}, t('reviewIntro')));
-    parts.push(h('p', { class: 'lbl' }, `${t('reviewFrom')} ${this.title(it.lesson.title)}`), h('div', { class: 'md', html: md(fillT(st.text)) }));
-    parts.push(
-      h(
-        'div',
-        { class: 'quiz' },
-        ...order(it.key, st.options.length).map((oi, pos) =>
-          h(
-            'button',
-            {
-              type: 'button',
-              class: `opt${rv.pick === oi ? (oi === st.answer ? ' right' : ' wrongpick') : ''}${rv.pick !== null && oi === st.answer ? ' right' : ''}`,
-              disabled: rv.pick !== null,
-              onclick: () => {
-                rv.pick = oi;
-                const right = oi === st.answer;
-                if (right) rv.right++;
-                grade(this.s.review, it.key, right, Date.now());
-                this.persist();
-                this.renderPanel();
-                (this.els.panel.querySelector('.p-actions .btn.primary') as HTMLElement | null)?.focus();
+    if (rv.i === 0 && !rv.result) parts.push(h('p', {}, t('reviewIntro')));
+    parts.push(h('p', { class: 'rev-from' }, `${t('reviewFrom')} ${this.title(it.lesson.title)}`));
+    const extra: (Node | null)[] = [];
+    if (it.kind === 'quiz') {
+      const st = it.step;
+      parts.push(
+        h('div', { class: 'md', html: md(fillT(st.text)) }),
+        h(
+          'div',
+          { class: 'quiz' },
+          ...order(it.key, st.options.length).map((oi, pos) =>
+            h(
+              'button',
+              {
+                type: 'button',
+                class: `opt${rv.pick === oi ? (oi === st.answer ? ' right' : ' wrongpick') : ''}${rv.pick !== null && oi === st.answer ? ' right' : ''}`,
+                disabled: rv.pick !== null,
+                onclick: () => {
+                  rv.pick = oi;
+                  this.gradeItem(oi === st.answer);
+                  this.renderPanel();
+                  (this.els.panel.querySelector('.p-actions .btn.primary') as HTMLElement | null)?.focus();
+                },
               },
-            },
-            h('span', { class: 'opt-l' }, String.fromCharCode(65 + pos)),
-            h('span', { class: 'md', html: md(fillT(st.options[oi])) }),
+              h('span', { class: 'opt-l' }, String.fromCharCode(65 + pos)),
+              h('span', { class: 'md', html: md(fillT(st.options[oi])) }),
+            ),
           ),
         ),
-      ),
-    );
-    if (rv.pick !== null) {
-      const right = rv.pick === st.answer;
-      parts.push(
-        h('div', { class: `fb ${right ? 'ok' : 'err'}`, role: 'status' }, right ? t('reviewRight').replace('{n}', String(INTERVALS[card?.b ?? 0])) : t('reviewWrong')),
-        h('div', { class: 'explain md', html: md(fillT(st.explain)) }),
       );
+      if (rv.result)
+        parts.push(
+          h('div', { class: `fb ${rv.result === 'right' ? 'ok' : 'err'}`, role: 'status' }, rv.result === 'right' ? t('reviewRight').replace('{n}', days) : t('reviewWrong')),
+          h('div', { class: 'explain md', html: md(fillT(st.explain)) }),
+        );
+    } else {
+      const st = it.step;
+      const r = this.runner;
+      parts.push(h('p', { class: 'lbl task' }, t('task')), h('div', { class: 'md', html: md(fillT(st.text)) }), h('p', { class: 'p-note' }, t('reviewTaskNote')));
+      for (let i = 0; i < (r?.hintIdx ?? 0); i++) parts.push(h('div', { class: 'hint md', html: md(fillT(st.hints[i])) }));
+      if (r?.showSolution)
+        parts.push(
+          h('p', { class: 'lbl' }, t('solutionLabel')),
+          h('pre', { class: 'cmd' }, fill(st.solution, this.vars)),
+          rv.result ? null : h('button', { class: 'btn ghost', type: 'button', onclick: () => r.runSolution() }, t('runIt')),
+        );
+      if (rv.result)
+        parts.push(h('div', { class: `fb ${rv.result === 'right' ? 'ok' : 'err'}`, role: 'status' }, rv.result === 'right' ? t('reviewRight').replace('{n}', days) : t('reviewTaskWrong')));
+      else if (r?.feedback) parts.push(h('div', { class: `fb ${r.feedback.kind}`, role: 'status' }, t(r.feedback.text as Key)));
+      if (!rv.result && r) {
+        if (r.hintIdx < st.hints.length) extra.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.hint() }, t('hint')));
+        if (!r.showSolution) extra.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.solution() }, t('solution')));
+      }
     }
     panel.replaceChildren(
       head,
-      h('div', { class: 'p-body step-quiz' }, ...parts),
+      h('div', { class: `p-body step-${it.kind}` }, ...parts),
       h(
         'div',
         { class: 'p-actions' },
         h('button', { class: 'btn ghost', type: 'button', onclick: () => this.endReview() }, t('reviewBack')),
+        ...extra,
         h('span', { class: 'spacer' }),
         h(
           'button',
-          {
-            class: 'btn primary',
-            type: 'button',
-            disabled: rv.pick === null,
-            onclick: () => {
-              rv.i++;
-              rv.pick = null;
-              this.renderPanel();
-              (this.els.panel.querySelector('.p-body .opt, .p-actions .btn.primary') as HTMLElement | null)?.focus();
-            },
-          },
-          t('next'),
+          { class: 'btn primary', type: 'button', disabled: it.kind === 'quiz' && !rv.result, onclick: () => this.nextItem() },
+          it.kind === 'task' && !rv.result ? t('reviewSkip') : t('next'),
         ),
       ),
     );
@@ -989,6 +1062,60 @@ export class App {
           },
           t('changeSetup'),
         ),
+      ),
+      h('h3', { class: 'set-h' }, t('backupTitle')),
+      h('p', { class: 'p-note' }, t('backupNote')),
+      h(
+        'div',
+        { class: 'p-actions' },
+        h(
+          'button',
+          {
+            class: 'btn ghost',
+            type: 'button',
+            onclick: () => {
+              this.flushSandbox();
+              this.persist();
+              const blob = new Blob([JSON.stringify(exportBackup(), null, 1)], { type: 'application/json' });
+              const a = h('a', { href: URL.createObjectURL(blob), download: `terminal-kadikoy-${new Date().toISOString().slice(0, 10)}.json` }) as HTMLAnchorElement;
+              document.body.append(a);
+              a.click();
+              a.remove();
+              setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+              this.toast(t('backupSaved'));
+            },
+          },
+          t('backupSave'),
+        ),
+        h(
+          'button',
+          {
+            class: 'btn ghost',
+            type: 'button',
+            onclick: () => {
+              const inp = h('input', { type: 'file', accept: '.json,application/json', hidden: true }) as HTMLInputElement;
+              inp.onchange = async () => {
+                const f = inp.files?.[0];
+                inp.remove();
+                if (!f) return;
+                const text = await f.text();
+                if (!confirm(t('backupConfirm'))) return;
+                if (!importBackup(text)) {
+                  this.toast(t('backupBad'));
+                  return;
+                }
+                location.reload();
+              };
+              document.body.append(inp);
+              inp.click();
+            },
+          },
+          t('backupLoad'),
+        ),
+      ),
+      h(
+        'div',
+        { class: 'p-actions' },
         h(
           'button',
           {
