@@ -85,3 +85,23 @@ describe('spaced review', () => {
     expect(firsts.size).toBe(3);
   });
 });
+
+import { hardCount, HARD_WAIT } from '../src/lessons/review';
+it('steps where the learner needed help come back sooner, also after an earlier enroll', () => {
+  const lesson = { id: 'x', title: { tr: '', en: '' }, steps: [
+    { kind: 'quiz', text: { tr: '', en: '' }, options: [], answer: 0, explain: { tr: '', en: '' } },
+    { kind: 'quiz', text: { tr: '', en: '' }, options: [], answer: 0, explain: { tr: '', en: '' } },
+    { kind: 'explain', text: { tr: '', en: '' } },
+  ] } as any;
+  const st: any = {};
+  const now = 1_000_000;
+  enroll(st, 'linux', lesson, now + DAY, new Set([1, 2]), now + HARD_WAIT);
+  expect(st['linux:x:0'].d).toBe(now + DAY);
+  expect(st['linux:x:1'].d).toBe(now + HARD_WAIT);
+  expect(st['linux:x:2']).toBeUndefined();
+  expect(hardCount(lesson, new Set([1, 2]))).toBe(1);
+  // the lesson again: a card in a later box goes back to the first box when it was hard again
+  st['linux:x:0'] = { b: 3, d: now + 30 * DAY };
+  enroll(st, 'linux', lesson, now + DAY, new Set([0]), now + HARD_WAIT);
+  expect(st['linux:x:0']).toEqual({ b: 0, d: now + HARD_WAIT });
+});

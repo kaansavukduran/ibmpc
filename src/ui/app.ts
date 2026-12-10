@@ -1,4 +1,4 @@
-import { enroll, grade, dueItems, order, DAY, INTERVALS, type ReviewItem } from '../lessons/review';
+import { enroll, grade, dueItems, order, hardCount, DAY, HARD_WAIT, INTERVALS, type ReviewItem } from '../lessons/review';
 import { t, tx, setLang, lang, Key } from '../i18n';
 import { TermSession } from '../term/session';
 import { waitFonts } from './fonts';
@@ -11,7 +11,7 @@ import { loadEngine, E } from '../engines';
 import type { Lesson, Module } from '../lessons/types';
 import { LessonRunner, md, fill } from '../lessons/engine';
 import { explainError, familyOf } from '../lessons/errhelp';
-import { explainLine } from '../lessons/explain';
+import { explainLine, explainPwsh, explainCmd } from '../lessons/explain';
 import { Settings, Track, save, clearAll, loadFs, saveFs, dropFs, exportBackup, importBackup } from './store';
 import { onboarding } from './onboarding';
 import { h } from './dom';
@@ -117,8 +117,8 @@ export class App {
   /** sandbox: what the last line did, part by part (POSIX-style shells) */
   private lineBox = h('div', { class: 'linehelp', hidden: true });
 
-  private showLine(line: string | null) {
-    const parts = line ? explainLine(line).slice(0, 14) : [];
+  private showLine(line: string | null, fam: 'posix' | 'pwsh' | 'cmd' = 'posix') {
+    const parts = line ? (fam === 'pwsh' ? explainPwsh : fam === 'cmd' ? explainCmd : explainLine)(line).slice(0, 14) : [];
     this.lineBox.hidden = !parts.length;
     this.lineBox.replaceChildren(
       ...(parts.length
@@ -207,8 +207,8 @@ export class App {
       onExec: (r, sh) => {
         const x = explainError(r, sh);
         this.showHelp(x ? tx(x.text) : null);
-        const posix = familyOf(sh) === 'posix' && !(E.nu && sh instanceof E.nu.NuShell);
-        if (this.s.mode === 'sandbox') this.showLine(!x && posix && r.code === 0 ? r.line : null);
+        const fam = E.nu && sh instanceof E.nu.NuShell ? null : familyOf(sh);
+        if (this.s.mode === 'sandbox') this.showLine(!x && fam && r.code === 0 ? r.line : null, fam ?? 'posix');
       },
       onConsole: (look) => {
         this.look = look;
@@ -626,7 +626,7 @@ export class App {
       () => this.renderPanel(),
       () => {
         this.s.done[`${this.track}:${found.lesson.id}`] = true;
-        enroll(this.s.review, this.track, found.lesson, Date.now() + DAY);
+        enroll(this.s.review, this.track, found.lesson, Date.now() + DAY, this.runner?.struggled, Date.now() + HARD_WAIT);
         this.persist();
       },
     );
@@ -740,6 +740,7 @@ export class App {
           h('div', { class: 'big-ok' }, '✓'),
           h('p', {}, t('lessonDone')),
           h('p', { class: 'p-note' }, `${doneCount} / ${total} ${t('completedCount')}`),
+          hardCount(r.lesson, r.struggled) ? h('p', { class: 'p-note hard-note' }, t('hardNote').replace('{n}', String(hardCount(r.lesson, r.struggled)))) : null,
           nid ? null : h('p', {}, t('courseDone')),
         ),
         h(

@@ -32,3 +32,25 @@ it('every dictionary text is short and has both languages', () => {
     }
   }
 });
+
+import { explainPwsh, explainCmd, PS_ALIAS, PS_DICT, CMD_DICT } from '../src/lessons/explain';
+const pk = (l: string) => explainPwsh(l).map((p) => `${p.text}:${p.kind}`).join(' ');
+const ck = (l: string) => explainCmd(l).map((p) => `${p.text}:${p.kind}`).join(' ');
+
+it('PowerShell: cmdlets, aliases, parameters, blocks', () => {
+  expect(pk('Get-ChildItem -Recurse -Filter *.log')).toBe('Get-ChildItem:cmd -Recurse:opt -Filter:opt *.log:glob');
+  expect(pk('ls | Where-Object { $_.Length -gt 100 } | Sort-Object Length -Descending')).toBe('ls:cmd |:op Where-Object:cmd { $_.Length -gt 100 }:arg |:op Sort-Object:cmd Length:arg -Descending:opt');
+  expect(explainPwsh('dir')[0].info.en).toContain('alias of `Get-ChildItem`');
+  expect(pk('(Select-String ERROR web.log).Count > n.txt')).toBe('(Select-String ERROR web.log).Count:arg >:redir n.txt:arg');
+  expect(explainPwsh('Remove-Item x -rec')[2].info.en).toContain('subfolders');
+  for (const a of Object.values(PS_ALIAS)) expect(PS_DICT[a], a).toBeTruthy();
+});
+
+it('cmd: commands, switches, variables', () => {
+  expect(ck('dir /s /b *.txt > liste.txt')).toBe('dir:cmd /s:opt /b:opt *.txt:glob >:redir liste.txt:arg');
+  expect(ck('find /c "ERROR" < web.log')).toBe('find:cmd /c:opt "ERROR":arg <:redir web.log:arg');
+  expect(ck('cd %USERPROFILE% && cd..')).toBe('cd:cmd %USERPROFILE%:var &&:op cd:cmd ..:arg');
+  expect(ck('cd..')).toBe('cd:cmd ..:arg');
+  expect(explainCmd('rd /s /q eski')[1].info.en).toContain('contents');
+  expect(Object.keys(CMD_DICT).length).toBeGreaterThan(40);
+});

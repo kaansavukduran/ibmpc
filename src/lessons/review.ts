@@ -31,18 +31,31 @@ export function reviewable(lesson: Lesson, i: number): boolean {
 
 export const cardKey = (track: string, lessonId: string, step: number) => `${track}:${lessonId}:${step}`;
 
-/** a finished lesson: its questions and tasks start in the first box; `due` is the first time they come back */
-export function enroll(state: ReviewState, track: string, lesson: Lesson, due: number): number {
+/** a finished lesson: its questions and tasks start in the first box; `due` is the first time they come back.
+ *  The steps in `hard` (the learner needed help) come back sooner, at `hardDue`, also when they were enrolled before. */
+export function enroll(state: ReviewState, track: string, lesson: Lesson, due: number, hard: Set<number> = new Set(), hardDue = due): number {
   let n = 0;
   lesson.steps.forEach((_s, i) => {
     const k = cardKey(track, lesson.id, i);
-    if (reviewable(lesson, i) && !state[k]) {
+    if (!reviewable(lesson, i)) return;
+    if (hard.has(i)) {
+      state[k] = { b: 0, d: Math.min(state[k]?.d ?? hardDue, hardDue) };
+      n++;
+    } else if (!state[k]) {
       state[k] = { b: 0, d: due };
       n++;
     }
   });
   return n;
 }
+
+/** how many steps of a lesson come back sooner (they are reviewable and in `hard`) */
+export function hardCount(lesson: Lesson, hard: Set<number>): number {
+  return [...hard].filter((i) => reviewable(lesson, i)).length;
+}
+
+/** the wait for a step where the learner needed help */
+export const HARD_WAIT = 60 * 60 * 1000;
 
 /** a right answer goes to the next box, a wrong answer to the first box; both wait at least one day */
 export function grade(state: ReviewState, key: string, right: boolean, now: number) {
