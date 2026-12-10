@@ -13,16 +13,14 @@ import './commands/ssh';
 import './commands/archive';
 import { fedoraCnf } from './commands/distro';
 import { PACKAGES } from './commands/system';
-import { CmdShell } from '../cmd/shell';
-import { FishShell } from '../fish/shell';
-import { NuShell } from '../nu/shell';
-import { TcshShell } from '../tcsh/shell';
-import { PwshShell } from '../pwsh/shell';
+import type { CmdShell } from '../cmd/shell';
+import type { PwshShell } from '../pwsh/shell';
+import { need } from '../engines';
 import type { PsFlavor } from '../pwsh/values';
 
 /** what TermSession and the lessons need from any shell */
 export type AnyShell = Shell | PwshShell | CmdShell;
-export { FishShell };
+export type { FishShell } from '../fish/shell';
 /** the Windows shell: PowerShell 7, Windows PowerShell 5.1 or cmd.exe */
 export type WinShell = PsFlavor | 'cmd';
 
@@ -397,13 +395,14 @@ function createWinFs(spec: SystemSpec): VFS {
 export function createShell(spec: SystemSpec, host: Host, fs?: VFS): AnyShell {
   const theFs = fs ?? createFs(spec);
   if (spec.os === 'windows') {
+    const { CmdShell, PwshShell } = need('win');
     if (spec.ps === 'cmd') return new CmdShell(theFs, { user: spec.user, host: hostName('windows'), home: homeOf(spec) }, host);
     return new PwshShell(theFs, { user: spec.user, host: hostName('windows'), home: homeOf(spec), ps: spec.ps ?? '7' }, host);
   }
-  if (spec.unix === 'fish') return new FishShell(theFs, shellOptions({ ...spec, unix: undefined }), host);
-  if (spec.unix === 'nu') return new NuShell(theFs, shellOptions({ ...spec, unix: undefined }), host);
+  if (spec.unix === 'fish') return new (need('fish').FishShell)(theFs, shellOptions({ ...spec, unix: undefined }), host);
+  if (spec.unix === 'nu') return new (need('nu').NuShell)(theFs, shellOptions({ ...spec, unix: undefined }), host);
   if (spec.unix === 'tcsh') {
-    const t = new TcshShell(theFs, shellOptions(spec), host);
+    const t = new (need('tcsh').TcshShell)(theFs, shellOptions(spec), host);
     // /usr/share/skel/dot.cshrc of FreeBSD
     for (const [k, v] of Object.entries({ h: 'history 25', j: 'jobs -l', la: 'ls -aF', lf: 'ls -FA', ll: 'ls -lAF' })) t.aliases.set(k, v);
     return t;

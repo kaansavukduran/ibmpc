@@ -7,8 +7,8 @@ import '@fontsource/cascadia-mono/400.css';
 import '@fontsource/cascadia-mono/400-italic.css';
 import '@fontsource/cascadia-mono/700.css';
 import './style.css';
-import { App } from './ui/app';
 import { load } from './ui/store';
+import { onboarding } from './ui/onboarding';
 import { setLang } from './i18n';
 import { loadAllFonts } from './ui/fonts';
 
@@ -17,22 +17,41 @@ const s = load();
 if (s) setLang(s.lang);
 else setLang(navigator.language?.toLowerCase().startsWith('tr') ? 'tr' : 'en');
 
-// the onboarding needs no terminal font; App.boot waits for the font of the chosen profile
-App.boot(root, s).then((app) => {
+// the app (terminal, shells, lessons) loads while the onboarding is on the screen;
+// the onboarding needs no terminal font, and App.boot waits for the font of the chosen profile
+const appModule = import('./ui/app');
+(async () => {
+  const r = s ? undefined : await onboarding(root, null);
+  const { App } = await appModule;
+  const app = await App.boot(root, s, r);
   (window as any).__tk = app;
   loadAllFonts();
-});
+  // offline use: some seconds after the start, the other paths load too (the service worker keeps them),
+  // so that a change of path works without internet
+  if (import.meta.env.PROD)
+    setTimeout(() => {
+      Promise.all([import('./engines/all'), import('./lessons/curriculum').then((m) => m.loadAllLessons())])
+        .then(warm)
+        .catch(() => null);
+    }, 4000);
+})();
+
+/** give the service worker the files of this build: it keeps them and removes the files of older builds */
+function warm() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.ready
+    .then((reg) => {
+      const urls = [location.href.split('#')[0], ...performance.getEntriesByType('resource').map((r) => r.name)];
+      reg.active?.postMessage({ type: 'warm', urls });
+    })
+    .catch(() => null);
+}
 
 // offline use (PWA): the worker caches the files of this page
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker
       .register('./sw.js')
-      .then(() => navigator.serviceWorker.ready)
-      .then((reg) => {
-        const urls = [location.href.split('#')[0], ...performance.getEntriesByType('resource').map((r) => r.name)];
-        reg.active?.postMessage({ type: 'warm', urls });
-      })
       .catch(() => null);
   });
 }

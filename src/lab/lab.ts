@@ -49,6 +49,10 @@ export class Lab {
   private pending: number[] = [];
   private flushQueued = false;
   private disposed = false;
+  private ready = false;
+  /** the size that the guest knows */
+  private sent = '';
+  private sizeTimer = 0;
 
   constructor(
     host: HTMLElement,
@@ -76,6 +80,19 @@ export class Lab {
     } catch {
       /* hidden */
     }
+    this.sendSize();
+  }
+
+  /** a new window size goes to the guest on the second serial port (lab/init sets it with stty) */
+  private sendSize() {
+    if (!this.emu || !this.ready) return;
+    clearTimeout(this.sizeTimer);
+    this.sizeTimer = window.setTimeout(() => {
+      const size = `${this.term.rows} ${this.term.cols}`;
+      if (size === this.sent || !this.emu) return;
+      this.sent = size;
+      this.emu.serial_send_bytes(1, this.enc.encode(size + '\n'));
+    }, 150);
   }
 
   focus() {
@@ -116,15 +133,19 @@ export class Lab {
         disable_keyboard: true,
         disable_mouse: true,
         disable_speaker: true,
+        // the second serial port carries the window size (see lab/init)
+        uart1: true,
       });
       this.emu = emu;
-      let ready = false;
+      this.sent = `${this.term.rows} ${this.term.cols}`;
       emu.add_listener('serial0-output-byte', (b) => {
         this.pending.push(b);
-        if (!ready && b === 0x24) {
+        if (!this.ready && b === 0x24) {
           // the first "$" of the prompt
-          ready = true;
+          this.ready = true;
           this.onState('ready');
+          // the window can have changed while Linux started
+          this.sendSize();
         }
         if (!this.flushQueued) {
           this.flushQueued = true;
@@ -146,6 +167,7 @@ export class Lab {
 
   dispose() {
     this.disposed = true;
+    clearTimeout(this.sizeTimer);
     void this.emu?.destroy();
     this.emu = null;
     this.term.dispose();

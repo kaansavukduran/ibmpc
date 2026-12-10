@@ -41,5 +41,5 @@ lab/build.sh
 - İnternet yok / no network.
 - root ve `sudo` yok / no root, no `sudo`.
 - Dosyalar yalnız bellekte; sayfa yenilenince silinir / files live in memory only.
-- Pencere boyutu açılışta ayarlanır; sonradan değişirse konuk bunu bilmez / the window size is set at boot only.
+- Pencere boyutu açılışta çekirdek parametresiyle, sonra ikinci seri bağlantı noktasıyla (ttyS1) gider; `init` bunu `stty` ile konsola yazar / the window size goes at boot as a kernel parameter, then on the second serial port (ttyS1); `init` sets it with `stty`.
 - Komutların çoğu BusyBox'tır; seçenekleri GNU coreutils'ten farklı olabilir / most commands are BusyBox applets.

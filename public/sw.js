@@ -1,8 +1,8 @@
 // Terminal Kadıköy service worker: the app opens without internet after the first visit.
 // Pages: network first, then the cache. /assets/ (names with a hash): cache first.
-const CACHE = 'tk-v1';
+const CACHE = 'tk-v2';
 // the lab image (/lab/): names without a hash, so a new image needs a new cache name
-const LAB = 'tk-lab-1';
+const LAB = 'tk-lab-2';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './manifest.webmanifest', './favicon.svg'])).then(() => self.skipWaiting()));
@@ -20,9 +20,10 @@ self.addEventListener('message', (e) => {
     caches.open(CACHE).then(async (c) => {
       await Promise.all(urls.map((u) => c.match(u, { ignoreVary: true }).then((hit) => hit || c.add(u).catch(() => null))));
       const keep = new Set(urls);
-      const scripts = urls.filter((u) => /\/assets\/index-[^/]+\.(js|css)$/.test(u));
-      if (!scripts.length) return;
-      for (const req of await c.keys()) if (/\/assets\/index-[^/]+\.(js|css)$/.test(req.url) && !keep.has(req.url)) await c.delete(req);
+      // the page sends this after it has loaded every chunk of its build: the other chunks are from older builds
+      const asset = /\/assets\/[^/]+\.(js|css)$/;
+      if (!urls.some((u) => asset.test(u))) return;
+      for (const req of await c.keys()) if (asset.test(req.url) && !keep.has(req.url)) await c.delete(req);
     }),
   );
 });

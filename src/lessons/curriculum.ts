@@ -2,15 +2,7 @@ import type { Module, Step, CheckCtx } from './types';
 import type { T } from '../i18n';
 import type { VFS } from '../shell/vfs';
 import type { OsId } from '../shell/setup';
-import { CMD } from './cmd';
-import { SH } from './sh';
-import { FISH } from './fish';
-import { NU } from './nu';
-import { WSL, GITBASH } from './winbash';
-import { WINDOWS } from './windows';
 import { ARCH, FEDORA, ARCH_DIFF, FEDORA_DIFF, DISTROS } from './distro';
-import { FREEBSD, TCSH } from './bsd';
-import { OPENBSD, ALPINE } from './obsd';
 import { REMOTE } from './remote';
 import { TOOLS } from './tools';
 import { VIMGIT } from './vimgit';
@@ -783,22 +775,54 @@ function withoutConsole(ms: Module[]): Module[] {
   return ms.map((m) => (m.id === 'm25' ? { ...m, title: { tr: 'Paket yöneticileri', en: 'Package managers' }, lessons: m.lessons.filter((l) => l.id !== 'm25.l1') } : m));
 }
 
+// ---------------------------------------------------------------- lessons of the other paths
+// They load when a path needs them (smaller first download): loadLessons() before modulesFor().
+type Sets = 'CMD' | 'SH' | 'FISH' | 'NU' | 'WSL' | 'GITBASH' | 'WINDOWS' | 'FREEBSD' | 'TCSH' | 'OPENBSD' | 'ALPINE';
+const L: Partial<Record<Sets, Module[]>> = {};
+const LOADERS: Partial<Record<Track, () => Promise<unknown>>> = {
+  cmd: () => import('./cmd').then((m) => (L.CMD = m.CMD)),
+  sh: () => import('./sh').then((m) => (L.SH = m.SH)),
+  fish: () => import('./fish').then((m) => (L.FISH = m.FISH)),
+  nu: () => import('./nu').then((m) => (L.NU = m.NU)),
+  wsl: () => import('./winbash').then((m) => Object.assign(L, { WSL: m.WSL, GITBASH: m.GITBASH })),
+  gitbash: () => import('./winbash').then((m) => Object.assign(L, { WSL: m.WSL, GITBASH: m.GITBASH })),
+  windows: () => import('./windows').then((m) => (L.WINDOWS = m.WINDOWS)),
+  freebsd: () => import('./bsd').then((m) => Object.assign(L, { FREEBSD: m.FREEBSD, TCSH: m.TCSH })),
+  tcsh: () => import('./bsd').then((m) => Object.assign(L, { FREEBSD: m.FREEBSD, TCSH: m.TCSH })),
+  openbsd: () => import('./obsd').then((m) => Object.assign(L, { OPENBSD: m.OPENBSD, ALPINE: m.ALPINE })),
+  alpine: () => import('./obsd').then((m) => Object.assign(L, { OPENBSD: m.OPENBSD, ALPINE: m.ALPINE })),
+};
+
+export async function loadLessons(track: Track): Promise<void> {
+  await LOADERS[track]?.();
+}
+
+export async function loadAllLessons(): Promise<void> {
+  await Promise.all(Object.values(LOADERS).map((f) => f!()));
+}
+
+function got(name: Sets): Module[] {
+  const m = L[name];
+  if (!m) throw new Error(`the lessons ${name} are not loaded`);
+  return m;
+}
+
 export function modulesFor(os: Track): Module[] {
-  if (os === 'openbsd') return OPENBSD;
-  if (os === 'alpine') return ALPINE;
-  if (os === 'freebsd') return FREEBSD;
-  if (os === 'tcsh') return TCSH;
+  if (os === 'openbsd') return got('OPENBSD');
+  if (os === 'alpine') return got('ALPINE');
+  if (os === 'freebsd') return got('FREEBSD');
+  if (os === 'tcsh') return got('TCSH');
   if (os === 'arch' || os === 'fedora') {
     // the apt lesson (m11) is replaced by the distribution's own package manager; their own differences module replaces m26
     const linux = withoutConsole(retext(modulesFor('linux').filter((m) => m.id !== 'm11' && m.id !== 'm26'), DISTRO_TEXT[os]));
     return os === 'arch' ? [...ARCH, ARCH_DIFF, ...linux] : [...FEDORA, FEDORA_DIFF, ...linux];
   }
-  if (os === 'nu') return NU;
-  if (os === 'gitbash') return GITBASH;
-  if (os === 'wsl') return [...WSL, ...withoutConsole(modulesFor('linux'))];
-  if (os === 'cmd') return CMD;
-  if (os === 'sh') return SH;
-  if (os === 'fish') return FISH;
-  if (os === 'windows') return WINDOWS;
+  if (os === 'nu') return got('NU');
+  if (os === 'gitbash') return got('GITBASH');
+  if (os === 'wsl') return [...got('WSL'), ...withoutConsole(modulesFor('linux'))];
+  if (os === 'cmd') return got('CMD');
+  if (os === 'sh') return got('SH');
+  if (os === 'fish') return got('FISH');
+  if (os === 'windows') return got('WINDOWS');
   return CURRICULUM.filter((m) => !m.only || m.only === os).map((m) => ({ ...m, lessons: m.lessons.filter((l) => !l.only || l.only === os) }));
 }

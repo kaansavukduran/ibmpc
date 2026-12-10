@@ -28,9 +28,16 @@ chown -R $U:$U $H
 # the terminal belongs to the user, as after login(1)
 chown $U /dev/ttyS0
 chmod 620 /dev/ttyS0
-# a serial line has no size: give it one (the browser sends the real size later)
+# a serial line has no size: give it one (the size of the page at the start)
 case "$ROWS$COLS" in *[!0-9]*) ROWS=24 COLS=80 ;; esac
 stty -F /dev/ttyS0 rows $ROWS cols $COLS
+# the page sends a new size as "rows cols" lines on the second serial port; stty sets it on the
+# console, and the kernel sends SIGWINCH to the program in the foreground (bash, less, vi)
+stty -F /dev/ttyS1 -echo 2>/dev/null
+( while read -r R C; do
+    case "$R$C" in ''|*[!0-9]*) continue ;; esac
+    stty -F /dev/ttyS0 rows "$R" cols "$C"
+  done < /dev/ttyS1 ) &
 dmesg -n 1
 clear
 echo "Terminal Kadikoy - gercek Linux laboratuvari / real Linux lab"
