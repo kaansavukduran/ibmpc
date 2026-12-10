@@ -1,6 +1,7 @@
 // OpenBSD 8.0 (ksh in the wscons console) and Alpine Linux 3.25 in a Docker container (BusyBox ash).
 import type { Module, Step } from './types';
 import type { T } from '../i18n';
+import { downloadsPractice, WILD_SHELL } from './practice';
 
 const t = (tr: string, en: string): T => ({ tr, en });
 const ex = (tr: string, en: string): Step => ({ kind: 'explain', text: t(tr, en) });
@@ -217,3 +218,7 @@ export const ALPINE: Module[] = [
     ],
   },
 ];
+
+// practice lessons: a real job with known commands, hints after some tries
+OPENBSD.find((m) => m.id === 'ob1')!.lessons.push(downloadsPractice('ob1.c1', { shell: 'OpenBSD ksh', look: 'ls -R ~/indirilenler', wild: WILD_SHELL }));
+ALPINE.find((m) => m.id === 'al1')!.lessons.push(downloadsPractice('al1.c1', { shell: 'BusyBox ash', look: 'ls -R ~/indirilenler', wild: WILD_SHELL }));

@@ -3,6 +3,7 @@
 import type { Module, Step, CheckCtx } from './types';
 import type { T } from '../i18n';
 import type { VFS } from '../shell/vfs';
+import { downloadsPractice, WILD_SHELL } from './practice';
 
 const t = (tr: string, en: string): T => ({ tr, en });
 const ex = (tr: string, en: string): Step => ({ kind: 'explain', text: t(tr, en) });
@@ -402,3 +403,6 @@ export const NU: Module[] = [
     ],
   },
 ];
+
+// practice lessons: a real job with known commands, hints after some tries
+NU.find((m) => m.id === 'n1')!.lessons.push(downloadsPractice('n1.c1', { shell: 'Nushell', look: undefined, wild: { tr: 'Nushell jokeri kendisi açar: `mv` bu klasörde adı `.jpg` ile biten dosyaları alır. Joker alt klasörlere inmez.', en: 'Nushell expands the wildcard itself: `mv` takes the files in this folder whose name ends in `.jpg`. The wildcard does not go into subfolders.' } }));

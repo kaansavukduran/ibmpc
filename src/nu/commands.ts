@@ -284,12 +284,18 @@ export const NU_COMMANDS: Record<string, Cmd> = {
     if (c.pos.length < 2)
       fail('nu::parser::missing_positional', 'Missing required positional argument.', [{ span: { s: c.callSpan.e, e: c.callSpan.e + 1 }, text: c.pos.length ? 'missing destination' : 'missing source' }], 'Usage: cp {flags} <source> <destination>');
     const [a, b] = c.pos.map(toText);
-    const src = c.sh.abs(a);
-    if (!c.sh.fs.lookup(src)) fail('nu::shell::io::not_found', 'I/O error', [{ span: c.posSpans[0], text: 'Not found' }], `'${src}' does not exist`);
-    let dst = c.sh.abs(b);
-    if (c.sh.fs.lookup(dst)?.type === 'dir') dst += '/' + a.split('/').pop();
-    if (c.sh.fs.lookup(src)?.type === 'dir' && !flag(c, 'r', 'recursive')) fail('nu::shell::io::is_a_directory', 'I/O error', [{ span: c.posSpans[0], text: 'Is a directory' }], 'use `cp -r` to copy a folder');
-    c.sh.fs.copy(src, dst);
+    // a wildcard in the source: each match goes into the target folder
+    const names = /[*?]/.test(a) ? c.sh.globNames(a) : [a];
+    if (!names.length) fail('nu::shell::io::not_found', 'I/O error', [{ span: c.posSpans[0], text: 'Not found' }], `No matches found for '${a}'`);
+    const into = c.sh.fs.lookup(c.sh.abs(b))?.type === 'dir';
+    if (names.length > 1 && !into) fail('nu::shell::io::not_a_directory', 'I/O error', [{ span: c.posSpans[1], text: 'Not a directory' }], `'${c.sh.abs(b)}' is not a directory`);
+    for (const n of names) {
+      const src = c.sh.abs(n);
+      if (!c.sh.fs.lookup(src)) fail('nu::shell::io::not_found', 'I/O error', [{ span: c.posSpans[0], text: 'Not found' }], `'${src}' does not exist`);
+      const dst = into ? c.sh.abs(b) + '/' + n.split('/').pop() : c.sh.abs(b);
+      if (c.sh.fs.lookup(src)?.type === 'dir' && !flag(c, 'r', 'recursive')) fail('nu::shell::io::is_a_directory', 'I/O error', [{ span: c.posSpans[0], text: 'Is a directory' }], 'use `cp -r` to copy a folder');
+      c.sh.fs.copy(src, dst);
+    }
     return NOTHING;
   },
   mv: (c) => {
@@ -297,11 +303,17 @@ export const NU_COMMANDS: Record<string, Cmd> = {
     if (c.pos.length < 2)
       fail('nu::parser::missing_positional', 'Missing required positional argument.', [{ span: { s: c.callSpan.e, e: c.callSpan.e + 1 }, text: c.pos.length ? 'missing destination' : 'missing source' }], 'Usage: mv {flags} <source> <destination>');
     const [a, b] = c.pos.map(toText);
-    const src = c.sh.abs(a);
-    if (!c.sh.fs.lookup(src, false)) fail('nu::shell::io::not_found', 'I/O error', [{ span: c.posSpans[0], text: 'Not found' }], `'${src}' does not exist`);
-    let dst = c.sh.abs(b);
-    if (c.sh.fs.lookup(dst)?.type === 'dir') dst += '/' + a.split('/').pop();
-    c.sh.fs.move(src, dst);
+    // a wildcard in the source: each match goes into the target folder
+    const names = /[*?]/.test(a) ? c.sh.globNames(a) : [a];
+    if (!names.length) fail('nu::shell::io::not_found', 'I/O error', [{ span: c.posSpans[0], text: 'Not found' }], `No matches found for '${a}'`);
+    const into = c.sh.fs.lookup(c.sh.abs(b))?.type === 'dir';
+    if (names.length > 1 && !into) fail('nu::shell::io::not_a_directory', 'I/O error', [{ span: c.posSpans[1], text: 'Not a directory' }], `'${c.sh.abs(b)}' is not a directory`);
+    for (const n of names) {
+      const src = c.sh.abs(n);
+      if (!c.sh.fs.lookup(src, false)) fail('nu::shell::io::not_found', 'I/O error', [{ span: c.posSpans[0], text: 'Not found' }], `'${src}' does not exist`);
+      const dst = into ? c.sh.abs(b) + '/' + n.split('/').pop() : c.sh.abs(b);
+      c.sh.fs.move(src, dst);
+    }
     return NOTHING;
   },
   open: (c) => {

@@ -2,6 +2,7 @@
 import type { Module, Step, CheckCtx } from './types';
 import type { T } from '../i18n';
 import type { VFS } from '../shell/vfs';
+import { downloadsPractice, WILD_SHELL } from './practice';
 
 const t = (tr: string, en: string): T => ({ tr, en });
 const ex = (tr: string, en: string): Step => ({ kind: 'explain', text: t(tr, en) });
@@ -327,3 +328,6 @@ export const GITBASH: Module[] = [
   },
 ];
 
+
+// practice lessons: a real job with known commands, hints after some tries
+GITBASH.find((m) => m.id === 'g0')!.lessons.push(downloadsPractice('g0.c1', { shell: 'Git Bash', look: 'ls -R ~/indirilenler', wild: WILD_SHELL }));
