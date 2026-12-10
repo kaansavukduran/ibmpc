@@ -53,8 +53,8 @@ function run(dev) {
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x17181b);
-  scene.fog = new THREE.Fog(0x17181b, 260, 520);
+  scene.background = new THREE.Color(0xd9d2be);
+  scene.fog = new THREE.Fog(0xd9d2be, 260, 520);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.55;

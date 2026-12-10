@@ -359,6 +359,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 | B3.5 | Bitti | İki yön: ana sayfada 11 PC cihazında 'Bu dönemin PC'sini topla' (`pc-topla.html?view=eras&era=`); PC Topla dönemlerinde 'Müzede' cihaz bağlantıları; e2e 11/11 |
 | O1 | Bitti (4.11) | Ana sayfa üç bölüm (Bilgisayardan önce: 6 çağ, 39 durak listesi; Bilgisayar çağı; PC'yi kendin topla: PC Topla `eras.ts`'ten 5 dönem). Menü zaman sırasında, `disliler.html` kalktı (içerik ana sayfada ve E6'da Atölye'de). `src/shared/theme.css`. Ana sayfa giriş paketi 4,70 → 5,48 kB gzip (metin + çizim kodu); istasyon ve dönem verisi ayrı parçada (5,97 + 3,16 kB). 532 test, axe 0 ciddi, 390 px taşma yok |
 | D1a | Bitti (4.14) | `src/shared/theme.css` (belirteçler), `fonts.css` (Plex @fontsource ile, PxPlus `public/fonts/int10h`, CC BY-SA bildirimi), müze CSS'i kılavuz görünüşünde (numaralı bölümler, 2 px köşe, gölgesiz), menü. PC ekranları (BIOS, DOS, cmd) PxPlus VGA 8x16 ile, karakter genişliği eskisiyle aynı (0,8 ölçek). Kontrast ölçümü: yazı/kâğıt 12,75; ikincil 6,88; yazı/cyan 13,47; fosfor/CRT 14,40. 578 test, axe 0 ciddi |
+| D1b | Bitti (4.15) | `src/style.css` ve `src/museum/player.css` kılavuz görünüşünde: kâğıt kartlar (`--paper-2`, üstte 3 px mürekkep çizgi), düğmeler 2 px köşe, basılı düğme cyan dolgu, birincil düğme mürekkep dolgu; bulanıklık, gölge, yuvarlak hap yok. 3B sahne arka planı kâğıt tonu `#D9D2BE`. "Buraya tıkla" etiketi cyan, yazma çubuğu ve assembly kutusu fosfor ekran (PxPlus). Metinlerdeki "sarı" vurgu anlatımları "camgöbeği" oldu. Durum satırı İngilizcede tam çevrili. 578 test, duman 341/341 (D1a yapısı), axe 0 ciddi, 390 px taşma yok |
 | E0 | Bitti (4.12) | `docs/PLAN-ONCESI.md`: iki deponun durumu, kararlar (motor TS, cihaz JS, `mech` seviyesi, kaynak etiketleri), 39 istasyonun dağılımı (10 başyapıt = 13 istasyon, 26 hafif) |
 | B0.6 | Bitti | `terminal.html`, `pc-topla.html`, `disliler.html` iskelet ("Hazırlanıyor") + vite girişleri; a11y taramasında |
 
@@ -369,5 +370,6 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
   - 3D fizik denetiminin ilk sonucu.
 - 0.2 · 2026-12-10 · B1 (B1.6 hariç) ve B0 bitti; gerçek ilerleme tablosu güncellendi.
 - 1.1 · 2026-12-10 · D1 tasarım sistemi eklendi (Kaan'ın yönergesi); D1a bitti.
+- 1.2 · 2026-12-10 · D1b bitti (cihaz oynatıcısı, IBM PC sayfası).
 - 1.0 · 2026-12-10 · Baştan sona tamamlama planı (1.2): GearsGears devir talimatı (E0–E9) ve PC Topla devam planı tek sıraya alındı; B4 yerine E aşamaları (GearsGears arayüzü taşınmaz, içerik ve motorlar müze iskeletine girer).
 - 0.3 · 2026-12-10 · Kaan'ın yönü (1.1 Tek bütün) ve PC Topla devam planının eşlemesi eklendi; B3, B2'den önceye alındı (gerekçe bölüm 6); B5.6 görünüm birliği.

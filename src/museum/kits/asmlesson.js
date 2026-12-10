@@ -53,7 +53,7 @@ export function asmLesson(cpu) {
         if (os.asmOrg != null) os.asm.setPC?.(os.asmOrg);
         for (let i = 0; i < 3; i++) { h.step(); os.state.cpuSteps = (os.state.cpuSteps || 0) + 1; }
       },
-      why: "Değişen yazmaç sarı yanar. PC her adımda bir sonraki komutun adresine geçer; döngünün başına dönen dal PC'yi geri götürür." },
+      why: "Değişen yazmaç camgöbeği yanar. PC her adımda bir sonraki komutun adresine geçer; döngünün başına dönen dal PC'yi geri götürür." },
   ], recap: v.recap };
 }
 
@@ -73,7 +73,7 @@ export const ASM_LESSON_EN = {
     `Try a mistake: spoil an instruction name (for example <code>${x.bad[1]}</code> instead of <code>${x.bad[0]}</code>) and press <b>Assemble and load</b>. The error shows with its line number; then fix it.`])),
   "Assembler bilmediği bir komut adını, yanlış işleneni ya da yetişmeyen bir dal hedefini satır numarasıyla söyler. Gerçek bilgisayarda yanlış bir bayt ise sessizce çökme demekti.": "The assembler reports an unknown instruction, a wrong operand or a branch target out of reach with its line number. On the real computer a wrong byte meant a silent crash.",
   "<b>Tek komut</b> ile programı baştan adım adım yürüt: her komutta yazmaçların nasıl değiştiğini izle (en az 3 adım).": "Walk through the program from the start with <b>Step</b>: watch how the registers change with each instruction (at least 3 steps).",
-  "Değişen yazmaç sarı yanar. PC her adımda bir sonraki komutun adresine geçer; döngünün başına dönen dal PC'yi geri götürür.": "A changed register lights up yellow. PC moves to the next instruction's address at each step; the branch back to the top of the loop takes PC back.",
+  "Değişen yazmaç camgöbeği yanar. PC her adımda bir sonraki komutun adresine geçer; döngünün başına dönen dal PC'yi geri götürür.": "A changed register lights up cyan. PC moves to the next instruction's address at each step; the branch back to the top of the loop takes PC back.",
   [V["6502"].recap]: "Assembly and machine code are the same program: one form for people to read, the other for the processor. The same 6502 program runs on the Apple II, C64 and PET; only the address of the ROM routine changes.",
   [V.z80.recap]: "Assembly and machine code are the same program: one form for people to read, the other for the processor. The Spectrum and TRS-80 use the same Z80; what changes is the ROM routine (RST $10 and CALL $0033).",
 };

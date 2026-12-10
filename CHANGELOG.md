@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.15.0 · 2026-12-10
+- TR: D1b: cihaz oynatıcısı ve IBM PC sayfası kılavuz görünüşünde (kâğıt kartlar, mürekkep yazı, cyan "Buraya tıkla", yazma çubuğu fosfor ekranda PxPlus); İngilizce durum satırındaki Türkçe kalıntılar giderildi.
+- EN: D1b: the device player and the IBM PC page in the manual look (paper cards, ink text, a cyan "Click here", the typing bar as a phosphor screen in PxPlus); leftover Turkish in the English status line fixed.
+
 ## 4.14.0 · 2026-12-10
 - TR: D1a: 1981 teknik kılavuz görünüşü (krem kâğıt, IBM Plex, CGA cyan vurgu, numaralı bölümler); PC ekranlarında PxPlus IBM VGA 8x16.
 - EN: D1a: the look of a 1981 technical manual (cream paper, IBM Plex, one CGA cyan accent, numbered sections); PxPlus IBM VGA 8x16 on PC screens.

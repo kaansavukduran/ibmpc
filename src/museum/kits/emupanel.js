@@ -50,8 +50,8 @@ const CPUS = {
     name: "MOS 6502 (Ricoh 2A03)", dis: dis6502, gloss: gloss6502,
     regs: [["A", 2], ["X", 2], ["Y", 2]], wide: [["PC", 4]], sp: (v) => `01${hx(v.SP, 2)}`, flags: ["N", "V", "D", "I", "Z", "C"],
     rows: [[0x0000, "Sıfır sayfa ($0000): oyunun en sık kullandığı değişkenler", "Zero page ($0000): the game's busiest variables"], [0x0010]],
-    note: ["Bu gerçek emülasyon: yazmaçlar emüle edilen 6502'nin kendisinden okunur. Değişen yazmaçlar sarı yanar. Bayraklar: N eksi, V taşma, D ondalık, I kesme kapalı, Z sıfır, C elde. NES saniyede yaklaşık 1,79 milyon saat çevrimi çalışır; bir görüntü karesi yaklaşık 29.780 çevrimdir.",
-      "This is real emulation: the registers are read from the emulated 6502 itself. Changed registers light up yellow. Flags: N negative, V overflow, D decimal, I interrupts off, Z zero, C carry. The NES runs about 1.79 million clock cycles a second; one video frame is about 29,780 cycles."],
+    note: ["Bu gerçek emülasyon: yazmaçlar emüle edilen 6502'nin kendisinden okunur. Değişen yazmaçlar camgöbeği yanar. Bayraklar: N eksi, V taşma, D ondalık, I kesme kapalı, Z sıfır, C elde. NES saniyede yaklaşık 1,79 milyon saat çevrimi çalışır; bir görüntü karesi yaklaşık 29.780 çevrimdir.",
+      "This is real emulation: the registers are read from the emulated 6502 itself. Changed registers light up cyan. Flags: N negative, V overflow, D decimal, I interrupts off, Z zero, C carry. The NES runs about 1.79 million clock cycles a second; one video frame is about 29,780 cycles."],
   },
   a2: {
     name: "MOS 6502 (Apple II)", dis: dis6502, gloss: gloss6502,

@@ -292,8 +292,8 @@ const cpuPanel = {
         <textarea spellcheck="false" wrap="off" rows="9" aria-label="${T("Assembly kodu", "Assembly code")}"></textarea>
         <div class="cw-row"><button data-asm class="primary">${T("Derle ve yükle", "Assemble and load")}</button><span class="cw-msg dim"></span></div>
       </details>
-      <p class="dim cw-note">${T("Değişen yazmaçlar sarı yanar. Bayraklar: S işaret, Z sıfır, AC yarım elde, P eşlik, CY elde.",
-        "Changed registers light up yellow. Flags: S sign, Z zero, AC aux carry, P parity, CY carry.")}</p>`;
+      <p class="dim cw-note">${T("Değişen yazmaçlar camgöbeği yanar. Bayraklar: S işaret, Z sıfır, AC yarım elde, P eşlik, CY elde.",
+        "Changed registers light up cyan. Flags: S sign, Z zero, AC aux carry, P parity, CY carry.")}</p>`;
     el.addEventListener("click", (e) => {
       if (e.target.closest("[data-close]")) return close();
       if (e.target.closest("[data-ex]")) { el.querySelector("textarea").value = EXAMPLES[+el.querySelector("select").value].src(T); return; }

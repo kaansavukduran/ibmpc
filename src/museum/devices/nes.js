@@ -22,7 +22,7 @@ export default consoleDevice({
       { t: "Pencerede <b>Durdur</b>'a bas. Oyun donar; ▶ işaretli satır işlemcinin sıradaki komutu.", check: (S, os) => !!os.emuHost?.()?.paused,
         doIt: (os) => { os.emuHost?.()?.pause(true); os.state.cpuPaused = true; },
         why: "Programın çoğu zamanı ekranın çizilmesini bekleyen küçük bir döngüde geçer: aynı birkaç satırın döndüğünü görürsün." },
-      { t: "<b>Tek komut</b>'a 3 kez bas. Her basışta PC ilerler; değişen yazmaç sarı yanar, altta komutun ne yaptığı yazar.", check: (S, os) => (os.state.cpuSteps || 0) >= 3,
+      { t: "<b>Tek komut</b>'a 3 kez bas. Her basışta PC ilerler; değişen yazmaç camgöbeği yanar, altta komutun ne yaptığı yazar.", check: (S, os) => (os.state.cpuSteps || 0) >= 3,
         doIt: (os) => { const h = os.emuHost?.(); for (let i = 0; i < 3; i++) h?.step(); os.state.cpuSteps = (os.state.cpuSteps || 0) + 3; },
         why: "LDA, STA, BNE gibi kısaltmalar komutların adları (mnemonic). Her biri 1-3 bayttır; ilk bayt komutun kodu, gerisi sayı ya da adres." },
       { t: "<b>Bir kare</b>'ye bas: işlemci bir görüntü karesi boyunca (yaklaşık 29.780 çevrim) çalışıp yine durur.", check: (S, os) => (os.state.cpuFrames || 0) >= 1,

@@ -364,3 +364,4 @@ Terminal Kadıköy, PC Topla ve GearsGears bu depoya, bu müzenin yapısında bi
 - 4.12 · 2026-12-10 · E0: GearsGears envanteri ve karar kaydı (`docs/PLAN-ONCESI.md`): motorlar TS, cihazlar JS, tek oynatıcı, `mech` gerçeklik seviyesi.
 - 4.13 · 2026-12-10 · E2: GearsGears motorları (dişli çözücü, başyapıtlar, basit makine, yapım) ve verisi `src/museum/pre` altında; içerik, motor, başyapıt ve yapım testleri (46) `tests/pre` içinde geçer; tip denetimine dahil.
 - 4.14 · 2026-12-10 · D1a tasarım sistemi: 1981 teknik kılavuz görünüşü (krem kâğıt, IBM Plex Sans/Mono, CGA cyan tek vurgu, 8 px ızgara, numaralı bölümler); PC ekranlarında PxPlus IBM VGA 8x16 (VileR, CC BY-SA 4.0).
+- 4.15 · 2026-12-10 · D1b: cihaz oynatıcısı ve IBM PC sayfası kılavuz görünüşünde; 3B sahne kâğıt tonunda; İngilizce durum satırı düzeltildi.
