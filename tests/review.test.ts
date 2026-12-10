@@ -13,6 +13,14 @@ describe('spaced review', () => {
     }
   });
 
+  it('every lesson of the Windows and cmd paths has a question; answers point to an option', () => {
+    for (const tr of ['windows', 'cmd'] as const)
+      for (const l of modulesFor(tr).flatMap((m) => m.lessons)) expect(l.steps.some((s) => s.kind === 'quiz'), `${tr} ${l.id}`).toBe(true);
+    for (const tr of ['linux', 'macos', 'windows', 'cmd', 'fish', 'nu', 'freebsd'] as const)
+      for (const l of modulesFor(tr).flatMap((m) => m.lessons))
+        for (const s of l.steps) if (s.kind === 'quiz') expect(s.answer, l.id).toBeLessThan(s.options.length);
+  });
+
   it('a finished lesson puts its quiz questions in box 0, due at the given time', () => {
     const st: ReviewState = {};
     const l = withQuiz[0];
