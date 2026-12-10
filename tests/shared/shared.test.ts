@@ -66,6 +66,23 @@ describe("shared/progress", () => {
   it("survives a corrupt record", async () => {
     ls.setItem("muze-ilerleme", "{bozuk");
     const p = await import("../../src/shared/progress.ts");
-    expect(p.loadProgress()).toEqual({ badges: {}, done: {} });
+    expect(p.loadProgress()).toMatchObject({ badges: {}, done: {} });
+  });
+  it("carries GearsGears' finished stations over once, and leaves its key alone", async () => {
+    ls.setItem("gearsgears.done", JSON.stringify(["lever", "pascaline", 7, ""]));
+    let p = await import("../../src/shared/progress.ts");
+    expect(p.isDone("gears", "lever")).toBe(true);
+    expect(p.doneCount("gears")).toBe(2);
+    expect(ls.getItem("gearsgears.done")).toBe(JSON.stringify(["lever", "pascaline", 7, ""]));
+    // a later change on the old site is not copied again: the move happens once
+    ls.setItem("gearsgears.done", JSON.stringify(["lever", "pascaline", "curta"]));
+    vi.resetModules(); p = await import("../../src/shared/progress.ts");
+    expect(p.isDone("gears", "curta")).toBe(false);
+  });
+  it("ignores a broken GearsGears record", async () => {
+    ls.setItem("gearsgears.done", "{x");
+    const p = await import("../../src/shared/progress.ts");
+    expect(p.doneCount("gears")).toBe(0);
+    expect(p.loadProgress().migrated?.gears).toBeTruthy();
   });
 });

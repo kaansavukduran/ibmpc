@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.17.0 · 2026-12-10
+- TR: E1: "Bilgisayardan önce" kanadında 39 istasyon kartı, 6 numaralı çağ bölümü (1.1–1.6). Her kartta tarih, yer, mekanizma, bilgisayardaki karşılığı, parça, kaynak listesi ve kaynak durumu (kaynaklı 27 · tartışmalı 10 · doğrulanmadı 2); duruma göre süzgeç. Öykü metinleri kart açılınca yüklenir. GearsGears'ta biten duraklar bir kez müze ilerlemesine taşınır.
+- EN: E1: 39 station cards in the "Before computers" wing, six numbered era sections (1.1–1.6). Each card has the date, place, mechanism, its counterpart in a computer, the part, a source list and the source status (sourced 27 · disputed 10 · unverified 2); a filter by status. The long texts load when a card opens. Stops finished on GearsGears move into the museum's progress once.
+
 ## 4.16.0 · 2026-12-10
 - TR: D1c: PC Topla müzede kılavuz görünüşünde (ayrı deri dosyası `src/museum/pctopla-skin.css`; uygulama klasörü ve tek başına sürüm değişmedi). BIOS ekranı koyu kalır; metin kipi PxPlus ile. Grafik serisi renkleri kâğıt için yeniden seçildi (≥ 3:1).
 - EN: D1c: PC Topla in the manual look inside the museum (a separate skin, `src/museum/pctopla-skin.css`; the app folder and the standalone app are unchanged). The BIOS screen stays dark; its text mode uses PxPlus. Chart series colours re-chosen for paper (>= 3:1).

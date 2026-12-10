@@ -10,6 +10,7 @@ export const KINDS = {
   tablet: { name: "Tablet / PDA", color: "#c9a7ff" },
   yazilim: { name: "İşletim sistemi", color: "#f0c35a" },
   islemci: { name: "İşlemci", color: "#ff9f5a" },
+  mekanik: { name: "Mekanik", color: "#d9a55b" }, // GearsGears stations (src/museum/pre); shown in the filter once a device has it
 };
 
 export const DEVICES = [

@@ -6,9 +6,11 @@
 // Every change dispatches a "muze:progress" event on window; other tabs see the "storage" event.
 export const PROGRESS_KEY = "muze-ilerleme";
 const OLD_BADGES = "muze-rozet";
+/** GearsGears (same origin, kaansavukduran.github.io) kept finished stations here: a JSON array of station ids. */
+export const GEARS_OLD = "gearsgears.done";
 
 export type AppId = "museum" | "terminal" | "pctopla" | "gears";
-export interface Progress { badges: Record<string, string>; done: Partial<Record<AppId, Record<string, string>>> }
+export interface Progress { badges: Record<string, string>; done: Partial<Record<AppId, Record<string, string>>>; migrated?: Record<string, string> }
 
 const store = (): Storage | null => { try { return globalThis.localStorage ?? null; } catch { return null; } };
 const today = () => new Date().toISOString().slice(0, 10);
@@ -22,6 +24,13 @@ export function loadProgress(): Progress {
   const old = parse<Record<string, string>>(ls?.getItem(OLD_BADGES), {});
   let moved = false;
   for (const [id, d] of Object.entries(old)) if (!p.badges[id]) { p.badges[id] = d; moved = true; }
+  // carry over GearsGears' finished stations once (PLAN-ONCESI: "gearsgears.done" -> done.gears); the old key stays untouched
+  if (ls && !p.migrated?.gears) {
+    const ids = parse<unknown>(ls.getItem(GEARS_OLD), []);
+    if (Array.isArray(ids)) for (const id of ids) if (typeof id === "string" && id) (p.done.gears ??= {})[id] ??= today();
+    (p.migrated ??= {}).gears = today();
+    moved = true;
+  }
   if (moved) ls?.setItem(PROGRESS_KEY, JSON.stringify(p));
   return p;
 }
