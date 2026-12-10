@@ -18,6 +18,7 @@ import { bench, igpuScore } from "./engine/perf";
 import { balance, driveOf, systemLoad } from "./engine/system";
 import { effects, loadSettings, post, postLines, saveSettings, type BiosSettings } from "./bios/model";
 import { CABLES, CASES, COOLERS, MONITORS, gpuPlug, PSU_WATTS, RAM_HEIGHT_MM, psuPreset, type Cable, type CaseKind, type CoolerKind, type Lighting, type Os, type PsuStd } from "./data/classes";
+import { boardClass } from "./data/boards";
 
 const SPEEDS: Record<MemType, number[]> = { DDR2: [800], DDR3: [1600], DDR4: [2666, 3200, 3600], DDR5: [4800, 5600, 6000, 6400] };
 
@@ -422,6 +423,7 @@ function panels() {
       [t("power.psu"), (() => { const p = build().psu!; return `${p.watts} W · EPS ${p.eps} · PCIe 8 pin ${p.pcie8} · 12V-2x6 ${p.h12v2x6}`; })()],
       ["RAM", `${L.dimmCount} × ${state.mem}`],
       ["PCIe x16 / x1", `${L.pcieX16} / ${L.pcieX1}`],
+      [pick({ tr: "Bu sınıfta tipik", en: "Typical for this class" }), (() => { const bc = boardClass(chipset(), state.form); return `M.2 ${bc.m2} · SATA ${bc.sata} · ${pick({ tr: "fan başlığı", en: "fan headers" })} ${bc.fanHeaders} · ARGB ${bc.argb} · RGB ${bc.rgb12} · ${bc.video.join("/")} <span class="tag" title="${esc(pick({ tr: "Gerçek kartlar farklıdır; kılavuza bakın. SATA üst sınırı yonga setinden (kaynaklı).", en: "Real boards differ; see the manual. The SATA limit comes from the chipset (sourced)." }))}">${t("cpu.assumed")}</span>`; })()],
     ] as [string, string][]
   )
     .map(([k, v]) => `<dt>${k}</dt><dd>${v}</dd>`)

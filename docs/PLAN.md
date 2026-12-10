@@ -1,6 +1,6 @@
 # PC Topla · Plan v0.2
 
-Tarih: 2026-12-10 · Uygulama sürümü: 0.32.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
+Tarih: 2026-12-10 · Uygulama sürümü: 0.33.0 · Durum: Faz 0–4 başladı · Önceki sürüm: v0.1 (SUPERSEDED)
 
 ## v0.2 kararları (Kaan, 2026-12-09, CONFIRMED)
 
@@ -48,6 +48,7 @@ Ek karar (Kaan, 2026-12-09, CONFIRMED): **Dönemler katmanı** eklenir. Zaman ç
 | v0.30.0 · Intel LGA1151 ve LGA1200 | Bitti | Wikipedia tablolarından 182 yeni işlemci (Skylake, Kaby Lake, Coffee Lake, Coffee Lake Refresh, Comet Lake, Rocket Lake; toplam 438) ve 28 yonga seti (100–500 serisi; toplam 62). Aynı LGA1151 soketi, iki uyumsuz kuşak: Coffee Lake 200 serisi kartta açılmaz (hata); Kaby Lake 100 serisinde, 9. nesil Z370'te, Rocket Lake Z490'da BIOS güncellemesi ister (uyarı). Windows 11 kuralı artık 6./7. nesil Intel'i de işaretler. ASSUMED: Comet Lake çıkış ayı (yalnız yıl), Comet Lake PCIe hat sayısı, 400/500 serisi yonga seti hatlarının nesli (tabloda yalnız sayı). Eski kayıtlar değişmedi (CONFIRMED: 34 yonga seti, 256 işlemci aynı). e2e 9 denetim. |
 | v0.31.0 · Yerel grafik ve Athlon | Bitti | 13 Athlon masaüstü işlemci (Zen ve Zen+ tablolarından; toplam 451). İşlemci kaydına yerel grafik (iGPU) değerleri: gölgelendirici, CU/EU, saat, FP32. AMD tablolardan; Intel 'List of Intel graphics processing units' masaüstü satırlarından (120/236 model; kalan modellerin satırı yok, değer gösterilmez). Ekran kartı yoksa benchmark grafik birimini ölçer ve paylaşılan belleği anlatır. 3B işlemcide yeni parça: grafik birimi ve görüntü akışı. Yeni ders: Ekran kartı olmadan görüntü (55 ders). ASSUMED: Ryzen 7000/9000 grafik birimi gölgelendirici sayısı (2 CU × 64). e2e 10 denetim. |
 | v0.32.0 · Ekran kartı bellek sürümleri ve güç fişi | Bitti | AMD tablolarında tek hücrede yazan bellek boyutları ('8 GB 16 GB') ayrı kayıt oldu: 17 yeni kart (toplam 152). Bant genişliği, güç, veri yolu ve fiyat aynı sırayla eşlenir (ör. RX 9060 XT 8 GB 150 W $299, 16 GB 160 W $349). Eski kayıtların hepsi aynı kaldı; eski paylaşım bağlantısı kartın ilk bellek sürümünü açar. Güç fişi: RTX 50 12V-2x6 (SOURCED, Wikipedia '12VHPWR'), RTX 40 12VHPWR (ASSUMED), diğerleri 8 pin sayısı güçten (ASSUMED). Yeni bulgu: 16 pinli kart + 16 pin kablosu olmayan güç kaynağı → çevirici notu. |
+| v0.33.0 · Anakart sınıfı görünür | Bitti | Anakart sınıfının tipik değerleri (M.2, SATA, fan başlığı, ARGB/RGB, görüntü çıkışı) kart bilgisinde ASSUMED etiketiyle görünür. Sınıf artık yonga seti kaydını kullanır: SATA sayısı yonga setinin girişini aşmaz (SOURCED); PCIe 3.0 hattı olmayan yonga setinde (ör. H110) M.2 SSD için uyarı ve SATA SSD önerisi. |
 | 2 · 3B kit | Başladı | `src/scene/kit.ts`, `src/scene/parts/motherboard.ts`. Yerleşim testi: parçalar kart içinde ve çakışmıyor (`tests/board-layout.test.ts`). |
 
 v0.5.0: form faktör boyutları ve yuva sayısı SOURCED (Wikipedia "ATX" rev 1389040985, "Variants" tablosu). Not: Wikipedia bu bölümü "doğruluğu tartışmalı" olarak işaretli; ATX belirtim belgesi okunmadı. Yuva aralığı ve DIMM çentik konumları hâlâ ASSUMED (JEDEC belgeleri okunmadı).
@@ -152,7 +153,7 @@ Kalıcılık: `localStorage` ile toplanan PC'ler, BIOS ayarları ve kurs ilerlem
 |---|---|---|
 | CPU | Intel ve AMD masaüstü işlemcileri, tüm modeller | A: ~450 · B: ~500 |
 | Anakart yonga seti | Her masaüstü yonga seti | ~120 |
-| Anakart | Her yonga seti × form faktör (ATX, mATX, ITX, E-ATX) için temsilci model | ~400 |
+| Anakart | Yonga seti + form faktörden üretilen genel kart; sınıf değerleri (M.2, SATA, fan, ARGB/RGB, görüntü çıkışı) arayüzde görünür (v0.33). SATA üst sınırı yonga setinden (SOURCED); PCIe 3.0 hattı olmayan yonga setinde M.2 yok (ASSUMED kural) | Gerçek ürün kartları yok (bilerek: sınıf yeter). Bilinen sınır: 3B kartta her zaman bir M.2 yuvası çizilir, M.2'siz eski kartlarda da |
 | GPU | NVIDIA, AMD, Intel masaüstü çipleri + entegre grafik | A: ~200 · B: ~250 |
 | RAM | DDR2, DDR3, DDR4, DDR5; hız × kapasite × kit sınıfı | parametrik |
 | Depolama | HDD, SATA SSD, M.2 SATA, NVMe PCIe 3/4/5 | sınıf + temsilci ~80 |

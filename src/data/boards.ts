@@ -2,7 +2,7 @@
 // A class gives the counts the rules need (M.2, SATA, fan and lighting headers, video outputs) and the
 // lane sharing that is common on boards of that tier. Every value is ASSUMED (typical figure, no source)
 // unless a basis says otherwise. The rules say "on many boards" and send the user to the manual.
-import type { FormFactor } from "./schema";
+import type { Chipset, FormFactor } from "./schema";
 
 export type BoardTier = "entry" | "mid" | "high";
 export type VideoPort = "HDMI" | "DP" | "VGA";
@@ -38,9 +38,24 @@ const BASE: Record<BoardTier, BoardClass> = {
   high: { tier: "high", m2: 4, sata: 6, m2SharesSata: { m2: 3, sata: [5, 6] }, m2SharesX16: 4, fanHeaders: 7, argb: 2, rgb12: 1, video: ["HDMI"] },
 };
 
+/**
+ * Limits from the chipset record (SOURCED): no more SATA ports than the chipset has; no M.2 slot when the
+ * chipset gives no PCIe 3.0 or newer lane and the CPU has none for M.2 (older entry boards, ASSUMED rule).
+ */
+function limit(b: BoardClass, cs: Pick<Chipset, "sataMax" | "chipsetLanes" | "m2CpuGen"> | undefined): BoardClass {
+  if (!cs) return b;
+  const out = { ...b };
+  if (cs.sataMax !== undefined && out.sata > cs.sataMax) out.sata = cs.sataMax;
+  if (out.m2SharesSata) out.m2SharesSata = { ...out.m2SharesSata, sata: out.m2SharesSata.sata.filter((p) => p <= out.sata) };
+  if (out.m2SharesSata && !out.m2SharesSata.sata.length) out.m2SharesSata = undefined;
+  if (!cs.m2CpuGen && !cs.chipsetLanes.some((l) => l.gen >= 3)) out.m2 = 0;
+  return out;
+}
+
 /** Class for a chipset and a form factor: small boards have fewer slots and headers. */
-export function boardClass(chipsetName: string | undefined, form: FormFactor): BoardClass {
-  const b = { ...BASE[boardTier(chipsetName)] };
+export function boardClass(chipset: string | Pick<Chipset, "name" | "sataMax" | "chipsetLanes" | "m2CpuGen"> | undefined, form: FormFactor): BoardClass {
+  const cs = typeof chipset === "string" ? undefined : chipset;
+  const b = { ...limit(BASE[boardTier(typeof chipset === "string" ? chipset : chipset?.name)], cs) };
   if (form === "ITX") return { ...b, m2: Math.min(b.m2, 2), sata: 2, m2SharesSata: undefined, m2SharesX16: undefined, fanHeaders: 2, argb: Math.min(1, b.argb), rgb12: 0 };
   if (form === "mATX") return { ...b, m2: Math.min(b.m2, 2), m2SharesX16: undefined, fanHeaders: Math.min(b.fanHeaders, 4) };
   return b;

@@ -11,7 +11,7 @@
   "scene.label": "3B çalışma masası: anakart antistatik matın üstünde",
   "board.label": "Form faktör",
   "board.size": "Boyut",
-  "status.dev": "v0.32.0: ekran kartı bellek sürümleri ve güç fişi",
+  "status.dev": "v0.33.0: anakart sınıfı görünür",
   "note.model": "Benchmark sonuçları model tahminidir, gerçek ölçüm değildir.",
   "note.brand": "Bu proje Intel, AMD, NVIDIA veya bir anakart üreticisi ile bağlantılı değildir.",
   "pick.socket": "Soket",

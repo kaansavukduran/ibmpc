@@ -248,9 +248,11 @@ export const RULES: Record<string, Rule> = {
 
   m2Sata: ({ board, storage }) => {
     if (!board || !storage) return [];
-    const bc = boardClass(board.chipset?.name, board.form);
+    const bc = boardClass(board.chipset, board.form);
     const out: Finding[] = [];
-    if (storage.m2 > bc.m2)
+    if (storage.m2 > 0 && bc.m2 === 0)
+      out.push(f("m2Sata", "warning", `${board.chipset?.name ?? "Bu"} yonga setinde M.2 için PCIe 3.0 veya daha yeni hat yok; bu sınıftaki kartların çoğunda M.2 yuvası yoktur. Disk için SATA SSD kullanın.`, `The ${board.chipset?.name ?? "this"} chipset has no PCIe 3.0 or newer lane for M.2; most boards of this class have no M.2 slot. Use a SATA SSD for the drive.`, ["m2", "sata"]));
+    else if (storage.m2 > bc.m2)
       out.push(f("m2Sata", "error", `Bu sınıftaki kartta ${bc.m2} M.2 yuvası var; ${storage.m2} M.2 SSD sığmaz.`, `A board of this class has ${bc.m2} M.2 slot(s); ${storage.m2} M.2 SSDs do not fit.`, ["m2"]));
     const lost = bc.m2SharesSata && storage.m2 >= bc.m2SharesSata.m2 ? bc.m2SharesSata.sata.length : 0;
     if (storage.sata > bc.sata - lost)
@@ -264,7 +266,7 @@ export const RULES: Record<string, Rule> = {
 
   pcieShare: ({ board, storage, gpu }) => {
     if (!board || !storage || !gpu) return [];
-    const at = boardClass(board.chipset?.name, board.form).m2SharesX16;
+    const at = boardClass(board.chipset, board.form).m2SharesX16;
     return at && storage.m2 >= at
       ? [f("pcieShare", "info", `Bazı üst sınıf kartlarda M2_${at} yuvası hatlarını üst x16 yuvasından alır. Bu yuva kullanılınca ekran kartı x8 çalışır. Kayıp genelde küçüktür; kılavuza bakın.`, `On some high-end boards slot M2_${at} takes its lanes from the top x16 slot. With that slot in use, the graphics card runs at x8. The loss is usually small; see the manual.`, ["pcie16-0", "m2"])]
       : [];
@@ -274,7 +276,7 @@ export const RULES: Record<string, Rule> = {
     if (!display || !cpu) return [];
     const port = portOf(display.cable);
     const out: Finding[] = [];
-    const ports = gpu ? ((gpu.outputs?.filter((x) => x === "HDMI" || x === "DP" || x === "VGA") as ("HDMI" | "DP" | "VGA")[] | undefined) ?? GPU_PORTS) : board ? boardClass(board.chipset?.name, board.form).video : [];
+    const ports = gpu ? ((gpu.outputs?.filter((x) => x === "HDMI" || x === "DP" || x === "VGA") as ("HDMI" | "DP" | "VGA")[] | undefined) ?? GPU_PORTS) : board ? boardClass(board.chipset, board.form).video : [];
     const where = gpu ? { tr: "Ekran kartında", en: "The graphics card has" } : { tr: "Anakartta", en: "The board has" };
     if (!gpu && cpu.igpu === null) return []; // rule "display" already says there is no picture
     if (!ports.includes(port))
@@ -313,7 +315,7 @@ export const RULES: Record<string, Rule> = {
   fanHeaders: ({ board, cooler, caseFans }) => {
     if (!board || caseFans === undefined) return [];
     const need = caseFans + (cooler ? COOLER_FANS[cooler.kind] : 0);
-    const have = boardClass(board.chipset?.name, board.form).fanHeaders;
+    const have = boardClass(board.chipset, board.form).fanHeaders;
     return need > have
       ? [f("fanHeaders", "info", `${need} fan ve pompa bağlantısı gerekiyor; bu sınıftaki kartta yaklaşık ${have} fan başlığı var. Bir fan çoklayıcısı (hub) veya Y kablo kullanın; başlığın akım sınırına dikkat edin.`, `${need} fan and pump connections are needed; a board of this class has about ${have} fan headers. Use a fan hub or a Y cable; mind the header's current limit.`, ["fpanel"])]
       : [];
@@ -321,7 +323,7 @@ export const RULES: Record<string, Rule> = {
 
   lighting: ({ board, lighting }) => {
     if (!board || !lighting || lighting === "none") return [];
-    const bc = boardClass(board.chipset?.name, board.form);
+    const bc = boardClass(board.chipset, board.form);
     if (lighting === "argb" && bc.argb === 0)
       return [f("lighting", "warning", "Bu sınıftaki kartta 5 V ARGB başlığı yok; yalnız 12 V RGB başlığı var. 3 pin 5 V ARGB fişini 4 pin 12 V başlığa takmak LED'leri yakar. Bir ARGB denetleyicisi kullanın.", "A board of this class has no 5 V ARGB header, only a 12 V RGB header. Plugging a 3-pin 5 V ARGB lead into a 4-pin 12 V header burns the LEDs. Use an ARGB controller.", ["fpanel"])];
     if (lighting === "rgb12" && bc.rgb12 === 0)

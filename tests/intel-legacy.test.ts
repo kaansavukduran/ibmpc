@@ -90,3 +90,13 @@ describe("graphics card memory sizes and power plugs (v0.32)", async () => {
     expect(ids({ gpu: gpu("nvidia-geforce-rtx-5080"), psu: psuPreset(1000, "ATX 3.x") } as Build)).not.toContain("psuPlugs:info");
   });
 });
+
+describe("board classes use chipset limits (v0.33)", async () => {
+  const { boardClass } = await import("../src/data/boards");
+  it("caps SATA at the chipset's ports and drops M.2 without PCIe 3.0 lanes", () => {
+    expect(boardClass(chip("intel-h110"), "ATX")).toMatchObject({ sata: 4, m2: 0 });
+    expect(boardClass(chip("intel-z790"), "ATX").m2).toBeGreaterThan(0);
+    expect(ids({ board: board("LGA1151", "intel-h110"), storage: { m2: 1, sata: 0 } })).toContain("m2Sata:warning");
+    expect(ids({ board: board("LGA1151", "intel-b250"), storage: { m2: 1, sata: 0 } })).not.toContain("m2Sata:warning");
+  });
+});
