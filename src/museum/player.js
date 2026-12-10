@@ -525,7 +525,8 @@ function run(dev) {
       { t: `Turda <b>Sonraki parça</b> ile en az ${need} parçayı tanı.`, check: (S) => S.seen.size >= need, offOk: true,
         doIt: () => { if (!P.tourOn) startTour(); for (let i = 0; i < need; i++) tourGo(i); } },
       ...(canRemove ? [{ t: "Bir parçayı <b>Sök</b>, sonra <b>Yerine tak</b>. İstersen eksikken cihazı açıp ne olduğunu gör.", check: (S) => S.removedEver && S.removedCount === 0, offOk: true,
-        doIt: () => { const st = tourStops.find((x) => x.out && parts[x.part]); if (!st) return; setPartOut(st.part, true); setTimeout(() => setPartOut(st.part, false), 600); } }] : []),
+        // önce kapat ve önceki derslerden eksik kalan parçaları da yerine tak; yoksa sayaç sıfıra inmez
+        doIt: () => { if (P.on) setPower(false); for (const [n, r] of removed) if (r.out) setPartOut(n, false); const st = tourStops.find((x) => x.out && parts[x.part]); if (!st) return; setPartOut(st.part, true); setTimeout(() => setPartOut(st.part, false), 600); } }] : []),
       { t: "Bitince kapağı kapat: <b>Kapağı kapat</b>.", check: (S) => !S.caseOpen, doIt: () => { endTour(); setCase(false); goView("genel"); }, offOk: true },
     ] });
   }
