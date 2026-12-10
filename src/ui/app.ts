@@ -5,7 +5,8 @@ import type { Lab, LabState } from '../lab/lab';
 import { PROFILES, profileById, defaultProfile, SHELLS, Profile } from '../term/profiles';
 import { createFs, addSampleFiles, homeOf, hostName, OsId } from '../shell/setup';
 import { VFS } from '../shell/vfs';
-import { modulesFor, NEXT_MODULES } from '../lessons/curriculum';
+import { modulesFor, loadLessons, NEXT_MODULES } from '../lessons/curriculum';
+import { loadEngine } from '../engines';
 import type { Lesson, Module } from '../lessons/types';
 import { LessonRunner, md, fill } from '../lessons/engine';
 import { Settings, Track, save, clearAll, loadFs, saveFs, dropFs } from './store';
@@ -21,6 +22,13 @@ const trackOf = (os: OsId, profile?: string): Track => {
   if (os === 'linux' && p?.unix) return p.unix;
   return os;
 };
+
+/** load the shell and the lessons of a path before the app uses them */
+async function prepare(os: OsId, profile: string) {
+  const p = profileById(profile);
+  const prof = p.os === os ? p : profileById(defaultProfile(os));
+  await Promise.all([loadEngine({ os, unix: prof.unix }), loadLessons(trackOf(os, prof.id))]);
+}
 
 const HINTS: Record<string, Key> = {
   'paste-linux': 'hintPasteLinux',
@@ -59,16 +67,18 @@ export class App {
     setLang(s.lang);
   }
 
-  static async boot(root: HTMLElement, s: Settings | null) {
+  /** s: the saved settings; r: the answers of the onboarding (first visit), which main.ts shows before this module loads */
+  static async boot(root: HTMLElement, s: Settings | null, r?: Awaited<ReturnType<typeof onboarding>>) {
     if (!s) {
-      const r = await onboarding(root, null);
-      s = { lang: r.lang, os: r.os, level: r.level, user: r.user, profile: r.profile ?? defaultProfile(r.os), mode: 'lessons', done: {}, current: {} };
-      const tr = trackOf(r.os, s.profile);
-      const start = modulesFor(tr).find((m) => m.id === levelStart(tr, r.level)) ?? modulesFor(tr)[0];
+      const a = r ?? (await onboarding(root, null));
+      s = { lang: a.lang, os: a.os, level: a.level, user: a.user, profile: a.profile ?? defaultProfile(a.os), mode: 'lessons', done: {}, current: {} };
+      const tr = trackOf(a.os, s.profile);
+      await prepare(a.os, s.profile);
+      const start = modulesFor(tr).find((m) => m.id === levelStart(tr, a.level)) ?? modulesFor(tr)[0];
       s.current[tr] = start.lessons[0].id;
       save(s);
     }
-    await waitFonts(profileById(s.profile).fontFamily);
+    await Promise.all([waitFonts(profileById(s.profile).fontFamily), prepare(s.os, s.profile)]);
     const app = new App(root, s);
     app.mount();
     return app;
@@ -176,12 +186,13 @@ export class App {
       if (p.id === this.profile.id) o.selected = true;
       profSel.append(o);
     }
-    profSel.onchange = () => {
+    profSel.onchange = async () => {
       const p = profileById(profSel.value);
       if (p.os !== this.os) {
-        this.switchOs(p.os as OsId, p.id);
+        void this.switchOs(p.os as OsId, p.id);
         return;
       }
+      await prepare(this.os, p.id);
       // PowerShell 7 and Windows PowerShell 5.1 are different programs: start the new one
       const restart = (p.os === 'windows' && p.ps !== this.session.spec.ps) || p.unix !== this.session.spec.unix;
       if (restart) this.flushSandbox();
@@ -221,7 +232,7 @@ export class App {
       const v = pathSel.value as Track;
       const map: Record<Track, [OsId, string | undefined]> = { linux: ['linux', undefined], sh: ['linux', 'gnome-sh'], fish: ['linux', 'gnome-fish'], nu: ['linux', 'gnome-nu'], wsl: ['linux', 'wt-wsl'], gitbash: ['linux', 'mintty'], arch: ['linux', 'kgx-arch'], fedora: ['linux', 'ptyxis-fedora'], freebsd: ['linux', 'vt-freebsd'], tcsh: ['linux', 'vt-tcsh'], openbsd: ['linux', 'wscons-openbsd'], alpine: ['linux', 'gnome-alpine'], macos: ['macos', undefined], windows: ['windows', undefined], cmd: ['windows', 'wt-cmd'] };
       const [os, prof] = map[v];
-      this.switchOs(os, prof);
+      void this.switchOs(os, prof);
     };
 
     const tab = (mode: Settings['mode'], label: string) =>
@@ -464,7 +475,8 @@ export class App {
     else this.openLesson(this.s.current[this.track] ?? this.modules[0].lessons[0].id);
   }
 
-  private switchOs(os: OsId, profile?: string) {
+  private async switchOs(os: OsId, profile?: string) {
+    await prepare(os, profile ?? defaultProfile(os));
     if (this.s.mode === 'sandbox') this.flushSandbox();
     this.s.os = os;
     this.s.profile = profile ?? defaultProfile(os);
@@ -831,6 +843,7 @@ export class App {
               Object.assign(this.s, { lang: r.lang, os: r.os, level: r.level, user: r.user });
               this.s.profile = r.profile ?? defaultProfile(r.os);
               const tr = trackOf(r.os, this.s.profile);
+              await prepare(r.os, this.s.profile);
               if (!this.s.current[tr]) this.s.current[tr] = (modulesFor(tr).find((m) => m.id === levelStart(tr, r.level)) ?? modulesFor(tr)[0]).lessons[0].id;
               this.persist();
               const app = new App(this.root, this.s);

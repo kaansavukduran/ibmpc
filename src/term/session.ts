@@ -3,8 +3,11 @@ import { FitAddon } from '@xterm/addon-fit';
 import { Shell, Host, ExitSignal, registry } from '../shell/shell';
 import { IncompleteInput } from '../shell/parser';
 import { createShell, SystemSpec, OsId, AnyShell, FREEBSD_MOTD, OPENBSD_MOTD } from '../shell/setup';
-import { PwshShell, PsExit } from '../pwsh/shell';
-import { CmdShell, WIN_VERSION } from '../cmd/shell';
+import type { PwshShell } from '../pwsh/shell';
+import type { CmdShell } from '../cmd/shell';
+import type { FishShell } from '../fish/shell';
+import type { NuShell } from '../nu/shell';
+import { E, need } from '../engines';
 import { VFS, join } from '../shell/vfs';
 import { stripAnsi, columns, strftime } from '../shell/util';
 import { Profile, UBUNTU_VT } from './profiles';
@@ -13,11 +16,13 @@ import { Pager } from './pager';
 import { Editor } from './editor';
 import { Vim } from './vim';
 import { type Pane, type Layout, type Rect, newVt, layoutRects, panesOf, splitIn, removeFrom, neighbour, paintPane, paintBorders } from './panes';
-import { FishShell } from '../fish/shell';
 import { gitBranch } from '../shell/commands/git';
-import { NuShell } from '../nu/shell';
-import { highlight as nuHighlight, suggest as nuSuggest, completions as nuCompletions, nuEscape } from '../nu/interactive';
-import { highlight as fishHighlight, suggest as fishSuggest, completions as fishCompletions, fishEscape, abbrAt, blockDepth } from '../fish/interactive';
+
+// the shells of the other engines, when their chunk is loaded
+const isPwsh = (x: unknown): x is PwshShell => !!E.win && x instanceof E.win.PwshShell;
+const isCmd = (x: unknown): x is CmdShell => !!E.win && x instanceof E.win.CmdShell;
+const isFish = (x: unknown): x is FishShell => !!E.fish && x instanceof E.fish.FishShell;
+const isNu = (x: unknown): x is NuShell => !!E.nu && x instanceof E.nu.NuShell;
 
 type Mode = 'prompt' | 'running' | 'read' | 'pager' | 'editor' | 'exited' | 'search';
 
@@ -182,7 +187,7 @@ export class TermSession implements Host {
     this.mode = 'prompt';
     this.term.write('\x1bc'); // full reset through the write queue, after pending output
     if (this.spec.os === 'windows' && this.spec.ps === 'cmd') {
-      this.out(`Microsoft Windows [Version ${WIN_VERSION}]\n(c) Microsoft Corporation. All rights reserved.\n\n`);
+      this.out(`Microsoft Windows [Version ${need('win').WIN_VERSION}]\n(c) Microsoft Corporation. All rights reserved.\n\n`);
     } else if (this.spec.os === 'windows') {
       this.out(this.spec.ps === '5' ? 'Windows PowerShell\nCopyright (C) Microsoft Corporation. All rights reserved.\n\nInstall the latest PowerShell for new features and improvements! https://aka.ms/PSWindows\n\n' : 'PowerShell 7.6.10\n');
     }
@@ -227,20 +232,20 @@ export class TermSession implements Host {
   }
 
   get ps(): PwshShell | null {
-    return this.sh instanceof PwshShell ? this.sh : null;
+    return isPwsh(this.sh) ? this.sh : null;
   }
 
   get cmd(): CmdShell | null {
-    return this.sh instanceof CmdShell ? this.sh : null;
+    return isCmd(this.sh) ? this.sh : null;
   }
 
   get fish(): FishShell | null {
-    return this.sh instanceof FishShell ? this.sh : null;
+    return isFish(this.sh) ? this.sh : null;
   }
 
   /** Git Bash (bash of MSYS2 in MinTTY); null in a nested sh */
   get gitbash(): Shell | null {
-    return this.sh instanceof Shell && !(this.sh instanceof FishShell) && !(this.sh instanceof NuShell) && this.sh.opt.env === 'gitbash' && !this.sh.posix ? this.sh : null;
+    return this.sh instanceof Shell && !(isFish(this.sh)) && !(isNu(this.sh)) && this.sh.opt.env === 'gitbash' && !this.sh.posix ? this.sh : null;
   }
 
   /** PS1 of Git for Windows: an empty line, then user@host MSYSTEM path (branch) */
@@ -261,7 +266,7 @@ export class TermSession implements Host {
   }
 
   get nu(): NuShell | null {
-    return this.sh instanceof NuShell ? this.sh : null;
+    return isNu(this.sh) ? this.sh : null;
   }
 
   /** sh (dash): no line editor, the terminal driver's plain line input */
@@ -348,10 +353,10 @@ export class TermSession implements Host {
 
   promptText(): string {
     const { sh } = this;
-    if (sh instanceof PwshShell) return this.pending ? '>> ' : `PS ${sh.winCwd}> `;
-    if (sh instanceof CmdShell) return this.pending ? 'More? ' : sh.promptText();
-    if (sh instanceof NuShell) return this.pending ? '::: ' : sh.promptText();
-    if (sh instanceof FishShell) return this.pending ? '    '.repeat(Math.max(1, blockDepth(this.pending))) : sh.promptText();
+    if (isPwsh(sh)) return this.pending ? '>> ' : `PS ${sh.winCwd}> `;
+    if (isCmd(sh)) return this.pending ? 'More? ' : sh.promptText();
+    if (isNu(sh)) return this.pending ? '::: ' : sh.promptText();
+    if (isFish(sh)) return this.pending ? '    '.repeat(Math.max(1, need('fish').blockDepth(this.pending))) : sh.promptText();
     if (sh.opt.env === 'freebsd') {
       // sh: PS1="\u@\h:\w \\$ " (~/.shrc); tcsh: set prompt = "%N@%m:%~ %# " (~/.cshrc)
       if (this.pending) return sh.opt.name === 'tcsh' ? `${this.tcshPending()}? ` : '> ';
@@ -439,19 +444,19 @@ export class TermSession implements Host {
         }
       // falls through
       case 'conhost':
-        t = sh instanceof CmdShell ? sh.title : this.spec.ps === '5' ? 'Windows PowerShell' : 'PowerShell';
+        t = isCmd(sh) ? sh.title : this.spec.ps === '5' ? 'Windows PowerShell' : 'PowerShell';
         break;
       case 'kgx':
       case 'gnome':
       case 'ptyxis':
-        if (sh instanceof Shell && !(sh instanceof FishShell) && !(sh instanceof NuShell) && (sh.opt.env === 'arch' || sh.opt.env === 'fedora') && !sh.posix) {
+        if (sh instanceof Shell && !(isFish(sh)) && !(isNu(sh)) && (sh.opt.env === 'arch' || sh.opt.env === 'fedora') && !sh.posix) {
           // /etc/bash.bashrc (Arch) and /etc/bashrc (Fedora): printf "\033]0;%s@%s:%s\007"
           t = `${sh.opt.user}@${sh.opt.host}:${dir}`;
           break;
         }
         // dash does not set the window title
-        if (sh instanceof FishShell) t = sh.titleText(this.mode === 'running' ? this.running : undefined);
-        else if (sh instanceof NuShell) t = sh.titleText();
+        if (isFish(sh)) t = sh.titleText(this.mode === 'running' ? this.running : undefined);
+        else if (isNu(sh)) t = sh.titleText();
         else t = sh instanceof Shell && sh.posix && !sh.nest.length ? 'Terminal' : `${sh.opt.user}@${sh.opt.host}: ${dir}`;
         break;
       case 'mac':
@@ -480,7 +485,7 @@ export class TermSession implements Host {
     const ps = this.ps;
     const fish = this.fish;
     const nu = this.nu;
-    s += this.promptText() + (ps ? ps.highlight(text) : fish ? fishHighlight(fish, text) : nu ? nuHighlight(nu, text) : text) + '\x1b[J';
+    s += this.promptText() + (ps ? ps.highlight(text) : fish ? need('fish').highlight(fish, text) : nu ? need('nu').highlight(nu, text) : text) + '\x1b[J';
     const total = p + this.line.length;
     const hint = this.prediction();
     if (hint) s += (fish || nu ? '\x1b[90m' : '\x1b[97;2;3m') + hint.slice(0, Math.max(0, cols - (total % cols) - 1)) + '\x1b[0m';
@@ -506,7 +511,7 @@ export class TermSession implements Host {
     if (this.noHint) return '';
     if (this.fish || this.nu) {
       if (this.mode !== 'prompt' || this.typing || this.fishMenu || this.cur !== this.line.length) return '';
-      return this.nu ? nuSuggest(this.nu, this.line.join('')) : fishSuggest(this.fish!, this.line.join(''));
+      return this.nu ? need('nu').suggest(this.nu, this.line.join('')) : need('fish').suggest(this.fish!, this.line.join(''));
     }
     if (!this.ps || this.ps.ps !== '7' || this.mode !== 'prompt' || this.pending || this.typing) return '';
     if (this.cur !== this.line.length || !this.line.length) return '';
@@ -760,7 +765,7 @@ export class TermSession implements Host {
     if (this.tmuxCur && this.mode === 'prompt' && this.tmuxKey(k)) return;
     switch (this.mode) {
       case 'running':
-        if (k === '\x1a' && this.sh instanceof Shell && !(this.sh instanceof NuShell)) {
+        if (k === '\x1a' && this.sh instanceof Shell && !(isNu(this.sh))) {
           // Ctrl+Z: the terminal shows ^Z and the command stops (sleep, fg)
           this.emit('ctrl-z');
           this.out('^Z');
@@ -1296,7 +1301,7 @@ export class TermSession implements Host {
     const fish = this.fish;
     if (!fish || !fish.abbrs.size) return;
     const before = this.line.slice(0, this.cur).join('');
-    const a = abbrAt(fish, before);
+    const a = need('fish').abbrAt(fish, before);
     if (!a) return;
     this.emit('abbr');
     this.line.splice(a.start, this.cur - a.start, ...a.text);
@@ -1333,8 +1338,8 @@ export class TermSession implements Host {
   private fishComplete() {
     const nu = this.nu;
     const before = this.line.slice(0, this.cur).join('');
-    const { start, word, cands } = nu ? nuCompletions(nu, before) : fishCompletions(this.fish!, before);
-    const esc = nu ? nuEscape : fishEscape;
+    const { start, word, cands } = nu ? need('nu').completions(nu, before) : need('fish').completions(this.fish!, before);
+    const esc = nu ? need('nu').nuEscape : need('fish').fishEscape;
     if (!cands.length) return this.bell();
     const put = (s: string) => {
       this.line.splice(start, this.cur - start, ...s);
@@ -1694,7 +1699,7 @@ export class TermSession implements Host {
       const code = await this.sh.run(full);
       if (code === 130 && this.lastChar !== '\n') this.out('\n');
     } catch (e) {
-      if (e instanceof PsExit) return this.exited(e.code);
+      if (E.win && e instanceof E.win.PsExit) return this.exited(e.code);
       if (e instanceof ExitSignal) {
         // a login shell over ssh says logout
         if (this.sh instanceof Shell && this.sh.nest.at(-1)?.remote) this.out('logout\n');
