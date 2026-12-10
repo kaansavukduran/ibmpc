@@ -1,6 +1,7 @@
 import type { Lang } from '../i18n';
 import type { OsId } from '../shell/setup';
 import type { ReviewState } from '../lessons/review';
+import type { Notebook } from '../lessons/notebook';
 
 /** a lesson path: an OS, or cmd.exe on Windows */
 export type Track = OsId | 'cmd' | 'sh' | 'fish' | 'nu' | 'wsl' | 'gitbash' | 'arch' | 'fedora' | 'freebsd' | 'tcsh' | 'openbsd' | 'alpine';
@@ -18,6 +19,8 @@ export interface Settings {
   current: Partial<Record<Track, string>>;
   /** spaced review: box and due time of each quiz question of the finished lessons */
   review: ReviewState;
+  /** commands the learner ran with success, per path */
+  notebook?: Notebook;
 }
 
 const KEY = 'terminal-kadikoy.v1';

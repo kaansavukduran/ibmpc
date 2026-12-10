@@ -79,6 +79,20 @@ code, pre, kbd { font-family: var(--mono); }
 .field { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--fg2); }
 .sel { background: var(--bg3); color: var(--fg); border: 1px solid var(--line); border-radius: 7px; padding: 5px 8px; font: 13px var(--ui); max-width: 230px; }
 
+/* mid widths: the header stays on one line */
+@media (min-width: 901px) and (max-width: 1400px) {
+  .top { gap: 6px; padding: 0 10px; }
+  .tabs { margin-left: 6px; }
+  .tab { padding: 5px 9px; }
+  .field span { display: none; }
+  .sel { max-width: 150px; }
+  .brand-name { font-size: 16px; }
+}
+@media (min-width: 901px) and (max-width: 1100px) {
+  .brand-name { display: none; }
+  .sel { max-width: 120px; }
+}
+
 /* ---------- main ---------- */
 .main { display: grid; grid-template-columns: 390px 1fr; height: calc(100% - 52px); }
 .panel { background: var(--bg2); border-right: 1px solid var(--line); display: flex; flex-direction: column; min-height: 0; overflow: auto; }
@@ -384,3 +398,19 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 1
 .linehelp .k-opt code { color: #9ccfd8; }
 .linehelp .k-glob code, .linehelp .k-var code { color: #c4a7e7; }
 .panel > .errhelp { margin: 12px 18px 0; }
+
+/* command notebook */
+.nb { margin: 8px 0 0; }
+.nb dt { margin-top: 12px; font-size: 14px; }
+.nb dt small { color: var(--fg2); }
+.nb dd { margin: 4px 0 0; padding-bottom: 10px; border-bottom: 1px solid #2a2d38; font-size: 14px; }
+.nb pre { margin: 6px 0 0; padding: 6px 8px; background: #11131a; border-radius: 6px; overflow-x: auto; white-space: pre-wrap; word-break: break-all; }
+@media print {
+  body > *:not(.modal-wrap) { display: none !important; }
+  .modal-wrap { position: static !important; background: none !important; padding: 0 !important; }
+  .modal { max-height: none !important; overflow: visible !important; box-shadow: none !important; background: #fff !important; color: #000 !important; border: 0 !important; }
+  .modal-head { position: static !important; background: none !important; }
+  .modal .modal-head button, .modal .p-actions { display: none !important; }
+  .nb pre { background: #f2f2f2; color: #000; }
+  .nb dt small, .modal .p-note { color: #444; }
+}
