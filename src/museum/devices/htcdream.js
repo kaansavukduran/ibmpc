@@ -70,7 +70,7 @@ export default handDevice({
   homeHint: "Ekranın altındaki <b>Ana</b> tuşuna bas (ya da alttaki Ana ekran düğmesi).",
   lessons: [
     { title: "Uygulama mağazası", steps: [
-      { t: "<b>Market</b>'i aç ve bir uygulamaya dokunarak yükle.", check: (S) => (S.installed || []).length > 0, doIt: (os) => { os.open("market"); os.app.tap(40, 60); }, why: "Android Market Ekim 2008'de açıldı. Uygulama mağazaları, telefonu herkesin yazılım yazabildiği bir platforma çevirdi." },
+      { t: "<b>Market</b>'i aç ve bir uygulamaya dokunarak yükle.", check: (S) => (S.installed || []).length > 0, doIt: (os) => { os.open("market"); for (let y = 30; y < 320 && !(os.state.installed || []).length; y += 6) os.app?.tap(40, y); }, why: "Android Market Ekim 2008'de açıldı. Uygulama mağazaları, telefonu herkesin yazılım yazabildiği bir platforma çevirdi." },
     ] },
   ],
   simNote: "Görsel simülasyon: Android 1.0'ın kilit, ana ekran, bildirim çubuğu ve Market'i yeniden çizildi; Android robot logosu ve özgün simgeler kullanılmadı. Kayar klavyenin tuşları çalışır.",

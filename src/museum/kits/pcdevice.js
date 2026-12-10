@@ -45,7 +45,7 @@ export function desktopLessons(spec) {
       { t: "Pencereyi kapat: başlık çubuğundaki <b>kapat düğmesine</b> bas.", check: (S) => S.closed, doIt: (os) => { if (!os.wins().length) os.open("notes"); os.closeTop(); } },
     ] });
     L.push({ title: "Dosya: yaz ve kaydet", steps: [
-      { t: `<b>${o.names?.notes || APP_NAMES.notes}</b> uygulamasını aç.`, check: (S) => S.opened.includes("notes"), doIt: (os) => os.open("notes") },
+      { t: `<b>${o.names?.notes || APP_NAMES.notes}</b> uygulamasını aç.`, check: (S, os) => S.opened.includes("notes") && !!os?.wins().some((w) => w.app === "notes"), doIt: (os) => os.open("notes") },
       { t: "Birkaç kelime yaz. Klavyeyi kullan (telefonda alttaki yazma çubuğu).", check: (S, os) => os?.wins().some((w) => w.app === "notes"), type: "Merhaba müze" },
       { t: "Üstteki <b>Kaydet</b> düğmesine bas. Dosya, Belgeler klasörüne kaydedilir ve tarayıcında saklanır.", check: (S) => S.saved, doIt: (os) => os.wins().find((w) => w.app === "notes")?.inst.save() },
       { t: `<b>${o.names?.files || APP_NAMES.files}</b> uygulamasını aç, Belgeler klasörüne girip dosyanı bul.`, check: (S) => S.opened.includes("files"), doIt: (os) => os.open("files") },
@@ -66,8 +66,8 @@ export function desktopLessons(spec) {
   }
   if (o.post) {
     L.push({ title: "Laboratuvar: kır ve düzelt", steps: [
-      { t: "Bilgisayarı kapat. <b>İçini aç</b> ve turda <b>bellek</b>ı (RAM) sök. Kapağı kapat, aç.", check: (S) => !!S.fatal, offOk: true, doIt: (os) => os.museum?.swapPart("ram", true), why: "Bellek olmadan BIOS ekranı bile çizemez: bip sesleriyle uyarır. Teknisyenler bu bip kodlarını dinleyerek arızayı bulurdu." },
-      { t: "Kapat, belleği yerine tak (<b>Yerine tak</b>), tekrar aç. Masaüstüne kadar gelsin.", check: (S) => !S.fatal && (S.desktop || S.started), offOk: true, doIt: (os) => os.museum?.swapPart("ram", false) },
+      { t: "Bilgisayarı kapat. <b>İçini aç</b> ve turda <b>bellek</b>ı (RAM) sök. Kapağı kapat, aç.", check: (S) => !!S.fatal || (S.on && !S.booted && S.removedCount > 0), offOk: true, doIt: (os) => os.museum?.swapPart("ram", true), why: "Bellek olmadan BIOS ekranı bile çizemez: bip sesleriyle uyarır. Teknisyenler bu bip kodlarını dinleyerek arızayı bulurdu." },
+      { t: "Kapat, belleği yerine tak (<b>Yerine tak</b>), tekrar aç. Masaüstüne kadar gelsin.", check: (S) => !S.fatal && S.booted && !S.removedCount && (S.desktop || S.started), offOk: true, doIt: (os) => os.museum?.swapPart("ram", false) },
     ] });
   }
   return L.concat(spec.lessons || []);

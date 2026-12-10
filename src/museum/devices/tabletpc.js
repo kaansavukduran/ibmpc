@@ -77,7 +77,7 @@ export default pcDevice({
   tourOrder: ["cpu", "ram", "ssd", "battery", "fan", "kbd"],
   lessons: [
     { title: "Kalemle yazmak", steps: [
-      { t: "<b>Not Kâğıdı (kalem)</b>'ni aç ve ekranın üstüne parmağınla ya da fareyle yaz. Gerçek cihazda ekranın altındaki sayısallaştırıcı kalemin ucunu algılardı.", check: (S) => S.drew, doIt: (os) => os.open("paint"), why: "Tablet PC'ler bir iş aracıydı: doktorlar, mühendisler sahada not alırdı. Parmakla kullanılan tabletler 2010'da iPad ile yaygınlaştı." },
+      { t: "<b>Not Kâğıdı (kalem)</b>'ni aç ve ekranın üstüne parmağınla ya da fareyle yaz. Gerçek cihazda ekranın altındaki sayısallaştırıcı kalemin ucunu algılardı.", check: (S) => S.drew, doIt: (os) => os.scribble(), why: "Tablet PC'ler bir iş aracıydı: doktorlar, mühendisler sahada not alırdı. Parmakla kullanılan tabletler 2010'da iPad ile yaygınlaştı." },
     ] },
   ],
   simNote: "Görsel simülasyon: Windows XP Tablet PC Edition masaüstü ve kalemle not alma canlandırıldı. El yazısı tanıma bu müze sürümünde yoktur.",

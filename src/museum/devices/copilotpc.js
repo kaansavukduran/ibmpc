@@ -54,9 +54,9 @@ export default pcDevice({
   tourOrder: ["cpu", "npu", "ram", "ssd", "battery", "fan", "kbd"],
   lessons: [
     { title: "Cihaz üstünde yapay zekâ", steps: [
-      { t: "<b>Yapay zekâ asistanı</b>'nı aç.", check: (S) => S.opened.includes("assistant"), doIt: (os) => os.open("assistant") },
-      { t: "Ona <b>npu nedir</b> diye sor (yaz, Enter). Üstteki NPU çubuğunun dolduğunu izle.", type: "npu nedir", check: (S) => (S.asked || 0) >= 1, why: "Bu müze asistanı basit kurallarla cevap verir; gerçek Copilot+ özellikleri cihazdaki küçük yapay zekâ modellerini NPU'da çalıştırır." },
-      { t: "Bir de <b>gizlilik</b> hakkında sor.", type: "gizlilik", check: (S) => (S.asked || 0) >= 2 },
+      { t: "<b>Yapay zekâ asistanı</b>'nı aç.", check: (S, os) => S.opened.includes("assistant") && !!os?.wins().some((w) => w.app === "assistant"), doIt: (os) => os.open("assistant") },
+      { t: "Ona <b>npu nedir</b> diye sor (yaz, Enter). Üstteki NPU çubuğunun dolduğunu izle.", type: "npu nedir\n", check: (S) => (S.asked || 0) >= 1, why: "Bu müze asistanı basit kurallarla cevap verir; gerçek Copilot+ özellikleri cihazdaki küçük yapay zekâ modellerini NPU'da çalıştırır." },
+      { t: "Bir de <b>gizlilik</b> hakkında sor.", type: "gizlilik\n", check: (S) => (S.asked || 0) >= 2 },
     ] },
   ],
   simNote: "Görsel simülasyon: Windows 11 ve cihaz üstü yapay zekâ fikri canlandırıldı. Asistan gerçek bir yapay zekâ değildir: birkaç konuda hazır cevaplar verir ve NPU yükünü temsilî gösterir.",

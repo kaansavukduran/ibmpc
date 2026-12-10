@@ -834,7 +834,11 @@ function run(dev) {
   os.museum = {
     setPower, setCase, startTour, endTour, setPartOut,
     // power off, take a part out (or put it back), power on again: what the visitor does by hand in the tour
-    swapPart(name, out) { setPower(false); setPartOut(name, out); setTimeout(() => setPower(true), 500); },
+    // Zaten istenen durumdaysa ve cihaz açıksa dokunma: tekrar denemeler açılışı baştan başlatmasın.
+    swapPart(name, out) {
+      if (!!removed.get(name)?.out === !!out && P.on) return;
+      setPower(false); setPartOut(name, out); setTimeout(() => setPower(true), 500);
+    },
   };
   window.__dev = { skipStep, P, os, LESSONS, tourStops, setSwap, setPower, setCase, setPartOut, startTour, setSharp, tourGo, S, prog, built, camera, controls };
 }
