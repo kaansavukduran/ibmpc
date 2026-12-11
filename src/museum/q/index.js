@@ -16,6 +16,9 @@ export const Q_LOADERS = {
   "lever": () => import("./lever.js"),
   "wedge": () => import("./wedge.js"),
   "shaduf": () => import("./shaduf.js"),
+  "potters-wheel": () => import("./potters-wheel.js"),
+  "wheel": () => import("./wheel.js"),
+  "windlass": () => import("./windlass.js"),
   pascaline: () => import("./pascaline.js"),
   ibmpc: () => import("./ibmpc.js"),
 };

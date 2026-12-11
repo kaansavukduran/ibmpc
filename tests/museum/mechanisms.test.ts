@@ -1,3 +1,5 @@
+import { rotationAt } from "../../src/museum/q/wheel.js";
+import { coast } from "../../src/museum/q/potters-wheel.js";
 import { leverAt } from "../../src/museum/q/lever.js";
 import { inclineAt } from "../../src/museum/q/wedge.js";
 import { content as analyzer, decayAt } from "../../src/museum/q/differential-analyzer.js";
@@ -183,4 +185,15 @@ it("conserves ideal work on both arms and the inclined plane", () => {
     const p=inclineAt(n);
     expect(p.distance*10).toBeCloseTo(p.rise*40);
   }
+});
+
+it("separates rim travel from rope take-up and stops the lighter rim earlier", () => {
+  for(let i=0;i<=8;i++) {
+    const {rim,drum,ratio}=rotationAt(i/4);
+    expect(rim).toBeCloseTo(i*2*Math.PI);
+    expect(rim).toBeCloseTo(drum*ratio);
+  }
+  expect(coast(4,0.25).speed).toBe(0);
+  expect(coast(4,0.5).speed).toBe(2);
+  expect(coast(10,0.5).angle).toBeCloseTo(coast(8,0.5).angle);
 });

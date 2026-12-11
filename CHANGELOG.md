@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.32.1 · 2026-12-11
+- TR: Tekerlek, çömlekçi çarkı ve bocurgatta dönme, atalet ve ip sarımını karşılaştır.
+- EN: Compare travel, inertia and winding on the wheel and axle, potter’s wheel and windlass.
+
 ## 4.32.0 · 2026-12-11
 - TR: Kaldıraç, kama ve şaduf ile ideal kuvvet kazancını ölç. Çarktan hesap makinesine yolu artık tarih öncesinden başlıyor.
 - EN: Measure ideal mechanical advantage on the lever, wedge and shaduf. The wheels-to-calculators path now begins in prehistory.

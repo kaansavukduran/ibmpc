@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.32.1 | Uygulandı | Tekerlek 1,30 kg / 5 cm, çömlekçi çarkı 1,51 kg / 6 cm, bocurgat 1,25 kg / 4,87 cm (en düşük, t=0,208). Bocurgatın dönemi Antik Çağ olarak verilir, kesin yıl bilinmiyor. |
 | 4.32.0 | Uygulandı | Üç beş parçalı deney. Kaldıraç ve şaduf 0,99 kg, en az 3,47 ve 3,46 cm. Kama 1,09 kg, en az 4 cm (t=0). Tarih öncesi sıralama değeri tarih olarak gösterilmez. |
 | 4.31.5 | Uygulandı | Tek integratör, 41 poz. Euler adımı 0,002, hata 0,001 altında. 1,28 kg, en az 5,33 cm denge payı (t=0). |
 | 4.31.4 | Uygulandı | Beş pimin düşey izdüşümü 361 saatte toplam göstergesiyle karşılaştırılır. 1,74 kg, en az 3,85 cm denge payı (t=0). Genlikler örnektir. |
