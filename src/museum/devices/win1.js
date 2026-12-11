@@ -5,7 +5,7 @@ import { winSplash } from "./win3.js";
 
 export default pcDevice({
   form: "desktop",
-  pc: { era: "386", color: 0xd6d0bf, monitor: "crt", sw: 27, sh: 20, cpu: "80286", ram: "512K", gpu: "EGA", drives: ["fd525", "fd525", "hdd"], label: "AT", noWin: true },
+  pc: { era: "at", color: 0xd6d0bf, monitor: "crt", sw: 27, sh: 20, cpu: "80286", ram: "640K", gpu: "EGA", drives: ["fd525", "fd525", "hdd"], label: "AT", noWin: true },
   screen: { lw: 640, lh: 350, scale: 2, size: [27, 20], aspect: 4 / 3 },
   swaps: {
     "ram": [
@@ -79,7 +79,9 @@ export default pcDevice({
     about: ["Microsoft Windows", "Sürüm 1.01", "", "Pencereler yan yana dizilir,", "üst üste binmez.", "", "(Müze canlandırması)"],
     shutdownLabel: "Windows'tan çık",
   },
+  tourOrder: ["cpu", "ram", "bios", "gpu", "hdd", "psu", "battery", "kbd"],
   tour: {
+    psu: { name: "AT PSU", t: "AT güç kaynağı +5 V ve +12 V ile eksi gerilimleri sağlar. ATX 3,3 V çıkışı bu dönemde yoktur." },
     cpu: { name: "İşlemci: Intel 80286", t: "IBM PC/AT'nin işlemcisi. 16 MB'a kadar bellek adresleyebilirdi, ama DOS bunun sadece 640 KB'ını kullanabiliyordu.", like: "Büyük mutfakta küçük tezgâha sıkışmış aşçı." },
     ram: { name: "Bellek: 640 KB", t: "Windows 1.0 en az 256 KB isterdi; birkaç pencere açınca bellek hemen dolardı.", like: "Küçük çalışma masası." },
     gpu: { name: "EGA ekran kartı", t: "640×350 çözünürlük, 16 renk. Windows 1.0'ın renkli görüntüsü buradan.", like: "16 boya kalemli ressam." },

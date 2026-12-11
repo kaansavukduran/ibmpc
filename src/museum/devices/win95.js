@@ -101,12 +101,13 @@ export default pcDevice({
     shutdownLabel: "Kapat...",
   },
   tour: {
+    psu: { name: "AT PSU", t: "AT güç kaynağı +5 V ve +12 V ile eksi gerilimleri sağlar. ATX 3,3 V çıkışı bu dönemde yoktur." },
     cpu: { name: "İşlemci: Pentium 75 MHz", t: "1993'te çıkan Pentium, aynı anda iki komut işleyebilen (süperskalar) ilk x86 işlemciydi. Soğutucu ve fan artık şarttı.", like: "İki elle çalışan aşçı." },
     ram: { name: "Bellek: 72 pinli SIMM", t: "16 MB. Windows 95 en az 4 MB isterdi, ama 8-16 MB ile rahat çalışırdı.", like: "Çalışma masası." },
     gpu: { name: "Ekran kartı (PCI)", t: "PCI yuvasına takılı. 640×480 ve 800×600 çözünürlük, 256 ila 65 bin renk.", like: "Ressam." },
     hdd: { name: "Sabit disk: 850 MB", t: "IDE arayüzlü. Windows 95'in kurulumu yaklaşık 50 MB tutardı.", like: "Kitaplık." },
     cd: { name: "CD-ROM sürücü (4x)", t: "Windows 95 13 disketle ya da tek CD ile gelirdi. CD-ROM bu dönemde yaygınlaştı.", like: "Ansiklopedi rafı." },
   },
-  tourOrder: ["cpu", "ram", "gpu", "hdd", "cd", "psu", "battery", "kbd"],
+  tourOrder: ["cpu", "ram", "bios", "gpu", "hdd", "cd", "psu", "battery", "kbd"],
   simNote: "Görsel simülasyon: BIOS açılışı ve kurulum ekranı, açılış görüntüsü, Başlat menüsü, görev çubuğu ve pencereler Windows 95 dönemine göre yeniden çizildi (logo ve özgün görseller kullanılmadı). MS-DOS İstemi, Terminal Kadıköy'ün cmd motoruyla çalışır.",
 });

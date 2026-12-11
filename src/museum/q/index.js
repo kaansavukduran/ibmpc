@@ -56,6 +56,11 @@ export const Q_LOADERS = {
   c64: async () => (await import("./board-view.js")).boardView("c64"),
   ibmpcxt: async () => (await import("./board-view.js")).boardView("ibmpcxt"),
   deskpro: async () => (await import("./board-view.js")).boardView("deskpro"),
+  win1: async () => (await import("./board-view.js")).boardView("win1"),
+  win3: async () => (await import("./board-view.js")).boardView("win3"),
+  linux: async () => (await import("./board-view.js")).boardView("linux"),
+  pentium: async () => (await import("./board-view.js")).boardView("pentium"),
+  win95: async () => (await import("./board-view.js")).boardView("win95"),
   ibmpcat: async () => (await import("./board-view.js")).boardView("ibmpcat"),
   ibmpc: () => import("./ibmpc.js"),
 };

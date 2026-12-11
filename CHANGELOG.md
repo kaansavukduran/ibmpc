@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.34.1 · 2026-12-11
+- TR: Windows 1, Windows 3, Linux, Pentium ve Windows 95 kartlarını parçalarına ayır. 386DX’in dörtlü SIMM grubunu Pentium’un çiftli grubuyla karşılaştır.
+- EN: Inspect five boards from Windows 1 to Windows 95 and compare the four SIMMs of the 386DX with the Pentium pair.
+
 ## 4.34.0 · 2026-12-11
 - TR: XT 5160 ve Compaq Deskpro ile DOS masaları, 5170 ile 16 bit ISA karşılaştırması. İşlemci veri yolu ve kart yuvasını ayrı izle.
 - EN: Boot DOS on the XT 5160 and Compaq Deskpro and compare their slots with 16-bit ISA on the 5170. Trace CPU and expansion buses separately.

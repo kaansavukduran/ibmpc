@@ -137,8 +137,19 @@ export function pcBoard(era, parts, { cpu = "CPU", ram = "RAM", gpu = "VGA", w =
   }
   // RAM
   const ramG = group();
-  if (old) for (let i = 0; i < 4; i++) { const s = box(10, 2.4, 0.15, M.pcb, 0, 1.2, i * 1.2, 0.02); for (let k = 0; k < 8; k++) s.add(box(0.9, 0.7, 0.3, M.chip, -4.2 + k * 1.2, 0.2, 0, 0.02)); ramG.add(s); }
-  else for (let i = 0; i < (era === "modern" ? 2 : 2); i++) { const s = box(13.3, 3.1, 0.15, era === "modern" ? mat(0x222222, 0.4) : M.pcb, 0, 1.6, i * 1.6, 0.02); for (let k = 0; k < 8; k++) s.add(box(1, 0.9, 0.3, M.chip, -5.6 + k * 1.6, 0.1, 0, 0.02)); ramG.add(s); }
+  if (old || era === "p5") {
+    // One bank. The 386DX takes four 8-bit SIMMs, the P5 two 32-bit SIMMs.
+    const len = old ? 8.9 : 10.8;
+    for (let i = 0; i < (old ? 4 : 2); i++) {
+      const strip = group(box(len, 2.4, .15, M.pcb, 0, 1.2, 0, .02));
+      for (let k = 0; k < 8; k++)
+        strip.add(box(.86, .82, .21, M.chip, (k - 3.5) * (len - .6) / 8, 1.35, .18, .02));
+      strip.add(box(len - .5, .23, .04, mat(0xc4a543,.45), 0,.16,.09));
+      strip.position.z=i*1.2;
+      ramG.add(strip);
+    }
+  }
+  else for (let i = 0; i < 2; i++) { const s = box(13.3, 3.1, 0.15, era === "modern" ? mat(0x222222, 0.4) : M.pcb, 0, 1.6, i * 1.6, 0.02); for (let k = 0; k < 8; k++) s.add(box(1, 0.9, 0.3, M.chip, -5.6 + k * 1.6, 0.1, 0, 0.02)); ramG.add(s); }
   put("ram", ramG, Math.min(7, w / 2 - 6.9), -8);
   // video card in a slot
   const gpuLen = era === "modern" ? 26 : era === "p4" ? 17 : 15;
@@ -146,11 +157,19 @@ export function pcBoard(era, parts, { cpu = "CPU", ram = "RAM", gpu = "VGA", w =
     if (era === "modern" || era === "p4") { const f = cyl(3.2, 0.6, mat(0x111111, 0.6), 24, -gpuLen * 0.2, 5, 0.6); f.rotation.x = Math.PI / 2; g.add(f); if (era === "modern") { const f2 = f.clone(); f2.position.x = gpuLen * 0.2; g.add(f2); } }
   });
   // slots; the card's gold fingers rest on the second slot
-  for (let i = 0; i < 4; i++) b.add(box(13, 1, 0.7, mat(old ? 0x222222 : 0xeeeeee, 0.5), 0, 0.66, 3 + i * 2.4, 0.05));
+  for (let i = 0; i < 4; i++) {
+    const z = 3 + i * 2.4;
+    if (old || (era === "p5" && i >= 2)) {
+      b.add(box(8.4, 1, .7, M.slot, -2.3, .66, z, .05),
+        box(4.2, 1, .7, M.slot, 4.4, .66, z, .05));
+    } else {
+      b.add(box(era === "p5" ? 8.6 : 13, 1, .7, mat(0xeeeeee, .5), 0, .66, z, .05));
+    }
+  }
   put("gpu", gcard, 0, 5.4);
   gcard.position.y = 1.16 - 0.05;
   // CMOS battery
-  const bat = era === "386" ? box(2, 2.6, 1.2, mat(0x2050c0, 0.5), 0, 1.3, 0, 0.3) : cyl(1.1, 0.35, mat(0xc8c8c8, 0.3, 0.8), 24, 0, 0.3, 0);
+  const bat = era === "386" ? box(2, 2.6, 1.2, mat(0x2050c0, 0.5), 0, 1.3, 0, 0.3) : cyl(1.1, 0.35, mat(0xc8c8c8, 0.3, 0.8), 24, 0, 0.175, 0);
   put("battery", group(bat), 10, 10);
   // BIOS chip
   put("bios", group(dip(28, "BIOS")), -9, 10);

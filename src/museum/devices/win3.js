@@ -17,7 +17,7 @@ export function winSplash(ver, bg = "#fff") {
 
 export default pcDevice({
   form: "desktop",
-  pc: { era: "386", color: 0xd8d2c0, monitor: "crt", sw: 29, sh: 22, cpu: "80386DX", ram: "1MB", gpu: "VGA", drives: ["fd525", "fd35", "hdd"], label: "386/25", noWin: true },
+  pc: { era: "386", color: 0xd8d2c0, monitor: "crt", sw: 29, sh: 22, cpu: "80386DX", ram: "4MB", gpu: "VGA", drives: ["fd525", "fd35", "hdd"], label: "386/25", noWin: true },
   screen: { lw: 640, lh: 480, scale: 2, size: [29, 22] },
   swaps: {
     "ram": [
@@ -50,14 +50,14 @@ export default pcDevice({
       {
         "id": "386sx",
         "name": "80386SX-16",
-        "t": "Ucuz 386: dış yolu 16 bit. Daha yavaş.",
+        "t": "16 bit dış veri yolu. SX için farklı anakart gerekir.",
         "cpu": "80386SX-16 işlemci",
         "speed": 0.55
       },
       {
         "id": "486",
         "name": "80486DX-33",
-        "t": "Matematik işlemcisi içinde: daha hızlı.",
+        "t": "Matematik işlemcisi içerir. Bu karşılaştırma anakart değişimini de kapsar.",
         "cpu": "80486DX-33 işlemci",
         "speed": 1.7
       }
@@ -92,7 +92,9 @@ export default pcDevice({
     about: ["Microsoft Windows", "Sürüm 3.0", "", "386 Gelişmiş Kip", "Boş bellek: 3.112 KB", "", "(Müze canlandırması)"],
     shutdownLabel: "Windows'tan çık",
   },
+  tourOrder: ["cpu", "ram", "bios", "gpu", "hdd", "psu", "battery", "kbd"],
   tour: {
+    psu: { name: "AT PSU", t: "AT güç kaynağı +5 V ve +12 V ile eksi gerilimleri sağlar. ATX 3,3 V çıkışı bu dönemde yoktur." },
     cpu: { name: "İşlemci: Intel 80386", t: "32 bit'lik ilk x86. 'Korumalı kip' sayesinde Windows 3.0 birden fazla DOS programını aynı anda çalıştırabildi.", like: "Birden çok tencereyi idare eden aşçı." },
     ram: { name: "Bellek: 30 pinli SIMM", t: "4 MB. DOS sadece 640 KB'ı doğrudan görebiliyordu; HIMEM.SYS ile fazlası kullanılırdı.", like: "Çalışma masası, ama yarısına uzanmak için merdiven gerekiyor." },
     gpu: { name: "VGA ekran kartı", t: "640×480 çözünürlük, 16 renk. Windows 3.0'ı güzel gösteren buydu.", like: "Ressam." },

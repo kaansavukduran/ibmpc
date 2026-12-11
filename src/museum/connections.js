@@ -6,7 +6,14 @@ const isa=[
   ["cpu","gpu","Genişleme yuvası → görüntü kartı","Expansion slot → video adapter"],
   ["psu","hdd","Sürücü güç bağlantısı → disk motoru","Drive supply → disk motor"],
 ];
+const simm=(width,slot)=>[
+  isa[0],
+  ["cpu","ram",width+" bit → SIMM grubu",width+" bits → SIMM bank"],
+  ["cpu","gpu",slot+" → görüntü kartı",slot+" → display adapter"],
+  isa[3],
+];
 export const connections={
+  win1:isa,win3:simm(32,"ISA"),linux:simm(32,"ISA"),pentium:simm(64,"PCI"),win95:simm(64,"PCI"),
   ibmpcxt:isa,deskpro:isa,ibmpcat:isa,
   pdp8:[
     ["input","core","Anahtarlardaki sözcük çekirdek belleğe yazılır.","The switch word is deposited into core memory."],

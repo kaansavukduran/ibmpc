@@ -5,7 +5,7 @@ import { winSplash } from "./win3.js";
 
 export default pcDevice({
   form: "desktop",
-  pc: { era: "p5", color: 0xd8d3c4, monitor: "crt", sw: 29, sh: 22, cpu: "Pentium 60", ram: "8MB", gpu: "VLB/PCI", drives: ["fd35", "cd", "hdd"], label: "Pentium 60", noWin: true },
+  pc: { era: "p5", color: 0xd8d3c4, monitor: "crt", sw: 29, sh: 22, cpu: "Pentium 60", ram: "8MB", gpu: "PCI", drives: ["fd35", "cd", "hdd"], label: "Pentium 60", noWin: true },
   screen: { lw: 640, lh: 480, scale: 2, size: [29, 22] },
   swaps: {
     "ram": [
@@ -45,7 +45,7 @@ export default pcDevice({
       {
         "id": "90",
         "name": "Pentium 90 MHz",
-        "t": "1994'teki ikinci nesil: daha az ısınır, daha hızlı.",
+        "t": "Bu seçenek 1994 model Socket 5 anakarta geçişi temsil eder. Socket 4 ile uyumsuzdur.",
         "cpu": "Pentium(TM) İşlemci 90 MHz",
         "speed": 1.5
       }
@@ -81,7 +81,9 @@ export default pcDevice({
     fdivBug: true,
     shutdownLabel: "Windows'tan çık",
   },
+  tourOrder: ["cpu", "ram", "bios", "gpu", "hdd", "psu", "battery", "kbd"],
   tour: {
+    psu: { name: "AT PSU", t: "AT güç kaynağı +5 V ve +12 V ile eksi gerilimleri sağlar. ATX 3,3 V çıkışı bu dönemde yoktur." },
     cpu: { name: "İşlemci: Pentium 60 MHz", t: "3,1 milyon transistör. Aynı anda iki komut işleyebiliyordu. 1994'te bir matematik profesörü, bölme biriminde nadir ama gerçek bir hata buldu: FDIV hatası.", like: "Çok hızlı ama bazen bölmede yanılan aşçı." },
     ram: { name: "Bellek: 72 pinli SIMM", t: "8 MB. Pentium 64 bit veri yolu kullandığı için SIMM'ler çift takılırdı.", like: "İki parçalı çalışma masası." },
     gpu: { name: "Ekran kartı (PCI)", t: "PCI veri yolu bu yıllarda geldi ve uzun yıllar standart kaldı.", like: "Ressam." },

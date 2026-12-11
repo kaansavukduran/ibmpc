@@ -1,5 +1,10 @@
 // English for the hardware tour texts (name, text, comparison, what happens when the part is out), keyed by the Turkish text.
 export const TOUR_EN = {
+  "Bu seçenek 1994 model Socket 5 anakarta geçişi temsil eder. Socket 4 ile uyumsuzdur.": "This option represents moving to a 1994 Socket 5 board. It is incompatible with Socket 4.",
+  "16 bit dış veri yolu. SX için farklı anakart gerekir.": "16-bit external bus. The SX requires a different board.",
+  "Matematik işlemcisi içerir. Bu karşılaştırma anakart değişimini de kapsar.": "Includes a floating-point unit. This comparison also assumes a different board.",
+  "1992 model DX2 için anakart da değişir. İç saat, dış saatin iki katıdır.": "The 1992 DX2 uses a different board. The internal clock runs at twice the bus clock.",
+
   "AT güç kaynağı +5 V ve +12 V ile eksi gerilimleri sağlar. ATX 3,3 V çıkışı bu dönemde yoktur.": "The AT supply provides +5 V and +12 V as well as negative rails. The ATX 3.3 V rail came later.",
   "Analog devre: transistör ve diyotlar": "Analog circuit: transistors and diodes",
   "İşlemci yok, bellek yok, yazılım yok. Kareler ve çizgi, voltajların zamanlamasıyla doğrudan TV sinyaline çiziliyordu.": "No processor, no memory, no software. The squares and the line were drawn straight into the TV signal by the timing of voltages.",

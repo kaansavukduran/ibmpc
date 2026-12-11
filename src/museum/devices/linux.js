@@ -35,7 +35,7 @@ export default pcDevice({
       {
         "id": "486",
         "name": "80486DX2-66",
-        "t": "Saat iki katına çıkarılmış 486: aynı programlar çok daha hızlı.",
+        "t": "1992 model DX2 için anakart da değişir. İç saat, dış saatin iki katıdır.",
         "cpu": "80486DX2-66 işlemci"
       }
     ],
@@ -68,7 +68,9 @@ export default pcDevice({
     },
     host: "muze",
   },
+  tourOrder: ["cpu", "ram", "bios", "gpu", "hdd", "psu", "battery", "kbd"],
   tour: {
+    psu: { name: "AT PSU", t: "AT güç kaynağı +5 V ve +12 V ile eksi gerilimleri sağlar. ATX 3,3 V çıkışı bu dönemde yoktur." },
     cpu: { name: "İşlemci: Intel 80386", t: "Linus Torvalds Linux'u 386'nın korumalı kipini ve bellek yönetimini öğrenmek için yazdı. Linux 0.01 sadece 386'da çalışıyordu.", like: "Görev paylaştıran aşçı." },
     hdd: { name: "Sabit disk", t: "Linux 0.01 Minix dosya sistemini kullanıyordu. Kurmak için önce Minix gerekiyordu.", like: "Kitaplık." },
   },
