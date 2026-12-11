@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.31.2 · 2026-12-11
+- TR: Jacquard tezgâhında sekiz delikli kartı oku. Kalkan çözgüleri ve dört sırada tekrarlanan dimiyi izle.
+- EN: Read eight punched cards on the Jacquard loom. Follow the warp selection and the four-row twill repeat.
+
 ## 4.31.1 · 2026-12-11
 - TR: Pimli silindirde sekiz adımlık özgün bir ezgiyi çal. Beşinci sıradaki boşluk sus işaretidir.
 - EN: Play an original eight-step melody on the pinned cylinder. The empty fifth row encodes a rest.

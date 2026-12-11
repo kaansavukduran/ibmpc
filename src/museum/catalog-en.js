@@ -7,6 +7,7 @@ export const EN = {
   pascaline: { story: "Blaise Pascal's adding machine. You turn a dial with a stylus; a digit passing from 9 to 0 adds one to the next with a falling lever: the carry.", specs: ["Six digits (surviving machines have 5 to 8)", "A carry lever that falls by its own weight (sautoir)", "Subtraction by the nines' complement"] },
   "leibniz": { story: "Teeth of different lengths set the number of additions per turn. Five turns are enough for 7 × 23.", specs: ["1673 first model", "1694 completed machine", "Stepped drum"] },
   "music-box": { story: "Geneva watchmaker Antoine Favre set tuned steel teeth vibrating. Play eight steps stored in the positions of the pins.", specs: ["Geneva, 1796", "Pinned cylinder", "Five pitches, eight steps"] },
+  "jacquard": { story: "A punched card selects which threads rise. Read eight cards and find the repeat in a twill weave.", specs: ["1801 demonstration, 1804 patent", "Eight cards", "Two-over, two-under twill"] },
   "arithmometer": { story: "Thomas de Colmar used a stepped drum in a commercial calculator. Shift the carriage one place to add tens.", specs: ["1820 patent", "1850 compact model patent", "Shifting carriage"] },
   "odhner": { story: "A setting on Odhner’s wheel changes how many pins project from its rim. Each turn adds that number.", specs: ["1873 first design", "1890 series production", "Variable pinwheel"] },
   "curta": { story: "Curt Herzstark placed sliders around a central drum. Turn the small crank to multiply.", specs: ["1945 prototype", "1948 production", "Central stepped drum"] },

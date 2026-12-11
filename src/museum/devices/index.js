@@ -9,6 +9,7 @@ export const LOADERS = {
   "odhner": async () => (await import("./reckoner.js")).forModel("odhner"),
   "curta": async () => (await import("./reckoner.js")).forModel("curta"),
   "music-box": () => import("./music-box.js"),
+  "jacquard": () => import("./jacquard.js"),
   pascaline: () => import("./pascaline.js"),
   altair: () => import("./altair.js"),
   spectrum: () => import("./spectrum.js"),

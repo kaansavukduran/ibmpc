@@ -1,3 +1,4 @@
+import { content as loom, cards, cloth } from "../../src/museum/q/jacquard.js";
 import { content as musicBox, score } from "../../src/museum/q/music-box.js";
 import { forModel, reckoning, models } from "../../src/museum/q/reckoner.js";
 import { content as clock, clockAt, ticks } from "../../src/museum/q/spring-clock.js";
@@ -103,6 +104,21 @@ it("places each music pin opposite its own tine and leaves beat five empty", () 
     else {
       expect(active).toHaveLength(1);
       expect(active[0].position.x).toBeCloseTo(parts.comb.children[note!+1].position.x);
+    }
+  }
+});
+
+it("lowers needles only over punched holes and repeats the twill every four picks", () => {
+  const q = loom("tr");
+  const parts = Object.fromEntries(q.parts.map(p=>[p.id,p.build().children[0]]));
+  for (const [i,row] of cards.entries()) {
+    q.pose(i);
+    expect(parts.reader.children.slice(1).map(needle=>needle.position.y===0)).toEqual(row);
+    expect(cloth[i]).toEqual([...row,...row]);
+    expect(row).toEqual(cards[(i+4)%8]);
+    if (i!==7) {
+      q.pose(i+0.5);
+      expect(parts.reader.children.slice(1).every(needle=>needle.position.y>0)).toBe(true);
     }
   }
 });

@@ -79,3 +79,11 @@ body:not(.on) .typebar { display: none; }
 .g-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule-soft); }
 
 #devpanel output { display: block; white-space: pre-line; font: 14px/1.65 var(--mono); margin: 12px 0; }
+
+/* Jacquard sample. The thread direction also distinguishes the two colours. */
+.loom-sample { margin: 12px 4px; }
+.loom-sample > div { display: grid; grid-template-columns: repeat(16, 1fr); opacity: .64; }
+.loom-sample .pick { opacity: 1; outline: 2px solid currentColor; outline-offset: 1px; }
+.loom-sample span { aspect-ratio: 1; }
+.loom-sample .warp { background: linear-gradient(90deg, #20675f, #61b5a5, #20675f); }
+.loom-sample .weft { background: linear-gradient(#915a30, #fad597, #915a30); }
