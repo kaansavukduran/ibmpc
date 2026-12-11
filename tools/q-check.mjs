@@ -41,9 +41,11 @@ for (const id of ids) {
   pg.on("pageerror", (e) => errs.push(e.message));
   pg.on("console", (m) => m.type() === "error" && errs.push(m.text()));
   pg.on("response", (r) => { if (r.status() >= 400) errs.push(`HTTP ${r.status()}: ${r.url()}`); });
-  await pg.goto(`${BASE}/parca.html?d=${id}&lang=${lang}`);
+  const train = id==="first-gears" && process.env.GEAR_TEETH;
+  await pg.goto(`${BASE}/parca.html?d=${id}&lang=${lang}` + (train ? "&teeth="+encodeURIComponent(train) : ""));
   try { await pg.waitForFunction(() => window.__exploded, null, { timeout: 20000 }); }
   catch { errs.push("page did not start (window.__exploded missing)"); }
+  if (train && !errs.length && await pg.evaluate(()=>window.__exploded.PARTS.length)!==train.split(",").length+2) errs.push("custom gear train not loaded");
   if (!errs.length && !(await pg.evaluate(() => window.__exploded.PARTS.length))) {
     errs.push("model has no parts");
   }

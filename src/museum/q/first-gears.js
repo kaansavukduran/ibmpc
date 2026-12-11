@@ -11,22 +11,24 @@ export function train(teeth,mod=0.2) {
     return {teeth:z,x,turns:(i%2?-1:1)*teeth[0]/z};
   });
 }
-export function content(lang,mill=false) {
+/** @param {string} lang @param {boolean} [mill] @param {number[] | null} [custom] */
+export function content(lang,mill=false,custom=null) {
   const T=(tr,en)=>lang==="en"?en:tr;
-  const title=mill?T("Vitruvius su değirmeni","Vitruvian water mill"):T("İlk dişli çarklar","The first gears");
+  const title=custom?T("Dişli tezgâhı","Gear bench"):mill?T("Vitruvius su değirmeni","Vitruvian water mill"):T("İlk dişli çarklar","The first gears");
   const {parts,joints,add}=workbench(lang,title,T("Karton, kâğıt perçin, kalem ve tutkal","Card, split pins, pencil and glue"));
-  const mod=mill?0.15:0.2;
-  const wheels=train(mill?[60,12]:[36,20,12],mod);
-  const ids=mill?["driver","output"]:["driver","idler","output"];
+  const mod=custom?0.3:mill?0.15:0.2;
+  const wheels=train(custom ?? (mill?[60,12]:[36,20,12]),mod);
+  const ids=wheels.map((_,i)=>i===0?"driver":i===wheels.length-1?"output":i===1?"idler":"idler"+i);
+  const width=custom?2+custom.reduce((s,z)=>s+z*mod,0):16;
   const h=mill?3.35:1.05;
-  const diameter=mill?10:8;
+  const diameter=custom?Math.max(...custom)*mod:mill?10:8;
   add("base",T("Mil yatağı","Bearing plate"),T("İki mil arasındaki uzaklık, bölüm dairesi yarıçaplarının toplamıdır.","Centre spacing equals the sum of the two pitch radii."),
     0.58,wood,[0,0,0],4,ids,
-    [T("16 cm genişliğinde tabla kes. Derinlik ","Cut a 16 cm wide plate. Depth ")+(diameter+2)+" cm.",
-      T("Soldan mil konumları ","Shaft positions from left ")+wheels.map(w=>(8+w.x).toFixed(2)).join(" · ")+" cm.",
+    [T("Tabla ölçüleri ","Plate dimensions ")+width.toFixed(1)+" × "+(diameter+2).toFixed(1)+" cm.",
+      T("Soldan mil konumları ","Shaft positions from left ")+wheels.map(w=>(width/2+w.x).toFixed(2)).join(" · ")+" cm.",
       T("İşaretlerin üzerine yatakları yapıştır.","Glue the bearing seats over the marks.")],
     T("Miller aynı doğru üzerinde olmalı.","The shafts should be collinear."),
-    ()=>group(box(16,0.8,diameter+2,wood,0,0.4),...wheels.map(w=>cylinder(0.45,0.25,iron,w.x,0.925))));
+    ()=>group(box(width,0.8,diameter+2,wood,0,0.4),...wheels.map(w=>cylinder(0.45,0.25,iron,w.x,0.925))));
   if(mill) {
     add("wheel",T("Su çarkı","Water wheel"),T("Paletlerin üzerindeki akış, büyük çarkın milini döndürür.","Flow over the paddles turns the large gear shaft."),
       0.25,bronze,[0,3,0],3,["base","driver"],
@@ -45,11 +47,11 @@ export function content(lang,mill=false) {
   }
   wheels.forEach(({x,teeth},i)=>{
     const id=ids[i];
-    const name=id==="driver"?T("Sürücü","Driver"):id==="idler"?T("Ara dişli","Idler"):T("Çıkış","Output");
+    const name=id==="driver"?T("Sürücü","Driver"):id.startsWith("idler")?T("Ara dişli ","Idler ")+i:T("Çıkış","Output");
     const text=id==="driver"?T("Her turda diş sayısı kadar adım aktarır.","Each turn transmits one step per tooth."):
-      id==="idler"?T("Bir defa daha yönü tersine çevirir. Toplam oranı değiştirmez.","Adds a second reversal while keeping the overall speed ratio."):
+      id.startsWith("idler")?T("Bir defa daha yönü tersine çevirir. Toplam oranı değiştirmez.","Adds a second reversal while keeping the overall speed ratio."):
       T("Aktarılan diş sayısı aynı olduğundan küçük çark daha hızlı döner.","The smaller wheel turns faster because the same number of teeth pass.");
-    const color=[brass,bronze,0x388675][i];
+    const color=i===0?brass:id==="output"&&!mill?0x388675:bronze;
     const joins=[id==="driver"&&mill?"wheel":"base",...ids.filter((_,j)=>Math.abs(i-j)===1)];
     if (id==="output" && mill) joins.push("stone");
     if (id==="driver" && !mill) joins.push("handle");
@@ -88,7 +90,8 @@ export function content(lang,mill=false) {
     } else joints.handle.rotation.y=joints.driver.rotation.y;
   }
   return {title,parts,pose,outFirst:mill?{wheel:["driver","stone"],driver:["stone"],output:["stone"]}:{driver:["handle"]},
-    note:mill?T("Öğretim için eksenler paralel yerleştirildi. Gerçek değirmende akış ve dik açılı aktarım bulunur. 60/12 örnek orandır.","Axes laid parallel for teaching. An actual mill involves water flow and a right-angle drive. 60/12 is illustrative."):
+    note:custom?T("Ders çarkları, modül 3 mm. Sürtünme ve diş boşluğu hesaba katılmaz. Diş sayıları ",
+      "Teaching gears with a 3 mm module. Friction and backlash are omitted. Teeth ")+custom.join(" → "):mill?T("Öğretim için eksenler paralel yerleştirildi. Gerçek değirmende akış ve dik açılı aktarım bulunur. 60/12 örnek orandır.","Axes laid parallel for teaching. An actual mill involves water flow and a right-angle drive. 60/12 is illustrative."):
       T("Modelde diş profilleri basitleştirildi. 36, 20 ve 12 diş ders için seçildi.","Simplified tooth profiles. The counts 36, 20 and 12 are teaching choices."),
     motions:[{name:T("Çevir","Turn"),duration:8,apply(t){pose(t);}}]};
 }

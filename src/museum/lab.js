@@ -1,4 +1,5 @@
 // Workshop (sandbox): build a PC for an era with real compatibility rules, tinker with a BIOS, and compare one task across eras.
+import { mountBench } from "./gear-bench.js";
 import "./museum.css";
 import { deviceUrl, DEVICES } from "./catalog.js";
 import { lang, applyStatic } from "./i18n.js";
@@ -16,6 +17,7 @@ const L = (s) => (EN && typeof s === "string" ? LAB_EN[s] ?? s : s);
 const T = (tr, en) => (EN ? en : tr);
 const store = { get: (k, d) => { try { return JSON.parse(localStorage.getItem("atolye-" + k)) ?? d; } catch { return d; } }, set: (k, v) => localStorage.setItem("atolye-" + k, JSON.stringify(v)) };
 const url = (id) => { const d = DEVICES.find((x) => x.id === id); return d ? deviceUrl(d) : "#"; };
+mountBench($("#gears"),store,T);
 
 // ---------------- S2 · PC builder ----------------
 // Each part has the facts the rules need: socket, memory type, slot, connector, watts. Values are typical for the era.

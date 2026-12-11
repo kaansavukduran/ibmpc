@@ -60,6 +60,7 @@ export async function renderPre(el) {
   };
   el.innerHTML = `<h2 id="oncesi-h">${t("Bilgisayardan önce")}</h2>
     <p class="m-pnote">${t("Kaldıraçtan Curta'ya 39 durak, 6 çağ. Dişli çarpar, kam program okur, elde zinciri taşar: bilgisayarın fikirleri makinelerde doğdu.")}</p>
+    <p><a href="./lab.html#gears">${T("Atölyede dişli dizisi kur", "Build a gear train in the workshop")} →</a></p>
     <label class="p-era-filter" for="pre-era">${T("Çağ", "Era")}
       <select id="pre-era"><option value="">${T("Bütün çağlar", "All eras")}</option>
         ${ERAS.map((era) => `<option value="${era.id}">${esc(L(era.name))}</option>`).join("")}

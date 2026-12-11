@@ -6,6 +6,7 @@ import "./q.css";
 import { lang } from "../i18n.js";
 import { mountNav } from "../../shared/nav.ts";
 import { DEVICES, deviceUrl } from "../catalog.js";
+import { validTeeth } from "../pre/engine/bench.ts";
 import { Q_LOADERS } from "./index.js";
 import { skeleton, mountQ, UI } from "./engine.js";
 
@@ -25,9 +26,18 @@ if (!Q_LOADERS[id]) {
   h1.textContent = lang === "en" ? "Parts and making" : "Parçalar ve yapım";
   root.innerHTML = `<p class="q-wait">${lang === "en" ? "This object's parts page is being prepared." : "Bu nesnenin parça sayfası hazırlanıyor."}</p>`;
 } else {
-  const c = (await Q_LOADERS[id]()).content(lang);
+  const params = new URLSearchParams(location.search);
+  const teeth = (params.get("teeth") || "").split(",").map(Number);
+  const bench = id === "first-gears" && validTeeth(teeth);
+  const module = await Q_LOADERS[id]();
+  const c = bench ? module.content(lang, false, teeth) : module.content(lang);
+  if (bench) {
+    back.href = "./lab.html#gears";
+    back.textContent = lang === "en" ? "‹ Workshop" : "‹ Atölye";
+  }
   h1.textContent = c.title;
   document.title = `${c.title} · ${lang === "en" ? "Computer Museum" : "Bilgisayar Müzesi"}`;
+  setTop();
   skeleton(root, UI[lang] || UI.tr);
   const model = mountQ({ note: c.note, parts: c.parts, motions: c.motions || [], lang, title: c.short || c.title });
   const part = new URLSearchParams(location.search).get("part");

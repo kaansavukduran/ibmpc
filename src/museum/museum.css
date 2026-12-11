@@ -166,3 +166,11 @@ body.museum { counter-reset: wing; }
 .p-type { font: 11px var(--mono); color: var(--ink-2); }
 .p-go { margin: 0; display: flex; flex-wrap: wrap; gap: var(--s1); align-items: center; font-size: 13px; }
 @media (max-width: 520px) { .p-st { grid-template-columns: 1fr; gap: 4px; } .p-n { width: 48px; } .p-tab th { width: 40%; } }
+
+/* Workshop gear train */
+.gb-controls, #gear-sizes { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.gb-controls label { font: 500 14px var(--sans); }
+.gb-controls select { font: inherit; background: var(--paper-2); color: var(--ink); border: 1px solid var(--rule); border-radius: var(--r); min-height: 38px; padding: 4px; }
+.gb-controls button:disabled { cursor: default; opacity: .6; }
+#gear-drawing svg { display: block; width: 100%; max-height: 220px; margin-block: var(--s2); }
+#gear-report { display: block; margin: var(--s2) 0; font: 600 15px/1.5 var(--mono); }
