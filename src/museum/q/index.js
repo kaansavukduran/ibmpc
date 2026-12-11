@@ -47,5 +47,12 @@ export const Q_LOADERS = {
   "pdp8": async () => (await import("./early.js")).forModel("pdp8"),
   "i4004": async () => (await import("./early.js")).forModel("i4004"),
   pascaline: () => import("./pascaline.js"),
+  alto: async () => (await import("./board-view.js")).boardView("alto"),
+  altair: async () => (await import("./board-view.js")).boardView("altair"),
+  apple2: async () => (await import("./board-view.js")).boardView("apple2"),
+  pet: async () => (await import("./board-view.js")).boardView("pet"),
+  trs80: async () => (await import("./board-view.js")).boardView("trs80"),
+  spectrum: async () => (await import("./board-view.js")).boardView("spectrum"),
+  c64: async () => (await import("./board-view.js")).boardView("c64"),
   ibmpc: () => import("./ibmpc.js"),
 };

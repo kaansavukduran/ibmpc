@@ -355,7 +355,7 @@ function build({ scr }) {
   const pcb = board(21.5, 12.8, { m: M.pcb, chips: 0 });
   pcb.position.set(0, 0.25, 0);
   spec.add(pcb);
-  const mk = (name, obj, x, z) => { obj.position.set(x, 0.42, z); tag(obj, { part: name }); parts[name] = obj; pcb.add(obj); return obj; };
+  const mk = (name, obj, x, z) => { obj.position.set(x, 0.16 + (obj.isMesh ? 0.15 : 0), z); tag(obj, { part: name }); parts[name] = obj; pcb.add(obj); return obj; };
   mk("cpu", dip(40, "Z80A"), -1.5, -2.5);
   mk("ula", group(box(3.2, 0.5, 3.2, M.chip, 0, 0.25, 0, 0.1), label("ULA", 2, 0.8, { fg: "#ccc", font: "700 40px monospace" })), 4, -3.3); // clear of the membrane connector
   parts.ula.children[1].rotation.x = -Math.PI / 2; parts.ula.children[1].position.y = 0.51;
@@ -364,13 +364,13 @@ function build({ scr }) {
   mk("ram", ramL, -1, 3.6);
   const ramU = group(); for (let i = 0; i < 8; i++) { const c = dip(16, "4532"); c.position.set(-6 + i * 1.5, 0, 0); c.rotation.y = Math.PI / 2; ramU.add(c); }
   mk("ramUpper", ramU, -1, 5.8);
-  ramU.position.z = 5.6; ramU.scale.set(1, 1, 0.8);
+  ramU.position.z = 5.52; ramU.scale.set(1, 1, 0.72);
   mk("modulator", group(box(3, 1.6, 2.6, mat(0xc0c4c8, 0.35, 0.7), 0, 0.8, 0, 0.1), cyl(0.35, 1.2, M.steel, 12, 0, 0.8, -1.6)), 8.6, -4.6);
   parts.modulator.children[1].rotation.x = Math.PI / 2;
   mk("regulator", group(box(2.2, 2, 0.4, mat(0x707478, 0.4, 0.7), 0, 1, 0, 0.05), box(1, 0.8, 0.45, M.chip, 0, 0.6, 0.3, 0.05)), -8.6, 2);
   const mem = group(box(9, 0.08, 1.2, mat(0x6a5a3a, 0.6), 0, 0.05, 0, 0.02), box(9, 0.04, 1.2, mat(0x2a2a2a, 0.6), 0, 0.12, 0, 0.02));
   mk("membrane", mem, 0, -5.6);
-  mk("edge", box(7, 0.3, 0.6, M.gold, 0, 0.1, 0, 0.02), -4, 6.6);
+  mk("edge", box(7, 0.3, 0.4, M.gold, 0, 0.1, 0, 0.02), -4, 6.55);
   mk("jacks", group(cyl(0.45, 1, M.black, 16, -0.8, 0.5, 0), cyl(0.45, 1, M.black, 16, 0.8, 0.5, 0)), 9, 1.2);
   root.add(spec);
   tag(top, { action: "lid" });

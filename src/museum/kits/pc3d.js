@@ -70,10 +70,27 @@ function card(len, hgt, text, color = M.pcb, extra) {
  * Returns group; fills parts.
  */
 export function pcBoard(era, parts, { cpu = "CPU", ram = "RAM", gpu = "VGA", w = 30, d = 30 } = {}) {
-  // support chips at fixed free spots (random ones landed under the CPU or the slots)
   const b = board(w, d, { m: M.pcb });
-  [[-9, -12, 16], [-3, -12, 20], [3, -12, 14], [w / 2 - 3, 0, 16], [w / 2 - 3, 3.5, 14]].forEach(([x, z, n]) => { const c = dip(n); c.position.set(x, 0.16, z); b.add(c); });
   const put = (name, obj, x, z, ry = 0) => { obj.position.set(x, 0.16, z); obj.rotation.y = ry; tag(obj, { part: name }); parts[name] = obj; b.add(obj); };
+  if (era === "alto") {
+    // Functional card groups on a common carrier. No PC BIOS, CMOS cell,
+    // plug-in SIMMs or single-chip processor in the Alto.
+    const bank=(cols,rows,mark)=>{
+      const g=group(box(12,.16,11,M.pcb,0,.08));
+      for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){
+        const chip=dip(16,i===0&&j===0?mark:null);
+        chip.position.set((i-(cols-1)/2)*2.8,.16,(j-(rows-1)/2)*1.28);
+        g.add(chip);
+      }
+      return g;
+    };
+    put("cpu",bank(4,7,"TTL"),-7,-7);
+    put("ram",bank(4,8,"RAM"),7,-7);
+    put("gpu",bank(4,5,"VIDEO"),-7,6);
+    return b;
+  }
+  // support chips at fixed free spots (random ones landed under the CPU or the slots)
+  [[-9, -12, 16], [-3, -12, 20], [3, -12, 14], [w / 2 - 3, 0, 16], [w / 2 - 3, 3.5, 14]].forEach(([x, z, n]) => { const c = dip(n); c.position.set(x, 0.16, z); b.add(c); });
   const old = era === "386" || era === "486";
   // CPU
   if (old) {
@@ -268,7 +285,7 @@ export function buildPC(scr, o) {
       if (!isOn) return;
       fanAng += dt * 20;
       const f = parts.cpu?.children?.[1]?.children?.at?.(-1);
-      if (f && o.era !== "386" && o.era !== "486") f.rotation.y = fanAng;
+      if (f && o.era !== "alto" && o.era !== "386" && o.era !== "486") f.rotation.y = fanAng;
       ledOn(hled, Math.random() < 0.08, 0xffaa22);
     },
     monitor: mon,

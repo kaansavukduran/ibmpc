@@ -233,7 +233,8 @@ function build() {
   card("fp", "PANEL", -15 + 10 * 1.6);
   const psu = group(box(8, 9, 8, mat(0x555a60, 0.5, 0.6), 0, 4.5, 0, 0.3), cyl(2.2, 7, mat(0x2a4a8a, 0.4), 20, 0, 4.5, 6));
   psu.children[1].rotation.x = Math.PI / 2;
-  psu.position.set(17.3, 1, -8);
+  psu.position.set(17.3, 1.25, -8);
+  for (const x of [14.5, 20.1]) inner.add(box(0.8, 0.25, 7, M.steel, x, 1.125, -8));
   tag(psu, { part: "psu" }); parts.psu = psu;
   inner.add(psu);
   const slots = group(...Array.from({ length: 18 }, (_, i) => box(0.5, 1, 12, mat(0x222222, 0.6), -15 + i * 1.6, 1.95, -4, 0.05)));
@@ -417,14 +418,20 @@ const dev = {
         target: "act:dep", check: (S) => S.mem[0] === 0x3a, doIt: (os) => { os.action("reset"); os.setSwitches(0x3a); os.action("dep"); },
         why: "Her komut bir sayıdır. 8080'de 3A 'şu adresteki baytı A yazmacına al' demek." },
       { t: "Programın kalanını tek tek girmek çok uzun. <b>⚡ Benim yerime yap</b> ile 13 baytı yaz. (İstersen DEPOSIT NEXT ile sen gir.)",
-        check: (S) => [0x3a, 0x80, 0x00, 0x47, 0x3a, 0x81, 0x00, 0x80, 0x32, 0x82, 0x00].every((b, i) => S.mem[i] === b),
+        check: (S) => ADD.every((b, i) => S.mem[i] === b),
         doIt: (os) => { os.load(ADD); os.action("reset"); }, why: "Program: 80. adresteki sayıyı al, 81. adresteki ile topla, sonucu 82. adrese yaz, başa dön." },
       { t: "Toplanacak sayılar: adres 80'e <b>5</b>, 81'e <b>7</b> yaz.", check: (S) => S.mem[0x80] === 5 && S.mem[0x81] === 7,
         doIt: (os) => { os.setSwitches(0x80); os.action("exam"); os.setSwitches(5); os.action("dep"); os.setSwitches(7); os.action("depnext"); os.setSwitches(0); os.action("reset"); } },
     ] },
     { title: "Çalıştır ve sonucu oku", steps: [
-      { t: "<b>RESET</b>, sonra <b>RUN</b> (STOP/RUN anahtarını aşağı).", target: "act:run", check: (S) => S.ran >= 1, doIt: (os) => { os.action("reset"); os.action("run"); } },
-      { t: "Işıklar titreşiyor: işlemci saniyede yüz binlerce kez çalışıyor. <b>STOP</b>'a bas.", target: "act:stop", check: (S) => S.stops >= 1, doIt: (os) => os.action("stop") },
+      { t: "<b>RESET</b>, sonra <b>RUN</b> (STOP/RUN anahtarını aşağı).", target: "act:run", check: (S, os) => S.ran >= 1 && os.running && S.mem[0x82] === 12,
+        doIt: (os) => {
+          os.action("reset");
+          // A lesson can be opened directly or restored after volatile RAM was lost.
+          os.load(ADD); os.load([5, 7], 0x80);
+          os.action("run");
+        } },
+      { t: "Işıklar titreşiyor: işlemci saniyede yüz binlerce kez çalışıyor. <b>STOP</b>'a bas.", target: "act:stop", check: (S, os) => S.stops >= 1 && !os.running, doIt: (os) => os.action("stop") },
       { t: "Sonucu oku: adres <b>82</b>'yi (10000010) gir ve <b>EXAMINE</b>. Veri ışıkları 00001100 = <b>12</b> göstermeli.",
         target: "act:exam", check: (S) => S.examined.has(0x82) && S.mem[0x82] === 12, doIt: (os) => { os.setSwitches(0x82); os.action("exam"); },
         why: "5 + 7 = 12. İkilik 1100: 8 + 4. Ekran yok, sonucu ışıklardan okursun." },

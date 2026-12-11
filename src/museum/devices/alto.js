@@ -8,7 +8,7 @@ const splash = (g, W, H, p) => {
 
 export default pcDevice({
   form: "tower",
-  pc: { era: "386", color: 0xcfc6b2, monitor: "crt", sw: 20, sh: 26.7, cpu: "TTL CPU", ram: "128K", gpu: "Bitmap", drives: ["hdd"], label: "ALTO", noWin: true, kbColor: 0xd0c7b4, keyColor: 0xf0ebe0, keyFg: "#333" },
+  pc: { era: "alto", color: 0xcfc6b2, monitor: "crt", sw: 20, sh: 26.7, cpu: "TTL CPU", ram: "128K", gpu: "Bitmap", drives: ["hdd"], label: "ALTO", noWin: true, kbColor: 0xd0c7b4, keyColor: 0xf0ebe0, keyFg: "#333" },
   screen: { lw: 404, lh: 538, scale: 1.5, size: [20, 26.7], aspect: 404 / 538 },
   os: {
     theme: "alto",
