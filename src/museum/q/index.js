@@ -38,6 +38,8 @@ export const Q_LOADERS = {
   "geneva": () => import("./geneva.js"),
   "schickard": () => import("./schickard.js"),
   "analytical-engine": () => import("./analytical-engine.js"),
+  "hollerith": async () => (await import("./early.js")).forModel("hollerith"),
+  "z3": async () => (await import("./early.js")).forModel("z3"),
   pascaline: () => import("./pascaline.js"),
   ibmpc: () => import("./ibmpc.js"),
 };

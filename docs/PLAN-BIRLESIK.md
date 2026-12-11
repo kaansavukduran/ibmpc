@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.32.14 | Uygulandı | Elektronik geçiş 1. 16 giriş için işaret sayımı ve iki katına çıkarma. Masa maketleri. Kaynak bağlantıları eklendi, dış sayfalar doğrulanmadı. |
 | 4.32.13 | Uygulandı | E6 · Düz dişli dizisi. GearsGears çözücüsü ile 64 giriş/çıkış çifti, beş çarkta 3:1 hız ve yön, çakışma, boşluk ve kayıt. Serbest eksen yerleşimi ve kayış kapsam dışı. |
 | 4.32.12 | Uygulandı | E5 · 39/39 kimlik. İşlem biriminde 12 oluştuğunda A hâlâ 9. Yazma kartından sonra A = 12. Modellerin kapsamı her cihazın notunda ayrı belirtilir. |
 | 4.32.11 | Uygulandı | E5 · 38/39. Atölyenin genevaFn hesabı doğrudan 3B pimi ve haçı sürer. 07→09→10→15 geçişleri, ters numaralı tambur ve 9,5 ara konumu sınandı. |

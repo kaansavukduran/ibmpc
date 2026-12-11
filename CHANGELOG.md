@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.32.14 · 2026-12-11
+- TR: 1890 Hollerith ve 1941 Z3 için dört bitlik giriş, işlem ve sayaç ya da lamba çıkışı.
+- EN: Supply a four-bit input, process it and read a counter or lamps on the Hollerith and Z3 teaching models.
+
 ## 4.32.13 · 2026-12-11
 - TR: Atölyede 2–5 çarklı dişli tezgâhı, kilit ve boşta çıkış, yerel kayıt ve seçilen düzenin 3B yapım sayfası.
 - EN: Build a 2–5 gear train in the workshop, diagnose a jam or disconnected output, restore it and open its 3D assembly.
