@@ -4,6 +4,7 @@ import { detectOs, Settings } from './store';
 import type { OsId } from '../shell/setup';
 import { h } from './dom';
 import { testFor, levelOf, type TestFamily } from './leveltest';
+import { FAMILIES, SHELLS_FOR, distroById, distroOfShell } from './distros';
 
 /** text with `code` parts */
 const inl = (s: string) => s.split('`').map((x, i) => (i % 2 ? h('code', {}, x) : x));
@@ -14,13 +15,18 @@ const USER_RE = /^[a-z_][a-z0-9_-]{0,15}$/;
 export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pick<Settings, 'lang' | 'os' | 'level' | 'user'> & { profile?: string }> {
   return new Promise((resolve) => {
     let step = 0;
-    let computer: OsId | 'unknown' = prev?.os ?? detectOs() ?? 'unknown';
+    const bsdShell = prev?.profile === 'vt-freebsd' || prev?.profile === 'vt-tcsh' || prev?.profile === 'wscons-openbsd';
+    let computer: OsId | 'unknown' | 'bsd' = bsdShell ? 'bsd' : prev?.os ?? detectOs() ?? 'unknown';
     // WSL and Git Bash run a Linux-like bash, but the computer is Windows
     const winBash = prev?.profile === 'wt-wsl' ? 'wsl' : prev?.profile === 'mintty' ? 'gitbash' : null;
     // Arch and Fedora: another Linux distribution, each with its own window
     const distro = prev?.profile === 'kgx-arch' ? 'arch' : prev?.profile === 'ptyxis-fedora' ? 'fedora' : prev?.profile === 'vt-freebsd' ? 'freebsd' : prev?.profile === 'vt-tcsh' ? 'tcsh' : prev?.profile === 'wscons-openbsd' ? 'openbsd' : prev?.profile === 'gnome-alpine' ? 'alpine' : null;
-    let path: OsId = winBash ? 'windows' : prev?.os ?? (computer === 'unknown' ? 'linux' : computer);
+    let path: OsId = winBash ? 'windows' : prev?.os ?? (computer === 'unknown' || computer === 'bsd' ? 'linux' : computer);
+    // WSL and Git Bash: the computer is Windows
+    if (winBash) computer = 'windows';
     let shell: string = prev?.profile && ['winps', 'wt-winps'].includes(prev.profile) ? 'winps' : prev?.profile && ['conhost', 'wt-cmd'].includes(prev.profile) ? 'cmd' : prev?.profile === 'gnome-sh' ? 'sh' : prev?.profile === 'gnome-fish' ? 'fish' : prev?.profile === 'gnome-nu' ? 'nu' : winBash ? winBash : distro ? distro : path === 'linux' ? 'bash' : path === 'macos' ? 'zsh' : 'pwsh';
+    /** the Linux distribution card: the lesson path follows it */
+    let distroId = distroOfShell(shell);
     let level: 0 | 1 | 2 = prev?.level ?? 0;
     let user = prev?.user ?? '';
     /** the level test: the question number and the right answers */
@@ -62,8 +68,9 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
       } else if (step === 1) {
         const pick = (c: typeof computer) => {
           computer = c;
-          path = c === 'unknown' ? 'linux' : c;
-          shell = path === 'linux' ? 'bash' : path === 'macos' ? 'zsh' : 'pwsh';
+          path = c === 'unknown' || c === 'bsd' ? 'linux' : c;
+          shell = c === 'bsd' ? 'freebsd' : path === 'linux' ? 'bash' : path === 'macos' ? 'zsh' : 'pwsh';
+          distroId = 'ubuntu';
           render();
         };
         body = [
@@ -75,37 +82,61 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
             card(t('osLinux'), 'Ubuntu, Fedora, Debian…', computer === 'linux', () => pick('linux')),
             card(t('osMac'), 'MacBook, iMac, Mac mini', computer === 'macos', () => pick('macos')),
             card(t('osWin'), 'Windows 10, 11', computer === 'windows', () => pick('windows')),
-            card(t('osUnknown'), null, computer === 'unknown', () => pick('unknown')),
+            card('BSD', 'FreeBSD, OpenBSD', computer === 'bsd', () => pick('bsd')),
+            card(t('osUnknown'), t('osUnknownD'), computer === 'unknown', () => pick('unknown')),
           ),
           computer === 'windows' ? h('p', { class: 'ob-warn' }, t('winNote')) : null,
           nav(true, () => ((step = 2), render())),
         ];
       } else if (step === 2) {
-        body = [
-          h('h2', {}, t('ob3Title')),
-          h('p', { class: 'ob-note' }, t('ob3Note')),
-          h(
-            'div',
-            { class: 'ob-grid' },
-            ...SHELLS.map((s) => {
-              const ready = s.status === 'ready';
-              const os: OsId | null = ['bash', 'sh', 'fish', 'nu', 'arch', 'fedora', 'freebsd', 'tcsh', 'openbsd', 'alpine'].includes(s.id) ? 'linux' : s.id === 'zsh' ? 'macos' : ['pwsh', 'winps', 'cmd', 'wsl', 'gitbash'].includes(s.id) ? 'windows' : null;
-              return card(
-                s.name,
-                s.os,
-                !!os && os === path && shell === s.id,
-                () => {
-                  if (os && ready) {
-                    path = os;
-                    shell = s.id;
-                    render();
-                  }
-                },
-                !ready,
-                ready ? t('ready') : `${t('soon')} · ${s.release}`,
-              );
-            }),
+        const pickShell = (id: string, os: OsId) => () => {
+          path = os;
+          shell = id;
+          render();
+        };
+        const shellCards = (list: { id: string; name: string; desc: { tr: string; en: string } }[], os: OsId) =>
+          list.map((c) => card(c.name, tx(c.desc).replace(/`/g, ''), shell === c.id && path === os, pickShell(c.id, os)));
+        const d = distroById(distroId);
+        const base = d.track;
+        const baseName = base === 'alpine' ? 'BusyBox sh (ash)' : `Bash · ${d.name}`;
+        const linuxPart = (): (Node | null)[] => [
+          h('h3', { class: 'ob-h3' }, t('obDistro')),
+          ...FAMILIES.map((f) =>
+            h('div', { class: 'ob-fam' },
+              h('p', { class: 'ob-fam-t' }, tx(f.name)),
+              h('div', { class: 'ob-grid three' }, ...f.distros.map((x) => card(x.name, null, distroId === x.id, () => {
+                const wasBase = shell === distroById(distroId).track;
+                distroId = x.id;
+                path = 'linux';
+                if (wasBase) shell = x.track;
+                render();
+              }))),
+            ),
           ),
+          h('div', { class: 'ob-info', role: 'status' },
+            h('strong', {}, `${d.name} · `, h('code', {}, d.pkg)),
+            h('p', {}, ...inl(tx(d.note))),
+            d.own ? null : h('p', { class: 'ob-near' }, t('obNear').replace('{p}', base === 'bash' ? 'Ubuntu' : base === 'fedora' ? 'Fedora' : base === 'arch' ? 'Arch Linux' : 'Alpine')),
+            h('p', { class: 'ob-same' }, ...inl(t('obSame'))),
+          ),
+          h('h3', { class: 'ob-h3' }, t('obShell')),
+          h('div', { class: 'ob-grid' },
+            card(baseName, t('obShellBase'), shell === base && path === 'linux', pickShell(base, 'linux')),
+            ...shellCards(SHELLS_FOR.linux, 'linux'),
+          ),
+          distroId !== 'ubuntu' ? h('p', { class: 'ob-note ob-after' }, t('obOtherShells')) : null,
+        ];
+        const group = (title: string, list: { id: string; name: string; desc: { tr: string; en: string } }[], os: OsId) => [h('h3', { class: 'ob-h3' }, title), h('div', { class: 'ob-grid' }, ...shellCards(list, os))];
+        const parts: (Node | null)[] =
+          computer === 'linux' ? linuxPart()
+          : computer === 'bsd' ? group(t('obShell'), SHELLS_FOR.bsd, 'linux')
+          : computer === 'windows' ? group(t('obShell'), SHELLS_FOR.windows, 'windows')
+          : computer === 'macos' ? group(t('obShell'), SHELLS_FOR.macos, 'macos')
+          : [...linuxPart(), ...group('Windows', SHELLS_FOR.windows, 'windows'), ...group('macOS', SHELLS_FOR.macos, 'macos'), ...group('BSD', SHELLS_FOR.bsd, 'linux')];
+        body = [
+          h('h2', {}, t(computer === 'linux' ? 'ob3TitleLinux' : 'ob3Title')),
+          h('p', { class: 'ob-note' }, t('ob3Note')),
+          ...parts,
           nav(true, () => ((step = 3), render())),
         ];
       } else if (step === 3 && test && test.i < 6) {
