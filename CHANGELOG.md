@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.32.10 · 2026-12-11
+- TR: Astrarium’da iki kadranın ortak döngüsü ve Orrery’de Dünya ile hareket eden Ay ekseni.
+- EN: Compare two cycles on the Astrarium and follow the Moon axis as Earth moves in the orrery.
+
 ## 4.32.9 · 2026-12-11
 - TR: Su Song kulesinde 36 dolum, kule saatinde 12:1 akrep aktarımı ve sarkaçta 30 vuruş.
 - EN: Count 36 fills in Su Song’s tower, trace a 12:1 hour train and time 30 pendulum beats.

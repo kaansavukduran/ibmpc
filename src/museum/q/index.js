@@ -33,6 +33,8 @@ export const Q_LOADERS = {
   "su-song": () => import("./su-song.js"),
   "verge-clock": () => import("./verge-clock.js"),
   "pendulum-clock": () => import("./pendulum-clock.js"),
+  "astrarium": () => import("./astrarium.js"),
+  "orrery": () => import("./orrery.js"),
   pascaline: () => import("./pascaline.js"),
   ibmpc: () => import("./ibmpc.js"),
 };

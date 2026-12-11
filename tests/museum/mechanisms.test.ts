@@ -1,3 +1,5 @@
+import { orbitAt } from "../../src/museum/q/orrery.js";
+import { dialsAt } from "../../src/museum/q/astrarium.js";
 import { tickAt } from "../../src/museum/q/su-song.js";
 import { hourTrain } from "../../src/museum/q/verge-clock.js";
 import { cartAt } from "../../src/museum/q/hero-cart.js";
@@ -268,4 +270,15 @@ it("waits for release, distinguishes beats from periods and divides by twelve",(
   expect(tickAt(1,true).swing).toBe(-tickAt(0,true).swing);
   expect(tickAt(30,true).angle).toBeCloseTo(2*Math.PI);
   expect(hourTrain(12)).toEqual([12,-4,1]);
+});
+
+it("returns both Astrarium indicators together and carries the lunar axis with Earth",()=>{
+  expect(dialsAt(6)).toEqual([-4,6,-3]);
+  for(let n=1;n<6;n++) expect(dialsAt(n).every(Number.isInteger)).toBe(false);
+  for(let i=0;i<=24;i++){
+    const {x,z,earth,moon}=orbitAt(i/2);
+    expect(Math.hypot(x,z)).toBeCloseTo(5.5);
+    expect(moon).toBeCloseTo(12*earth);
+  }
+  expect(orbitAt(3).z).toBeCloseTo(5.5);
 });

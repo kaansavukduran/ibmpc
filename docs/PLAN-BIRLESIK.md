@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.32.10 | Uygulandı | E5 · 36/39. 24→36 ve 24→48 çıkışları altı turda hizalanır. Orrery’de 12:1 oranı sabit tablaya göredir. Astronomik doğruluk iddiası yok. |
 | 4.32.9 | Uygulandı | E5 · 34/39. Dolum aralığı ve bırakma, iki yön değişimi, 994 mm sarkaç için küçük açı hesabı. Kulelerin yalnızca ders kesitleri. |
 | 4.32.8 | Uygulandı | E5 · 31/39. 14 mm strok, 20 turda 5 ve 40 turda sıfıra dönüş, altı sarım adımında yön değişimi. Temsili ölçüler. |
 | 4.32.7 | Uygulandı | Dik millerde 32/16 ve 48/12 oranları. Her biri 1,49 kg. Su dolabı en az 5,88 cm, yel değirmeni 5,99 cm (t=0). |
