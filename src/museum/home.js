@@ -28,7 +28,7 @@ function render() {
   const list = DEVICES.filter((d) => filter === "hepsi" || d.kind === filter);
   const decades = new Map();
   for (const d of list) {
-    const k = d.year < 500 ? (lang === "en" ? "Antiquity" : "Antik Çağ") : Math.floor(d.year / 10) * 10;
+    const k = d.year <= -3500 ? (lang === "en" ? "Prehistory" : "Tarih öncesi") : d.year < 500 ? (lang === "en" ? "Antiquity" : "Antik Çağ") : Math.floor(d.year / 10) * 10;
     if (!decades.has(k)) decades.set(k, []);
     decades.get(k).push(d);
   }

@@ -13,6 +13,9 @@ export const Q_LOADERS = {
   "difference-engine": () => import("./difference-engine.js"),
   "tide-predictor": () => import("./tide-predictor.js"),
   "differential-analyzer": () => import("./differential-analyzer.js"),
+  "lever": () => import("./lever.js"),
+  "wedge": () => import("./wedge.js"),
+  "shaduf": () => import("./shaduf.js"),
   pascaline: () => import("./pascaline.js"),
   ibmpc: () => import("./ibmpc.js"),
 };

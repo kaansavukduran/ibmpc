@@ -4,6 +4,9 @@ export const PATHS = [
   {
     id:"mekanik", title:"Çarktan hesap makinesine", titleEn:"From wheels to calculators",
     stops:[
+      ["lever",1,"İki kol arasındaki uzunluk oranı kuvveti ve yolu belirler.","The ratio between two arm lengths determines force and travel."],
+      ["wedge",1,"Kamanın eğik yüzeyinde yolun kuvveti nasıl değiştirdiğini ölç.","Measure how travel along a wedge changes the required force."],
+      ["shaduf",1,"Karşı ağırlık, su kaldırırken kovanın yükünü hafifletir.","A counterweight helps lift a bucket of water."],
       ["antikythera",1,"Dişli sayıları iki dönme hızının oranını belirler. Yıl çarkından Ay döngüsüne geç.","Tooth counts set the ratio of two speeds. Follow the year wheel to the lunar cycle."],
       ["south-pointing",1,"Tekerlek ve mil çiftlerinin yol farkını kullanarak yönü koru.","Use the difference in travel between two wheels and axles to keep a bearing."],
       ["al-jazari",1,"Krank kolunun yarıçapını düz bir piston hareketine bağla.","Relate the crank radius to the straight stroke of a piston."],

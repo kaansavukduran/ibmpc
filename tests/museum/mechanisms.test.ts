@@ -1,3 +1,5 @@
+import { leverAt } from "../../src/museum/q/lever.js";
+import { inclineAt } from "../../src/museum/q/wedge.js";
 import { content as analyzer, decayAt } from "../../src/museum/q/differential-analyzer.js";
 import { content as predictor, tideAt } from "../../src/museum/q/tide-predictor.js";
 import { content as engine, rows } from "../../src/museum/q/difference-engine.js";
@@ -168,5 +170,17 @@ it("maps the integrator contact radius and rotation to decay and accumulated are
     expect(parts.roller.position.x).toBeCloseTo(2.6*y);
     expect(parts.roller.rotation.x*1.3).toBeCloseTo(2.6*(1-y));
     expect(parts.pointer.position.x).toBeCloseTo(10*y-5);
+  }
+});
+
+it("conserves ideal work on both arms and the inclined plane", () => {
+  for (let n=1; n<=4; n++) {
+    for(const bucket of [false,true]) {
+      const {drop,rise,ratio}=leverAt(n,bucket);
+      expect(drop/rise).toBeCloseTo(bucket?2:3);
+      expect(drop*10).toBeCloseTo(rise*10*ratio);
+    }
+    const p=inclineAt(n);
+    expect(p.distance*10).toBeCloseTo(p.rise*40);
   }
 });

@@ -14,6 +14,18 @@ export const KINDS = {
 };
 
 export const DEVICES = [
+  { id: "lever", year: -10000, period: ["Tarih öncesi", "Prehistory"], name: "Kaldıraç", nameEn: "Lever", kind: "mekanik", level: "mech",
+    sources: [["MacTutor, Univ. of St Andrews · Archimedes on statics", "https://mathshistory.st-andrews.ac.uk/Extras/Archimedes_on_statics/"], ["NYU Courant (C. Rorres) · Archimedes' Law of the Lever", "https://math.nyu.edu/Archimedes/Lever/LeverLaw.html"], ["Encyclopaedia Britannica · Lever", "https://www.britannica.com/technology/lever"]],
+    specs: ["Dayanak, yük ve kuvvet", "9 cm ve 3 cm", "İdeal oran 3"],
+    story: "Uzun kola bastığında kısa uçta yük yükselir. İki ucun aldığı yolu ölç." },
+  { id: "wedge", year: -10000, period: ["Tarih öncesi", "Prehistory"], name: "Kama ve eğik düzlem", nameEn: "Wedge and inclined plane", kind: "mekanik", level: "mech",
+    sources: [["Encyclopaedia Britannica · Simple machine", "https://www.britannica.com/technology/simple-machine"], ["Wikipedia · Inclined plane", "https://en.wikipedia.org/wiki/Inclined_plane"]],
+    specs: ["12 cm rampa", "3 cm yükselme", "İdeal oran 4"],
+    story: "Kamanın eğik yüzünde yükü yukarı kaydır. Aynı yüksekliğe daha küçük kuvvetle ulaşmanın karşılığını ölç." },
+  { id: "shaduf", year: -2200, period: ["~MÖ 2200", "c. 2200 BCE"], name: "Şaduf", nameEn: "Shaduf", kind: "mekanik", level: "mech",
+    sources: [["Wikipedia · Shadoof", "https://en.wikipedia.org/wiki/Shadoof"], ["Encyclopaedia Britannica · Lever (mentions shaduf)", "https://www.britannica.com/technology/lever"]],
+    specs: ["Mezopotamya", "Karşı ağırlık", "6 cm ve 3 cm"],
+    story: "Kova uzun uçta, karşı ağırlık kısa uçta. Kova suya inerken iki ucun nasıl hareket ettiğini izle." },
   { id: "antikythera", year: -205, period: ["MÖ ~205–60", "c. 205–60 BCE"], name: "Antikythera mekanizması", nameEn: "Antikythera mechanism", kind: "mekanik", level: "mech",
     sources: [["Freeth et al. (2006)", "https://ui.adsabs.harvard.edu/abs/2006Natur.444..587F/abstract"], ["Freeth (2014)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4116162/"]],
     specs: ["64/38 × 48/24 × 127/32", "19 yıl, 235 kavuşum ayı", "223 aylık Saros döngüsü"],

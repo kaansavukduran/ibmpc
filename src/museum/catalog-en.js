@@ -1,5 +1,8 @@
 // English text for the catalog. Same ids as catalog.js; specs keep the same order.
 export const EN = {
+  "lever": { story: "Push the long arm to lift the load on the short arm. Measure the travel at both ends.", specs: ["Pivot, load and effort", "9 cm and 3 cm", "Ideal ratio 3"] },
+  "wedge": { story: "Slide the load up a wedge. Measure the extra travel needed to lift with less force.", specs: ["12 cm ramp", "3 cm rise", "Ideal ratio 4"] },
+  "shaduf": { story: "A bucket hangs at the long end, a counterweight at the short end. Compare their movements as the bucket descends.", specs: ["Mesopotamia", "Counterweight", "6 cm and 3 cm"] },
   antikythera: { story: "Bronze gears recovered from a shipwreck tracked cycles in the sky. Turn the year wheel and watch the Moon pointer.", specs: ["64/38 × 48/24 × 127/32", "19 years, 235 synodic months", "223-month Saros cycle"] },
   "south-pointing": { story: "Once aligned to the south, a pointer turns against the body as the cart turns. The difference in wheel travel keeps the bearing.", specs: ["Ma Jun, China", "Difference in wheel travel", "Modern differential reconstruction"] },
   "al-jazari": { story: "Al-Jazari described water-raising machines in 1206. Turn the crank to drive a piston between its limits.", specs: ["Artuqid court in Diyarbakır", "Crank, connecting rod and slider", "Teaching model, priority disputed"] },

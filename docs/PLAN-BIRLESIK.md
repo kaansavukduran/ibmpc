@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.32.0 | Uygulandı | Üç beş parçalı deney. Kaldıraç ve şaduf 0,99 kg, en az 3,47 ve 3,46 cm. Kama 1,09 kg, en az 4 cm (t=0). Tarih öncesi sıralama değeri tarih olarak gösterilmez. |
 | 4.31.5 | Uygulandı | Tek integratör, 41 poz. Euler adımı 0,002, hata 0,001 altında. 1,28 kg, en az 5,33 cm denge payı (t=0). |
 | 4.31.4 | Uygulandı | Beş pimin düşey izdüşümü 361 saatte toplam göstergesiyle karşılaştırılır. 1,74 kg, en az 3,85 cm denge payı (t=0). Genlikler örnektir. |
 | 4.31.3 | Uygulandı | Üç sütun, dokuz sayı çarkı. 21 satırda gösterge değerleri ve farklar sınanır. 1,89 kg, hareket sırasında en az 3,44 cm denge payı (t=0,028). |
