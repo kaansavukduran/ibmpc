@@ -25,6 +25,8 @@ export const Q_LOADERS = {
   "water-mill": () => import("./water-mill.js"),
   "archimedes-screw": () => import("./archimedes-screw.js"),
   "ctesibius": () => import("./ctesibius.js"),
+  "saqiya": () => import("./saqiya.js"),
+  "windmill": () => import("./windmill.js"),
   pascaline: () => import("./pascaline.js"),
   ibmpc: () => import("./ibmpc.js"),
 };

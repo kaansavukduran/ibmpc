@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.32.7 · 2026-12-11
+- TR: Saqiya su dolabının kovalarını say ve yel değirmeninde taş milinin hızını ölç.
+- EN: Count bucket passes on the saqiya and measure the millstone shaft speed in the windmill.
+
 ## 4.32.6 · 2026-12-11
 - TR: Ktesibios su saatinde şamandıranın yükselmesini ve on dişli pinyonun tam turunu izle.
 - EN: Track the rising float and one turn of a ten-tooth pinion in the water clock of Ctesibius.

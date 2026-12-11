@@ -1,7 +1,7 @@
 {
   "name": "sanal-ibm-pc",
   "private": true,
-  "version": "4.32.6",
+  "version": "4.32.7",
   "type": "module",
   "scripts": {
     "q-check": "node tools/q-check.mjs --all",
