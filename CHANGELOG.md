@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.33.0 · 2026-12-11
+- TR: PDP-8 ön paneli ve Intel 4004 üzerinde örnek komutlarla 12 bit ve 4 bit taşması.
+- EN: Step through 12-bit and 4-bit overflow on a PDP-8 panel and Intel 4004 instruction models.
+
 ## 4.32.15 · 2026-12-11
 - TR: Colossus darbe sayımı, ENIAC onluk taşması, Manchester Baby ve EDSAC saklı işlem örnekleri.
 - EN: Count matching pulses, watch decimal rollover and run short stored operations on the Baby and EDSAC.

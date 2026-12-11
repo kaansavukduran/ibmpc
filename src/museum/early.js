@@ -1,6 +1,8 @@
+import { minis } from "./minis.js";
 // Fixed teaching programs. A trace records the input, an intermediate result
 // and the output. These do not accept machine code or reproduce full machines.
 export const profiles={
+  ...minis,
   hollerith:{
     title:"Hollerith", input:["Delikli kart","Punched card"], core:["Kontaklar","Contacts"], output:["Sayaç","Counter"],
     feed:"card", logic:"pins", display:"dial", example:13,
@@ -89,6 +91,6 @@ export const profiles={
 };
 export function bits(n,width=4){return n.toString(2).padStart(width,"0");}
 export function execute(id,n){
-  if(!Object.hasOwn(profiles,id)||!Number.isInteger(n)||n<0||n>15)throw new RangeError("Unknown machine or invalid input");
+  if(!Object.hasOwn(profiles,id)||!Number.isInteger(n)||n<0||n>=2**(profiles[id].width??4))throw new RangeError("Unknown machine or invalid input");
   return profiles[id].run(n);
 }

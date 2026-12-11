@@ -6,6 +6,8 @@ import { forModel as model } from "../q/early.js";
 const T=(tr,en)=>lang==="en"?en:tr;
 export function forModel(id){
   const spec=profiles[id], q=model(id).content(lang);
+  const width=spec.width??4;
+  const masks=Array.from({length:width},(_,i)=>1<<(width-i-1));
   const state={input:0,answer:null,trace:""};
   const output=execute(id,spec.example).value;
   const fault=q.parts.find(p=>p.id==="core").without;
@@ -30,9 +32,9 @@ export function forModel(id){
         refresh();ctx.redraw();
       }
       function load(n){
-        if(!Number.isInteger(n)||n<0||n>15||ctx.missing("input"))return;
+        if(!Number.isInteger(n)||n<0||n>=2**width||ctx.missing("input"))return;
         state.input=n;clear();
-        ctx.setStatus(T("Giriş ","Input ")+bits(n));
+        ctx.setStatus(T("Giriş ","Input ")+bits(n,width));
       }
       function process(){
         if(!ctx.on)return ctx.toast(T("Önce cihazı aç.","Power on first."));
@@ -44,7 +46,7 @@ export function forModel(id){
         refresh();ctx.redraw();
       }
       return {state,load,process,off:clear,boot:clear,action(a){
-        if(a==="advance")load((state.input+1)%16);
+        if(a==="advance")load((state.input+1)%2**width);
         if(a==="process")process();
       }};
     },
@@ -52,9 +54,9 @@ export function forModel(id){
       label:"Giriş ve çıkış",labelEn:"Input and output",
       mount(el,os,{close}){
         el.innerHTML=`<header><b>${spec.title}</b><button class="x" aria-label="${T("Kapat","Close")}">×</button></header>
-          <p>${T(...spec.steps)}</p><div class="cw-ctl">${[8,4,2,1].map(n=>`<button data-mask="${n}">${n}</button>`).join("")}</div>
+          <p>${T(...spec.steps)}</p><div class="cw-ctl">${masks.map(n=>`<button data-mask="${n}">${n}</button>`).join("")}</div>
           <output aria-live="polite"></output>
-          <div class="cw-ctl"><button data-load>${T("Örnek","Example")} ${bits(spec.example)}</button>
+          <div class="cw-ctl"><button data-load>${T("Örnek","Example")} ${bits(spec.example,width)}</button>
           <button data-process>${T("İşle","Process")}</button><button data-reset>${T("Sıfırla","Reset")}</button></div>
           <p class="dim cw-note">${q.note}</p>`;
         el.querySelector(".x").onclick=close;
@@ -64,8 +66,8 @@ export function forModel(id){
         el.querySelector("[data-reset]").onclick=()=>os.load(0);
       },
       update(el,os,{on}){
-        const text=[T("Giriş ","Input ")+bits(state.input),state.trace,
-          T("Çıkış ","Output ")+(state.answer===null?"—":state.answer+" · "+bits(state.answer,5))].filter(Boolean).join("\n");
+        const text=[T("Giriş ","Input ")+bits(state.input,width),state.trace,
+          T("Çıkış ","Output ")+(state.answer===null?"—":state.answer+" · "+bits(state.answer,width+1))].filter(Boolean).join("\n");
         const out=el.querySelector("output");
         if(out.textContent!==text)out.textContent=text;
         el.querySelectorAll("[data-mask]").forEach(b=>{

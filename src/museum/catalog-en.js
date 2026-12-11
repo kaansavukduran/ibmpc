@@ -45,6 +45,8 @@ export const EN = {
   "curta": { story: "Curt Herzstark placed sliders around a central drum. Turn the small crank to multiply.", specs: ["1945 prototype", "1948 production", "Central stepped drum"] },
   "baby": { story: "Store the negative of a number at another address on the Baby, which ran instructions from memory in 1948.", specs: ["Stored program", "Williams tube"] },
   "edsac": { story: "Compute a sum with the add and transfer orders of Cambridge’s EDSAC.", specs: ["Accumulator", "Delay-line memory"] },
+  "pdp8": { story: "Set a word with twelve switches. A short program adds one and writes the result back to core memory.", specs: ["12 bits", "Core memory", "Front panel"] },
+  "i4004": { story: "See how a four-bit processor represents sixteen with the carry bit.", specs: ["4 bits", "16 pins", "MCS-4"] },
   odyssey: { story: "The first home video game console. There was no processor inside; the squares and lines on screen were drawn directly by circuits.", specs: ["No CPU: an analog circuit of transistors and diodes", "Game card: a switch card that rewires the circuits", "Colored plastic overlays stuck on the TV screen"] },
   alto: { story: "Never sold; built for research at Xerox PARC. Yet the ideas of windows, the mouse and the network spread to the world from here.", specs: ["Portrait 606×808 pixel bitmap display", "Three-button mouse, Ethernet, laser printer", "Smalltalk and Bravo: windows, menus, WYSIWYG"] },
   altair: { story: "A computer sold as a kit and soldered at home. You entered programs bit by bit with the front panel switches.", specs: ["Intel 8080, 2 MHz", "256 bytes of RAM", "No screen or keyboard: switches and lights on the front panel"] },
