@@ -273,6 +273,7 @@ export function content(lang = "tr") {
       plain: l("Kadranın döndürdüğü pimli çark: hangi rakamda olduğunu tutar ve silindiri çevirir.", "The pinned wheel the dial turns: it holds which digit it is on and turns the drum."),
       like: l("Saat dişlisi: bir diş bir dakika gibi, burada bir pim bir birim.", "A clock gear: as one tooth is a minute, here one pin is one unit."),
       without: l("Kadran döner ama hiçbir şey sayılmaz.", "The dial turns but nothing is counted."),
+      detail: l("Gerçek makinede kilit tırnağı çarkın geriye dönmesini engeller. Bu öğretim modelinde tırnak çizilmedi ve kadran ile rakam silindiri arasındaki aktarım sadeleştirildi.", "A pawl keeps the wheel from turning backwards on the original machine. This teaching model omits the pawl and simplifies the drive between the dial and digit drum."),
       make: { mode: "diy", difficulty: 3, time: l("3 saat (6 çark)", "3 hours (6 wheels)"), qty: "6",
         materials: [l("3 mm akrilik ya da PLA", "3 mm acrylic or PLA"), l("2 mm çelik pim (60 adet)", "2 mm steel pins (60)"), l("3 mm çelik mil", "3 mm steel shaft"), l("Pirinç dikme (2 adet her çark)", "Brass posts (2 per wheel)")],
         tools: [l("3B yazıcı ya da lazer kesim hizmeti", "3D printer or laser cutting service"), l("Matkap ve 2 mm uç", "Drill with a 2 mm bit"), l("Çekiç", "Hammer")],

@@ -129,6 +129,8 @@ body.museum { counter-reset: wing; }
 .m-filter button[aria-pressed="true"] .p-c { color: var(--ink); }
 .p-legend { margin: var(--s1) 0 var(--s2); font-size: 12px; color: var(--ink-2); }
 .p-legend b { color: var(--ink); font-family: var(--mono); font-weight: 600; }
+.p-era-filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s1); margin-bottom: var(--s1); font-size: 13px; }
+.p-era-filter select { max-width: 100%; min-height: 36px; padding: 4px 8px; font: inherit; color: var(--ink); background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--r); }
 .p-era { border-top: 1px solid var(--ink); }
 .p-era:last-of-type { border-bottom: 1px solid var(--ink); }
 .p-era > summary { display: flex; align-items: baseline; gap: 12px; padding: 12px 0; cursor: pointer; list-style: none; }

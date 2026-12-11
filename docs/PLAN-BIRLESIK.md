@@ -391,6 +391,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 | Kimlik | Durum | Kanıt |
 |---|---|---|
 | 4.27.0 | Bitti | Kasa animasyonu duruma göre beklenir. Yükleme, kapak ve geometri hataları cihaz bazında raporlanır. Q ve Playwright araçları kök kilit dosyasında. Atölye'de disket/IDE POST düzeltildi. PC Topla tarayıcı paketi 11/11, 472 birim testi geçti (119 Fish testi atlandı). |
+| 4.28.0 | Bitti | Bilgisayardan önce kanadında çağ ve kaynak süzgeçleri. 39 durak korunuyor. Pascaline kartı aynı kimlikle cihaz ve Q sayfasına açılıyor. Q sayma çarkı kartı modelin sınırını açıklıyor. Süzgeçler, derin bağlantı ve 390 px düzen TR/EN doğrulandı. Pascaline 5/5 ders ve iki dilde Q geçti. Genel 3B taraması 50 cihaz, 325 parça grubu, 0 bulgu. |
 | B1.1 | Bitti | `tools/museum-3d-audit.mjs`: ilk tam koşu 49 cihaz, 292 bulgu (2 cihaz temiz: tabletpc, core) |
 | B1.2 | Bitti | El cihazları (11): kabuk gövde, tepsi arka kapak, arkadan çıkış; 0 hata |
 | B1.3 | Bitti | Konsollar (12): tepsi + üst kabuk, kartuş yuvası, disk mili; 0 hata |

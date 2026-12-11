@@ -69,6 +69,17 @@ if (!only.length) {
   check(await page.$$eval(".m-card", (c) => c.length) === DEVICES.length, `home: ${DEVICES.length} device cards`);
   check(await page.$$eval(".m-path", (c) => c.length) === PATHS.length, `home: ${PATHS.length} concept paths`);
   check(await page.$$eval(".m-badge", (c) => c.length) === BADGES.length, `home: ${BADGES.length} badges`);
+  await page.locator("#st-pascaline").waitFor({ state: "attached" });
+  check(await page.locator(".p-st").count() === 39, "home: 39 mechanical stations");
+  await page.goto(BASE + "/index.html#st-pascaline");
+  const pascaline = page.locator("#st-pascaline");
+  await pascaline.waitFor({ state: "visible" });
+  check(await pascaline.locator('a[href="device.html?d=pascaline"]').count() === 1, "home: Pascaline station links to the device");
+  check(await pascaline.locator('a[href="./parca.html?d=pascaline"]').count() === 1, "home: Pascaline station links to the Q model");
+  await page.locator("#pre-era").selectOption("1");
+  check(!(await pascaline.isVisible()), "home: the mechanical era filter hides Pascaline outside its era");
+  await page.locator("#pre-era").selectOption("4");
+  check(await pascaline.isVisible(), "home: the mechanical era filter shows Pascaline in its era");
   check(!errs.length, `home: page errors ${errs.join(" | ")}`);
   await page.close();
   for (const lang of ["tr", "en"]) {
