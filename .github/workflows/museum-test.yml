@@ -13,11 +13,23 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  scope:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.scope.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 2
+      - id: scope
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: echo "matrix=$(node tools/museum-scope.mjs)" >> "$GITHUB_OUTPUT"
   museum:
+    needs: scope
     strategy:
       fail-fast: false
-      matrix:
-        suite: [smoke, accessibility, geometry, parts-tr, parts-en]
+      matrix: ${{ fromJSON(needs.scope.outputs.matrix) }}
     # Shell parity targets fish 3.7 and GNU coreutils (Noble).
     runs-on: ubuntu-24.04
     timeout-minutes: 45
@@ -28,13 +40,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - if: matrix.suite == 'smoke'
+      - if: matrix.suite == 'smoke' || matrix.suite == 'additions'
         run: npm run test:6502 && npm run test:z80
       - name: Type check (src/shared, src/apps)
-        if: matrix.suite == 'smoke'
+        if: matrix.suite == 'smoke' || matrix.suite == 'additions'
         run: npm run typecheck
       - name: Unit tests (shared modules; Terminal Kadıköy parity on the museum's shell copy, real bash and fish as reference)
-        if: matrix.suite == 'smoke'
+        if: matrix.suite == 'smoke' || matrix.suite == 'additions'
         run: sudo apt-get install -y fish && npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
@@ -42,12 +54,22 @@ jobs:
         env:
           BASE: http://localhost:4173
           SUITE: ${{ matrix.suite }}
+          TARGETS: ${{ matrix.targets }}
         run: |
           npx vite preview --port 4173 --strictPort &
           curl -fsS --retry 10 --retry-connrefused --retry-delay 1 "$BASE/" >/dev/null
           # Keep the failing command visible in annotations even when log downloads are unavailable.
           trap 'echo "::error title=$SUITE::Failed command $BASH_COMMAND"' ERR
           case "$SUITE" in
+            additions)
+              read -ra ids <<< "$TARGETS"
+              node tools/museum-test.mjs "${ids[@]}"
+              node tools/museum-3d-audit.mjs "${ids[@]}"
+              node tools/museum-solve.mjs "${ids[@]}"
+              node tools/museum-a11y.mjs "${ids[@]}"
+              node tools/q-check.mjs "${ids[@]}"
+              QLANG=en OUT=shots/q-en node tools/q-check.mjs "${ids[@]}"
+              ;;
             smoke)
               node tools/museum-test.mjs
               npm run test:ibmpc

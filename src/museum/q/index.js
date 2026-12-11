@@ -23,6 +23,7 @@ export const Q_LOADERS = {
   "pulley": () => import("./pulley.js"),
   "first-gears": () => import("./first-gears.js"),
   "water-mill": () => import("./water-mill.js"),
+  "archimedes-screw": () => import("./archimedes-screw.js"),
   pascaline: () => import("./pascaline.js"),
   ibmpc: () => import("./ibmpc.js"),
 };

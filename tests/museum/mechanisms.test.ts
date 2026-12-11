@@ -1,3 +1,4 @@
+import { liftAt } from "../../src/museum/q/archimedes-screw.js";
 import { train } from "../../src/museum/q/first-gears.js";
 import { spindleAt } from "../../src/museum/q/bow-drill.js";
 import { hoist } from "../../src/museum/q/pulley.js";
@@ -218,4 +219,11 @@ it("places shafts at pitch distance and preserves direction only after two meshe
   expect(wheels[1].x-wheels[0].x).toBeCloseTo(5.6);
   expect(wheels[2].x-wheels[1].x).toBeCloseTo(3.2);
   expect(train([60,12]).at(-1)?.turns).toBe(-5);
+});
+
+it("projects the screw pitch onto the vertical axis", () => {
+  for(let n=0;n<=8;n++){
+    expect(liftAt(n/2).travel).toBeCloseTo(1.2*n);
+    expect(liftAt(n/2).rise).toBeCloseTo(0.3*n);
+  }
 });

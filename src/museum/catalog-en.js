@@ -9,6 +9,7 @@ export const EN = {
   "pulley": { story: "Pulleys redirect the pull. Count the four supporting runs on a modern tackle model.", specs: ["Early evidence from Egypt and Mesopotamia", "Fixed and moving sheaves", "Ideal force ratio 4"] },
   "windlass": { story: "Turn the handle in a wide circle and measure how much rope winds onto the narrower drum.", specs: ["Mediterranean", "Crank and drum", "Ideal force ratio 4"] },
   "first-gears": { story: "Each mesh reverses rotation. Use an idler to preserve output direction.", specs: ["36, 20 and 12 teeth", "Two meshes", "Threefold speed"] },
+  "archimedes-screw": { story: "Wrap an inclined plane around a shaft and measure how far each turn lifts the water.", specs: ["Third century BCE", "Single-start helix", "2.4 cm example pitch"] },
   antikythera: { story: "Bronze gears recovered from a shipwreck tracked cycles in the sky. Turn the year wheel and watch the Moon pointer.", specs: ["64/38 × 48/24 × 127/32", "19 years, 235 synodic months", "223-month Saros cycle"] },
   "water-mill": { story: "Drive a faster millstone from a slow water wheel. Compare the turns of both shafts.", specs: ["Vitruvius’s description", "60/12 teaching ratio", "Flattened gear layout"] },
   "south-pointing": { story: "Once aligned to the south, a pointer turns against the body as the cart turns. The difference in wheel travel keeps the bearing.", specs: ["Ma Jun, China", "Difference in wheel travel", "Modern differential reconstruction"] },
