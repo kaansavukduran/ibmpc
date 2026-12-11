@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.31.0 · 2026-12-11
+- TR: Leibniz, Thomas Arithmometresi, Odhner ve Curta modellerinde birler ve onlar basamağını beş turda çarp. Mekanizma panelinden diğer yıllara geç.
+- EN: Explore five-turn multiplication on the Leibniz, Thomas, Odhner and Curta teaching models. Switch years from the mechanism panel.
+
 ## 4.30.3 · 2026-12-11
 - TR: Yaylı saati kur, 24 vuruşta enerjiyi izle ve fuzenin tork üzerindeki etkisini karşılaştır.
 - EN: Wind the spring clock, track energy over 24 beats and compare torque with and without a fusee.

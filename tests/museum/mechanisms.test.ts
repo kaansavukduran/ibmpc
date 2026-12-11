@@ -1,3 +1,4 @@
+import { forModel, reckoning, models } from "../../src/museum/q/reckoner.js";
 import { content as clock, clockAt, ticks } from "../../src/museum/q/spring-clock.js";
 import { content as crank, linkage } from "../../src/museum/q/al-jazari.js";
 import { expect, it } from "vitest";
@@ -73,4 +74,18 @@ it("meters equal work per tooth as the spring unwinds and the fusee doubles its 
     expect(parts.fusee.rotation.y).toBeCloseTo(-parts.escape.rotation.y);
   }
   expect(clockAt(ticks)).toMatchObject({radius:2,energy:0,input:0.5});
+});
+
+it.each(models)("links the %s setting to a five-turn multiplication with a stationary shift", id => {
+  const q = forModel(id).content("en");
+  const { k } = reckoning(id,0);
+  const parts = Object.fromEntries(q.parts.map(p => [p.id,p.build().children[0]]));
+  expect(Boolean(parts.pinwheel)).toBe(id==="odhner");
+  for (const [n, factor] of [0,1,2,3,3,13,23].entries()) {
+    q.pose(n);
+    expect(reckoning(id,n).total).toBe(k*factor);
+    expect(parts.crank.rotation.y).toBeCloseTo(-Math.PI*2*(n>=4?n-1:n));
+    expect(parts.carriage.position.x).toBe(n>=4 ? -1 : 1);
+    expect(parts.register.rotation.y).toBeCloseTo(-parts.crank.rotation.y*k/10);
+  }
 });

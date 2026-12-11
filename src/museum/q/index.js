@@ -4,6 +4,10 @@ export const Q_LOADERS = {
   "south-pointing": () => import("./south-pointing.js"),
   "al-jazari": () => import("./al-jazari.js"),
   "spring-clock": () => import("./spring-clock.js"),
+  "leibniz": async () => (await import("./reckoner.js")).forModel("leibniz"),
+  "arithmometer": async () => (await import("./reckoner.js")).forModel("arithmometer"),
+  "odhner": async () => (await import("./reckoner.js")).forModel("odhner"),
+  "curta": async () => (await import("./reckoner.js")).forModel("curta"),
   pascaline: () => import("./pascaline.js"),
   ibmpc: () => import("./ibmpc.js"),
 };
