@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.34.2 | Uygulandı | X2 · Eski seçim indisleri korunur. museum-builds TR 390 ve EN 1200 geçti. 1981 için 160 KB disket, 1993 için 340 MB IDE ve 16 MB SIMM seçeneği. Yanlış bus, ROM, disk ve ATX sonrası kurtarma sınandı. |
 | 4.34.1 | Uygulandı | X2 · 286 DIP, 386DX SIMM30, Pentium SIMM72 ve ISA/PCI. Geometrik denetimde iki pilin boşluğu düzeltildi, beş kart geçti. 486 ve Pentium 90 karşılaştırması anakart değişimini varsayar. |
 | 4.34.0 | Uygulandı | X2 · 8088, 8086, 80286. Öğretici DOS ve POST, temsili DIP/ISA kesitleri. Üç profilin Q geometrisinde çakışma yok. Birebir ölçü ve servis belgesi doğrulaması açık. |
 | 4.33.2 | Uygulandı | X3 · Alto, Altair, Apple II, PET, TRS-80, C64 ve Spectrum. Oyuncunun gerçek kart geometrileri ve yonga bacakları denetlenir. Kasa ile harici çevre birimleri kart görünümünden ayrı. Kütle ve yerleşimler eğitim tahmini. |

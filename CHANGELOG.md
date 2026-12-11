@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.34.2 · 2026-12-11
+- TR: Dönem bağlantısından doğru tezgâhı aç. 1981 ve 1993 yapılarında ROM ve kart uyumunu dene, belleği yükselt ve POST sonucunu iki dilde izle.
+- EN: Open the right year from PC Builder. Try a mismatched ROM or card and a memory upgrade on the 1981 and 1993 desks, with bilingual POST feedback.
+
 ## 4.34.1 · 2026-12-11
 - TR: Windows 1, Windows 3, Linux, Pentium ve Windows 95 kartlarını parçalarına ayır. 386DX’in dörtlü SIMM grubunu Pentium’un çiftli grubuyla karşılaştır.
 - EN: Inspect five boards from Windows 1 to Windows 95 and compare the four SIMMs of the 386DX with the Pentium pair.

@@ -63,7 +63,8 @@ export const ERAS: Era[] = [
     ],
     links: [
       { label: l("IBM PC 5150'yi kullan (DOS, BASIC, kasa içi)", "Use the IBM PC 5150 (DOS, BASIC, inside the case)"), ibmpc: "ibm-pc.html" },
-      { label: l("Atölye: 1981 PC'sini topla", "Workshop: build a 1981 PC"), ibmpc: "lab.html" },
+      { label: l("XT ve sabit disk","XT and hard disk"), ibmpc: "device.html?d=ibmpcxt" },
+      { label: l("Atölye: 1981 PC'sini topla", "Workshop: build a 1981 PC"), ibmpc: "lab.html?era=1981#builder" },
     ],
     where: "ibmpc",
   },
@@ -81,8 +82,10 @@ export const ERAS: Era[] = [
       l("Kartlar ISA yuvalarına takılır.", "Cards go in ISA slots."),
     ],
     links: [
-      { label: l("Atölye: 1993 Pentium PC'sini topla (AT kasa)", "Workshop: build a 1993 Pentium PC (AT case)"), ibmpc: "lab.html" },
+      { label: l("Atölye: 1993 Pentium PC'sini topla (AT kasa)", "Workshop: build a 1993 Pentium PC (AT case)"), ibmpc: "lab.html?era=1993#builder" },
       { label: l("Müzede: IBM PC/AT'yi aç (1984)", "In the museum: open the IBM PC/AT (1984)"), ibmpc: "device.html?d=ibmpcat" },
+      { label: l("Deskpro ve 8086", "Deskpro and 8086"), ibmpc: "device.html?d=deskpro" },
+      { label: l("386DX ve Windows 3", "386DX and Windows 3"), ibmpc: "device.html?d=win3" },
       { label: l("Müzede: Pentium PC'yi aç (1993)", "In the museum: open the Pentium PC (1993)"), ibmpc: "device.html?d=pentium" },
     ],
     where: "ibmpc",
@@ -112,7 +115,7 @@ export const ERAS: Era[] = [
     facts: [],
     build: [l("Bu dönemin parça verisi planlı (Katman B).", "Part data for this era is planned (Tier B).")],
     links: [
-      { label: l("Atölye: 2006 Core 2 Duo PC'sini topla", "Workshop: build a 2006 Core 2 Duo PC"), ibmpc: "lab.html" },
+      { label: l("Atölye: 2006 Core 2 Duo PC'sini topla", "Workshop: build a 2006 Core 2 Duo PC"), ibmpc: "lab.html?era=2006#builder" },
       { label: l("Müzede: Intel Core'u aç (2006)", "In the museum: open the Intel Core (2006)"), ibmpc: "device.html?d=core" },
     ],
     where: "planned",
