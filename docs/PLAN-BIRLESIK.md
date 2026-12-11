@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.32.12 | Uygulandı | E5 · 39/39 kimlik. İşlem biriminde 12 oluştuğunda A hâlâ 9. Yazma kartından sonra A = 12. Modellerin kapsamı her cihazın notunda ayrı belirtilir. |
 | 4.32.11 | Uygulandı | E5 · 38/39. Atölyenin genevaFn hesabı doğrudan 3B pimi ve haçı sürer. 07→09→10→15 geçişleri, ters numaralı tambur ve 9,5 ara konumu sınandı. |
 | 4.32.10 | Uygulandı | E5 · 36/39. 24→36 ve 24→48 çıkışları altı turda hizalanır. Orrery’de 12:1 oranı sabit tablaya göredir. Astronomik doğruluk iddiası yok. |
 | 4.32.9 | Uygulandı | E5 · 34/39. Dolum aralığı ve bırakma, iki yön değişimi, 994 mm sarkaç için küçük açı hesabı. Kulelerin yalnızca ders kesitleri. |

@@ -1,3 +1,8 @@
+import { deck } from "../../src/museum/q/analytical-engine.js";
+import { STATIONS } from "../../src/museum/pre/data/stations.ts";
+import { DEVICES } from "../../src/museum/catalog.js";
+import { LOADERS } from "../../src/museum/devices/index.js";
+import { Q_LOADERS } from "../../src/museum/q/index.js";
 import { carryAt } from "../../src/museum/q/schickard.js";
 import { genevaAt } from "../../src/museum/q/geneva.js";
 import { orbitAt } from "../../src/museum/q/orrery.js";
@@ -297,4 +302,29 @@ it("advances only while the Geneva pin engages and carries once from 07 to 15",(
     expect(10*carry+units).toBe(7+n);
   }
   expect(carryAt(2.5).carry).toBe(.5);
+});
+
+it("stores the subtotal only after the third operation of each cycle",()=>{
+  expect(deck).toHaveLength(13);
+  for(let i=0;i<4;i++){
+    const [load,add,store]=deck.slice(3*i+1,3*i+4);
+    expect(load).toEqual({a:3*i,b:3,mill:3*i,op:1});
+    expect(add).toEqual({a:3*i,b:3,mill:3*i+3,op:2});
+    expect(store).toEqual({a:3*i+3,b:3,mill:3*i+3,op:3});
+  }
+});
+
+it("preserves a single bilingual 3D entry and player for every original station",async()=>{
+  expect(STATIONS).toHaveLength(39);
+  for(const {id} of STATIONS){
+    const entries=DEVICES.filter(d=>d.id===id);
+    expect(entries,id).toHaveLength(1);
+    expect(entries[0]?.level,id).toBe("mech");
+    expect(typeof LOADERS[id],id).toBe("function");
+    const model=await Q_LOADERS[id]();
+    const tr=model.content("tr"), en=model.content("en");
+    expect(tr.parts.length,id).toBeGreaterThan(1);
+    expect(en.parts.map(p=>p.id),id).toEqual(tr.parts.map(p=>p.id));
+    expect(new Set(tr.parts.map(p=>p.id)).size,id).toBe(tr.parts.length);
+  }
 });

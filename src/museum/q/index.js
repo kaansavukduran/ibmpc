@@ -37,6 +37,7 @@ export const Q_LOADERS = {
   "orrery": () => import("./orrery.js"),
   "geneva": () => import("./geneva.js"),
   "schickard": () => import("./schickard.js"),
+  "analytical-engine": () => import("./analytical-engine.js"),
   pascaline: () => import("./pascaline.js"),
   ibmpc: () => import("./ibmpc.js"),
 };

@@ -34,6 +34,7 @@ export const EN = {
   "jacquard": { story: "A punched card selects which threads rise. Read eight cards and find the repeat in a twill weave.", specs: ["1801 demonstration, 1804 patent", "Eight cards", "Two-over, two-under twill"] },
   "arithmometer": { story: "Thomas de Colmar used a stepped drum in a commercial calculator. Shift the carriage one place to add tens.", specs: ["1820 patent", "1850 compact model patent", "Shifting carriage"] },
   "difference-engine": { story: "Tabulate squares using addition alone. The wheels use the current value and two differences to produce the next row.", specs: ["1822 proposal", "No. 2 design 1847–49", "Three-column teaching model"] },
+  "analytical-engine": { story: "Babbage separated the store from the mill. Ada Lovelace’s 1843 notes illustrate how to specify sequences of operations.", specs: ["Store and mill", "12 card steps"] },
   "tide-predictor": { story: "Sum the vertical projections of five turning wheels. Follow the changing alignment of lunar and solar components.", specs: ["1872, William Thomson", "Five illustrative amplitudes", "15-day plot"] },
   "odhner": { story: "A setting on Odhner’s wheel changes how many pins project from its rim. Each turn adds that number.", specs: ["1873 first design", "1890 series production", "Variable pinwheel"] },
   "differential-analyzer": { story: "Explore integration with a disc and roller from MIT’s analog computer. Negative feedback produces a decaying output.", specs: ["MIT, 1928–1931", "Disc and wheel integrator", "y′ = −y"] },

@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.32.12 · 2026-12-11
+- TR: Analitik Makine’de oku, topla ve yaz kartları. 39 durağın iki dildeki parça kimlikleri için otomatik denetim.
+- EN: Run load, add and store cards on the Analytical Engine. Cross-check bilingual part IDs at all 39 stations.
+
 ## 4.32.11 · 2026-12-11
 - TR: Malta haçında üç kesikli adım ve Schickard saatinde tek dişli elde aktarımı.
 - EN: Drive three Geneva steps per turn and carry a decimal digit with Schickard’s single tooth.

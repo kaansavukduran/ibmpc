@@ -37,6 +37,7 @@ export const LOADERS = {
   "orrery": () => import("./orrery.js"),
   "geneva": () => import("./geneva.js"),
   "schickard": () => import("./schickard.js"),
+  "analytical-engine": () => import("./analytical-engine.js"),
   pascaline: () => import("./pascaline.js"),
   altair: () => import("./altair.js"),
   spectrum: () => import("./spectrum.js"),
