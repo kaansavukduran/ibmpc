@@ -14,6 +14,9 @@ export const KINDS = {
 };
 
 export const DEVICES = [
+  { id: "pascaline", sources: [["The Met: Pascaline (loan record)", "https://www.metmuseum.org/art/collection/search/777787"], ["Wikimedia Commons: Pascaline", "https://commons.wikimedia.org/wiki/Pascaline"]], year: 1642, name: "Pascaline", kind: "mekanik", level: "mech",
+    specs: ["Altı hane (müzedeki makineler 5 ile 8 hane arası)", "Ağırlıkla düşen elde kolu (sautoir)", "Çıkarma 9'a tümleyenle"],
+    story: "Blaise Pascal'ın toplama makinesi. Kalemle kadran çevrilir; 9'dan 0'a geçen hane, düşen bir kolla sonrakine bir ekler: elde." },
   { id: "odyssey", sources: [["Wikipedia: Magnavox Odyssey", "https://en.wikipedia.org/wiki/Magnavox_Odyssey"]], year: 1972, name: "Magnavox Odyssey", kind: "konsol",
     specs: ["CPU yok: transistör ve diyotlarla analog devre", "Oyun kartı: devreleri yeniden bağlayan bir anahtar kartı", "Ekrana yapıştırılan renkli plastik kaplamalar"],
     story: "İlk ev oyun konsolu. İçinde işlemci yoktu; ekrandaki kareler ve çizgi doğrudan devrelerle çizilirdi." },

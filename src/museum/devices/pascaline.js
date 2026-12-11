@@ -1,167 +1,48 @@
 // 1642: Pascaline, Blaise Pascal's adding machine (station 27 of "Before computers", PLAN-ONCESI E3).
 // Realism level M, mechanism model: the carry chain is computed by the museum's engine (src/museum/pre/engine/
-// masterpieces.ts, pascalAdd), tooth by tooth; the wheels, drums and carry levers move with it. No wear and no play,
-// and the layout is simplified: the dials, the counting wheels and the result drums sit in one plane per digit,
-// the gear train between them is left out. Six digits; surviving machines have 5 to 8 (assumed for the model).
-// Units cm, y up, desk top at y = 0. The lid is hinged at the back and stands up behind the case when opened.
-import { THREE, mat, M, box, cyl, group, tag } from "../kit3d.js";
+// masterpieces.ts, pascalAdd), tooth by tooth; the wheels, drums and carry levers move with it. No wear and no play.
+// The geometry is the exploded-3d-q model (src/museum/q/pascaline.js): the parts page (parca.html?d=pascaline) and this
+// player build the very same parts, so what you take apart there is what you turn here (plan E3).
+// Units cm, y up, desk top at y = 0. The top plate is hinged at the back and stands up behind the case when opened.
+import { THREE, tag } from "../kit3d.js";
 import { lang } from "../i18n.js";
 import { pascalAdd, digitsValue, ninesComplement } from "../pre/engine/masterpieces.ts";
+import { content, H } from "../q/pascaline.js";
 
 const T = (tr, en) => (lang === "en" ? en : tr);
-const N = 6;                        // digits
-const X = (i) => 15 - i * 6;        // x of digit i (0 = units, on the right as on the real machine)
-const L = 40, D = 13, H = 6.5, WALL = 0.6, BASE = 0.6;
-const BRASS = mat(0xb8913f, 0.38, 0.85), BRASS_D = mat(0x8c6a2a, 0.45, 0.8), STEEL = M.steel, WOOD = mat(0x5a3a22, 0.7);
-const DARK = mat(0x2a2418, 0.6);
-const SAUTOIR = mat(0x9a7b3a, 0.4, 0.8);
+const N = 6;                         // digits, as in the q model
+const H_LID = 6.0, BACK_Z = -6.3;    // top of the top plate; back edge = hinge line
+const SLIDE_ADD_Z = -3.4, SLIDE_SUB_Z = -4.6; // the slide covers the complement ring (front) or the sum ring (back)
 
 // shared between the 3D model and the "OS" (one device per page)
-const K = { digits: Array(N).fill(0), cnt: Array(N).fill(0), lever: Array(N).fill(-9), dirty: true, window: "add", missing: () => false };
+const K = { digits: Array(N).fill(0), cnt: Array(N).fill(0), lever: Array(N).fill(-9), window: "add", missing: () => false };
 
-/* ---------- textures ---------- */
-function canvasTex(w, h, draw) {
-  const c = document.createElement("canvas"); c.width = w; c.height = h;
-  const g = c.getContext("2d"); draw(g, w, h);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4;
-  return { t, g, c };
-}
-// numbers around a dial rim (read from the front)
-const rimTex = () => canvasTex(256, 256, (g, w) => {
-  g.fillStyle = "#c9a650"; g.beginPath(); g.arc(w / 2, w / 2, w / 2, 0, 7); g.fill();
-  g.fillStyle = "#2a2010"; g.font = "600 30px 'IBM Plex Mono', monospace"; g.textAlign = "center"; g.textBaseline = "middle";
-  for (let d = 0; d < 10; d++) { const a = -Math.PI / 2 + (d * Math.PI) / 5; g.fillText(String(d), w / 2 + Math.cos(a) * 108, w / 2 + Math.sin(a) * 108); }
-}).t;
-// the spoked wheel: ten holes for the stylus
-const spokeTex = () => canvasTex(256, 256, (g, w) => {
-  g.fillStyle = "#a8832f"; g.beginPath(); g.arc(w / 2, w / 2, w / 2, 0, 7); g.fill();
-  g.strokeStyle = "#6e5420"; g.lineWidth = 3; g.beginPath(); g.arc(w / 2, w / 2, w / 2 - 3, 0, 7); g.stroke();
-  for (let d = 0; d < 10; d++) {
-    const a = -Math.PI / 2 + (d * Math.PI) / 5;
-    g.fillStyle = "#1c160a"; g.beginPath(); g.arc(w / 2 + Math.cos(a) * 88, w / 2 + Math.sin(a) * 88, 15, 0, 7); g.fill();
-    g.strokeStyle = "#6e5420"; g.beginPath(); g.moveTo(w / 2, w / 2); g.lineTo(w / 2 + Math.cos(a + Math.PI / 10) * 118, w / 2 + Math.sin(a + Math.PI / 10) * 118); g.stroke();
-  }
-}).t;
-// a result drum: 0-9 around it, each glyph turned so that it reads upright from the front when it is on top
-const drumTex = () => canvasTex(640, 64, (g, w, h) => {
-  g.fillStyle = "#efe6cc"; g.fillRect(0, 0, w, h);
-  g.fillStyle = "#1f1a10"; g.font = "600 44px 'IBM Plex Mono', monospace"; g.textAlign = "center"; g.textBaseline = "middle";
-  for (let d = 0; d < 10; d++) { g.save(); g.translate((d + 0.5) * (w / 10), h / 2); g.rotate(-Math.PI / 2); g.fillText(String(d), 0, 2); g.restore(); }
-}).t;
-
-/* ---------- 3D model ---------- */
-function gearMesh() {
-  const g = group(cyl(2.0, 0.5, BRASS, 40));
-  for (let k = 0; k < 10; k++) { const a = (k * Math.PI) / 5; const t = box(0.34, 0.5, 0.5, BRASS, Math.cos(a) * 2.12, 0, Math.sin(a) * 2.12, 0.04); t.rotation.y = -a; g.add(t); }
-  // two pins that lift the carry lever as the wheel goes from 0 towards 9
-  for (const a of [0.6, 2.6]) g.add(cyl(0.12, 0.4, STEEL, 10, Math.cos(a) * 1.4, 0.45, Math.sin(a) * 1.4));
-  return g;
-}
-
+/* ---------- 3D model: the q parts, put together ---------- */
 function build() {
+  const q = content(lang);
+  const part = (id) => q.parts.find((p) => p.id === id).build();
   const root = new THREE.Group();
-  const parts = {};
-  // case: base, four walls (hollow), brass rails
-  root.add(box(L, BASE, D, WOOD, 0, BASE / 2, 0, 0.1));
-  root.add(box(L, H - BASE, WALL, BRASS_D, 0, (H + BASE) / 2, D / 2 - WALL / 2, 0.06));
-  root.add(box(L, H - BASE, WALL, BRASS_D, 0, (H + BASE) / 2, -D / 2 + WALL / 2, 0.06));
-  for (const s of [-1, 1]) root.add(box(WALL, H - BASE, D - 2 * WALL, BRASS_D, s * (L / 2 - WALL / 2), (H + BASE) / 2, 0, 0.06));
+  const caseG = part("case"), wheels = part("wheels"), drums = part("drums"), levers = part("levers"), stylus = part("stylus");
+  // carry lever 1 (units -> tens) on its own, so the tour can take it out alone: the first post and arm
+  const carry1 = new THREE.Group(); carry1.add(...levers.children.slice(0, 2));
+  root.add(caseG, wheels, drums, carry1, levers, stylus);
 
-  // inside, per digit: a post and its counting wheel, a pawl, the result drum on an axle; carry levers between digits
-  const gears = new THREE.Group(), drums = new THREE.Group(), pawls = new THREE.Group(), carries = new THREE.Group();
-  const gearObjs = [], drumObjs = [], levers = [];
-  const dt = drumTex();
-  for (let i = 0; i < N; i++) {
-    const x = X(i);
-    root.add(cyl(0.3, 2.0, STEEL, 12, x, BASE + 1.0, 1.5));                        // wheel post, 0.6..2.6
-    const gm = gearMesh(); gm.position.set(x, 2.85, 1.5); gears.add(gm); gearObjs.push(gm);   // 2.6..3.1
-    root.add(cyl(0.2, 2.0, STEEL, 10, x + 2.75, BASE + 1.0, 1.5));                  // pawl post
-    pawls.add(box(0.6, 0.5, 0.4, DARK, x + 2.75, 2.85, 1.5, 0.05));                  // pawl, 2.6..3.1
-    // drum: axis along x, radius 1.5, length 3; the inner mesh turns about its own axis
-    const dm = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 3, 40), new THREE.MeshStandardMaterial({ map: dt, roughness: 0.55 }));
-    dm.castShadow = dm.receiveShadow = true;
-    const dg = new THREE.Group(); dg.position.set(x, 3.2, -3.4); dg.rotation.z = -Math.PI / 2; dg.add(dm);
-    drums.add(dg); drumObjs.push(dm);
-    // axle stubs between the drums and into the side walls
-    const a0 = x - 1.5, a1 = i === N - 1 ? -(L / 2 - WALL) : X(i + 1) + 1.5;
-    const ax = cyl(0.3, a0 - a1, STEEL, 12, (a0 + a1) / 2, 3.2, -3.4); ax.rotation.z = Math.PI / 2; root.add(ax);
-    if (i === 0) { const ax2 = cyl(0.3, L / 2 - WALL - (x + 1.5), STEEL, 12, (x + 1.5 + L / 2 - WALL) / 2, 3.2, -3.4); ax2.rotation.z = Math.PI / 2; root.add(ax2); }
-    // carry lever (sautoir) from digit i to i+1: pivot post between them, the arm passes over both wheels' pins
-    if (i < N - 1) {
-      const px = x - 3;
-      root.add(cyl(0.25, 3.0, STEEL, 10, px, BASE + 1.5, 4.3));                     // 0.6..3.6
-      const arm = group(box(5, 0.4, 0.5, SAUTOIR, 0, 0.2, 0, 0.05), box(1.0, 0.8, 0.6, SAUTOIR, -2.1, 0.4, 0, 0.05)); // arm + weight
-      arm.position.set(px, 3.6, 4.3);
-      if (i === 0) parts.carry1 = arm; else carries.add(arm);
-      levers.push(arm);
-    }
-  }
-  root.add(gears, drums, pawls, carries, parts.carry1);
-  Object.assign(parts, { gears, drums, pawls, carries });
-
-  // lid: hinged at the back top edge; dials in front, the result windows and their slide behind them
-  const lid = new THREE.Group(); lid.position.set(0, H + 0.5, -D / 2);
-  lid.add(box(L, 0.5, D, BRASS, 0, -0.25, D / 2, 0.08));
-  for (const s of [-1, 1]) { const k = cyl(0.35, 1.2, STEEL, 12, s * 17, -0.25, 0); k.rotation.z = Math.PI / 2; lid.add(k); } // hinge knuckles
-  const rim = rimTex(), sp = spokeTex();
-  const dials = new THREE.Group(), stops = new THREE.Group();
-  const wheels = [];
-  for (let i = 0; i < N; i++) {
-    const x = X(i), z = 9.3;
-    lid.add(cyl(2.7, 0.15, BRASS_D, 40, x, 0.075, z));
-    const rp = new THREE.Mesh(new THREE.CircleGeometry(2.7, 40), new THREE.MeshStandardMaterial({ map: rim, roughness: 0.5, metalness: 0.4 }));
-    rp.rotation.x = -Math.PI / 2; rp.position.set(x, 0.152, z); lid.add(rp);
-    const w = new THREE.Group(); w.position.set(x, 0.15, z);
-    w.add(cyl(2.15, 0.2, BRASS, 40, 0, 0.1, 0));
-    const wp = new THREE.Mesh(new THREE.CircleGeometry(2.15, 40), new THREE.MeshStandardMaterial({ map: sp, roughness: 0.45, metalness: 0.5 }));
-    wp.rotation.x = -Math.PI / 2; wp.position.y = 0.202; w.add(wp);
-    w.add(cyl(0.35, 0.3, STEEL, 16, 0, 0.35, 0));
-    tag(w, { act: `dial:${i}` });
-    dials.add(w); wheels.push(w);
-    // finger stop: the stylus stops here (just past 9 on the rim)
-    const st = box(0.35, 0.45, 0.9, STEEL, 0, 0.375, 0, 0.05);
-    const a = -Math.PI / 2 + (9.6 * Math.PI) / 5;
-    st.position.set(x + Math.cos(a) * 2.45, 0.375, z + Math.sin(a) * 2.45); st.rotation.y = -a;
-    stops.add(st);
-  }
-  lid.add(dials, stops);
-  // the window plate: top row the sum, bottom row the nines' complement; the slide covers one of them
-  const win = canvasTex(1024, 160, () => {});
-  const wpm = new THREE.Mesh(new THREE.PlaneGeometry(36, 5.6), new THREE.MeshStandardMaterial({ map: win.t, roughness: 0.6 }));
-  wpm.rotation.x = -Math.PI / 2; wpm.position.set(0, 0.01, 3.6); lid.add(wpm);
-  const slide = box(36.4, 0.3, 2.3, BRASS_D, 0, 0.15, 4.9, 0.06);
-  tag(slide, { act: "slide" }); lid.add(slide);
+  // the top plate with everything on it hangs from a hinge at the back top edge
+  const lid = new THREE.Group(); lid.position.set(0, H_LID, BACK_Z);
+  const onLid = (g) => { g.position.set(0, -H_LID, -BACK_Z); lid.add(g); return g; };
+  const plate = onLid(part("lid")), dials = onLid(part("dials")), stops = onLid(part("stops")), slide = onLid(part("slide"));
   root.add(lid);
-  Object.assign(parts, { dials, stop: stops, slide });
+  H.dials.forEach((d, i) => tag(d, { act: `dial:${i}` }));
+  tag(slide, { act: "slide" });
 
-  // the stylus, lying on the desk in front of the machine
-  const stylus = group(cyl(0.25, 11, mat(0x2b2b2b, 0.5), 12), cyl(0.12, 1.2, STEEL, 10, 0, 6.1, 0));
-  stylus.rotation.z = Math.PI / 2; stylus.position.set(-4, 0.25, 11);
-  root.add(stylus); parts.stylus = stylus;
-
-  // result windows
-  function drawWindows() {
-    const g = win.g, w = 1024, h = 160;
-    g.fillStyle = "#c9a650"; g.fillRect(0, 0, w, h);
-    const has = !K.missing("drums");
-    const rows = [K.digits, ninesComplement(K.digits)];
-    g.font = "600 46px 'IBM Plex Mono', monospace"; g.textAlign = "center"; g.textBaseline = "middle";
-    for (let r = 0; r < 2; r++) for (let i = 0; i < N; i++) {
-      const cx = ((X(i) + 18) / 36) * w, cy = r ? 116 : 44;
-      g.fillStyle = "#1c160a"; g.fillRect(cx - 30, cy - 30, 60, 60);
-      g.fillStyle = "#efe6cc"; g.fillRect(cx - 24, cy - 26, 48, 52);
-      g.fillStyle = "#1f1a10"; g.fillText(has ? String(rows[r][i]) : "·", cx, cy + 2);
-    }
-    win.t.needsUpdate = true;
-  }
-
-  let slideZ = 4.9, hadDrums = false;
+  const parts = { dials, stop: stops, slide, stylus, gears: wheels, carry1, carries: levers, drums, plate };
   const shown = Array(N).fill(0);
+  let slideZ = SLIDE_ADD_Z;
   return {
     root, parts,
-    objects: { dial0: wheels[0], dial1: wheels[1] },
+    objects: { dial0: H.dials[0], dial1: H.dials[1] },
     lid(p) { lid.rotation.x = -p * (100 * Math.PI) / 180; },
-    // parts on the lid come off along the lid's face; the rest lift straight up
+    // parts on the plate come off along its face; the rest lift straight up
     outDir(name) {
       if (["dials", "stop", "slide"].includes(name)) {
         const n = new THREE.Vector3(0, 1, 0).applyQuaternion(lid.getWorldQuaternion(new THREE.Quaternion()));
@@ -175,22 +56,17 @@ function build() {
         const goal = K.cnt[i];
         shown[i] += Math.sign(goal - shown[i]) * Math.min(Math.abs(goal - shown[i]), dt * 20);
         const a = (shown[i] * Math.PI) / 5;
-        gearObjs[i].rotation.y = -a;
-        drumObjs[i].rotation.y = 1.5 * Math.PI - (2 * Math.PI * (((shown[i] % 10) + 10) % 10 + 0.5)) / 10;
-        wheels[i].rotation.y = -a;
+        H.drums[i].rotation.z = a; H.wheels[i].rotation.x = -a; H.dials[i].rotation.y = -a;
       }
       // a carry lever rises as its pins lift it, then falls by its own weight (0.35 s)
       for (let i = 0; i < N - 1; i++) {
         const age = (now - K.lever[i] * 1000) / 1000;
         const up = age < 0 || age > 0.35 ? 0 : age < 0.15 ? age / 0.15 : 1 - (age - 0.15) / 0.2;
-        levers[i].rotation.z = 0.45 * up;   // the end over wheel i rises, then drops
+        H.levers[i].rotation.z = -0.25 * up;
       }
-      const sz = K.window === "sub" ? 2.3 : 4.9;   // covers the complement row (front) or the sum row (back)
+      const sz = K.window === "sub" ? SLIDE_SUB_Z : SLIDE_ADD_Z;
       slideZ += (sz - slideZ) * Math.min(1, dt * 10);
-      slide.position.z = slideZ;
-      const dr = K.missing("drums");
-      if (dr !== hadDrums) { hadDrums = dr; K.dirty = true; }
-      if (K.dirty) { K.dirty = false; drawWindows(); }
+      H.slide.position.z = slideZ;
     },
   };
 }
@@ -207,7 +83,7 @@ function createOS(ctx) {
     if (ctx.missing("carries")) for (let i = 1; i < N; i++) s.add(i);
     return s;
   };
-  const sync = () => { state.value = digitsValue(K.digits); state.digits = [...K.digits]; K.dirty = true; ctx.redraw(); };
+  const sync = () => { state.value = digitsValue(K.digits); state.digits = [...K.digits]; ctx.redraw(); };
   // apply one engine step: which digit moved, did a lever fall
   function apply(step, prev, animate) {
     for (let i = 0; i < N; i++) if (step.digits[i] !== prev[i]) K.cnt[i]++;
@@ -270,12 +146,12 @@ function createOS(ctx) {
     queue.length = 0; state.lastChain = 0;
     sync();
   }
-  sync();
+  state.value = digitsValue(K.digits); state.digits = [...K.digits]; // first state; the player draws once it is ready
   return {
     state,
     action(a) {
       if (a.startsWith("dial:")) dial(Number(a.slice(5)));
-      else if (a === "slide") { state.window = K.window = state.window === "add" ? "sub" : "add"; K.dirty = true; ctx.redraw(); }
+      else if (a === "slide") { state.window = K.window = state.window === "add" ? "sub" : "add"; ctx.redraw(); }
     },
     dial, add, reset,
     addAt(place, amt) { add(amt * 10 ** place); },
@@ -340,7 +216,7 @@ export default {
       like: T("Bir sayfanın iki yüzü.", "Two sides of a page.") },
     { part: "stylus", name: T("Kalem", "Stylus"), t: T("Kadranları çevirmek için ince metal çubuk.", "A thin metal rod to turn the dials."), like: T("Telefon kadranında parmak.", "A finger on a phone dial."),
       out: T("Kalem masada: parmağınla da çevirebilirsin, yalnız daha yavaş.", "The stylus is on the table: a finger works too, only slower.") },
-    { part: "gears", name: T("Sayma çarkları", "Counting wheels"), t: T("Her hanenin on dişli bir çarkı var. Bir diş = bir birim. Çark yalnız bir yöne döner.", "Each digit has a ten-tooth wheel. One tooth = one unit. The wheel turns only one way."),
+    { part: "gears", name: T("Sayma çarkları", "Counting wheels"), t: T("Her hanenin on pimli bir çarkı var. Bir pim = bir birim. Çark yalnız bir yöne döner: gerçek makinede bir kilit tırnağı geri dönmesini önler (bu modelde çizilmedi). Bu yüzden Pascaline yalnız toplar; çıkarma tümleyenle toplamaya çevrilir.", "Each digit has a wheel with ten pins. One pin = one unit. The wheel turns only one way: on the real machine a pawl keeps it from turning back (not drawn in this model). That is why the Pascaline only adds; subtraction is turned into addition with the complement."),
       like: T("Kilometre sayacının tekerleği.", "A wheel of an odometer."), out: T("Çarklar yok: kadran döner ama içeride hiçbir şey ilerlemez.", "No wheels: the dial turns but nothing inside moves on.") },
     { part: "carry1", name: T("Elde kolu (sautoir), birlerden onlara", "Carry lever (sautoir), units to tens"), t: T("Çark 0'dan 9'a dönerken iki pim bu kolu yavaşça kaldırır. Çark 9'dan 0'a geçince kol kendi ağırlığıyla düşer ve sonraki çarkı bir diş iter: elde.", "As the wheel turns from 0 to 9, two pins slowly lift this lever. When the wheel passes from 9 to 0, the lever falls by its own weight and pushes the next wheel one tooth: the carry."),
       like: T("Elle toplamada 'elde var bir'.", "'Carry the one' in written addition."), out: T("Bu kol yok: birler 9'dan 0'a geçince onlar ilerlemez. 999 + 1 = 990 olur. Kapağı kapat ve dene.", "This lever is out: when the units pass from 9 to 0 the tens do not move. 999 + 1 becomes 990. Close the lid and try.") },
@@ -348,8 +224,6 @@ export default {
       like: T("Domino taşları.", "Dominoes."), out: T("Onlar ve üstündeki kollar yok: elde zinciri birlerden sonra kopar. 999 + 1 = 900 olur.", "The tens lever and those above are out: the carry chain breaks after the units. 999 + 1 becomes 900.") },
     { part: "drums", name: T("Sonuç silindirleri", "Result drums"), t: T("Her silindirin çevresinde iki dizi rakam var: biri toplam, biri 9'a tümleyen. Pencereden bakınca o an üstteki rakamı okursun.", "Each drum carries two rows of digits around it: the sum and the nines' complement. Through the window you read the digit that is on top."),
       like: T("Kilometre sayacının rakam halkaları.", "The number rings of an odometer."), out: T("Silindirler yok: makine yine sayar ama pencerede rakam görünmez.", "No drums: the machine still counts but no digit shows in the window.") },
-    { part: "pawls", name: T("Kilit tırnakları", "Pawls"), t: T("Çarkın geri dönmesini önler. Bu yüzden Pascaline yalnız toplar; çıkarma tümleyenle toplamaya çevrilir.", "They keep the wheel from turning back. That is why the Pascaline only adds; subtraction is turned into addition with the complement."),
-      like: T("Cırcırlı tornavida.", "A ratchet screwdriver."), out: T("Tırnaklar yok: gerçek makinede düşen elde kolu çarkı fazla itebilir ve sonuç kayar. Bu modelde boşluk ve sarsıntı yok, sonuç doğru kalır.", "No pawls: on the real machine a falling lever could push a wheel too far and the result would slip. This model has no play or jolts, so the result stays right.") },
   ],
   firstSteps: [
     { t: T("Birler kadranına (en sağdaki) bir kez dokun: çark bir diş ilerler, pencerede 1 görünür.", "Touch the units dial (on the far right) once: the wheel moves one tooth and the window shows 1."),

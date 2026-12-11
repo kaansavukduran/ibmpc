@@ -1,5 +1,6 @@
 // English text for the catalog. Same ids as catalog.js; specs keep the same order.
 export const EN = {
+  pascaline: { story: "Blaise Pascal's adding machine. You turn a dial with a stylus; a digit passing from 9 to 0 adds one to the next with a falling lever: the carry.", specs: ["Six digits (surviving machines have 5 to 8)", "A carry lever that falls by its own weight (sautoir)", "Subtraction by the nines' complement"] },
   odyssey: { story: "The first home video game console. There was no processor inside; the squares and lines on screen were drawn directly by circuits.", specs: ["No CPU: an analog circuit of transistors and diodes", "Game card: a switch card that rewires the circuits", "Colored plastic overlays stuck on the TV screen"] },
   alto: { story: "Never sold; built for research at Xerox PARC. Yet the ideas of windows, the mouse and the network spread to the world from here.", specs: ["Portrait 606×808 pixel bitmap display", "Three-button mouse, Ethernet, laser printer", "Smalltalk and Bravo: windows, menus, WYSIWYG"] },
   altair: { story: "A computer sold as a kit and soldered at home. You entered programs bit by bit with the front panel switches.", specs: ["Intel 8080, 2 MHz", "256 bytes of RAM", "No screen or keyboard: switches and lights on the front panel"] },

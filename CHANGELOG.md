@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.26.0 · 2026-12-11
+- TR: E3: Pascaline (1642) müzede bir cihaz oldu, "Mekanik" türünde. Kalemle kadran çevir, 999 + 1'de üç elde kolunun sırayla düştüğünü izle, 9'a tümleyenle çıkar. Model parça sayfasındakiyle aynı parçalardan kurulur.
+- EN: E3: the Pascaline (1642) is now a museum device, of the "Mechanical" kind. Turn a dial with the stylus, watch three carry levers fall in turn on 999 + 1, subtract with the nines' complement. The model is built from the same parts as the parts page.
+
 ## 4.25.0 · 2026-12-11
 - TR: IBM PC sayfası da tek yollu rehber: üstte yalnız "Araçlar" menüsü; ders kartında adımın tek düğmesi (Aç, A: çıkar, Benim yerime yaz…) ve altta Geri / İleri. İleri hep açık; atlanan adım varsa ders bitmiş sayılmaz, "Dersi baştan al" çıkar.
 - EN: The IBM PC page is a one-path guide too: only a "Tools" menu on top; the lesson card shows the step's one button (Power, Eject A:, Type it for me…) and Back / Next below. Next is always on; a lesson with a skipped step does not count as finished and offers "Redo the lesson".
