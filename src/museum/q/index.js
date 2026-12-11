@@ -54,5 +54,8 @@ export const Q_LOADERS = {
   trs80: async () => (await import("./board-view.js")).boardView("trs80"),
   spectrum: async () => (await import("./board-view.js")).boardView("spectrum"),
   c64: async () => (await import("./board-view.js")).boardView("c64"),
+  ibmpcxt: async () => (await import("./board-view.js")).boardView("ibmpcxt"),
+  deskpro: async () => (await import("./board-view.js")).boardView("deskpro"),
+  ibmpcat: async () => (await import("./board-view.js")).boardView("ibmpcat"),
   ibmpc: () => import("./ibmpc.js"),
 };

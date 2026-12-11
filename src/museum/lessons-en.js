@@ -174,7 +174,7 @@ export const LESSONS_EN = {
   "Açılış: POST ve BIOS": "Start-up: POST and BIOS",
   "Bilgisayarı aç ve ekranı izle. İlk yazılar <b>BIOS</b>'tan gelir: işlemciyi tanır, belleği sayar, diskleri arar. Bu kontrolün adı <b>POST</b> (açılış öz testi).": "Turn the computer on and watch the screen. The first lines come from the <b>BIOS</b>: it identifies the processor, counts the memory and looks for disks. This check is called <b>POST</b> (power-on self test).",
   "DOS 3.0 ve sabit disk": "DOS 3.0 and the hard disk",
-  "AT sabit diskle gelen ilk yaygın PC'ydi. Komut satırı aynı DOS, ama artık <b>C:</b> sürücüsü var: disket takmadan açılıyor.": "The AT was the first widespread PC with a hard disk. The command line is the same DOS, but now there is a <b>C:</b> drive: it boots without a floppy.",
+  "Bu PC/AT, PC DOS 3.0’ı 20 MB sabit diskten açar. <b>C:</b> sürücüsünü incele.": "This PC/AT boots PC DOS 3.0 from a 20 MB hard disk. Inspect drive <b>C:</b>.",
   "<b>cd</b> yaz ve Enter'a bas.": "Type <b>cd</b> and press Enter.",
   "<b>dir</b> yaz ve Enter'a bas.": "Type <b>dir</b> and press Enter.",
   "<b>mkdir deneme</b> yaz ve Enter'a bas.": "Type <b>mkdir deneme</b> and press Enter.",

@@ -72,6 +72,34 @@ function card(len, hgt, text, color = M.pcb, extra) {
 export function pcBoard(era, parts, { cpu = "CPU", ram = "RAM", gpu = "VGA", w = 30, d = 30 } = {}) {
   const b = board(w, d, { m: M.pcb });
   const put = (name, obj, x, z, ry = 0) => { obj.position.set(x, 0.16, z); obj.rotation.y = ry; tag(obj, { part: name }); parts[name] = obj; b.add(obj); };
+  if (era==="xt" || era==="at"){
+    const at=era==="at";
+    put("cpu",at?group(squareChip(3.7,cpu,mat(0xbba687,.5),.45)):dip(40,cpu),-7,-8);
+    const bank=group();
+    for(let row=0;row<4;row++)for(let chip=0;chip<9;chip++){
+      const m=dip(16,chip===0&&row===0?ram:null);
+      m.rotation.y=Math.PI/2;
+      m.position.set((chip-4)*1.13,0,(row-1.5)*2.54);
+      bank.add(m);
+    }
+    put("ram",bank,5.5,-6.5);
+    const rom=group();
+    for(let i=0;i<2;i++){
+      const m=dip(24,i?"ROM":"BIOS");
+      m.position.z=i*2;rom.add(m);
+    }
+    put("bios",rom,-8.8,-4.5);
+    if(at)put("battery",group(box(2.8,1.4,2,mat(0x2b486e,.5),0,.7)),-3,-3.5);
+    // Six long AT slots plus two short ones. XT has eight short slots.
+    for(let i=0;i<8;i++){
+      b.add(box(9,1,.56,M.slot,-3,.66,.15+1.56*i,.04));
+      if(at&&i<6)b.add(box(4.6,1,.56,M.slot,4.2,.66,.15+1.56*i,.04));
+    }
+    const adapter=card(15,8,gpu);
+    put("gpu",adapter,0,1.71);
+    adapter.position.y=1.11;
+    return b;
+  }
   if (era === "alto") {
     // Functional card groups on a common carrier. No PC BIOS, CMOS cell,
     // plug-in SIMMs or single-chip processor in the Alto.
@@ -242,17 +270,17 @@ export function buildPC(scr, o) {
   parts.kbd = kb;
   const ms = mouse(o.kbColor ?? color);
   ms.position.set(tower ? 26 : 32, 0, 32);
-  root.add(ms);
+  if (o.mouse !== false) root.add(ms);
   // cables: keyboard and mouse round the case's right side into its back; the monitor's video cable into the back too
   if (o.cables !== false) {
     const cb = new THREE.Box3().setFromObject(cs), sideX = cb.max.x + 3, backZ = cb.min.z - 3;
     if (tower) {
       root.add(cable({ obj: kb, side: "back", fy: 0.5 }, { obj: cs, side: "back", fx: 0.3, fy: 0.2 }, { via: [[cb.min.x - 4, 22], [cb.min.x - 4, backZ]] }));
-      root.add(cable({ obj: ms, side: "back", fy: 0.5, lead: 0.4 }, { obj: cs, side: "back", fx: 0.4, fy: 0.2 }, { r: 0.2, via: [[cb.min.x - 2, backZ + 1]] }));
+      if (o.mouse !== false) root.add(cable({ obj: ms, side: "back", fy: 0.5, lead: 0.4 }, { obj: cs, side: "back", fx: 0.4, fy: 0.2 }, { r: 0.2, via: [[cb.min.x - 2, backZ + 1]] }));
       root.add(cable(o.monitor === "lcd" ? { obj: mon.obj, side: "back", fy: 0.12 } : { obj: mon.obj, side: "back", fy: 0.2, lead: 2 }, { obj: cs, side: "back", fx: 0.25, fy: 0.28 }, { r: 0.3 }));
     } else {
       root.add(cable({ obj: kb, side: "back", fy: 0.5 }, { obj: cs, side: "back", fx: 0.62, fy: 0.35 }, { via: [[sideX, 22], [sideX, backZ]] }));
-      root.add(cable({ obj: ms, side: "back", fy: 0.5, lead: 0.4 }, { obj: cs, side: "back", fx: 0.72, fy: 0.35 }, { r: 0.2, via: [[sideX + 2, backZ - 1]] }));
+      if (o.mouse !== false) root.add(cable({ obj: ms, side: "back", fy: 0.5, lead: 0.4 }, { obj: cs, side: "back", fx: 0.72, fy: 0.35 }, { r: 0.2, via: [[sideX + 2, backZ - 1]] }));
       root.add(cable({ obj: mon.obj, side: "back", fy: 0.15, lead: 4 }, { obj: cs, side: "back", fx: 0.35, fy: 0.35 }, { r: 0.3 }));
     }
   }
@@ -285,7 +313,7 @@ export function buildPC(scr, o) {
       if (!isOn) return;
       fanAng += dt * 20;
       const f = parts.cpu?.children?.[1]?.children?.at?.(-1);
-      if (f && o.era !== "alto" && o.era !== "386" && o.era !== "486") f.rotation.y = fanAng;
+      if (f && ["p5","p4","modern"].includes(o.era)) f.rotation.y = fanAng;
       ledOn(hled, Math.random() < 0.08, 0xffaa22);
     },
     monitor: mon,

@@ -1,6 +1,13 @@
 // Directed paths between existing tour IDs. The path describes the signal
 // being followed, not the full electrical connectivity of a bidirectional bus.
+const isa=[
+  ["bios","cpu","ROM başlangıç vektörü → işlemci","ROM reset vector → processor"],
+  ["cpu","ram","Adres ve veri yolları → DIP bellek","Address and data buses → DIP memory"],
+  ["cpu","gpu","Genişleme yuvası → görüntü kartı","Expansion slot → video adapter"],
+  ["psu","hdd","Sürücü güç bağlantısı → disk motoru","Drive supply → disk motor"],
+];
 export const connections={
+  ibmpcxt:isa,deskpro:isa,ibmpcat:isa,
   pdp8:[
     ["input","core","Anahtarlardaki sözcük çekirdek belleğe yazılır.","The switch word is deposited into core memory."],
     ["core","output","TAD bağ bitini, DCA bellek sözcüğünü belirler.","TAD sets the link and DCA writes the memory word."],

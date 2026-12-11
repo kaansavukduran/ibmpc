@@ -4,7 +4,7 @@ import { BOOT_OLD } from "../kits/bios.js";
 
 export default pcDevice({
   form: "desktop",
-  pc: { era: "386", color: 0xd9d4c5, monitor: "crt", sw: 27, sh: 20, cpu: "80286", ram: "512K", gpu: "EGA", drives: ["fd525", "hdd"], label: "AT", noWin: true },
+  pc: { era: "at", mouse: false, color: 0xd9d4c5, monitor: "crt", sw: 27, sh: 20, cpu: "80286", ram: "512K", gpu: "EGA", drives: ["fd525", "hdd"], label: "AT", noWin: true },
   screen: { lw: 640, lh: 400, scale: 2, size: [27, 20], aspect: 4 / 3 },
   swaps: {
     "ram": [
@@ -62,13 +62,14 @@ export default pcDevice({
       lines: ["Sabit disk C: 20 MB", "Disket A: 1.2M 5.25 in.", "Saat (CMOS): pilli", "", "PC DOS 3.0 başlatılıyor..."], boot: BOOT_OLD },
     text: {
       shell: "cmd", cwd: "/", lessonTitle: "DOS 3.0 ve sabit disk",
-      intro: "AT sabit diskle gelen ilk yaygın PC'ydi. Komut satırı aynı DOS, ama artık <b>C:</b> sürücüsü var: disket takmadan açılıyor.",
+      intro: "Bu PC/AT, PC DOS 3.0’ı 20 MB sabit diskten açar. <b>C:</b> sürücüsünü incele.",
       msgs: ["", "Current date is Wed 8-15-1984", "Current time is 9:00:00.00", "", "PC DOS 3.00 (müze canlandırması)", ""],
       msgDelay: 200,
     },
     fsInit: dosInit({ diskMB: 20 }), host: "AT",
   },
   tour: {
+    psu: { name: "192 W AT", t: "AT güç kaynağı +5 V ve +12 V ile eksi gerilimleri sağlar. ATX 3,3 V çıkışı bu dönemde yoktur." },
     cpu: { name: "İşlemci: Intel 80286, 6 MHz", t: "8088'den birkaç kat hızlı ve 16 MB belleğe kadar adresleyebilen 'korumalı kip' vardı. Ama DOS gerçek kipte çalıştığından çoğu program bu yeteneği kullanamadı.", like: "Büyük mutfakta eski tarifle çalışan aşçı." },
     ram: { name: "Bellek: 256-512 KB", t: "Genişleme kartlarıyla daha fazlası.", like: "Masa." },
     gpu: { name: "EGA ekran kartı (1984)", t: "AT ile birlikte duyurulan EGA, 16 renk ve 640×350 çözünürlük getirdi.", like: "16 kalemli ressam." },

@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.34.0 · 2026-12-11
+- TR: XT 5160 ve Compaq Deskpro ile DOS masaları, 5170 ile 16 bit ISA karşılaştırması. İşlemci veri yolu ve kart yuvasını ayrı izle.
+- EN: Boot DOS on the XT 5160 and Compaq Deskpro and compare their slots with 16-bit ISA on the 5170. Trace CPU and expansion buses separately.
+
 ## 4.33.2 · 2026-12-11
 - TR: Yedi bilgisayarın kart kesiti, Alto için TTL kartları, Spectrum temasları ve Altair dersinde sonuç yazma denetimi.
 - EN: Inspect seven board cutaways, Alto TTL logic and Spectrum contacts. Wait for the 8080 to store its result before STOP.

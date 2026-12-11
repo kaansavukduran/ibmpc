@@ -1,5 +1,6 @@
 // English for the hardware tour texts (name, text, comparison, what happens when the part is out), keyed by the Turkish text.
 export const TOUR_EN = {
+  "AT güç kaynağı +5 V ve +12 V ile eksi gerilimleri sağlar. ATX 3,3 V çıkışı bu dönemde yoktur.": "The AT supply provides +5 V and +12 V as well as negative rails. The ATX 3.3 V rail came later.",
   "Analog devre: transistör ve diyotlar": "Analog circuit: transistors and diodes",
   "İşlemci yok, bellek yok, yazılım yok. Kareler ve çizgi, voltajların zamanlamasıyla doğrudan TV sinyaline çiziliyordu.": "No processor, no memory, no software. The squares and the line were drawn straight into the TV signal by the timing of voltages.",
   "Bilgisayar değil, akıllı bir elektrik devresi.": "Not a computer, a clever electric circuit.",
