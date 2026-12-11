@@ -765,7 +765,23 @@ export class TermSession implements Host {
     for (const k of splitKeys(data)) this.key(k);
   }
 
+  /** why the terminal cannot take a demo or a solution now; null when it can */
+  get busy(): 'typing' | 'running' | 'read' | 'pager' | 'editor' | 'exited' | 'search' | 'pending' | null {
+    if (this.typing) return 'typing';
+    if (this.mode !== 'prompt') return this.mode;
+    return this.pending ? 'pending' : null;
+  }
+
+  private typingWarned = false;
+  private hiddenWarned = false;
+
   private key(k: string) {
+    // a demo is typing: the learner's keys would go into its command line
+    if (this.typing && this.mode === 'prompt') {
+      if (!this.typingWarned) this.ev.onHint?.('demo-typing');
+      this.typingWarned = true;
+      return;
+    }
     if (this.tmuxCur && this.mode === 'prompt' && this.tmuxKey(k)) return;
     switch (this.mode) {
       case 'running':
@@ -826,6 +842,11 @@ export class TermSession implements Host {
     } else if (!k.startsWith('\x1b') && k >= ' ') {
       r.buf += k;
       if (!r.hidden) this.term.write(k);
+      // a real terminal shows nothing while you type a password: say once that this is normal
+      else if (!this.hiddenWarned) {
+        this.hiddenWarned = true;
+        this.ev.onHint?.('hidden-input');
+      }
     }
   }
 
@@ -1612,6 +1633,7 @@ export class TermSession implements Host {
   async typeAndRun(cmd: string, delay = 45, demo = true): Promise<void> {
     if (this.mode !== 'prompt' || this.typing) return;
     this.typing = true;
+    this.typingWarned = false;
     this.line = [];
     this.cur = 0;
     this.redraw();

@@ -426,3 +426,11 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 1
 .nbq-msg pre { margin: 6px 0 0; padding: 6px 8px; background: #11131a; border-radius: 6px; white-space: pre-wrap; word-break: break-all; }
 .nbq-score { font-size: 17px; }
 .nbq-clue p { margin: 0; }
+
+/* Continue before the step is done: it looks off, but a click says what to do */
+.btn.off { opacity: .5; cursor: help; }
+.nudge { margin: 10px 18px 0; padding: 8px 10px; border-left: 3px solid var(--acc, #e95420); background: var(--bg3); border-radius: 6px; font-size: 14px; }
+.modal .nudge { margin: 10px 0 0; }
+.shake { animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
