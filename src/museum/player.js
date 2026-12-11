@@ -16,6 +16,7 @@ import { TOUR_EN } from "./tour-en.js";
 import { screenEn, installScreenEn } from "./screen-en.js";
 import { BADGES, earnBadge } from "./badges.js";
 import { realChecklist } from "./real.js";
+import { markDone } from "../shared/progress.ts";
 import { Q_LOADERS } from "./q/index.js";
 
 applyStatic();
@@ -43,6 +44,7 @@ async function start() {
   badge.className = "lvl " + lv[1]; badge.textContent = t(lv[0]); badge.title = t(tip);
   $("#dev-name").after(badge);
   const dev = (await LOADERS[id]()).default;
+  if (dev.mechanical) badge.title = lang === "en" ? dev.simNoteEn : dev.simNote;
   run(dev);
 }
 
@@ -609,6 +611,7 @@ function run(dev) {
     if (prog.done.length === LESSONS.length) {
       const all = JSON.parse(localStorage.getItem("muze-bitti") || "{}");
       all[id] = true;
+      if (dev.mechanical) markDone("gears", id);
       localStorage.setItem("muze-bitti", JSON.stringify(all));
     }
   }
@@ -695,7 +698,7 @@ function run(dev) {
     el.querySelector("[data-redo]")?.addEventListener("click", () => { skipped.delete(prog.l); prog.s = 0; saveProg(); startStep(); });
     el.querySelector("[data-exit]")?.addEventListener("click", () => { exam = null; history.replaceState(null, "", `?d=${id}`); prog.s = Math.min(prog.s, LESSONS[prog.l]?.steps.length ?? 0); renderGuide(); });
     el.querySelector("[data-type]")?.addEventListener("click", () => { hold = false; typeText(cur().type); });
-    el.querySelector("[data-do]")?.addEventListener("click", () => { hold = false; const s = cur(); if ((!P.on || !P.booted) && !s.offOk) toast(t("Önce cihazı aç.")); else s.doIt(os); });
+    el.querySelector("[data-do]")?.addEventListener("click", () => { hold = false; const s = cur(); if (!dev.mechanical && (!P.on || !P.booted) && !s.offOk) toast(t("Önce cihazı aç.")); else s.doIt(os); });
     el.querySelectorAll(".g-hide").forEach((b) => b.addEventListener("click", () => { el.hidden = true; showGuideBtn(true); }));
   }
   function showGuideBtn(on) { $("#btn-lessons").setAttribute("aria-pressed", !on); }
@@ -834,7 +837,7 @@ function run(dev) {
   let last = performance.now(), lastScr = 0, last3d = 0;
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min(0.1, (now - last) / 1000);
+    const dt = Math.max(0, Math.min(0.1, (now - last) / 1000));
     last = now;
     // lid
     const goal = P.caseOpen ? 1 : 0;

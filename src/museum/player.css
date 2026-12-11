@@ -77,3 +77,5 @@ body:not(.on) .typebar { display: none; }
 .g-help { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
 .g-help button.link { font-size: 13px; }
 .g-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule-soft); }
+
+#devpanel output { display: block; white-space: pre-line; font: 14px/1.65 var(--mono); margin: 12px 0; }

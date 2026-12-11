@@ -14,6 +14,10 @@ export const KINDS = {
 };
 
 export const DEVICES = [
+  { id: "antikythera", year: -205, period: ["MÖ ~205–60", "c. 205–60 BCE"], name: "Antikythera mekanizması", nameEn: "Antikythera mechanism", kind: "mekanik", level: "mech",
+    sources: [["Freeth et al. (2006)", "https://ui.adsabs.harvard.edu/abs/2006Natur.444..587F/abstract"], ["Freeth (2014)", "https://pmc.ncbi.nlm.nih.gov/articles/PMC4116162/"]],
+    specs: ["64/38 × 48/24 × 127/32", "19 yıl, 235 kavuşum ayı", "223 aylık Saros döngüsü"],
+    story: "Bir gemi batığında bulunan tunç dişliler gökyüzünün döngülerini hesaplıyordu. Yıl çarkını çevir ve Ay göstergesini izle." },
   { id: "pascaline", sources: [["The Met: Pascaline (loan record)", "https://www.metmuseum.org/art/collection/search/777787"], ["Wikimedia Commons: Pascaline", "https://commons.wikimedia.org/wiki/Pascaline"]], year: 1642, name: "Pascaline", kind: "mekanik", level: "mech",
     specs: ["Altı hane (müzedeki makineler 5 ile 8 hane arası)", "Ağırlıkla düşen elde kolu (sautoir)", "Çıkarma 9'a tümleyenle"],
     story: "Blaise Pascal'ın toplama makinesi. Kalemle kadran çevrilir; 9'dan 0'a geçen hane, düşen bir kolla sonrakine bir ekler: elde." },

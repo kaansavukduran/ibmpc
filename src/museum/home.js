@@ -28,15 +28,15 @@ function render() {
   const list = DEVICES.filter((d) => filter === "hepsi" || d.kind === filter);
   const decades = new Map();
   for (const d of list) {
-    const k = Math.floor(d.year / 10) * 10;
+    const k = d.year < 0 ? (lang === "en" ? "Antiquity" : "Antik Çağ") : Math.floor(d.year / 10) * 10;
     if (!decades.has(k)) decades.set(k, []);
     decades.get(k).push(d);
   }
   $("#timeline").innerHTML = [...decades].map(([dec, items]) => `
-    <section class="m-dec"><h2>${dec}${t("'ler")}</h2>
+    <section class="m-dec"><h2>${dec}${typeof dec === "string" ? "" : t("'ler")}</h2>
       ${items.map((d) => `
       <article class="m-card${ready(d) ? "" : " soon"}" style="--k:${KINDS[d.kind].color}">
-        <div class="m-year">${d.year}</div>
+        <div class="m-year">${d.period?.[lang === "en" ? 1 : 0] ?? d.year}</div>
         <div class="m-body">
           <div class="m-kind">${t(KINDS[d.kind].name)}${d.level === "emu" ? ` · <b>${t("gerçek emülasyon")}</b>` : d.level === "cpu" ? ` · <b>${t("gerçek işlemci emülasyonu")}</b>` : ""}${d.rom ? ` · <b>${t("gerçek emülasyon: ROM yükle")}</b>` : ""}${d.mon ? ` · <b>${t("gerçek işlemci: makine kodu")}</b>` : ""}${d.verified === false ? ` · <span class=warn>${t("doğrulanmadı")}</span>` : ""}${done[d.id] ? ` · <b>${t("✓ kursu bitti")}</b>` : ""}</div>
           <h3>${(lang === "en" && d.nameEn) || d.name}</h3>
