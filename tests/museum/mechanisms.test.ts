@@ -1,3 +1,4 @@
+import { waterClockAt } from "../../src/museum/q/ctesibius.js";
 import { liftAt } from "../../src/museum/q/archimedes-screw.js";
 import { train } from "../../src/museum/q/first-gears.js";
 import { spindleAt } from "../../src/museum/q/bow-drill.js";
@@ -226,4 +227,9 @@ it("projects the screw pitch onto the vertical axis", () => {
     expect(liftAt(n/2).travel).toBeCloseTo(1.2*n);
     expect(liftAt(n/2).rise).toBeCloseTo(0.3*n);
   }
+});
+
+it("raises the rack by one 94.2 mm pitch circumference in twelve hours", () => {
+  expect(waterClockAt(6).angle).toBeCloseTo(Math.PI);
+  expect(waterClockAt(12).rise*10).toBeCloseTo(94.2,1);
 });

@@ -24,6 +24,7 @@ export const LOADERS = {
   "first-gears": () => import("./first-gears.js"),
   "water-mill": () => import("./water-mill.js"),
   "archimedes-screw": () => import("./archimedes-screw.js"),
+  "ctesibius": () => import("./ctesibius.js"),
   pascaline: () => import("./pascaline.js"),
   altair: () => import("./altair.js"),
   spectrum: () => import("./spectrum.js"),

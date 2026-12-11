@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.32.6 | Uygulandı | Su saati 1,125 kg, en az 3,69 cm (t=0). 12 saatte 94,2 mm kremayer hareketi. |
 | 4.32.5 | Uygulandı | Arşimet vidası 1,20 kg, en az 3,46 cm (t=0,056). İdeal su cebi gösterimi. Ortak değişiklikler ve ana sürümlerde tam CI sürer. |
 | 4.32.4 | Uygulandı | İlk dişliler 0,902 kg, en az 4,95 cm (t=0,236). Su değirmeni 1,298 kg, en az 6 cm (t=0). Eksenler öğretim için paralel, çıkışlar +3 ve −5. |
 | 4.32.3 | Uygulandı | Yay matkabı 0,81 kg, en az 4,27 cm. Modern palanga 1,146 kg, en az 3,46 cm (t=0,125). İdeal iş ve net dönüş sınandı. |

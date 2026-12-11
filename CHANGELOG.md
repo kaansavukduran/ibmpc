@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.32.6 · 2026-12-11
+- TR: Ktesibios su saatinde şamandıranın yükselmesini ve on dişli pinyonun tam turunu izle.
+- EN: Track the rising float and one turn of a ten-tooth pinion in the water clock of Ctesibius.
+
 ## 4.32.5 · 2026-12-11
 - TR: Arşimet vidasında adım ile yükselmeyi ölç. Yalnız bağımsız cihaz ekleyen yamalarda tarayıcı denetimleri eklenen cihazlara odaklanır.
 - EN: Measure pitch and lift on Archimedes’ screw. Standalone device additions get targeted browser checks.
