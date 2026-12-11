@@ -32,7 +32,7 @@ export function mechanism({ model, input, output, min, max, increment, controls,
         pose(q, current);
       };
       tick(0);
-      return { root, parts, tick, outFirst: q.outFirst };
+      return { root, parts, tick, outFirst: q.outFirst, outDir: q.outDir };
     },
     createOS(ctx) {
       function set(value) {

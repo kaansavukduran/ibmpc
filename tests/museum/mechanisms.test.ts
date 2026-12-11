@@ -1,3 +1,5 @@
+import { spindleAt } from "../../src/museum/q/bow-drill.js";
+import { hoist } from "../../src/museum/q/pulley.js";
 import { rotationAt } from "../../src/museum/q/wheel.js";
 import { coast } from "../../src/museum/q/potters-wheel.js";
 import { leverAt } from "../../src/museum/q/lever.js";
@@ -196,4 +198,15 @@ it("separates rim travel from rope take-up and stops the lighter rim earlier", (
   expect(coast(4,0.25).speed).toBe(0);
   expect(coast(4,0.5).speed).toBe(2);
   expect(coast(10,0.5).angle).toBeCloseTo(coast(8,0.5).angle);
+});
+
+it("reverses the spindle on the return stroke and conserves ideal tackle work", () => {
+  expect(spindleAt(4).angle).toBe(8);
+  expect(spindleAt(8).angle).toBe(0);
+  expect(spindleAt(8).rotations).toBeCloseTo(8/Math.PI);
+  for(let pull=0;pull<=8;pull++) {
+    const {rise,effort,load}=hoist(pull);
+    expect(rise).toBe(pull/4);
+    expect(load*rise).toBe(effort*pull);
+  }
 });

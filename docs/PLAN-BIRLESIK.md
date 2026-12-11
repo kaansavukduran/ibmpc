@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.32.3 | Uygulandı | Yay matkabı 0,81 kg, en az 4,27 cm. Modern palanga 1,146 kg, en az 3,46 cm (t=0,125). İdeal iş ve net dönüş sınandı. |
 | 4.32.2 | Uygulandı | E7. Klavye hareketi isteğe bağlı. PNG yalnızca 3B sahneyi içerir. Hareket azaltıldığında kapak, parça ve kamera hedeflerine anında geçilir. |
 | 4.32.1 | Uygulandı | Tekerlek 1,30 kg / 5 cm, çömlekçi çarkı 1,51 kg / 6 cm, bocurgat 1,25 kg / 4,87 cm (en düşük, t=0,208). Bocurgatın dönemi Antik Çağ olarak verilir, kesin yıl bilinmiyor. |
 | 4.32.0 | Uygulandı | Üç beş parçalı deney. Kaldıraç ve şaduf 0,99 kg, en az 3,47 ve 3,46 cm. Kama 1,09 kg, en az 4 cm (t=0). Tarih öncesi sıralama değeri tarih olarak gösterilmez. |
