@@ -292,26 +292,26 @@ const hdd: PartModel = {
     const baseC = comp("base", l("Alüminyum gövde", "Aluminium body"), l("Parçaları tam hizada tutan dökme gövde. İçi tozsuzdur; açılırsa disk bozulur.", "A cast body that holds the parts in exact line. The inside is dust-free; opening it ruins the disk."),
       group(box(Lx, 0.4, D, M.alu, 0, 0.2, 0, 0.1), box(Lx, H - 0.4, 0.3, M.alu, 0, H / 2 + 0.2, -D / 2 + 0.15, 0.05), box(Lx, H - 0.4, 0.3, M.alu, 0, H / 2 + 0.2, D / 2 - 0.15, 0.05), box(0.3, H - 0.4, D, M.alu, -Lx / 2 + 0.15, H / 2 + 0.2, 0, 0.05), box(0.3, H - 0.4, D, M.alu, Lx / 2 - 0.15, H / 2 + 0.2, 0, 0.05)),
       V(-Lx / 2 + 0.6, H, -D / 2 + 0.6), V(0, 0, 0));
-    const spin = group(cyl(4.75, 0.12, mat(0xcfd6de, 0.12, 1), 64, 0, 0, 0), cyl(4.75, 0.12, mat(0xcfd6de, 0.12, 1), 64, 0, 0.6, 0), cyl(1.4, 0.9, M.steel, 24, 0, 0.3, 0), box(3.0, 0.02, 0.15, mat(0x8a94a0, 0.3, 0.8), 2.6, 0.67, 0, 0));
+    const spin = group(cyl(4.75, 0.12, mat(0xcfd6de, 0.12, 1), 64, 0, 0, 0), cyl(4.75, 0.12, mat(0xcfd6de, 0.12, 1), 64, 0, 0.6, 0), cyl(1.4, 1.35, M.steel, 24, 0, 0.075, 0), box(3.0, 0.02, 0.15, mat(0x8a94a0, 0.3, 0.8), 2.6, 0.67, 0, 0));
     spin.position.set(px, 1.0, 0);
     const platter = comp("platter", l("Manyetik plaklar", "Magnetic platters"), l("Veri plak yüzeyinde küçük manyetik alanlar olarak durur. Plaklar dakikada 5400 veya 7200 kez döner. Kapasite plak sayısına ve sıklığına bağlıdır.", "Data sits on the platter surface as tiny magnetic areas. Platters spin 5400 or 7200 times a minute. Capacity depends on platter count and density."),
       group(spin), V(px + 3, 1.8, 2.5), V(0, 4, 0));
     const arm = new THREE.Group();
     arm.position.set(4.2, 1.3, 3.2);
     const blade = box(6.2, 0.1, 0.7, M.steel, -3.0, 0, 0, 0.02);
-    arm.add(blade, box(6.2, 0.1, 0.7, M.steel, -3.0, 0.6, 0, 0.02), box(0.5, 0.15, 0.35, mat(0x333333, 0.4), -6.0, 0.08, 0, 0.02), cyl(0.7, 1.2, M.steel, 20, 0, 0.3, 0));
+    arm.add(blade, box(6.2, 0.1, 0.7, M.steel, -3.0, 0.6, 0, 0.02), box(0.5, 0.15, 0.35, mat(0x333333, 0.4), -6.0, 0.08, 0, 0.02), cyl(0.7, 1.8, M.steel, 20, 0, 0, 0));
     arm.rotation.y = -0.35;
     const armC = comp("arm", l("Kol ve okuma-yazma kafası", "Arm and read/write head"), l("Kafa plağa değmez: plağın döndürdüğü hava yastığı üstünde, saç telinden çok daha ince bir aralıkla uçar. Darbe alırsa kafa plağa çarpabilir.", "The head never touches the platter: it flies on the air cushion the spinning platter makes, much closer than a hair's width. A knock can make the head hit the platter."),
       group(arm), V(1.0, 2.2, 3.2), V(0, 6, 0));
     const coil = comp("coil", l("Ses bobini motoru", "Voice coil motor"), l("Mıknatıs ve bobin kolu çok hızlı ve hassas döndürür. Kafa istenen izi milisaniyeler içinde bulur.", "A magnet and coil turn the arm very fast and very precisely. The head finds the wanted track in milliseconds."),
-      group(box(2.6, 0.5, 3, mat(0x7a7e86, 0.3, 0.8), 5.6, 0.7, 3.2, 0.08)), V(5.6, 1.2, 3.2), V(0, 3, 0));
+      group(box(1.9, 0.5, 3, mat(0x7a7e86, 0.3, 0.8), 6.0, 0.65, 3.2, 0.08)), V(5.6, 1.2, 3.2), V(0, 3, 0));
     const cover = comp("cover", l("Kapak", "Cover"), l("Diskin içini tozdan korur (burada saydam çizildi). Büyük disklerde içi helyumla doldurulur; helyum havadan hafif olduğu için daha çok plak sığar.", "Keeps dust out (drawn see-through here). Large drives are filled with helium; helium is lighter than air, so more platters fit."),
-      box(Lx - 0.1, 0.15, D - 0.1, mat(0xbfc4ca, 0.35, 0.8, { transparent: true, opacity: 0.3, depthWrite: false }), 0, H + 0.1, 0, 0.05), V(-4, H + 0.3, -2), V(0, 9, 0));
-    const pcbG = group(box(10, 0.15, 8.5, M.pcbGreen, 1, -0.1, 0, 0.02), box(1.2, 0.12, 1.2, glowChip(), 1, -0.22, 0, 0.02), box(0.8, 0.1, 1.0, glowChip(), 3, -0.22, 1.6, 0.02));
+      box(Lx - 0.1, 0.15, D - 0.1, mat(0xbfc4ca, 0.35, 0.8, { transparent: true, opacity: 0.3, depthWrite: false }), 0, H + 0.075, 0, 0.05), V(-4, H + 0.3, -2), V(0, 9, 0));
+    const pcbG = group(box(10, 0.15, 8.5, M.pcbGreen, 1, -0.075, 0, 0.02), box(1.2, 0.12, 1.2, glowChip(), 1, -0.22, 0, 0.02), box(0.8, 0.1, 1.0, glowChip(), 3, -0.22, 1.6, 0.02));
     const pcb = comp("pcb", l("Denetleyici kart (altta)", "Controller board (below)"), l("Kafadan gelen zayıf sinyali veriye çevirir ve motoru yönetir. Küçük bir önbellek de buradadır.", "Turns the weak signal from the head into data and drives the motor. A small cache is here too."),
       pcbG, V(1, -0.2, 3.5), V(0, -4, 0));
     const conn = comp("conn", l("SATA veri ve güç girişi", "SATA data and power"), l("Kısa yuva veri (7 pin), uzun yuva güç (15 pin) içindir. İkisi de L biçimlidir; ters takılmaz.", "The short socket is data (7-pin), the long one power (15-pin). Both are L-shaped, so they only fit one way."),
-      group(box(0.8, 0.7, 1.6, M.black, Lx / 2 + 0.3, 0.6, -2.8, 0.03), box(0.8, 0.7, 3.0, M.black, Lx / 2 + 0.3, 0.6, -0.2, 0.03)), V(Lx / 2 + 0.4, 1.2, -1.5), V(3, 0, 0));
+      group(box(0.8, 0.7, 1.6, M.black, Lx / 2 + 0.4, 0.6, -2.8, 0.03), box(0.8, 0.7, 3.0, M.black, Lx / 2 + 0.4, 0.6, -0.2, 0.03)), V(Lx / 2 + 0.4, 1.2, -1.5), V(3, 0, 0));
     const comps = [baseC, platter, armC, coil, cover, pcb, conn];
     for (const c of comps) root.add(c.obj);
     return {

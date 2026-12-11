@@ -62,5 +62,8 @@ export const Q_LOADERS = {
   pentium: async () => (await import("./board-view.js")).boardView("pentium"),
   win95: async () => (await import("./board-view.js")).boardView("win95"),
   ibmpcat: async () => (await import("./board-view.js")).boardView("ibmpcat"),
+  "pc-board-old": async () => (await import("./pc-parts.js")).pcParts("board-old"),
+  "pc-power-old": async () => (await import("./pc-parts.js")).pcParts("power-old"),
+  "pc-hdd": async () => (await import("./pc-parts.js")).pcParts("hdd"),
   ibmpc: () => import("./ibmpc.js"),
 };

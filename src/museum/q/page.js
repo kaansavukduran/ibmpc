@@ -22,7 +22,7 @@ const root = document.querySelector("#q-root");
 const setTop = () => document.documentElement.style.setProperty("--qtop", `${Math.round(root.getBoundingClientRect().top + scrollY)}px`);
 setTop(); addEventListener("resize", setTop);
 
-if (!Q_LOADERS[id]) {
+if (!Object.hasOwn(Q_LOADERS,id)) {
   h1.textContent = lang === "en" ? "Parts and making" : "Parçalar ve yapım";
   root.innerHTML = `<p class="q-wait">${lang === "en" ? "This object's parts page is being prepared." : "Bu nesnenin parça sayfası hazırlanıyor."}</p>`;
 } else {
@@ -34,6 +34,10 @@ if (!Q_LOADERS[id]) {
   if (bench) {
     back.href = "./lab.html#gears";
     back.textContent = lang === "en" ? "‹ Workshop" : "‹ Atölye";
+  }
+  if (c.explore) {
+    back.href = "./pc-topla.html?view=explore&part="+encodeURIComponent(c.explore);
+    back.textContent = lang === "en" ? "‹ PC Builder" : "‹ PC Topla";
   }
   h1.textContent = c.title;
   document.title = `${c.title} · ${lang === "en" ? "Computer Museum" : "Bilgisayar Müzesi"}`;

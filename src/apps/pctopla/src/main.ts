@@ -1142,6 +1142,7 @@ else {
   render();
   // Museum links: pc-topla.html?view=eras&era=1995 opens the eras screen at that era.
   const q = new URLSearchParams(location.search);
+  if (q.get("view") === "explore") void openExplore(q.get("part") || undefined);
   if (q.get("view") === "eras") {
     app.querySelector<HTMLElement>("#eras-open")?.click();
     const era = q.get("era");

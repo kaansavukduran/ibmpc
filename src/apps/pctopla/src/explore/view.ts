@@ -306,6 +306,7 @@ export class ExploreView {
     const flows = this.working ? `<ul class="xflows">${this.b.flows.map((f) => `<li><i style="background:#${f.color.toString(16).padStart(6, "0")}"></i>${esc(pick(f.label))}</li>`).join("")}</ul>` : "";
     this.info.innerHTML = `<h2>${esc(pick(m.title))}</h2><p>${esc(pick(m.intro))}</p>
       <p class="xwhere"><b>${pick(l("Bilgisayarda", "In the PC"))}:</b> ${esc(pick(m.where))}</p>
+      ${["board-old","power-old","hdd"].includes(m.id) ? `<p><a href="./parca.html?d=pc-${m.id}">${pick(l("Parçalar ve montaj sırası", "Parts and assembly order"))} →</a></p>` : ""}
       <div class="xbtns">
         <button type="button" data-x="explode" class="${this.explodeTo ? "on" : ""}">${this.explodeTo ? pick(l("Birleştir", "Put together")) : pick(l("Parçalarına ayır", "Take apart"))}</button>
         <button type="button" data-x="work" class="${this.working ? "on" : ""}">${this.working ? pick(l("Durdur", "Stop")) : pick(l("Çalışırken göster", "Show it working"))}</button>

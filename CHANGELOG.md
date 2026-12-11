@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.35.0 · 2026-12-11
+- TR: PC Topla’nın eski ATX anakartını, güç fişlerini ve SATA diskini aynı parça kimlikleriyle keşfet. Kesitten ilgili modele geri dön.
+- EN: Explore the classic ATX board, power plugs and SATA drive with shared PC Builder component IDs and return to the same model.
+
 ## 4.34.2 · 2026-12-11
 - TR: Dönem bağlantısından doğru tezgâhı aç. 1981 ve 1993 yapılarında ROM ve kart uyumunu dene, belleği yükselt ve POST sonucunu iki dilde izle.
 - EN: Open the right year from PC Builder. Try a mismatched ROM or card and a memory upgrade on the 1981 and 1993 desks, with bilingual POST feedback.

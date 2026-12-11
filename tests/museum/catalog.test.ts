@@ -3,6 +3,7 @@ import { DEVICES, deviceUrl } from "../../src/museum/catalog.js";
 import { EN } from "../../src/museum/catalog-en.js";
 import { LOADERS } from "../../src/museum/devices/index.js";
 import { STATIONS } from "../../src/museum/pre/data/stations";
+import { MODELS } from "../../src/apps/pctopla/src/explore/models";
 import { Q_LOADERS } from "../../src/museum/q/index.js";
 
 describe("museum catalog and routes", () => {
@@ -15,9 +16,10 @@ describe("museum catalog and routes", () => {
     expect(Object.keys(EN).sort()).toEqual([...ids].sort());
   });
 
-  it("ties every Q route to a catalog device and gives every mechanical station a unique id", () => {
+  it("ties every Q route to one museum device or PC Builder model and gives every mechanical station a unique id", () => {
     expect(Object.keys(Q_LOADERS).length).toBeGreaterThan(0);
-    for (const id of Object.keys(Q_LOADERS)) expect(DEVICES.some((d) => d.id === id)).toBe(true);
+    const targets = [...DEVICES.map(d=>d.id), ...MODELS.map(m=>"pc-"+m.id)];
+    for (const id of Object.keys(Q_LOADERS)) expect(targets.filter(target=>target===id),id).toHaveLength(1);
     expect(new Set(STATIONS.map((s) => s.id)).size).toBe(STATIONS.length);
     expect(STATIONS.find((s) => s.id === "pascaline")?.date.tr).toBe("1642");
   });
@@ -33,5 +35,16 @@ it("keeps preliminary references chronological and separate from working devices
     expect(referenceCards(decade,d.kind,"en")).toContain(d.name);
     expect(referenceCards(decade,"hepsi","tr")).not.toContain("device.html");
     expect(referenceCards(decade,"mekanik","tr")).toBe("");
+  }
+});
+
+it("opens shared PC Builder models using their component IDs", async()=>{
+  for(const id of ["board-old","power-old","hdd"]) {
+    const c=(await Q_LOADERS["pc-"+id]()).content("en");
+    expect(c.explore).toBe(id);
+    const model=MODELS.find(m=>m.id===id)!;
+    const expected=model.build().comps.map(p=>p.id).filter(key=>id!=="hdd" || key!=="arm");
+    if(id==="power-old") expected.push("tray");
+    expect(c.parts.map((p:{id:string})=>p.id).sort()).toEqual(expected.sort());
   }
 });
