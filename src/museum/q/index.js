@@ -30,6 +30,9 @@ export const Q_LOADERS = {
   "trip-hammer": () => import("./trip-hammer.js"),
   "odometer": () => import("./odometer.js"),
   "hero-cart": () => import("./hero-cart.js"),
+  "su-song": () => import("./su-song.js"),
+  "verge-clock": () => import("./verge-clock.js"),
+  "pendulum-clock": () => import("./pendulum-clock.js"),
   pascaline: () => import("./pascaline.js"),
   ibmpc: () => import("./ibmpc.js"),
 };

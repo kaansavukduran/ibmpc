@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.32.9 · 2026-12-11
+- TR: Su Song kulesinde 36 dolum, kule saatinde 12:1 akrep aktarımı ve sarkaçta 30 vuruş.
+- EN: Count 36 fills in Su Song’s tower, trace a 12:1 hour train and time 30 pendulum beats.
+
 ## 4.32.8 · 2026-12-11
 - TR: Kamın kaldırma çevrimi, 40 dişli yol sayacı ve yön değiştiren pimli araba.
 - EN: Follow a cam stroke, a 40-tooth odometer and a reversing pegged cart.

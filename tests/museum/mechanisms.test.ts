@@ -1,3 +1,5 @@
+import { tickAt } from "../../src/museum/q/su-song.js";
+import { hourTrain } from "../../src/museum/q/verge-clock.js";
 import { cartAt } from "../../src/museum/q/hero-cart.js";
 import { counterAt } from "../../src/museum/q/odometer.js";
 import { camAt } from "../../src/museum/q/trip-hammer.js";
@@ -256,4 +258,14 @@ it("reverses the cart without rewinding the line, counts rollovers and closes on
   expect([3,4,20,39,40].map(n=>counterAt(n).digit)).toEqual([0,1,5,9,0]);
   expect(counterAt(40).laps).toBe(1);
   expect([0,.5,1].map(n=>camAt(n).rise)).toEqual([0,1.4,0]);
+});
+
+it("waits for release, distinguishes beats from periods and divides by twelve",()=>{
+  expect(tickAt(.75).angle).toBe(0);
+  expect(tickAt(.9).angle).toBeCloseTo(Math.PI/36);
+  expect(tickAt(36).angle).toBeCloseTo(2*Math.PI);
+  expect(tickAt(2,true).seconds).toBeCloseTo(2,3);
+  expect(tickAt(1,true).swing).toBe(-tickAt(0,true).swing);
+  expect(tickAt(30,true).angle).toBeCloseTo(2*Math.PI);
+  expect(hourTrain(12)).toEqual([12,-4,1]);
 });
