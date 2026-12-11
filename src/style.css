@@ -418,3 +418,11 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 1
   .nb pre { background: #f2f2f2; color: #000; }
   .nb dt small, .modal .p-note { color: #444; }
 }
+
+/* notebook self-test */
+.nbq-clue { font-size: 16px; margin: 10px 0 12px; padding: 10px 12px; background: var(--bg3); border-radius: 8px; }
+.nbq-in { width: 100%; box-sizing: border-box; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 7px; padding: 8px 10px; font: 15px var(--mono, monospace); }
+.nbq-msg { min-height: 1.5em; }
+.nbq-msg pre { margin: 6px 0 0; padding: 6px 8px; background: #11131a; border-radius: 6px; white-space: pre-wrap; word-break: break-all; }
+.nbq-score { font-size: 17px; }
+.nbq-clue p { margin: 0; }

@@ -12,7 +12,7 @@ import type { Lesson, Module } from '../lessons/types';
 import { LessonRunner, md, fill } from '../lessons/engine';
 import { explainError, familyOf } from '../lessons/errhelp';
 import { explainLine, explainPwsh, explainCmd, explainNu, type Part } from '../lessons/explain';
-import { note, entries, asText } from '../lessons/notebook';
+import { note, entries, asText, deck, isRight, type Card } from '../lessons/notebook';
 import { Settings, Track, save, clearAll, loadFs, saveFs, dropFs, exportBackup, importBackup } from './store';
 import { onboarding } from './onboarding';
 import { h } from './dom';
@@ -1138,10 +1138,62 @@ export class App {
               h('dt', {}, h('code', {}, name), h('small', {}, ` · ${t('nbTimes').replace('{n}', String(e.n))}`)),
               h('dd', {}, h('div', { class: 'md', html: md(meaning(name, e.ex)) }), h('pre', {}, h('code', {}, e.ex))),
             ])),
-            h('div', { class: 'p-actions' }, copy, h('button', { class: 'btn ghost small', type: 'button', onclick: () => window.print() }, t('nbPrint'))),
+            h('div', { class: 'p-actions' },
+              list.length >= 3 ? h('button', { class: 'btn small', type: 'button', onclick: () => this.selfTest(deck(this.s.notebook ?? {}, tr, meaning), fam !== 'posix' && fam !== 'nu') }, t('nbTest')) : null,
+              copy, h('button', { class: 'btn ghost small', type: 'button', onclick: () => window.print() }, t('nbPrint'))),
+            list.length < 3 ? h('p', { class: 'p-note' }, t('nbTestNeed')) : null,
           )
         : h('p', { class: 'p-note' }, t('nbEmpty')),
     );
+  }
+
+  /** retrieval practice: the meaning is given, the learner types the command */
+  private selfTest(cards: Card[], caseless: boolean) {
+    const body = h('div', { class: 'nbq' });
+    this.modal(t('nbTest'), h('p', { class: 'p-note' }, t('nbTestIntro')), body);
+    let i = 0;
+    let score = 0;
+    const show = () => {
+      if (i >= cards.length) {
+        body.replaceChildren(
+          h('p', { class: 'nbq-score', role: 'status' }, t('nbTestScore').replace('{n}', String(score)).replace('{m}', String(cards.length))),
+          h('div', { class: 'p-actions' },
+            h('button', { class: 'btn small', type: 'button', onclick: () => this.notebook() }, t('nbBack'))),
+        );
+        return;
+      }
+      const c = cards[i];
+      let tries = 0;
+      const input = h('input', { class: 'nbq-in', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': t('nbTestAnswer') }) as HTMLInputElement;
+      const msg = h('p', { class: 'nbq-msg', role: 'status' });
+      const next = h('button', { class: 'btn small', type: 'button', hidden: true, onclick: () => { i++; show(); } }, i + 1 < cards.length ? t('next') : t('nbTestEnd'));
+      const reveal = (ok: boolean, first = ok) => {
+        if (ok && first) score++;
+        input.disabled = true;
+        check.hidden = give.hidden = true;
+        next.hidden = false;
+        msg.replaceChildren(h('strong', {}, ok ? t('nbRight') : t('nbAnswerIs')), ' ', h('code', {}, c.name), h('pre', {}, h('code', {}, c.ex)));
+        next.focus();
+      };
+      const check = h('button', { class: 'btn small', type: 'submit' }, t('nbCheck'));
+      const give = h('button', { class: 'btn ghost small', type: 'button', onclick: () => reveal(false) }, t('nbShow'));
+      const form = h('form', { onsubmit: (e: Event) => {
+        e.preventDefault();
+        if (!input.value.trim()) return;
+        if (isRight(input.value, c.name, caseless)) return reveal(true, tries === 0);
+        tries++;
+        msg.textContent = tries === 1 ? t('nbWrong1') : t('nbWrong2').replace('{c}', c.name[0]).replace('{n}', String(c.name.length));
+        input.select();
+      } }, input, h('div', { class: 'p-actions' }, check, give, next));
+      body.replaceChildren(
+        h('p', { class: 'p-note' }, t('nbTestOf').replace('{n}', String(i + 1)).replace('{m}', String(cards.length))),
+        h('div', { class: 'md nbq-clue', html: md(c.clue) }),
+        form,
+        msg,
+      );
+      input.focus();
+    };
+    show();
   }
 
   private settings() {
