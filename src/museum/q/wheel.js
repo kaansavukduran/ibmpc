@@ -11,7 +11,7 @@ function hub(r,w,c,x) {
   m.rotation.z=Math.PI/2;
   return m;
 }
-export function content(lang,winch=false) {
+export function content(lang,winch=false,buildDrum=null) {
   const T=(tr,en)=>lang==="en"?en:tr;
   const title=winch?T("Bocurgat","Windlass"):T("Tekerlek ve dingil","Wheel and axle");
   const {parts,joints,add}=workbench(lang,title,T("Mukavva, ahşap çubuk, ip ve tutkal","Card, dowel, thread and glue"));
@@ -30,7 +30,7 @@ export function content(lang,winch=false) {
     0.16,bronze,[0,6,0],2,["bearings","driver","end"],
     [T("10 cm çubuk kes.","Cut a 10 cm dowel."),T("Ortasına 2 cm çapında bir tüp sar.","Wrap a 2 cm diameter tube around the middle."),T("Çubuğu yataklara oturt.","Rest the dowel in the bearings.")],
     T("Çubuğun iki ucu eşit taşar.","Both ends should project equally."),
-    ()=>group(hub(0.5,10,bronze,0),hub(1,5,wood,0),box(4.9,0.06,0.16,brass,0,1)));
+    buildDrum ?? (()=>group(hub(0.5,10,bronze,0),hub(1,5,wood,0),box(4.9,0.06,0.16,brass,0,1))));
   for (const side of [-1,1]) {
     const drive=side>0;
     const name = winch ? (drive?T("Çevirme kolu","Crank arm"):T("Tutucu disk","Retaining disc")) :

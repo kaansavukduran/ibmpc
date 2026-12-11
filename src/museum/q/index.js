@@ -27,6 +27,9 @@ export const Q_LOADERS = {
   "ctesibius": () => import("./ctesibius.js"),
   "saqiya": () => import("./saqiya.js"),
   "windmill": () => import("./windmill.js"),
+  "trip-hammer": () => import("./trip-hammer.js"),
+  "odometer": () => import("./odometer.js"),
+  "hero-cart": () => import("./hero-cart.js"),
   pascaline: () => import("./pascaline.js"),
   ibmpc: () => import("./ibmpc.js"),
 };

@@ -1,3 +1,6 @@
+import { cartAt } from "../../src/museum/q/hero-cart.js";
+import { counterAt } from "../../src/museum/q/odometer.js";
+import { camAt } from "../../src/museum/q/trip-hammer.js";
 import { axesAt } from "../../src/museum/q/saqiya.js";
 import { waterClockAt } from "../../src/museum/q/ctesibius.js";
 import { liftAt } from "../../src/museum/q/archimedes-screw.js";
@@ -243,4 +246,14 @@ it("matches pitch travel across perpendicular shafts with opposite choices of dr
   }
   expect(axesAt(1).horizontal*8).toBe(16);
   expect(axesAt(1,true).vertical).toBe(4);
+});
+
+it("reverses the cart without rewinding the line, counts rollovers and closes one lift cycle",()=>{
+  const seq=Array.from({length:7},(_,i)=>cartAt(i));
+  expect(seq.map(p=>p.turns*4)).toEqual([0,1,2,3,2,1,2]);
+  expect(cartAt(3.5).turns).toBe(.625);
+  for(let i=1;i<=6;i++) expect(seq[i]!.line-seq[i-1]!.line).toBeCloseTo(Math.PI/2);
+  expect([3,4,20,39,40].map(n=>counterAt(n).digit)).toEqual([0,1,5,9,0]);
+  expect(counterAt(40).laps).toBe(1);
+  expect([0,.5,1].map(n=>camAt(n).rise)).toEqual([0,1.4,0]);
 });
