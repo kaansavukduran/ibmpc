@@ -7,21 +7,22 @@ import { TAU, group, box, cylinder, gear, wood, iron, bronze, brass, workbench }
 export const rows = [diffColumns(POLYS.square.f,2)];
 while(rows.length<=21) rows.push(diffStep(rows.at(-1)));
 
-let texture;
-function digits() {
-  if (texture || typeof document==="undefined") return texture;
+const textures=new Map();
+export function digits(reverse=false) {
+  if (textures.has(reverse) || typeof document==="undefined") return textures.get(reverse);
   const canvas=document.createElement("canvas");
   canvas.width=1280; canvas.height=128;
   const g=canvas.getContext("2d");
   g.fillStyle="#f7ebc7"; g.fillRect(0,0,1280,128);
   g.font="bold 88px serif"; g.textAlign="center"; g.textBaseline="middle";
   g.fillStyle="#171916";
-  for(let i=0;i<10;i++) g.fillText(String(i),128*i+64,64);
-  texture=new THREE.CanvasTexture(canvas);
+  for(let i=0;i<10;i++) g.fillText(String(reverse?9-i:i),128*i+64,64);
+  const texture=new THREE.CanvasTexture(canvas);
+  textures.set(reverse,texture);
   texture.colorSpace=THREE.SRGBColorSpace;
   return texture;
 }
-function column(x,color) {
+export function column(x,color) {
   const g=group(cylinder(0.38,5.35,iron,0,3.575),gear(20,0.17,1.05,0,color),cylinder(0.72,0.32,color,0,6.25));
   for(let i=0;i<3;i++) {
     const wheel = cylinder(1.62,1.36,0xffffff,0,2.15+1.52*i);

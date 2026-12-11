@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.32.11 · 2026-12-11
+- TR: Malta haçında üç kesikli adım ve Schickard saatinde tek dişli elde aktarımı.
+- EN: Drive three Geneva steps per turn and carry a decimal digit with Schickard’s single tooth.
+
 ## 4.32.10 · 2026-12-11
 - TR: Astrarium’da iki kadranın ortak döngüsü ve Orrery’de Dünya ile hareket eden Ay ekseni.
 - EN: Compare two cycles on the Astrarium and follow the Moon axis as Earth moves in the orrery.

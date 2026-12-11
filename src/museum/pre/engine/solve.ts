@@ -4,7 +4,7 @@
 import {
   type Machine, type Element, type Link, type Collision, type Axle,
   linksOf, pitchRadius, beltRadius, pendulumPeriod, GENEVA_PIN, GENEVA_C, GENEVA_SLOTS,
-} from "./model";
+} from "./model.ts";
 
 export type Fn = (t: number) => number;
 export type JamKind = "conflict" | "worm-lock" | "geneva-lock" | "ratchet" | "collision" | "drivers";

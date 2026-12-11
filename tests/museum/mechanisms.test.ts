@@ -1,3 +1,5 @@
+import { carryAt } from "../../src/museum/q/schickard.js";
+import { genevaAt } from "../../src/museum/q/geneva.js";
 import { orbitAt } from "../../src/museum/q/orrery.js";
 import { dialsAt } from "../../src/museum/q/astrarium.js";
 import { tickAt } from "../../src/museum/q/su-song.js";
@@ -281,4 +283,18 @@ it("returns both Astrarium indicators together and carries the lunar axis with E
     expect(moon).toBeCloseTo(12*earth);
   }
   expect(orbitAt(3).z).toBeCloseTo(5.5);
+});
+
+it("advances only while the Geneva pin engages and carries once from 07 to 15",()=>{
+  for(const i of [0,1,2]){
+    expect(genevaAt(8*i+3).steps).toBeCloseTo(i);
+    expect(genevaAt(8*i+4).steps).toBeCloseTo(i+.5);
+    expect(genevaAt(8*i+5).steps).toBeCloseTo(i+1);
+    expect(genevaAt(8*i+8).steps).toBeCloseTo(i+1);
+  }
+  for(let n=0;n<=8;n++){
+    const {units,carry}=carryAt(n);
+    expect(10*carry+units).toBe(7+n);
+  }
+  expect(carryAt(2.5).carry).toBe(.5);
 });

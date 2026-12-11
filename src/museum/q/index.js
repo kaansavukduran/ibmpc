@@ -35,6 +35,8 @@ export const Q_LOADERS = {
   "pendulum-clock": () => import("./pendulum-clock.js"),
   "astrarium": () => import("./astrarium.js"),
   "orrery": () => import("./orrery.js"),
+  "geneva": () => import("./geneva.js"),
+  "schickard": () => import("./schickard.js"),
   pascaline: () => import("./pascaline.js"),
   ibmpc: () => import("./ibmpc.js"),
 };
