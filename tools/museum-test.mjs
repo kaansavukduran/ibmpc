@@ -71,10 +71,27 @@ if (!only.length) {
   check(await page.$$eval(".m-badge", (c) => c.length) === BADGES.length, `home: ${BADGES.length} badges`);
   check(!errs.length, `home: page errors ${errs.join(" | ")}`);
   await page.close();
-  const lab = await open("/lab.html");
-  await lab.page.waitForTimeout(800);
-  check(!lab.errs.length, `lab: page errors ${lab.errs.join(" | ")}`);
-  await lab.page.close();
+  for (const lang of ["tr", "en"]) {
+    const lab = await open("/lab.html", lang);
+    try {
+      await lab.page.locator('#builder [data-era="1993"]').click();
+      for (const part of ["cpu", "ram", "gpu", "psu", "disk"]) {
+        await lab.page.locator(`#builder input[name="${part}"][value="0"]`).check();
+      }
+      const post = lab.page.locator("#builder .l-post");
+      const ide = lang === "en" ? "IDE primary master" : "IDE birincil ana";
+      const floppy = lang === "en" ? "Floppy drive A:" : "Disket sürücüsü A:";
+      check((await post.innerText()).includes(ide), `lab/${lang}: IDE disk reported on IDE`);
+      await lab.page.locator('#builder input[name="disk"][value="1"]').check();
+      const text = await post.innerText();
+      check(text.includes(floppy) && !text.includes(ide), `lab/${lang}: floppy reported on A:`);
+    } catch (e) {
+      check(false, `lab/${lang}: POST check failed (${e.message.split("\n")[0]})`);
+    } finally {
+      check(!lab.errs.length, `lab/${lang}: page errors ${lab.errs.join(" | ")}`);
+      await lab.page.close();
+    }
+  }
 }
 
 for (const d of DEVICES.filter((x) => !x.page && (!only.length || only.includes(x.id)))) {

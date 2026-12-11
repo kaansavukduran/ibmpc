@@ -98,9 +98,16 @@ function renderBuilder() {
 function postText(era, P) {
   const kb = P.ram.kb;
   if (era === "1981") return `IBM Personal Computer BIOS (müze kopyası)\n${kb} KB OK\n\nDisket okunuyor...`;
-  if (era === "1993") return `Award BIOS benzeri POST (müze)\n${P.cpu.n} işlemci\nBellek testi: ${kb} KB OK\nIDE birincil ana: ${P.disk.n}\nİşletim sistemi yükleniyor...`;
+  if (era === "1993") {
+    const drive = P.disk.bus === "fdc" ? T("Disket sürücüsü A:", "Floppy drive A:") : T("IDE birincil ana", "IDE primary master");
+    return T(
+      `Award BIOS benzeri POST (müze)\n${P.cpu.n} işlemci\nBellek testi: ${kb} KB OK\n${drive} · ${P.disk.n}\nİşletim sistemi yükleniyor...`,
+      `Award-style BIOS POST (museum)\n${P.cpu.n} processor\nMemory test: ${kb} KB OK\n${drive} · ${P.disk.n}\nLoading operating system...`
+    );
+  }
   if (era === "2006") return `POST: ${P.cpu.n}\nBellek: ${kb / 1048576} GB ${P.ram.type}\nSATA bağlantı noktası 0: ${P.disk.n}\nPCIe grafik: ${P.gpu.n}\nÖnyükleme...`;
-  return `UEFI: ${P.cpu.n}\nBellek: ${kb / 1048576} GB DDR5 (ilk açılışta eğitim: birkaç saniye siyah ekran normal)\nNVMe: ${P.disk.n}\nGüvenli Önyükleme: Açık\nWindows Boot Manager...`;
+  const drive = P.disk.bus === "sata" ? "SATA" : "NVMe";
+  return `UEFI: ${P.cpu.n}\nBellek: ${kb / 1048576} GB DDR5 (ilk açılışta eğitim: birkaç saniye siyah ekran normal)\n${drive}: ${P.disk.n}\nGüvenli Önyükleme: Açık\nWindows Boot Manager...`;
 }
 $("#builder").addEventListener("click", (e) => { const b = e.target.closest("[data-era]"); if (b) { store.set("era", b.dataset.era); renderBuilder(); } });
 $("#builder").addEventListener("change", (e) => { const era = store.get("era", "1993"); const p = store.get("pick-" + era, {}); p[e.target.name] = +e.target.value; store.set("pick-" + era, p); renderBuilder(); });

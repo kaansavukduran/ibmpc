@@ -18,6 +18,13 @@ const EPS = 0.05, LIFT = 22, STEPS = 12;
 // "device:partA|partB" -> reason. Body is called "body".
 const ALLOW = {};
 const only = process.argv.slice(2);
+const devices = DEVICES.filter((d) => !d.page);
+const unknown = only.filter((id) => !devices.some((d) => d.id === id));
+if (unknown.length) {
+  console.error(`No museum player model to audit: ${unknown.join(", ")}`);
+  process.exit(1);
+}
+const targets = devices.filter((d) => !only.length || only.includes(d.id));
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
 // Collect world-space triangles of every solid mesh, tagged with the removable part that owns it ("body" if none).
@@ -86,19 +93,24 @@ function hit(a, b, d = null) {
 
 const report = [];
 let bad = 0;
-for (const d of DEVICES.filter((x) => !x.page && (!only.length || only.includes(x.id)))) {
+for (const d of targets) {
   const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
-  await page.goto(`${BASE}/device.html?d=${d.id}`);
+  let phase = "load";
   try {
+    const response = await page.goto(`${BASE}/device.html?d=${d.id}`);
+    if (!response?.ok()) throw new Error(`HTTP ${response?.status() ?? "no response"}`);
     await page.waitForFunction(() => window.__dev?.built, null, { timeout: 20000 });
+    phase = "open-case";
     await page.evaluate(() => { const d = window.__dev; d.setPower(false); d.setCase(true); });
-    await page.waitForTimeout(2500); // lid animation
+    await page.waitForFunction(() => window.__dev.P.lidP === 1, null, { timeout: 30000 });
+    phase = "geometry";
     const items = prep(await page.evaluate(grab, EPS));
     // the take-out direction the player uses (built.outDir), else straight up
     const dirs = await page.evaluate(() => { const b = window.__dev.built, r = {}; for (const k of Object.keys(b.parts || {})) { const o = b.outDir?.(k); if (o) r[k] = [o.dir.x, o.dir.y, o.dir.z, o.dist]; } return r; });
     // built.outFirst: { part: [parts that are taken out before it] } (a slot after the card standing in it)
     const first = await page.evaluate(() => window.__dev.built.outFirst || {});
     const ids = [...new Set(items.map((i) => i.id))].filter((i) => i !== "body");
+    if (!ids.length) throw new Error("No removable part geometry");
     const errs = [];
     const allow = (a, b) => ALLOW[`${d.id}:${a}|${b}`] || ALLOW[`${d.id}:${b}|${a}`];
     const seen = new Set();
@@ -128,10 +140,16 @@ for (const d of DEVICES.filter((x) => !x.page && (!only.length || only.includes(
       if (found) errs.push(found);
     }
     bad += errs.length;
-    report.push({ id: d.id, parts: ids.length, meshes: items.length, errors: errs });
+    report.push({ id: d.id, parts: ids.length, partIds: ids, meshes: items.length, errors: errs });
     console.log(`${errs.length ? "FAIL" : "ok  "} ${d.id} (${ids.length} parts, ${items.length} meshes)${errs.length ? "\n  " + errs.map((e) => JSON.stringify(e)).join("\n  ") : ""}`);
-  } catch (e) { bad++; console.log(`FAIL ${d.id}: ${e.message.split("\n")[0]}`); }
-  await page.close();
+  } catch (e) {
+    bad++;
+    const message = e.message.split("\n")[0];
+    report.push({ id: d.id, parts: null, meshes: null, errors: [{ type: e.name === "TimeoutError" ? "timeout" : "audit", phase, message }] });
+    console.log(`FAIL ${d.id} (${phase}): ${message}`);
+  } finally {
+    await page.close();
+  }
 }
 await browser.close();
 if (process.env.JSON) (await import("node:fs")).writeFileSync(process.env.JSON, JSON.stringify(report, null, 1));

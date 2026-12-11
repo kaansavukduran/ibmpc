@@ -29,7 +29,7 @@ jobs:
       - name: Unit tests (shared modules; Terminal Kadıköy parity on the museum's shell copy, real bash and fish as reference)
         run: sudo apt-get install -y fish && npm test
       - run: npm run build
-      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium
       - name: Open every device, power it on, check for page errors; accessibility audit and keyboard pass
         run: |
           npx vite preview --port 4173 &

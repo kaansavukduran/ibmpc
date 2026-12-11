@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.27.0 | Bitti | Kasa animasyonu duruma göre beklenir. Yükleme, kapak ve geometri hataları cihaz bazında raporlanır. Q ve Playwright araçları kök kilit dosyasında. Atölye'de disket/IDE POST düzeltildi. PC Topla tarayıcı paketi 11/11, 472 birim testi geçti (119 Fish testi atlandı). |
 | B1.1 | Bitti | `tools/museum-3d-audit.mjs`: ilk tam koşu 49 cihaz, 292 bulgu (2 cihaz temiz: tabletpc, core) |
 | B1.2 | Bitti | El cihazları (11): kabuk gövde, tepsi arka kapak, arkadan çıkış; 0 hata |
 | B1.3 | Bitti | Konsollar (12): tepsi + üst kabuk, kartuş yuvası, disk mili; 0 hata |

@@ -18,6 +18,11 @@ const BASE = process.env.BASE || "http://localhost:4173";
 const args = process.argv.slice(2);
 const ids = args.includes("--all") || !args.length ? Object.keys(Q_LOADERS) : args.filter((a) => !a.startsWith("--"));
 const lang = process.env.QLANG || "tr";
+const unknown = ids.filter((id) => !Object.hasOwn(Q_LOADERS, id));
+if (!ids.length || unknown.length) {
+  console.error(unknown.length ? `No Q model to audit: ${unknown.join(", ")}` : "No Q models to audit");
+  process.exit(1);
+}
 
 // the skill's audit.js, bundled (three + three-mesh-bvh) into one script that sets window.__runAudit
 const bundle = await build({ entryPoints: [resolve(here, "../.claude/skills/exploded-3d-q/scripts/audit.js")], bundle: true, write: false, format: "iife", platform: "browser", logLevel: "silent" });
@@ -34,10 +39,14 @@ for (const id of ids) {
   const pg = await browser.newPage({ viewport: { width: 1200, height: 760 } });
   const errs = [];
   pg.on("pageerror", (e) => errs.push(e.message));
-  pg.on("console", (m) => m.type() === "error" && !/favicon|404/.test(m.text()) && errs.push(m.text()));
+  pg.on("console", (m) => m.type() === "error" && errs.push(m.text()));
+  pg.on("response", (r) => { if (r.status() >= 400) errs.push(`HTTP ${r.status()}: ${r.url()}`); });
   await pg.goto(`${BASE}/parca.html?d=${id}&lang=${lang}`);
   try { await pg.waitForFunction(() => window.__exploded, null, { timeout: 20000 }); }
   catch { errs.push("page did not start (window.__exploded missing)"); }
+  if (!errs.length && !(await pg.evaluate(() => window.__exploded.PARTS.length))) {
+    errs.push("model has no parts");
+  }
   let audit = null, content = { errors: ["page did not start"], warnings: [] };
   if (!errs.length) {
     await pg.waitForTimeout(1500);

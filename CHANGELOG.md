@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.27.0 · 2026-12-11
+- TR: 3B denetimi kapağın tam açılmasını bekliyor ve kurulum hatalarını cihaz bazında kaydediyor. Atölye POST ekranı seçilen disketi IDE diskten, SATA'yı NVMe'den ayırıyor. PC Topla'nın favicon'u ve tarayıcı testlerinin oturum temizliği düzeltildi.
+- EN: The 3D audit waits for the case to open fully and records setup failures by device. Workshop POST identifies a floppy or an IDE drive, and SATA or NVMe as fitted. Fixed the PC Builder favicon and browser test cleanup.
+
 ## 4.26.0 · 2026-12-11
 - TR: E3: Pascaline (1642) müzede bir cihaz oldu, "Mekanik" türünde. Kalemle kadran çevir, 999 + 1'de üç elde kolunun sırayla düştüğünü izle, 9'a tümleyenle çıkar. Model parça sayfasındakiyle aynı parçalardan kurulur.
 - EN: E3: the Pascaline (1642) is now a museum device, of the "Mechanical" kind. Turn a dial with the stylus, watch three carry levers fall in turn on 999 + 1, subtract with the nines' complement. The model is built from the same parts as the parts page.
