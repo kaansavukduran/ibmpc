@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.31.3 · 2026-12-11
+- TR: Babbage Fark Makinesi ile 0’dan 20’ye kareler tablosu üret. 81 + 19 işleminin yüzler basamağına taşıdığı eldeyi izle.
+- EN: Tabulate squares from 0 to 20 with Babbage’s Difference Engine and follow the carry in 81 + 19.
+
 ## 4.31.2 · 2026-12-11
 - TR: Jacquard tezgâhında sekiz delikli kartı oku. Kalkan çözgüleri ve dört sırada tekrarlanan dimiyi izle.
 - EN: Read eight punched cards on the Jacquard loom. Follow the warp selection and the four-row twill repeat.

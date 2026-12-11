@@ -1,3 +1,4 @@
+import { content as engine, rows } from "../../src/museum/q/difference-engine.js";
 import { content as loom, cards, cloth } from "../../src/museum/q/jacquard.js";
 import { content as musicBox, score } from "../../src/museum/q/music-box.js";
 import { forModel, reckoning, models } from "../../src/museum/q/reckoner.js";
@@ -119,6 +120,22 @@ it("lowers needles only over punched holes and repeats the twill every four pick
     if (i!==7) {
       q.pose(i+0.5);
       expect(parts.reader.children.slice(1).every(needle=>needle.position.y>0)).toBe(true);
+    }
+  }
+});
+
+it("reads three decimal digits on each difference column, including 81 + 19 = 100", () => {
+  const q = engine("en");
+  const parts = Object.fromEntries(q.parts.map(p=>[p.id,p.build().children[0]]));
+  for(let n=0;n<=20;n++) {
+    q.pose(n);
+    expect(rows[n]).toEqual([n*n,2*n+1,2]);
+    for(const [i,id] of ["value","first","second"].entries()){
+      const shown = parts[id].children.slice(3).reduce((sum,wheel,p)=>{
+        const digit = Math.round(-wheel.rotation.y*5/Math.PI-0.5)%10;
+        return sum+digit*10**p;
+      },0);
+      expect(shown).toBe(rows[n][i]);
     }
   }
 });
