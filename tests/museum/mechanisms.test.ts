@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import { content } from "../../src/museum/q/antikythera.js";
 import antikythera from "../../src/museum/devices/antikythera.js";
+import { content as chariot, headingAt } from "../../src/museum/q/south-pointing.js";
 
 it("transmits three opposite rotations and 254 sidereal turns per 19 years", () => {
   const model = content("en");
@@ -25,4 +26,17 @@ it("keeps a removed output still and maps the February 208 BCE eclipse to Saros 
   expect(os.state).toMatchObject({ lunar: true, saros: 183 });
   os.set(235);
   expect(os.state).toMatchObject({ metonic: 0, saros: 12 });
+});
+
+it("responds to left and right wheel travel with an equal counterrotation", () => {
+  const q = chariot("en");
+  const objects = Object.fromEntries(q.parts.map(p => [p.id, p.build().children[0]]));
+  for (const n of [-180,-90,-15,0,15,90,180]) {
+    q.pose(n);
+    const body = objects.cart.rotation.y;
+    expect(body).toBeCloseTo(-n * Math.PI / 180);
+    expect(objects.pointer.rotation.y).toBeCloseTo(0);
+    const p = headingAt(n, 0.9);
+    expect(p.heading + p.pointer).toBeCloseTo(n * Math.PI / 1800);
+  }
 });

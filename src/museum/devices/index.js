@@ -1,6 +1,7 @@
 // Device modules, loaded only when their page opens.
 export const LOADERS = {
   antikythera: () => import("./antikythera.js"),
+  "south-pointing": () => import("./south-pointing.js"),
   pascaline: () => import("./pascaline.js"),
   altair: () => import("./altair.js"),
   spectrum: () => import("./spectrum.js"),

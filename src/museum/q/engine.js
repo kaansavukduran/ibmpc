@@ -297,6 +297,7 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
       return `<li data-n="${n}" tabindex="0"><b>${n + 1}.</b>${esc(d.name)} <span class="tag ${d.make?.mode || "buy"}">${MODES[d.make?.mode || "buy"].t}</span><div class="j">${esc(d.make?.joins || "")}</div></li>`; }).join("")}</ol>`;
   const stepIndex = new Map(ORDER.map((id, n) => [id, n]));
   function setStep(n) {
+    if (n !== null) stopMotion();
     const entering = S.step === null && n !== null;
     S.step = n;
     $("#build").querySelectorAll("#steps li").forEach((li) => li.setAttribute("aria-current", +li.dataset.n === n ? "true" : "false"));
@@ -368,10 +369,17 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
   canvas.addEventListener("pointerleave", () => { tip.hidden = true; S.hover = null; });
 
   // ---------- toolbar and keys ----------
+  function stopMotion() {
+    if (!S.playing) return;
+    S.playing = false;
+    S.mt = 0;
+    S.motion.apply(0, ctx);
+    $("#btnMotion").setAttribute("aria-pressed", false);
+  }
   const slider = $("#explode");
   const toggle = (btn, key) => { S[key] = !S[key]; btn.setAttribute("aria-pressed", S[key]); };
-  slider.addEventListener("input", () => { S.explodeGoal = +slider.value; $("#btnExplode").setAttribute("aria-pressed", S.explodeGoal > 0.5); });
-  $("#btnExplode").addEventListener("click", () => { S.explodeGoal = S.explodeGoal > 0.5 ? 0 : 1; slider.value = S.explodeGoal; $("#btnExplode").setAttribute("aria-pressed", S.explodeGoal > 0.5); if (!S.sel) overview(S.explodeGoal > 0.5); });
+  slider.addEventListener("input", () => { stopMotion(); S.explodeGoal = +slider.value; $("#btnExplode").setAttribute("aria-pressed", S.explodeGoal > 0.5); });
+  $("#btnExplode").addEventListener("click", () => { stopMotion(); S.explodeGoal = S.explodeGoal > 0.5 ? 0 : 1; slider.value = S.explodeGoal; $("#btnExplode").setAttribute("aria-pressed", S.explodeGoal > 0.5); if (!S.sel) overview(S.explodeGoal > 0.5); });
   slider.addEventListener("change", () => { if (!S.sel) overview(S.explodeGoal > 0.5); });
   $("#btnMore").addEventListener("click", (e) => {
     const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
@@ -382,9 +390,18 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
   $("#btnIsolate").addEventListener("click", (e) => toggle(e.currentTarget, "isolate"));
   if (MOTIONS.length) {
     const b = $("#btnMotion"); b.hidden = false; b.textContent = MOTIONS[0].name || L.btnMotion;
-    b.addEventListener("click", () => { S.playing = !S.playing; b.setAttribute("aria-pressed", S.playing); if (!S.playing) { S.mt = 0; S.motion.apply(0, ctx); } });
+    b.addEventListener("click", () => {
+      if (S.playing) return stopMotion();
+      setStep(null);
+      S.explodeGoal = 0;
+      slider.value = 0;
+      $("#btnExplode").setAttribute("aria-pressed", false);
+      S.playing = true;
+      b.setAttribute("aria-pressed", true);
+      overview(false);
+    });
   }
-  $("#btnReset").addEventListener("click", () => { S.explodeGoal = 0; slider.value = 0; setStep(null); select(null); updateToCard(); camera.position.copy(center).addScaledVector(VIEW_DIR, 1e-3 + radius); overview(false); $("#btnExplode").setAttribute("aria-pressed", false); });
+  $("#btnReset").addEventListener("click", () => { stopMotion(); S.explodeGoal = 0; slider.value = 0; setStep(null); select(null); updateToCard(); camera.position.copy(center).addScaledVector(VIEW_DIR, 1e-3 + radius); overview(false); $("#btnExplode").setAttribute("aria-pressed", false); });
   addEventListener("keydown", (e) => {
     if (e.target.closest?.("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
@@ -423,7 +440,7 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
       if (camera.position.distanceTo(camGoal.pos) < 0.2 || now - camGoal.t0 > 2200) camGoal = null;
     }
     controls.update();
-    if (S.motion && S.playing && !reduced) { S.mt = (S.mt + dt / (S.motion.duration || 4)) % 1; S.motion.apply(S.mt, ctx); }
+    if (S.motion && S.playing && S.explode < 0.001 && !reduced) { S.mt = (S.mt + dt / (S.motion.duration || 4)) % 1; S.motion.apply(S.mt, ctx); }
     applyExplode(S.explode);
     const shown = [];
     const r = canvas.getBoundingClientRect();

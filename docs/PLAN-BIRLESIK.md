@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.30.1 | Uygulandı | Güneyi gösteren araba, 6 grup. İki yönde ±180°, %90 aktarımda 18° sapma. Kutunun içindeki dişliler temsilî hesapla çalışır. Q TR/EN, söküm ve ders çözümü. |
 | 4.30.0 | Uygulandı | E4 · Antikythera. 5 grup, 3 dişli oranı, 4/4 ders, 42 tarayıcı kontrolü. 19 yılda 254 yıldız ayı ve 235 kavuşum ayı, −40 ve +183 için Saros hücresi 184. Plaka, dizilim, kütle ve ölçüler eğitim maketi tahminleri. Saros ve Meton kadranları sayısal. Kaynaklar durak 13 ve Freeth 2014. |
 | 4.29.0 | X2 uygulandı | [5150](IBM-5150.md), 21 grup, 32 ders yolu ve 13 tur bağlantısı iki dilde. Sekiz eksik parça, FreeDOS açılışı, DIR, diske yazma ve yeniden yüklemeden sonra TYPE geçti. Kılavuzla ölçü doğrulaması ve gerçek telefon denemesi açık. |
 | 4.27.0 | Bitti | Kasa animasyonu duruma göre beklenir. Yükleme, kapak ve geometri hataları cihaz bazında raporlanır. Q ve Playwright araçları kök kilit dosyasında. Atölye'de disket/IDE POST düzeltildi. PC Topla tarayıcı paketi 11/11, 472 birim testi geçti (119 Fish testi atlandı). |
