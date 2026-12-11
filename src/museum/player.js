@@ -77,8 +77,10 @@ function run(dev) {
   if (!dev.noDesk) scene.add(desk(dev.deskW || 210, dev.deskD || 120));
 
   const camera = new THREE.PerspectiveCamera(38, 1, 0.5, 1200);
+  const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
   const controls = new OrbitControls(camera, canvas);
-  controls.enableDamping = true;
+  controls.enableDamping = !reduceMotion.matches;
+  reduceMotion.addEventListener("change", () => { controls.enableDamping = !reduceMotion.matches; });
   controls.dampingFactor = 0.08;
   controls.minDistance = dev.minDistance || 10;
   controls.maxDistance = 260;
@@ -350,7 +352,7 @@ function run(dev) {
     for (const [n, r] of removed) {
       const goal = r.out ? 1 : 0;
       if (r.p === goal) continue;
-      r.p += Math.sign(goal - r.p) * Math.min(Math.abs(goal - r.p), dt * 0.9);
+      r.p = reduceMotion.matches ? goal : r.p + Math.sign(goal - r.p) * Math.min(Math.abs(goal - r.p), dt * 0.9);
       const o = parts[n];
       // 0..0.3 lift, 0.3..0.7 move, 0.7..1 lower
       const p = r.p;
@@ -429,6 +431,50 @@ function run(dev) {
   sceneEl.setAttribute("aria-label", t(sceneEl.getAttribute("aria-label")));
   // Tab stays with the device only when the canvas was entered with the pointer; reached with Tab it passes through,
   // so the canvas never traps a keyboard user
+  // Camera keys are opt-in. Consoles and terminals retain their cursor keys by default.
+  const orbitButton = $("#btn-orbit");
+  const orbitKeys = () => orbitButton.getAttribute("aria-pressed") === "true";
+  const stopOrbit = () => orbitButton.setAttribute("aria-pressed", "false");
+  orbitButton.addEventListener("click", () => {
+    const active = !orbitKeys();
+    orbitButton.setAttribute("aria-pressed",String(active));
+    orbitButton.closest("details").open = false;
+    if (active) {
+      setSharp(false);
+      sceneEl.focus({preventScroll:true});
+      toast(t("Ok tuşlarıyla döndür. Çıkmak için Esc."),4000);
+    }
+  });
+  sceneEl.addEventListener("blur",stopOrbit);
+  sceneEl.addEventListener("keydown", e => {
+    if (!orbitKeys() || e.ctrlKey || e.metaKey || e.altKey) return;
+    const step = Math.PI / 18;
+    const move = {
+      ArrowLeft: () => controls.rotateLeft(step), ArrowRight: () => controls.rotateLeft(-step),
+      ArrowUp: () => controls.rotateUp(step), ArrowDown: () => controls.rotateUp(-step),
+      Escape: stopOrbit,
+    };
+    if (!Object.hasOwn(move,e.key)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    camGoal = null;
+    move[e.key]();
+  });
+  $("#btn-png").addEventListener("click", () => {
+    const failed = () => toast(t("Görüntü kaydedilemedi."));
+    try {
+      // Read this frame immediately, without preserving the WebGL buffer on every draw.
+      renderer.render(scene, camera);
+      canvas.toBlob(blob => {
+        if (!blob) return failed();
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = id + ".png";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(link.href),30000);
+      }, "image/png");
+    } catch { failed(); }
+  });
   let sceneGrab = false;
   sceneEl.addEventListener("pointerdown", () => { sceneGrab = true; });
   sceneEl.addEventListener("blur", () => { sceneGrab = false; });
@@ -842,7 +888,7 @@ function run(dev) {
     // lid
     const goal = P.caseOpen ? 1 : 0;
     if (P.lidP !== goal) {
-      P.lidP += Math.sign(goal - P.lidP) * Math.min(Math.abs(goal - P.lidP), dt * 1.6);
+      P.lidP = reduceMotion.matches ? goal : P.lidP + Math.sign(goal - P.lidP) * Math.min(Math.abs(goal - P.lidP), dt * 1.6);
       built.lid?.(P.lidP);
     }
     updateParts(dt);
@@ -857,8 +903,8 @@ function run(dev) {
     built.screen?.setOn(live);
     if (W && !live) { g.fillStyle = "#000"; g.fillRect(0, 0, W, H); }
     if (camGoal) {
-      camera.position.lerp(camGoal.pos, 0.12);
-      controls.target.lerp(camGoal.target, 0.12);
+      camera.position.lerp(camGoal.pos, reduceMotion.matches ? 1 : 0.12);
+      controls.target.lerp(camGoal.target, reduceMotion.matches ? 1 : 0.12);
       if (camera.position.distanceTo(camGoal.pos) < 0.3 || now - camGoal.t0 > 2200) camGoal = null;
     }
     controls.update();

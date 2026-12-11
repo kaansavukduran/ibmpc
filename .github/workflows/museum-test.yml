@@ -52,6 +52,7 @@ jobs:
               node tools/museum-test.mjs
               npm run test:ibmpc
               node tools/music-box-test.mjs
+              node tools/museum-camera.mjs
               ;;
             accessibility)
               node tools/museum-a11y.mjs

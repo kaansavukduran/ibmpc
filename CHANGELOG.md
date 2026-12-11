@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.32.2 · 2026-12-11
+- TR: Araçlar menüsünde ok tuşlarıyla 3B görünümü döndür, Esc ile çık ve görünümü PNG olarak indir. Azaltılmış hareket ayarı kapak ve kamera geçişlerine de uygulanıyor.
+- EN: Use Tools to rotate the camera with the arrow keys, exit with Escape and download the view as PNG. Reduced motion now covers case and camera transitions.
+
 ## 4.32.1 · 2026-12-11
 - TR: Tekerlek, çömlekçi çarkı ve bocurgatta dönme, atalet ve ip sarımını karşılaştır.
 - EN: Compare travel, inertia and winding on the wheel and axle, potter’s wheel and windlass.

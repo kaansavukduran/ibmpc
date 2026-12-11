@@ -4,6 +4,10 @@ import { lang, setLang } from "../shared/lang.ts";
 export { lang, setLang };
 
 const EN = {
+  "Oklarla döndür": "Rotate with arrows",
+  "3B görünümü indir (PNG)": "Download 3D view (PNG)",
+  "Ok tuşlarıyla döndür. Çıkmak için Esc.": "Rotate with the arrow keys. Press Esc to exit.",
+  "Görüntü kaydedilemedi.": "Could not save the image.",
   "Mekanik": "Mechanical",
   "Parçalar ve yapım": "Parts and making",
   "Gerçek emülasyon": "Real emulation",
