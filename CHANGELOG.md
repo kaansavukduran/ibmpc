@@ -3,6 +3,14 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.24.0 · 2026-12-11
+- TR: Kablolar: klavye, fare, monitör, disket sürücü, kaset ve oyun kolu artık gövdeye kabloyla bağlı (49 cihazın masaüstü ve konsol olanları; kablosuz DualShock 4 ve DualSense'te kablo yok). Kablo arka porttan çıkar, masaya iner, parça taşınınca yeniden döşenir.
+- EN: Cables: keyboard, mouse, monitor, floppy drive, tape deck and gamepad now plug into the body (the desktop and console devices among the 49; the wireless DualShock 4 and DualSense have none). Each cable leaves its port, drops to the desk and is laid again when a part moves.
+
+## 4.23.0 · 2026-12-11
+- TR: Varsayılan tema karanlık. Açık tema menüdeki "Açık tema" düğmesiyle açılır ve tarayıcıda hatırlanır. 3B sahne, ızgara ve PC Topla grafikleri iki temada da okunur; axe iki temada ciddi/kritik 0.
+- EN: Dark is the default theme. The light theme is one "Light theme" button away in the menu and is remembered in the browser. The 3D scene, grid and PC Topla charts read in both themes; axe finds 0 serious/critical issues in both.
+
 ## 4.22.0 · 2026-12-11
 - TR: Cihaz sayfası tek yollu rehber oldu: üstte yalnız "Araçlar" menüsü; ders kartında o adımın tek düğmesi (Aç, Ekrana yaklaş, İçini aç…) ve altta Geri / İleri. İleri hep açık; atlanan adım varsa ders bitmiş sayılmaz. Parça sayfası geniş ekranda yan yana: model solda, açıklama sağda.
 - EN: The device page is a one-path guide: only a "Tools" menu on top; the lesson card shows the one button the step needs (Power, Zoom to screen, Open it up…) and Back / Next below. Next is always on; a lesson with a skipped step does not count as finished. On wide screens the parts page sits side by side: model left, notes right.

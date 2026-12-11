@@ -13,9 +13,9 @@ const extra = (await import("node:fs")).readdirSync(new URL("..", import.meta.ur
 const pages = ["/", ...(ids.length ? [] : extra.map((f) => "/" + f)), ...(ids.length ? ids : all).map((d) => `/device.html?d=${d}`)];
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let bad = 0;
-for (const lang of ["tr", "en"]) for (const url of pages) {
+for (const theme of ["dark", "light"]) for (const lang of ["tr", "en"]) for (const url of pages) {
   const page = await browser.newPage({ viewport: { width: 1280, height: 860 } });
-  await page.addInitScript((l) => { localStorage.setItem("muze-dil", l); sessionStorage.setItem("muze-dilnot", "1"); }, lang);
+  await page.addInitScript(([l, th]) => { localStorage.setItem("muze-dil", l); localStorage.setItem("muze-tema", th); sessionStorage.setItem("muze-dilnot", "1"); }, [lang, theme]);
   await page.goto(BASE + url);
   if (url.includes("device")) {
     await page.waitForFunction(() => window.__dev?.os, null, { timeout: 20000 });
@@ -28,8 +28,8 @@ for (const lang of ["tr", "en"]) for (const url of pages) {
     return r.violations.filter((v) => v.impact === "serious" || v.impact === "critical")
       .map((v) => ({ id: v.id, impact: v.impact, help: v.help, nodes: v.nodes.slice(0, 4).map((n) => n.target.join(" ") + " · " + (n.failureSummary || "").split("\n")[1]) }));
   });
-  for (const v of res) { bad++; console.log(`${lang} ${url} ${v.impact} ${v.id}: ${v.help}\n   ${v.nodes.join("\n   ")}`); }
-  if (!res.length) console.log(`${lang} ${url} ok`);
+  for (const v of res) { bad++; console.log(`${theme} ${lang} ${url} ${v.impact} ${v.id}: ${v.help}\n   ${v.nodes.join("\n   ")}`); }
+  if (!res.length) console.log(`${theme} ${lang} ${url} ok`);
   await page.close();
 }
 // keyboard pass: power on, open the lessons and let the guide card type a step, all without the mouse

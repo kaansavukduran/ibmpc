@@ -1,5 +1,6 @@
 import "./style.css";
 import * as THREE from "three";
+import { onTheme, cssVar, themeButton } from "./shared/theme.ts";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { buildPC } from "./pc-model.js";
@@ -24,8 +25,8 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.0;
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xd9d2be);
 scene.fog = new THREE.Fog(0xd9d2be, 260, 520);
+onTheme(() => { const c = cssVar("--scene-bg", "#1D1C19"); scene.background = new THREE.Color(c); scene.fog.color.set(c); });
 const pmrem = new THREE.PMREMGenerator(renderer);
 scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 scene.environmentIntensity = 0.55;
@@ -827,3 +828,6 @@ goView("genel");
 // expose for tests
 window.__cam = () => [camera.position.toArray(), controls.target.toArray(), camGoal && camGoal.pos.toArray()];
 window.__pc = { setPartOut, machine, state, setPower, setMonitor, toggleDisk, setCase, tutor, enterUse, setSharp };
+
+// colour theme switch (Kaan, 2026-12-11): dark by default, light in the menu
+document.querySelector('.more .menu-row[role="group"]')?.after(themeButton(document.documentElement.lang === "en"));

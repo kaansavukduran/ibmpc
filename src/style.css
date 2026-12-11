@@ -4,8 +4,6 @@
 :root {
   --panel: var(--paper-2);
   --line: var(--ink-2);
-  --hover: #DDD6C2;
-  --warn: #8A2A20;
   --beige: var(--ink);
 }
 * { box-sizing: border-box; }
@@ -25,7 +23,7 @@ button:focus-visible, summary:focus-visible, input:focus-visible { outline: 2px 
 button[aria-pressed="true"] { background: var(--cga); border-color: var(--ink); color: var(--ink); }
 button:disabled { opacity: 0.35; cursor: default; }
 button.primary { background: var(--ink); border-color: var(--ink); color: var(--paper); font-weight: 600; }
-button.primary:hover { background: #33332F; }
+button.primary:hover { background: var(--ink-hover); }
 button.primary[aria-pressed="true"] { background: var(--cga); border-color: var(--ink); color: var(--ink); }
 button.link { background: none; border: 0; color: var(--ink-2); text-decoration: underline; padding: 4px 0; }
 

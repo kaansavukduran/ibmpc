@@ -1,5 +1,5 @@
 // 1985: Atari 520ST. TOS in ROM boots straight to the GEM desktop; built-in MIDI ports for music.
-import { THREE, M, mat, box, cyl, group, label, dip, tag, board } from "../kit3d.js";
+import { THREE, M, mat, box, cyl, group, label, dip, tag, board, cable } from "../kit3d.js";
 import { crtMonitor, wedgeCase, floppy525 } from "../kits/retro3d.js";
 import { pcDevice } from "../kits/pcdevice.js";
 
@@ -55,6 +55,9 @@ function build(scr) {
   fd.obj.position.set(36, 0, 6);
   tag(fd.obj, { part: "floppy" }); parts.floppy = fd.obj;
   root.add(fd.obj);
+  // cables (Kaan, 2026-12-11): the monitor and the floppy drive into the ST's back panel
+  root.add(cable({ obj: mon.obj, side: "right", fx: 0.85, fy: 0.12 }, { obj: body, side: "back", fx: 0.62, fy: 0.3 }, { r: 0.3 }));
+  root.add(cable({ obj: fd.obj, side: "left", fx: 0.3, fy: 0.3 }, { obj: body, side: "back", fx: 0.85, fy: 0.3 }, { r: 0.25 }));
   return {
     root, parts, screen: mon.screen, power: pw,
     // the cover is lifted off and laid on the desk to the left

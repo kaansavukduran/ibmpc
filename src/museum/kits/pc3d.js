@@ -1,5 +1,5 @@
 // 3D builders for PCs from 1987 to today: desktop and tower cases, CRT/LCD monitors, keyboards, laptops.
-import { THREE, M, mat, box, cyl, group, label, dip, squareChip, keyRows, screenSurface, tag, board } from "../kit3d.js";
+import { THREE, M, mat, box, cyl, group, label, dip, squareChip, keyRows, screenSurface, tag, board, cable } from "../kit3d.js";
 import { crtMonitor, ledOn } from "./retro3d.js";
 
 export { ledOn };
@@ -226,6 +226,19 @@ export function buildPC(scr, o) {
   const ms = mouse(o.kbColor ?? color);
   ms.position.set(tower ? 26 : 32, 0, 32);
   root.add(ms);
+  // cables: keyboard and mouse round the case's right side into its back; the monitor's video cable into the back too
+  if (o.cables !== false) {
+    const cb = new THREE.Box3().setFromObject(cs), sideX = cb.max.x + 3, backZ = cb.min.z - 3;
+    if (tower) {
+      root.add(cable({ obj: kb, side: "back", fy: 0.5 }, { obj: cs, side: "back", fx: 0.3, fy: 0.2 }, { via: [[cb.min.x - 4, 22], [cb.min.x - 4, backZ]] }));
+      root.add(cable({ obj: ms, side: "back", fy: 0.5, lead: 0.4 }, { obj: cs, side: "back", fx: 0.4, fy: 0.2 }, { r: 0.2, via: [[cb.min.x - 2, backZ + 1]] }));
+      root.add(cable(o.monitor === "lcd" ? { obj: mon.obj, side: "back", fy: 0.12 } : { obj: mon.obj, side: "back", fy: 0.2, lead: 2 }, { obj: cs, side: "back", fx: 0.25, fy: 0.28 }, { r: 0.3 }));
+    } else {
+      root.add(cable({ obj: kb, side: "back", fy: 0.5 }, { obj: cs, side: "back", fx: 0.62, fy: 0.35 }, { via: [[sideX, 22], [sideX, backZ]] }));
+      root.add(cable({ obj: ms, side: "back", fy: 0.5, lead: 0.4 }, { obj: cs, side: "back", fx: 0.72, fy: 0.35 }, { r: 0.2, via: [[sideX + 2, backZ - 1]] }));
+      root.add(cable({ obj: mon.obj, side: "back", fy: 0.15, lead: 4 }, { obj: cs, side: "back", fx: 0.35, fy: 0.35 }, { r: 0.3 }));
+    }
+  }
   let fanAng = 0;
   let isOn = false;
   return {

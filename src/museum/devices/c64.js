@@ -1,5 +1,5 @@
 // Commodore 64 (1982) with a 1702 monitor, 1541 disk drive and datasette.
-import { THREE, M, mat, box, cyl, group, label, dip, tag } from "../kit3d.js";
+import { THREE, M, mat, box, cyl, group, label, dip, tag, cable } from "../kit3d.js";
 import { sysMachine, screenChar } from "../kits/sys6502.js";
 import { emuCpuPanel } from "../kits/emupanel.js";
 import { crtMonitor, wedgeCase, datasette, floppy525, ledOn, mainboard, chipRow } from "../kits/retro3d.js";
@@ -211,6 +211,11 @@ function build({ scr }) {
   tape.position.set(-36, 0, 18);
   root.add(tape);
 
+  // cables (Kaan, 2026-12-11): monitor, 1541 (serial) and datasette into the back of the C64
+  { const mb = new THREE.Box3().setFromObject(mon.obj);
+    root.add(cable({ obj: mon.obj, side: "right", fx: 0.85, fy: 0.1 }, { obj: cbody, side: "back", fx: 0.55, fy: 0.4 }, { r: 0.28, via: [[mb.max.x + 3, mb.max.z + 3]] })); }
+  root.add(cable({ obj: drv.obj, side: "left", fx: 0.6, fy: 0.25 }, { obj: cbody, side: "back", fx: 0.75, fy: 0.4 }, { r: 0.25 }));
+  root.add(cable({ obj: tape, side: "back", fx: 0.6, fy: 0.3 }, { obj: cbody, side: "back", fx: 0.15, fy: 0.4 }, { r: 0.2 }));
   return {
     root, parts, screen: mon.screen, power: sw,
     _m: tag(mon.power, { action: "power" }),

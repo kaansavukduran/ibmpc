@@ -5,6 +5,7 @@ export default consoleDevice({
   screen: { lw: 160, lh: 120, scale: 4, size: [28, 21] },
   tv: "crt",
   pad: "stick", padColor: 0xd9d2c0,
+  padPort: "back", // the controllers are wired into the back
   os: {
     fs: 7, media: "card", noMediaText: "", direct: true, noScore: true,
     games: ["raket"],

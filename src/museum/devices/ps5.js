@@ -5,6 +5,7 @@ export default consoleDevice({
   screen: { lw: 640, lh: 360, scale: 1.5, size: [56, 31.5] },
   tv: "flat",
   pad: "modern", padColor: 0xeeeeee,
+  wireless: true, // DualSense: Bluetooth
   os: {
     fs: 15, media: "digital", loadMs: 500, save: "internal", loadText: "SSD'den yükleniyor",
     games: ["yaris", "kosucu", "yildiz", "labirent"],

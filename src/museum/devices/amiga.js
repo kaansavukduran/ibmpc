@@ -1,5 +1,5 @@
 // 1985: Amiga 1000. Kickstart from floppy, then the Workbench disk; custom chips, real multitasking.
-import { THREE, M, mat, box, cyl, group, label, dip, tag, board, squareChip } from "../kit3d.js";
+import { THREE, M, mat, box, cyl, group, label, dip, tag, board, squareChip, cable } from "../kit3d.js";
 import { crtMonitor, wedgeCase } from "../kits/retro3d.js";
 import { pcDevice } from "../kits/pcdevice.js";
 import { tone } from "../kits/sound.js";
@@ -66,6 +66,9 @@ function build(scr) {
   tag(disk, { act: "disk" });
   root.add(disk);
   tag(mon.power, { action: "power" });
+  // cables (Kaan, 2026-12-11): the keyboard into the A1000's front jack, the monitor into its back
+  root.add(cable({ obj: kb.obj, side: "back", fy: 0.5 }, { obj: base, side: "front", fx: 0.3, fy: 0.25 }, { r: 0.22 }));
+  root.add(cable({ obj: mon.obj, side: "back", fy: 0.12, lead: 1.5 }, { obj: base, side: "back", fx: 0.4, fy: 0.4 }, { r: 0.3 }));
   return {
     root, parts, screen: mon.screen, power: pw,
     // the monitor is first set down beside the computer, then the top is lifted off and laid on the desk at the left

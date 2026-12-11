@@ -105,6 +105,52 @@ export function tube(points, r, m, seg = 64) {
   return o;
 }
 
+/**
+ * Where a cable leaves an object: a point on one face of its bounding box, in root space (the device root sits at the
+ * origin). side: "back" (-z) | "front" (+z) | "left" (-x) | "right" (+x); fx: 0..1 along the face, fy: 0..1 up the face.
+ */
+export function port(obj, side = "back", fx = 0.5, fy = 0.3) {
+  obj.updateWorldMatrix(true, true);
+  const b = new THREE.Box3().setFromObject(obj), L = (a, c, t) => a + (c - a) * t, y = L(b.min.y, b.max.y, fy);
+  if (side === "front") return { p: [L(b.min.x, b.max.x, fx), y, b.max.z], out: [0, 1] };
+  if (side === "left") return { p: [b.min.x, y, L(b.min.z, b.max.z, fx)], out: [-1, 0] };
+  if (side === "right") return { p: [b.max.x, y, L(b.min.z, b.max.z, fx)], out: [1, 0] };
+  return { p: [L(b.min.x, b.max.x, fx), y, b.min.z], out: [0, -1] };
+}
+
+/**
+ * A cable between two ports (Kaan, 2026-12-11: "the keyboard is not connected; make it real"). It leaves each port
+ * straight for `lead` cm, drops to the desk and lies on it, through the desk waypoints `via` ([[x, z], ...]); a plug
+ * sits at each end. a and b are ends: { obj, side, fx, fy, lead }. The player calls update() every frame: when an end
+ * moves (a monitor set down beside the case, a keyboard taken out) the cable is laid again.
+ */
+export function cable(a, b, { r = 0.25, color = 0x1b1b1b, via = [], drop = 2.5 } = {}) {
+  const m = mat(color, 0.55);
+  const g = new THREE.Group();
+  g.userData.cable = true;
+  const plugs = [box(1.3, 1, 1.8, m), box(1.3, 1, 1.8, m)];
+  g.add(...plugs);
+  let tubeMesh = null, key = "";
+  function lay() {
+    const A = port(a.obj, a.side, a.fx, a.fy), B = port(b.obj, b.side, b.fx, b.fy);
+    const la = a.lead ?? 1.2, lb = b.lead ?? 1.2;
+    const off = (P, k, y) => new THREE.Vector3(P.p[0] + P.out[0] * k, y ?? P.p[1], P.p[2] + P.out[1] * k);
+    const raw = [off(A, 0.9), off(A, la + 0.9), off(A, la + 0.9 + drop, r), ...via.map(([x, z]) => new THREE.Vector3(x, r, z)), off(B, lb + 0.9 + drop, r), off(B, lb + 0.9), off(B, 0.9)];
+    // lay the curve on the desk: sample it, keep every point at or above the cable's radius, and run the tube through that
+    const pts = new THREE.CatmullRomCurve3(raw, false, "centripetal").getPoints(raw.length * 14).map((v) => { v.y = Math.max(v.y, r); return v; });
+    const geo = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, false, "centripetal"), pts.length, r, 8, false);
+    if (tubeMesh) { tubeMesh.geometry.dispose(); tubeMesh.geometry = geo; }
+    else { tubeMesh = new THREE.Mesh(geo, m); tubeMesh.castShadow = true; g.add(tubeMesh); }
+    [A, B].forEach((P, i) => { plugs[i].position.copy(off(P, 0.9)); plugs[i].rotation.y = Math.atan2(P.out[0], P.out[1]); });
+  }
+  g.update = () => {
+    const k = [a.obj, b.obj].map((o) => (o.updateWorldMatrix(true, false), o.matrixWorld.elements.map((v) => v.toFixed(2)).join())).join("|");
+    if (k !== key) { key = k; lay(); }
+  };
+  g.update();
+  return g;
+}
+
 /** DIP chip lying on a board (pins along x). */
 export function dip(pins, labelText = null, m = M.chip) {
   const len = (pins / 2) * 0.254 + 0.15;

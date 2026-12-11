@@ -7,6 +7,7 @@ export default consoleDevice({
   screen: { lw: 640, lh: 360, scale: 1.5, size: [56, 31.5] },
   tv: "flat",
   pad: "modern", padColor: 0x1d1d1d,
+  wireless: true, // DualShock 4: Bluetooth
   os: {
     fs: 15, media: "digital", loadMs: 4200, save: "internal", loadText: "Sabit diskten yükleniyor...",
     games: ["yaris", "kosucu", "yildiz", "labirent"],

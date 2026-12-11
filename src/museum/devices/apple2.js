@@ -1,5 +1,5 @@
 // Apple II (1977) with a green monochrome monitor and a Disk II drive. Applesoft BASIC "]" prompt.
-import { THREE, M, mat, box, cyl, group, label, dip, tag } from "../kit3d.js";
+import { THREE, M, mat, box, cyl, group, label, dip, tag, cable } from "../kit3d.js";
 import { crtMonitor, wedgeCase, floppy525, ledOn, mainboard, chipRow } from "../kits/retro3d.js";
 import { msComputer } from "../kits/msbasic.js";
 import { basicLessons } from "../kits/lessons8.js";
@@ -122,6 +122,9 @@ function build({ scr }) {
   dl.position.set(-4, 7, 11.05);
   drv.obj.add(dl);
   root.add(drv.obj);
+  // cables (Kaan, 2026-12-11): the Disk II and the monitor into the back of the Apple II
+  root.add(cable({ obj: drv.obj, side: "back", fx: 0.4, fy: 0.3 }, { obj: body, side: "back", fx: 0.75, fy: 0.4 }, { r: 0.3, color: 0x4a4a4a }));
+  root.add(cable({ obj: mon.obj, side: "back", fy: 0.12, lead: 2 }, { obj: body, side: "back", fx: 0.3, fy: 0.4 }, { r: 0.25 }));
   return {
     root, parts, screen: mon.screen, power: sw,
     // the monitor is first set down on the desk to the left, then the lid (it only snaps on) is lifted off

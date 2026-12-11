@@ -1,13 +1,13 @@
 <!doctype html>
 <html lang="tr">
 <head>
+  <script>try{if(localStorage.getItem("muze-tema")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="description" content="PC Topla: bilgisayarı parça parça seç, 3B topla, BIOS'u ayarla, benchmark çalıştır." />
   <title>PC Topla</title>
   <style>
     /* The app fills the screen under the shared museum menu. */
-    :root { --scene-bg: #D9D2BE; } /* read by the 3D stage when it starts (D1c) */
     body.app-page { display: flex; flex-direction: column; height: 100dvh; }
     body.app-page > #app { flex: 1; min-height: 0; height: auto; }
     @media (max-width: 700px) { body.app-page { height: auto; min-height: 100dvh; } }
@@ -21,6 +21,7 @@
     import "./src/museum/pctopla-skin.css"; // the museum look, after the app's own CSS (D1c)
     // PC Topla has its own TR/EN button (it switches without a reload); it writes the shared key.
     mountNav("pctopla", { langButton: false });
+    addEventListener("muze-theme", () => location.reload()); // the app reads the scene colour once, at start
   </script>
 </body>
 </html>

@@ -1,6 +1,6 @@
 // Game consoles: boot screen, cartridge title or a system menu (dashboard), original mini-games, saves and load times.
 // consoleOS draws everything on a small logical canvas; consoleDevice wraps it with a 3D TV + console + controller.
-import { THREE, M, mat, box, cyl, group, label, tag, keyRows, squareChip, board, screenSurface } from "../kit3d.js";
+import { THREE, M, mat, box, cyl, group, label, tag, keyRows, squareChip, board, screenSurface, cable } from "../kit3d.js";
 import { crtMonitor } from "./retro3d.js";
 import { lcdMonitor } from "./pc3d.js";
 import { makeGame, GAME_INFO } from "./games.js";
@@ -428,6 +428,15 @@ export function buildConsole(scr, spec) {
   pad.rotation.y = -0.2;
   root.add(pad);
   spec.extra?.(root, parts);
+  // cables: the controller into the console (front, or back on the oldest consoles; none when it is wireless) and the
+  // console's video lead round the TV into its back
+  if (!spec.wireless) root.add(cable({ obj: pad, side: "back", fy: 0.45, lead: 0.4 }, { obj: con, side: spec.padPort || "front", fx: 0.25, fy: 0.3 }, { r: 0.2, via: spec.padPort === "back" ? [[con.position.x - (b.w / 2 + 4), con.position.z + b.d / 2 + 2]] : [] }));
+  {
+    const tb = new THREE.Box3().setFromObject(tv.obj), cz = con.position.z - b.d / 2;
+    // a CRT's tube narrows towards the back, so its jack is on the full-width front shell's side; a flat TV takes it in the back
+    const tvEnd = spec.tv === "flat" ? { obj: tv.obj, side: "back", fx: 0.7, fy: 0.45 } : { obj: tv.obj, side: "right", fx: 0.8, fy: 0.12 };
+    root.add(cable({ obj: con, side: "back", fx: 0.75, fy: 0.35 }, tvEnd, { r: 0.22, via: [[tb.max.x + 3, Math.min(cz - 3, tb.max.z + 3)]] }));
+  }
   return {
     root, parts, screen: tv.screen, power: pw,
     // the upper shell lifts off, then is set down on the table beside the console, out of the parts' way

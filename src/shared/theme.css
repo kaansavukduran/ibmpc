@@ -1,18 +1,28 @@
 /* The museum's look: a 1981 IBM technical reference manual (Kaan's design brief, 2026-12-10; PLAN-BIRLESIK D1).
-   Cream paper, black text, numbered sections, tables for technical values. 8 px grid, 0-2 px corners, thin straight rules,
+   Cream paper, black text (now the light theme; dark is the default), numbered sections, tables for technical values. 8 px grid, 0-2 px corners, thin straight rules,
    no shadows and no gradients. One accent from the CGA palette (cyan), used as a fill under dark text, never as text on paper.
    No IBM logo and no advertising characters. Colours are PROPOSED approximations, not measured from a real 5150. */
 @import "./fonts.css";
 :root {
-  --paper: #E8E2D0;      /* page: 5150 case beige (approx.) */
-  --paper-2: #F1ECDF;    /* card surface, a lighter sheet */
-  --ink: #1F1F1D;        /* text */
-  --ink-2: #4A4A46;      /* secondary text, rules (key grey) */
-  --rule: #4A4A46;
-  --rule-soft: #BDB5A1;  /* thin separators between cards */
-  --crt: #0A0F0A;        /* screen background */
-  --phosphor: #33FF66;   /* screen text (MDA green, approx.) */
-  --cga: #55FFFF;        /* the one accent (CGA cyan): fill only */
+  /* Dark is the default (Kaan, 2026-12-11, CONFIRMED): the same manual read at night, warm near-black paper and cream ink.
+     Light (the 1981 paper) is a setting: <html data-theme="light">, kept in localStorage "muze-tema". PROPOSED values,
+     contrast checked by axe on both themes. */
+  --paper: #171614;      /* page */
+  --paper-2: #211F1B;    /* card surface */
+  --ink: #E8E2D0;        /* text */
+  --ink-2: #B3AC99;      /* secondary text, rules */
+  --rule: #B3AC99;
+  --rule-soft: #3D3A33;
+  --crt: #0A0F0A;
+  --phosphor: #33FF66;
+  --cga: #1E6E73;        /* the accent at night: a deep CGA cyan, still a fill under the text colour */
+  --on-fill: #1F1F1D;    /* dark text on light fills (tags, badges) in both themes */
+  --hover: #2B2924;
+  --ink-hover: #CFC8B4;  /* hover of a filled (ink) button */
+  --warn: #E58B7B; --warn-ink: #E0B04A; --bad: #E58B7B; --ok: #7FC48C;
+  --sel-bg: #173638;     /* selected row */
+  --scene-bg: #1D1C19;   /* 3D stage background */
+  --grid-1: #4A463D; --grid-2: #34312B;
   --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px;
   --r: 2px;
   --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -20,5 +30,21 @@
   --screen-font: "PxPlus IBM VGA 8x16", "VT323", monospace;
   /* names kept for older rules */
   --bg: var(--paper); --text: var(--ink); --dim: var(--ink-2); --line: var(--rule-soft); --accent: var(--ink);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --paper: #E8E2D0;      /* page: 5150 case beige (approx.) */
+  --paper-2: #F1ECDF;    /* card surface, a lighter sheet */
+  --ink: #1F1F1D;
+  --ink-2: #4A4A46;
+  --rule: #4A4A46;
+  --rule-soft: #BDB5A1;
+  --cga: #55FFFF;        /* CGA cyan: fill only */
+  --hover: #DDD6C2;
+  --ink-hover: #33332F;
+  --warn: #8A2A20; --warn-ink: #6B4E00; --bad: #8A2A20; --ok: #1F5F2A;
+  --sel-bg: #DDF7F7;
+  --scene-bg: #D9D2BE;
+  --grid-1: #A89F88; --grid-2: #C4BCA6;
   color-scheme: light;
 }

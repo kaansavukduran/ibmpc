@@ -1,5 +1,5 @@
 // Tandy TRS-80 Model I (1977) with Level II BASIC, its video monitor and cassette recorder.
-import { THREE, M, mat, box, cyl, group, label, dip, tag } from "../kit3d.js";
+import { THREE, M, mat, box, cyl, group, label, dip, tag, cable } from "../kit3d.js";
 import { z80Machine } from "../kits/zxcode.js";
 import { emuCpuPanel } from "../kits/emupanel.js";
 import { BasicError } from "../kits/basic.js";
@@ -148,6 +148,10 @@ function build({ scr }) {
   const led = cyl(0.3, 0.2, mat(0x330000, 0.3), 12, 18, 4.4, 9.7);
   led.rotation.x = Math.PI / 2;
   unit.add(led);
+  // cables (Kaan, 2026-12-11): the monitor and the cassette recorder into the keyboard unit's back
+  { const mb = new THREE.Box3().setFromObject(mon.obj);
+    root.add(cable({ obj: mon.obj, side: "right", fx: 0.85, fy: 0.1 }, { obj: unit, side: "back", fx: 0.4, fy: 0.4 }, { r: 0.28, via: [[mb.max.x + 3, mb.max.z + 3]] })); }
+  root.add(cable({ obj: tape, side: "left", fx: 0.4, fy: 0.3 }, { obj: unit, side: "back", fx: 0.8, fy: 0.4 }, { r: 0.2 }));
   return {
     root, parts, screen: mon.screen, power: sw,
     lid: (p) => { lidPivot.rotation.x = -p * 1.75; }, // past upright, so it leans back off the board

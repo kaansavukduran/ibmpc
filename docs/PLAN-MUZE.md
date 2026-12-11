@@ -369,6 +369,8 @@ Terminal Kadıköy, PC Topla ve GearsGears bu depoya, bu müzenin yapısında bi
 - 4.17 · 2026-12-10 · E1: "Bilgisayardan önce" kanadında 39 istasyon kartı (kaynak durumu, kaynak listesi, süzgeç); GearsGears ilerlemesi bir kez taşınır.
 - 4.18 · 2026-12-10 · Plan: 3B standardı exploded-3d (X0–X4); E3 hazırlığı (motor `broken`, oynatıcı `mech` seviyesi).
 - 4.19 · 2026-12-10 · 3B standardı exploded-3d-q (PLAN-BIRLESIK bölüm 0); skill repoda.
+- 4.24 · 2026-12-11 · U4: klavye, fare, monitör, disket, kaset ve oyun kolu kabloyla gövdeye bağlı.
+- 4.23 · 2026-12-11 · U3: varsayılan karanlık tema, açık tema menüde.
 - 4.22 · 2026-12-11 · U1: cihaz sayfası tek yol rehber (Araçlar menüsü, kartta adımın tek düğmesi, Geri/İleri); parça sayfası masaüstünde yan yana.
 - 4.21 · 2026-12-10 · U0: parça sayfası sadeleşti (Başla, Geri/İleri üstte, kapalı çekmeceler, 4 düğmeli araç çubuğu).
 - 4.20 · 2026-12-10 · X0–X1: exploded-3d-q motoru (`src/museum/q/`), `parca.html`, `tools/q-check.mjs`; Pascaline parça sayfası.

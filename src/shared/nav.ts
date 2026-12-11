@@ -2,6 +2,7 @@
 // Plain DOM, no framework; keyboard and screen-reader friendly.
 import { lang, setLang } from "./lang.ts";
 import "./nav.css";
+import { themeButton } from "./theme.ts";
 
 export type NavId = "museum" | "lab" | "terminal" | "pctopla" | "gears";
 
@@ -30,6 +31,7 @@ export function buildNav(current: NavId, opts: { langButton?: boolean } = {}): H
     ul.append(li);
   }
   nav.append(ul);
+  nav.append(themeButton(en, "app-nav-lang app-nav-theme"));
   if (opts.langButton === false) return nav;
   const b = document.createElement("button");
   b.type = "button";

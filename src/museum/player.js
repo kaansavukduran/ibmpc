@@ -3,6 +3,7 @@
 import "../style.css";
 import "./player.css";
 import * as THREE from "three";
+import { onTheme, cssVar, themeButton } from "../shared/theme.ts";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { DEVICES } from "./catalog.js";
@@ -54,8 +55,8 @@ function run(dev) {
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xd9d2be);
   scene.fog = new THREE.Fog(0xd9d2be, 260, 520);
+  onTheme(() => { const c = cssVar("--scene-bg", "#1D1C19"); scene.background = new THREE.Color(c); scene.fog.color.set(c); });
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.55;
@@ -89,6 +90,8 @@ function run(dev) {
   const g = scr.getContext("2d");
 
   const built = dev.build({ scr, W, H });
+  const cables = []; // laid again when an end moves (kit3d cable())
+  built.root.traverse((o) => { if (o.userData.cable) cables.push(o); });
   scene.add(built.root);
   const parts = built.parts || {};
   const tourStops = dev.tour || [];
@@ -500,6 +503,7 @@ function run(dev) {
     for (const el of [...tools.children]) if (el !== more) row.append(el);
     menu.prepend(row);
     more.querySelector("summary").textContent = t("Araçlar ▾");
+    menu.querySelector("#views")?.after(themeButton(lang === "en"));
     menu.addEventListener("click", (e) => { if (e.target.closest(".menu-main button, .menu-main a")) more.open = false; });
   }
 
@@ -840,6 +844,7 @@ function run(dev) {
     }
     updateParts(dt);
     built.tick?.(dt, now, P);
+    for (const c of cables) c.update();
     // device screen
     const live = screenLive();
     if (live && os.frame && now - lastScr > 33) {

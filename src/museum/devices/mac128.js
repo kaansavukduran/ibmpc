@@ -1,5 +1,5 @@
 // 1984: the compact Macintosh. Chime, the "insert a disk" icon, a 1-bit desktop with menus, windows and the mouse.
-import { THREE, M, mat, box, cyl, group, label, dip, screenSurface, tag, keyRows, board } from "../kit3d.js";
+import { THREE, M, mat, box, cyl, group, label, dip, screenSurface, tag, keyRows, board, cable } from "../kit3d.js";
 import { ledOn } from "../kits/retro3d.js";
 import { pcDevice } from "../kits/pcdevice.js";
 import { tone } from "../kits/sound.js";
@@ -78,6 +78,9 @@ function build(scr) {
   tag(disk, { act: "disk" });
   root.add(disk);
   let diskIn = false;
+  // cables (Kaan, 2026-12-11): the keyboard's cord into the Mac's front jack, the mouse into its back, between the Mac and the disk
+  root.add(cable({ obj: kb, side: "back", fy: 0.5 }, { obj: front, side: "front", fx: 0.3, fy: 0.06 }, { r: 0.2 }));
+  root.add(cable({ obj: mouse, side: "back", fy: 0.4, lead: 0.4 }, { obj: rear, side: "back", fx: 0.75, fy: 0.12 }, { r: 0.2, via: [[15, 18], [15, -17]] }));
   return {
     // the CRT sits over the board and the drive over the memory: those come out first
     outFirst: { floppy: ["crt"], ram: ["floppy", "crt"], iwm: ["crt", "floppy"], cpu: ["crt", "floppy"], rom: ["crt", "floppy"] },

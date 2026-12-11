@@ -6,6 +6,7 @@
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { onTheme, cssVar } from "../../shared/theme.ts";
 
 export const UI = {
   tr: {
@@ -104,7 +105,7 @@ export function skeleton(el, L) {
 <div id="tip" hidden></div>`;
 }
 
-export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", background = 0xd9d2be, title = "" }) {
+export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", background = null, title = "" }) {
   const L = UI[lang] || UI.tr;
   const MODES = { diy: { t: L.diy, long: L.diyL }, mod: { t: L.mod, long: L.modL }, buy: { t: L.buy, long: L.buyL } };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -115,7 +116,6 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
   renderer.shadowMap.enabled = true;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(background);
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
   scene.environmentIntensity = 0.6;
@@ -128,7 +128,12 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
   scene.add(sun);
   const floor = new THREE.Mesh(new THREE.CircleGeometry(400, 64), new THREE.ShadowMaterial({ opacity: 0.22 }));
   floor.rotation.x = -Math.PI / 2; floor.receiveShadow = true; scene.add(floor);
-  const grid = new THREE.GridHelper(200, 40, 0xa89f88, 0xc4bca6); grid.position.y = 0.01; scene.add(grid);
+  let grid = null;
+  onTheme(() => {
+    scene.background = new THREE.Color(background ?? cssVar("--scene-bg", "#1D1C19"));
+    if (grid) { scene.remove(grid); grid.geometry.dispose(); grid.material.dispose(); }
+    grid = new THREE.GridHelper(200, 40, cssVar("--grid-1", "#4A463D"), cssVar("--grid-2", "#34312B")); grid.position.y = 0.01; scene.add(grid);
+  });
 
   // Build parts. Every mesh gets its own material copies so highlight and fade touch one part only.
   const base = new THREE.Group(); scene.add(base);

@@ -46,7 +46,7 @@ body.q-page { --diy: #2a9d8f; --mod: #e9c46a; --buy: #6fa8f0; --card: var(--pape
 #parts .nm { flex: 1; }
 #parts .tag { display: none; }
 #parts .grp { color: var(--ink-2); font: 600 11px var(--mono); text-transform: uppercase; letter-spacing: .04em; padding: 10px 6px 2px; }
-.tag { font: 600 11px var(--mono); border: 1px solid var(--ink); border-radius: var(--r); padding: 0 6px; color: var(--ink); white-space: nowrap; align-self: center; }
+.tag { font: 600 11px var(--mono); border: 1px solid var(--ink); border-radius: var(--r); padding: 0 6px; color: var(--on-fill); white-space: nowrap; align-self: center; }
 .tag.diy { background: var(--diy); } .tag.mod { background: var(--mod); } .tag.buy { background: var(--buy); }
 
 #main { padding: 12px 20px 40px; min-width: 0; }
@@ -73,7 +73,7 @@ body.q-page { --diy: #2a9d8f; --mod: #e9c46a; --buy: #6fa8f0; --card: var(--pape
 #card .h4s { margin-top: 12px; }
 #card .chk, #card .mt8 { margin-top: 8px; }
 #card .mb0 { margin-bottom: 0; } #card .mb2 { margin-bottom: 2px; }
-#card .safety { border: 1px solid #8A2A20; border-left-width: 4px; color: #8A2A20; border-radius: var(--r); padding: 8px 10px; margin: 0 0 12px; }
+#card .safety { border: 1px solid var(--warn); border-left-width: 4px; color: var(--warn); border-radius: var(--r); padding: 8px 10px; margin: 0 0 12px; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
 .chip { font-size: 13px; background: var(--paper); border: 1px solid var(--ink-2); border-radius: var(--r); padding: 3px 10px; }
 .q-page button.chip { cursor: copy; }
@@ -90,7 +90,7 @@ tr.pick { cursor: pointer; } tr.pick:hover { background: var(--paper-2); }
 .h3t { margin: 18px 0 6px; font-size: 15px; }
 #steps { list-style: none; margin: 0; padding: 0; }
 #steps li { border: 1px solid var(--rule-soft); border-radius: var(--r); padding: 10px 12px; margin: 0 0 8px; background: var(--card); cursor: pointer; }
-#steps li[aria-current=true] { border-color: var(--ink); border-left: 4px solid var(--ink); background: #DDF7F7; }
+#steps li[aria-current=true] { border-color: var(--ink); border-left: 4px solid var(--ink); background: var(--sel-bg); }
 #steps li b { margin-right: 6px; }
 #steps li .j { color: var(--ink-2); font-size: 14px; margin-top: 2px; display: none; }
 #steps li[aria-current=true] .j { display: block; }

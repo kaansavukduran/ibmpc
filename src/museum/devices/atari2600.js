@@ -5,6 +5,7 @@ export default consoleDevice({
   screen: { lw: 160, lh: 120, scale: 4, size: [28, 21] },
   tv: "crt",
   pad: "stick",
+  padPort: "back", // joystick ports on the back panel
   os: {
     lw: 160, lh: 120, fs: 7, media: "cart", noMediaText: "Kartuş yok: ekran boş kalır",
     games: ["yildiz", "raket"],
