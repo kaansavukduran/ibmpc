@@ -43,7 +43,7 @@ async function answerReads(page) {
     await page.goto(BASE);
     // onboarding through the UI
     await page.getByRole('button', { name: 'Türkçe' }).click();
-    await page.getByRole('button', { name: run === 'wsl' || run === 'gitbash' ? /^Windows/ : os === 'linux' ? /^Linux/ : os === 'windows' ? /^Windows/ : /^macOS/ }).click();
+    await page.getByRole('button', { name: run === 'wsl' || run === 'gitbash' ? /^Windows/ : ['freebsd', 'tcsh', 'openbsd'].includes(run) ? /^BSD/ : os === 'linux' ? /^Linux/ : os === 'windows' ? /^Windows/ : /^macOS/ }).click();
     await page.getByRole('button', { name: 'Devam' }).click();
     if (run === 'winps') await page.getByRole('button', { name: /^Windows PowerShell 5\.1/ }).click();
     if (isCmd) await page.getByRole('button', { name: /^Komut İstemi/ }).click();

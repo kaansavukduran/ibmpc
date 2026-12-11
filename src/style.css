@@ -434,3 +434,16 @@ kbd { display: inline-block; min-width: 34px; text-align: center; padding: 5px 1
 .shake { animation: shake .35s; }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+
+/* onboarding: distributions and shells */
+.ob-h3 { font-size: 15px; margin: 18px 0 8px; }
+.ob-fam { margin-bottom: 10px; }
+.ob-fam-t { margin: 0 0 6px; font-size: 13px; color: var(--fg2); }
+.ob-grid.three { grid-template-columns: repeat(3, 1fr); }
+.ob-grid.three .ob-card { padding: 10px 12px; }
+.ob-info { background: var(--bg3); border-left: 3px solid var(--acc); border-radius: 8px; padding: 10px 12px; font-size: 14px; margin-top: 4px; }
+.ob-info p { margin: 6px 0 0; }
+.ob-near { color: #f0c674; }
+.ob-same { color: var(--fg2); }
+@media (max-width: 560px) { .ob-grid.three { grid-template-columns: repeat(2, 1fr); } }
+.ob-after { margin: 8px 0 0; }
