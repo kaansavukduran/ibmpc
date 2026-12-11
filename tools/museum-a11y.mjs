@@ -46,7 +46,8 @@ for (const lang of ["tr", "en"]) for (const url of pages) {
     return false;
   };
   const step = async (name, ok) => { if (!ok) { bad++; console.log(`keyboard: ${name} failed`); } else console.log(`keyboard: ${name} ok`); };
-  await step("reach power button", await tabTo("#btn-power"));
+  await step("reach power button", await tabTo("#guide [data-ack], #guide [data-tool]"));
+  if (await page.evaluate(() => document.activeElement?.matches("#guide [data-ack]"))) { await page.keyboard.press("Enter"); await page.waitForTimeout(500); await step("reach the power step", await tabTo("#guide [data-tool]")); }
   await page.keyboard.press("Enter");
   await page.waitForFunction(() => window.__dev.P.on && window.__dev.P.booted, null, { timeout: 30000 }).catch(() => {});
   await step("power on with Enter", await page.evaluate(() => window.__dev.P.on));

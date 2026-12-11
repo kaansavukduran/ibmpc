@@ -32,7 +32,8 @@ const EN = {
   // player
   "‹ Müze": "‹ Museum", "Müzeye dön": "Back to the museum", "Yükleniyor…": "Loading…",
   "Aç": "Turn on", "Kapat": "Turn off", "Ekrana yaklaş": "Zoom to screen", "Geri çekil": "Step back",
-  "İçini aç": "Open it up", "Kapağı kapat": "Close the case", "Dersler": "Lessons", "Diğer ▾": "More ▾",
+  "İçini aç": "Open it up", "Kapağı kapat": "Close the case", "Dersler": "Lessons", "Diğer ▾": "More ▾", "Araçlar ▾": "Tools ▾", "‹ Geri": "‹ Back", "İleri ›": "Next ›", "Ders sonu": "End of the lesson", "Dersi baştan al": "Restart the lesson",
+  "Atladığın adım var; bu ders bitmiş sayılmadı. İstersen baştan al.": "You skipped a step, so this lesson does not count as finished. Restart it if you like.",
   "Görünüm": "View", "Sökülen parçaları geri tak": "Put removed parts back", "Bu cihazın ilerlemesini sıfırla": "Reset this device's progress",
   "Yaz": "Type", "Buraya yaz": "Type here", "Kapalı": "Off", "Açık": "On",
   "Açık ama çalışmıyor: bir parça eksik": "On but not working: a part is missing", "Açık · ama bir parça eksik": "On · but a part is missing",

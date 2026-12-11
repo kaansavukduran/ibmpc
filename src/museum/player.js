@@ -493,6 +493,16 @@ function run(dev) {
     setInterval(() => { if (!box.hidden) dev.panel.update(box, os, { lang, on: P.on && P.booted }); }, 120);
   }
 
+  // ---------- one path (Kaan, 2026-12-10): the guide card offers the one button a step needs; everything else waits in "Tools" ----------
+  {
+    const tools = document.querySelector(".tools"), more = tools.querySelector("details.more"), menu = more.querySelector(".menu");
+    const row = document.createElement("div"); row.className = "menu-row menu-main";
+    for (const el of [...tools.children]) if (el !== more) row.append(el);
+    menu.prepend(row);
+    more.querySelector("summary").textContent = t("Araçlar ▾");
+    menu.addEventListener("click", (e) => { if (e.target.closest(".menu-main button, .menu-main a")) more.open = false; });
+  }
+
   // ---------- sharp screen ----------
   const s2 = $("#screen2d");
   if (W) s2.appendChild(scr);
@@ -642,20 +652,21 @@ function run(dev) {
     }
     if (!s) {
       el.innerHTML = `<div class="g-head"><span class="g-tag">${t("Ders")} ${prog.l + 1} / ${LESSONS.length}</span><span class="g-title">${L.title}</span><button class="g-list" data-panel>☰</button></div>
-        <div class="g-text g-done">✓ ${t("Bu dersi bitirdin!")}</div>
-        ${L.recap ? `<p class="g-why">${L.recap}</p>` : ""}
-        <div class="tools-row"><button class="big primary-next" data-next>${t("Sonraki ders →")}</button></div>`;
+        ${skipped.has(prog.l) ? `<div class="g-text">${t("Ders sonu")}</div><p class="g-why">${t("Atladığın adım var; bu ders bitmiş sayılmadı. İstersen baştan al.")}</p>`
+          : `<div class="g-text g-done">✓ ${t("Bu dersi bitirdin!")}</div>${L.recap ? `<p class="g-why">${L.recap}</p>` : ""}`}
+        <div class="tools-row"><button class="big primary-next" data-next>${t("Sonraki ders →")}</button>${skipped.has(prog.l) ? `<button data-redo>${t("Dersi baştan al")}</button>` : ""}</div>`;
       bindGuide(); return;
     }
+    const tool = s.check && !s.ack ? toolFor(s) : null, tb = tool && $("#btn-" + tool);
     el.innerHTML = `<div class="g-head"><span class="g-tag">${t("Ders")} ${prog.l + 1} / ${LESSONS.length}</span><span class="g-title">${L.title}</span><button class="g-list" data-panel title="${t("Ders listesi")}">☰</button><button class="g-list g-hide" title="${t("Kartı gizle")}">–</button></div>
       <div class="g-steps">${L.steps.map((_, i) => `<i class="${i < prog.s ? "d" : i === prog.s ? "n" : ""}"></i>`).join("")}</div>
       <div class="g-text">${s.t}</div>
+      ${tb && !tb.hidden ? `<div class="tools-row g-act"><button class="big primary-next" data-tool="${tool}">${tb.textContent}</button></div>` : ""}
       ${s.why ? `<details class="g-why"><summary>${t("Neden?")}</summary><p>${s.why}</p></details>` : ""}
-      <div class="tools-row">
-        ${s.type ? `<button data-type>${t("⌨ Benim yerime yaz")}</button>` : ""}
-        ${s.doIt ? `<button data-do>${t("⚡ Benim yerime yap")}</button>` : ""}
-        ${s.ack || !s.check ? `<button class="big primary-next" data-ack>${s.ack || t("Tamam")}</button>` : ""}
-        ${s.target ? `<button data-show>${t("Nerede?")}</button>` : ""}
+      ${s.type || s.doIt ? `<div class="g-help">${s.type ? `<button class="link" data-type>${t("⌨ Benim yerime yaz")}</button>` : ""}${s.doIt ? `<button class="link" data-do>${t("⚡ Benim yerime yap")}</button>` : ""}</div>` : ""}
+      <div class="g-nav">
+        <button data-back ${prog.l === 0 && prog.s === 0 ? "disabled" : ""}>${t("‹ Geri")}</button>
+        ${s.ack || !s.check ? `<button class="big primary-next" data-ack>${s.ack || t("Tamam")}</button>` : `<button data-skip>${t("İleri ›")}</button>`}
       </div>`;
     bindGuide();
   }
@@ -669,12 +680,18 @@ function run(dev) {
       if (b) b.focus(); else { el.tabIndex = -1; el.focus({ preventScroll: true }); }
     }
     el.querySelector("[data-panel]")?.addEventListener("click", () => openPanel(true));
-    el.querySelector("[data-next]")?.addEventListener("click", () => { prog.l++; prog.s = 0; saveProg(); startStep(); });
-    el.querySelector("[data-ack]")?.addEventListener("click", () => { acked = true; tick(); });
-    el.querySelector("[data-show]")?.addEventListener("click", () => showTarget(true));
+    el.querySelector("[data-next]")?.addEventListener("click", () => { skipped.delete(prog.l); prog.l++; prog.s = 0; saveProg(); startStep(); });
+    el.querySelector("[data-ack]")?.addEventListener("click", () => { acked = true; hold = false; tick(); });
+    el.querySelector("[data-tool]")?.addEventListener("click", (e) => { hold = false; $("#btn-" + e.currentTarget.dataset.tool)?.click(); });
+    el.querySelector("[data-back]")?.addEventListener("click", () => {
+      if (prog.s > 0) prog.s--; else if (prog.l > 0) { prog.l--; prog.s = 0; }
+      hold = true; saveProg(); startStep();
+    });
+    el.querySelector("[data-skip]")?.addEventListener("click", () => { skipped.add(prog.l); hold = false; prog.s++; saveProg(); startStep(); });
+    el.querySelector("[data-redo]")?.addEventListener("click", () => { skipped.delete(prog.l); prog.s = 0; saveProg(); startStep(); });
     el.querySelector("[data-exit]")?.addEventListener("click", () => { exam = null; history.replaceState(null, "", `?d=${id}`); prog.s = Math.min(prog.s, LESSONS[prog.l]?.steps.length ?? 0); renderGuide(); });
-    el.querySelector("[data-type]")?.addEventListener("click", () => typeText(cur().type));
-    el.querySelector("[data-do]")?.addEventListener("click", () => { const s = cur(); if ((!P.on || !P.booted) && !s.offOk) toast(t("Önce cihazı aç.")); else s.doIt(os); });
+    el.querySelector("[data-type]")?.addEventListener("click", () => { hold = false; typeText(cur().type); });
+    el.querySelector("[data-do]")?.addEventListener("click", () => { hold = false; const s = cur(); if ((!P.on || !P.booted) && !s.offOk) toast(t("Önce cihazı aç.")); else s.doIt(os); });
     el.querySelectorAll(".g-hide").forEach((b) => b.addEventListener("click", () => { el.hidden = true; showGuideBtn(true); }));
   }
   function showGuideBtn(on) { $("#btn-lessons").setAttribute("aria-pressed", !on); }
@@ -695,13 +712,28 @@ function run(dev) {
     };
     step();
   }
+  // the step's own button: power, sharp screen, case/tour or the side panel, worked out from the step (property names survive minifying)
+  function toolFor(s) {
+    if (s.tool) return s.tool;
+    if (s.target === "power") return "power";
+    if (s.target === "screen") return "use";
+    const src = String(s.check);
+    if (/panelOpen/.test(src)) return "panel";
+    if (/!\w+\.caseOpen/.test(src)) return P.caseOpen || P.tourOn ? "inside" : null;
+    if (/tourOn|caseOpen|seen\.size|removedEver|swapTried/.test(src)) return P.tourOn || P.caseOpen ? null : "inside";
+    if (/\.sharp\b/.test(src)) return "use";
+    return null;
+  }
+  const skipped = new Set(); // lessons with a skipped step: they end without counting as finished
+  let hold = false; // after Back, a step that is already met waits for the learner instead of jumping ahead
   function tick() {
+    const tb = $("#guide [data-tool]"); if (tb) tb.textContent = $("#btn-" + tb.dataset.tool)?.textContent ?? tb.textContent;
     const s = cur();
-    if (!s) return;
+    if (!s || hold) return;
     const ok = s.check ? s.check(S(), os) : acked || inExam();
     if (ok && (acked || !s.ack || s.check)) {
       prog.s++;
-      if (prog.s >= LESSONS[prog.l].steps.length) { if (!prog.done.includes(prog.l)) prog.done.push(prog.l); }
+      if (prog.s >= LESSONS[prog.l].steps.length) { if (!prog.done.includes(prog.l) && !skipped.has(prog.l)) prog.done.push(prog.l); }
       saveProg();
       startStep();
     }
@@ -763,14 +795,6 @@ function run(dev) {
 
   // ---------- pointer label ----------
   const pointer = $("#pointer");
-  let showUntil = 0;
-  function showTarget(force) {
-    const s = cur();
-    if (!s?.target) return;
-    const o = targetObj(s.target);
-    if (o && force) focusObj(o, s.target === "screen" ? 1.6 : 3);
-    showUntil = performance.now() + 6000;
-  }
   function targetObj(t) {
     if (t === "power") return built.power;
     if (t === "screen") return built.screen?.mesh;

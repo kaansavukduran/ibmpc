@@ -68,3 +68,12 @@ body:not(.on) .typebar { display: none; }
 @media (max-width: 640px) { .lvl { font-size: 10px; padding: 0 5px; } }
 .tools a.q-link { color: var(--ink); text-decoration: none; border: 1px solid var(--ink-2); border-radius: var(--r); padding: 6px 10px; font-size: 13px; background: var(--paper); white-space: nowrap; }
 .tools a.q-link:hover { border-color: var(--ink); }
+
+/* one path (Kaan, 2026-12-10): the step's own action, quiet helpers, Back / Next at the bottom of the card */
+.menu-main { padding-bottom: 8px; }
+.menu-main > * { flex: 1 1 auto; }
+.tools a.q-link, .menu-main a.q-link { color: var(--ink); text-decoration: none; border: 1px solid var(--ink-2); border-radius: var(--r); padding: 6px 10px; font-size: 13px; background: var(--paper); white-space: nowrap; text-align: center; }
+.g-act { margin-top: 10px; }
+.g-help { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+.g-help button.link { font-size: 13px; }
+.g-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule-soft); }

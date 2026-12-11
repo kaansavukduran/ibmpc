@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.22.0 · 2026-12-11
+- TR: Cihaz sayfası tek yollu rehber oldu: üstte yalnız "Araçlar" menüsü; ders kartında o adımın tek düğmesi (Aç, Ekrana yaklaş, İçini aç…) ve altta Geri / İleri. İleri hep açık; atlanan adım varsa ders bitmiş sayılmaz. Parça sayfası geniş ekranda yan yana: model solda, açıklama sağda.
+- EN: The device page is a one-path guide: only a "Tools" menu on top; the lesson card shows the one button the step needs (Power, Zoom to screen, Open it up…) and Back / Next below. Next is always on; a lesson with a skipped step does not count as finished. On wide screens the parts page sits side by side: model left, notes right.
+
 ## 4.21.0 · 2026-12-10
 - TR: Parça sayfası sadeleşti: önce tek bir "Başla" düğmesi, sonra her adımda tek parça, tek kısa açıklama ve üstte Geri / İleri. Yapım, temin, bağlantı ve ayrıntı kapalı çekmecelerde; araç çubuğunda dört düğme, gerisi "Diğer araçlar"da.
 - EN: The parts page is simpler: first a single Start button, then one part per step with one short note and Back / Next on top. Making, sourcing, joining and detail sit in closed drawers; the toolbar has four buttons, the rest under "More tools".

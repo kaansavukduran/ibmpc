@@ -17,6 +17,9 @@ const h1 = document.querySelector("#title");
 if (lang === "en") back.textContent = "‹ Museum";
 if (meta) { back.href = deviceUrl(meta); back.textContent = lang === "en" ? `‹ ${meta.nameEn || meta.name}` : `‹ ${meta.name}`; }
 const root = document.querySelector("#q-root");
+// the wide layout fills the screen below the header: keep its height in step with the header's
+const setTop = () => document.documentElement.style.setProperty("--qtop", `${Math.round(root.getBoundingClientRect().top + scrollY)}px`);
+setTop(); addEventListener("resize", setTop);
 
 if (!Q_LOADERS[id]) {
   h1.textContent = lang === "en" ? "Parts and making" : "Parçalar ve yapım";

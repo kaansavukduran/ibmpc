@@ -118,4 +118,14 @@ tr.pick { cursor: pointer; } tr.pick:hover { background: var(--paper-2); }
   #bar input[type=range] { width: 100px; }
   #bar button { padding: 5px 8px; font-size: 13px; }
 }
+/* Wide screens: model on the left, the explanation with Back / Next on the right; both stay on screen (Kaan, 2026-12-10). */
+@media (min-width: 1000px) {
+  #q-root { display: grid; grid-template-columns: minmax(0, 1fr) clamp(420px, 36vw, 540px); height: calc(100vh - var(--qtop, 92px)); }
+  #stage { height: 100%; min-height: 0; border-bottom: 0; border-right: 1px solid var(--ink); }
+  #learn { display: flex; flex-direction: column; overflow-y: auto; height: 100%; max-width: none; margin: 0; }
+  #main { order: 1; padding: 14px 18px 20px; }
+  #partsCol { order: 2; border-right: 0; border-top: 1px solid var(--rule-soft); padding: 10px 12px 24px; }
+  #card .two { grid-template-columns: 1fr; }
+  #toCard { display: none !important; }
+}
 @media (prefers-reduced-motion: reduce) { .lbl { transition: none; } }
