@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.31.4 | Uygulandı | Beş pimin düşey izdüşümü 361 saatte toplam göstergesiyle karşılaştırılır. 1,74 kg, en az 3,85 cm denge payı (t=0). Genlikler örnektir. |
 | 4.31.3 | Uygulandı | Üç sütun, dokuz sayı çarkı. 21 satırda gösterge değerleri ve farklar sınanır. 1,89 kg, hareket sırasında en az 3,44 cm denge payı (t=0,028). |
 | 4.31.2 | Uygulandı | Jacquard. Sekiz kart, her kartta dört delik. İki tekrar, 16 çözgü. Düz açılmış okuma düzeneği. 1,27 kg, en az 4,42 cm denge payı (t=0). |
 | 4.31.1 | Uygulandı | Müzik kutusu. Yedi pim ve beş tarak dişi. Web Audio ile sentez. 1,07 kg, en az 5,29 cm denge payı (t=0,611). |

@@ -11,6 +11,7 @@ export const LOADERS = {
   "music-box": () => import("./music-box.js"),
   "jacquard": () => import("./jacquard.js"),
   "difference-engine": () => import("./difference-engine.js"),
+  "tide-predictor": () => import("./tide-predictor.js"),
   pascaline: () => import("./pascaline.js"),
   altair: () => import("./altair.js"),
   spectrum: () => import("./spectrum.js"),

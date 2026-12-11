@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.31.4 · 2026-12-11
+- TR: Kelvin gelgit makinesinde beş çarkı izle. Örnek liman için 15 günlük eğriyi ve Ay ile Güneş bileşenlerinin vuru periyodunu incele.
+- EN: Follow five harmonic wheels on Kelvin’s tide predictor. Explore the illustrative 15-day curve and the lunar and solar beat period.
+
 ## 4.31.3 · 2026-12-11
 - TR: Babbage Fark Makinesi ile 0’dan 20’ye kareler tablosu üret. 81 + 19 işleminin yüzler basamağına taşıdığı eldeyi izle.
 - EN: Tabulate squares from 0 to 20 with Babbage’s Difference Engine and follow the carry in 81 + 19.

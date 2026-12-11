@@ -11,6 +11,7 @@ export const Q_LOADERS = {
   "music-box": () => import("./music-box.js"),
   "jacquard": () => import("./jacquard.js"),
   "difference-engine": () => import("./difference-engine.js"),
+  "tide-predictor": () => import("./tide-predictor.js"),
   pascaline: () => import("./pascaline.js"),
   ibmpc: () => import("./ibmpc.js"),
 };

@@ -39,6 +39,7 @@ for (const theme of ["dark", "light"]) for (const lang of ["tr", "en"]) for (con
   await page.goto(`${BASE}/device.html?d=apple2`);
   await page.waitForFunction(() => window.__dev?.os, null, { timeout: 20000 });
   const tabTo = async (sel) => {
+    if (await page.evaluate((q) => document.activeElement?.matches(q), sel)) return true;
     for (let i = 0; i < 40; i++) {
       await page.keyboard.press("Tab");
       if (await page.evaluate((q) => document.activeElement?.matches(q), sel)) return true;
@@ -53,13 +54,18 @@ for (const theme of ["dark", "light"]) for (const lang of ["tr", "en"]) for (con
   await step("power on with Enter", await page.evaluate(() => window.__dev.P.on));
   const card = await page.evaluate(() => !document.querySelector("#guide").hidden);
   if (!card) { await step("reach lessons button", await tabTo("#btn-lessons")); await page.keyboard.press("Enter"); }
-  // first lesson card: acknowledge, then run the next steps until one offers 'Type it for me'
-  let typed = false;
-  for (let i = 0; i < 8 && !typed; i++) {
-    const f = await page.evaluate(() => document.activeElement?.matches("#guide [data-type]"));
-    if (f || await tabTo("#guide [data-type]")) { await page.keyboard.press("Enter"); typed = await page.waitForFunction(() => window.__dev.S().typed.length > 0, null, { timeout: 15000 }).then(() => true, () => false); break; }
-    if (await tabTo("#guide [data-ack], #guide [data-next], #guide [data-do]")) { await page.keyboard.press("Enter"); await page.waitForTimeout(700); }
-  }
+  // Apple II finishes its introduction after BASIC starts. The card automatically
+  // focuses the new action. Wait for that transition before sending any more Tab keys.
+  const activate = async selector => {
+    await page.waitForSelector(selector, {state:"visible", timeout:30000});
+    if (!await tabTo(selector)) return false;
+    await page.keyboard.press("Enter");
+    return true;
+  };
+  await step("open the first BASIC lesson", await activate("#guide [data-next]"));
+  const typed = await activate("#guide [data-type]") && await page.waitForFunction(
+    () => window.__dev.S().printed.some(line=>line.includes("MERHABA")), null, {timeout:30000}
+  ).then(()=>true,()=>false);
   await step("guide card 'Type it for me' with the keyboard", typed);
   await page.keyboard.down("Shift"); await page.keyboard.press("Tab"); await page.keyboard.up("Shift");
   await page.evaluate(() => document.querySelector("#scene").focus());

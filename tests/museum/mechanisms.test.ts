@@ -1,3 +1,4 @@
+import { content as predictor, tideAt } from "../../src/museum/q/tide-predictor.js";
 import { content as engine, rows } from "../../src/museum/q/difference-engine.js";
 import { content as loom, cards, cloth } from "../../src/museum/q/jacquard.js";
 import { content as musicBox, score } from "../../src/museum/q/music-box.js";
@@ -138,4 +139,19 @@ it("reads three decimal digits on each difference column, including 81 + 19 = 10
       expect(shown).toBe(rows[n][i]);
     }
   }
+});
+
+it("links the sum pointer to five vertical pin projections for 15 days", () => {
+  const q = predictor("en");
+  const parts = Object.fromEntries(q.parts.map(p=>[p.id,p.build().children[0]]));
+  for(let hour=0;hour<=360;hour++) {
+    q.pose(hour);
+    const total = ["M2","S2","N2","K1","O1"].reduce((sum,id)=>{
+      const wheel = parts[id], pin=wheel.children[3];
+      return sum+(pin.getWorldPosition(wheel.position.clone()).y-5.3)/1.5;
+    },0);
+    expect(parts.sum.position.y-5.3).toBeCloseTo(total);
+  }
+  expect(tideAt(0).level).toBeCloseTo(2.35);
+  expect(tideAt(6).level).toBeCloseTo(-1.61);
 });
