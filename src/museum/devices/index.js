@@ -12,6 +12,7 @@ export const LOADERS = {
   "jacquard": () => import("./jacquard.js"),
   "difference-engine": () => import("./difference-engine.js"),
   "tide-predictor": () => import("./tide-predictor.js"),
+  "differential-analyzer": () => import("./differential-analyzer.js"),
   pascaline: () => import("./pascaline.js"),
   altair: () => import("./altair.js"),
   spectrum: () => import("./spectrum.js"),

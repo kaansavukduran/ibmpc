@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.31.5 · 2026-12-11
+- TR: Diferansiyel Analizör ile negatif geri beslemeyi incele. Disk ve tekerin hareketini üstel azalmanın tam çözümüyle karşılaştır.
+- EN: Explore negative feedback on the Differential Analyzer. Compare disc and wheel motion with the exact exponential decay curve.
+
 ## 4.31.4 · 2026-12-11
 - TR: Kelvin gelgit makinesinde beş çarkı izle. Örnek liman için 15 günlük eğriyi ve Ay ile Güneş bileşenlerinin vuru periyodunu incele.
 - EN: Follow five harmonic wheels on Kelvin’s tide predictor. Explore the illustrative 15-day curve and the lunar and solar beat period.

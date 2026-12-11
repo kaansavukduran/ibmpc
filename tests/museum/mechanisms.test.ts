@@ -1,3 +1,4 @@
+import { content as analyzer, decayAt } from "../../src/museum/q/differential-analyzer.js";
 import { content as predictor, tideAt } from "../../src/museum/q/tide-predictor.js";
 import { content as engine, rows } from "../../src/museum/q/difference-engine.js";
 import { content as loom, cards, cloth } from "../../src/museum/q/jacquard.js";
@@ -154,4 +155,18 @@ it("links the sum pointer to five vertical pin projections for 15 days", () => {
   }
   expect(tideAt(0).level).toBeCloseTo(2.35);
   expect(tideAt(6).level).toBeCloseTo(-1.61);
+});
+
+it("maps the integrator contact radius and rotation to decay and accumulated area", () => {
+  const q = analyzer("en");
+  const parts = Object.fromEntries(q.parts.map(p=>[p.id,p.build().children[0]]));
+  for(let n=0;n<=40;n++) {
+    const x=n/10;
+    q.pose(x);
+    const {y} = decayAt(x);
+    expect(Math.abs(y-Math.exp(-x))).toBeLessThan(0.001);
+    expect(parts.roller.position.x).toBeCloseTo(2.6*y);
+    expect(parts.roller.rotation.x*1.3).toBeCloseTo(2.6*(1-y));
+    expect(parts.pointer.position.x).toBeCloseTo(10*y-5);
+  }
 });
