@@ -1,4 +1,5 @@
 // exploded-3d-q content per device (PLAN-BIRLESIK section 0). Each module exports content(lang) -> { title, parts, motions }.
 export const Q_LOADERS = {
   pascaline: () => import("./pascaline.js"),
+  ibmpc: () => import("./ibmpc.js"),
 };

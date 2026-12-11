@@ -2,7 +2,7 @@
 
 11 Aralık 2026 · İncelenen temel `4.26.0`, commit `8a4ea2c`. Sürüm numaraları ve yeni sergi adayları öneridir. Bu belge, birleşik plandaki E/X/P/B/U işlerinin güncel durumunu ve yayın sırasını verir.
 
-**Yerel ilerleme.** `4.27.0` denetim ve POST düzeltmeleriyle, `4.28.0` Pascaline bağlantıları ve çağ filtresiyle uygulandı. PC Topla tarayıcı paketi 11/11 geçti. Aşağıdaki tarihsel temel, ilk 4.26.0 incelemesinin bulgularını saklar. Güncel değişiklikler [sürüm notlarında](../CHANGELOG.md) ve [birleşik planda](PLAN-BIRLESIK.md#11-gerçek-ilerleme).
+**İlerleme.** [4.29.0 IBM PC 5150](IBM-5150.md) ortak model, iki dilli dersler ve kalıcı disket kontrolüyle uygulandı. `4.27.0` denetim ve POST düzeltmeleriyle, `4.28.0` Pascaline bağlantıları ve çağ filtresiyle uygulandı. PC Topla tarayıcı paketi 11/11 geçti. Aşağıdaki tarihsel temel, ilk 4.26.0 incelemesinin bulgularını saklar. Güncel değişiklikler [sürüm notlarında](../CHANGELOG.md) ve [birleşik planda](PLAN-BIRLESIK.md#11-gerçek-ilerleme).
 
 ## 1. Karar özeti
 

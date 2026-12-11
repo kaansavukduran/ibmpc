@@ -1,7 +1,7 @@
 {
   "name": "sanal-ibm-pc",
   "private": true,
-  "version": "4.28.0",
+  "version": "4.29.0",
   "type": "module",
   "scripts": {
     "q-check": "node tools/q-check.mjs --all",
@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "disk": "bash tools/build-disk.sh",
     "test:museum": "node tools/museum-test.mjs",
+    "test:ibmpc": "node tools/ibmpc-test.mjs",
     "test:6502": "node tools/test-6502.mjs",
     "test:z80": "node tools/test-z80.mjs",
     "solve:museum": "node tools/museum-solve.mjs",

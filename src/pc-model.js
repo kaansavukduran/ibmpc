@@ -1,6 +1,7 @@
 // Procedural IBM PC 5150 + 5153 colour monitor + 83-key keyboard on a desk.
 // Units are centimetres, y up, the desk top at y = 0, the user sits at +z.
 import * as THREE from "three";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { layoutKeys } from "./keyboard-layout.js";
 import { makeCrtGeometry, makeCrtMaterial } from "./crt.js";
@@ -102,15 +103,12 @@ function dip(pins, mat = M.chip, label = null) {
   const wid = pins >= 40 ? 1.52 : pins >= 24 ? 1.52 : 0.76;
   const g = new THREE.Group();
   g.add(box(len, 0.35, wid, mat, 0, 0.3, 0, 0.04));
-  const pinGeo = new THREE.BoxGeometry(0.05, 0.3, 0.12);
-  const pinMesh = new THREE.InstancedMesh(pinGeo, M.steel, pins);
-  const m4 = new THREE.Matrix4();
-  for (let i = 0; i < pins / 2; i++) {
-    const x = -len / 2 + 0.2 + i * 0.254;
-    m4.makeTranslation(x, 0.17, wid / 2 + 0.03); pinMesh.setMatrixAt(i * 2, m4);
-    m4.makeTranslation(x, 0.17, -wid / 2 - 0.03); pinMesh.setMatrixAt(i * 2 + 1, m4);
+  // One solid mesh per lead frame, so all pins participate in the Q collision check.
+  const leads = [];
+  for (let i = 0; i < pins / 2; i++) for (const side of [-1, 1]) {
+    leads.push(new THREE.BoxGeometry(0.05, 0.32, 0.12).translate((i - (pins / 2 - 1) / 2) * 0.254, 0.16, side * (wid / 2 + 0.03)));
   }
-  g.add(pinMesh);
+  g.add(new THREE.Mesh(mergeGeometries(leads), M.steel));
   // pin-1 notch
   const notch = cyl(0.12, 0.02, M.slot, 12); notch.position.set(-len / 2 + 0.12, 0.48, 0); g.add(notch);
   if (label) {
@@ -126,54 +124,40 @@ function tag(obj, data) {
   return obj;
 }
 
-// ---------- the whole scene object ----------
-export function buildPC() {
-  const root = new THREE.Group();
-  const parts = {}; // named moving parts for main.js
-
-  // ===== desk =====
-  const desk = box(210, 4, 120, M.desk, 0, -2, 6, 0.6);
-  desk.castShadow = false;
-  root.add(desk);
-  // wood grain stripes (thin darker inlays running the length of the desk)
-  for (let i = 0; i < 14; i++) {
-    const s = box(210, 0.02, 0.25 + (i % 3) * 0.15, new THREE.MeshStandardMaterial({ color: 0x4e3320, roughness: 0.8 }), 0, 0.011, -52 + i * 8.3 + (i % 2) * 2, 0);
-    s.castShadow = false;
-    root.add(s);
-  }
-
+const W = 50, H = 14, D = 41;
+export function buildSystemUnit(parts = {}) {
   // ===== system unit =====
   const unit = new THREE.Group();
   unit.position.set(0, 0.9, -4);
-  root.add(unit);
-  const W = 50, H = 14, D = 41;
+
+
   const fz = D / 2; // front face z
   // feet
   for (const [x, z] of [[-22, 17], [22, 17], [-22, -17], [22, -17]]) {
     const f = cyl(1.1, 0.9, M.rubber, 20); f.position.set(x, -0.45, z); unit.add(f);
   }
   // chassis pan (always there, seen when the cover is off)
+  unit.userData.part = "chassis";
   const pan = new THREE.Group();
   unit.add(pan);
-  pan.add(box(W - 0.6, 0.4, D - 1.8, M.steel, 0, 0.2, -0.6, 0.05));
-  pan.add(box(0.3, 3, D - 1.8, M.steel, -W / 2 + 0.45, 1.5, -0.6, 0.03));
-  pan.add(box(0.3, 3, D - 1.8, M.steel, W / 2 - 0.45, 1.5, -0.6, 0.03));
+  pan.add(box(W - 0.6, 0.4, D - 2, M.steel, 0, 0.2, -0.6, 0.05));
+  pan.add(box(0.3, 3, D - 2, M.steel, -W / 2 + 0.45, 1.5, -0.6, 0.03));
+  pan.add(box(0.3, 3, D - 2, M.steel, W / 2 - 0.45, 1.5, -0.6, 0.03));
   // rear panel (part of the chassis)
   const rear = new THREE.Group();
   rear.position.set(0, 0, -D / 2 + 0.2);
   pan.add(rear);
-  rear.add(box(W - 0.4, H - 0.4, 0.3, M.steel, 0, H / 2, 0, 0.04));
+  // Leave the two occupied bracket openings clear all the way up.
+  for (const [l, r] of [[-24.6, -22.85], [-21.15, -17.77], [-16.07, 24.6]]) {
+    rear.add(box(r - l, H - 0.6, 0.3, M.steel, (l + r) / 2, H / 2, 0, 0.04));
+  }
   // slot brackets x 5 at the rear left (seen from the front: left)
   for (let i = 0; i < 5; i++) {
     const x = -22 + i * 2.54;
+    if (i === 0 || i === 2) continue;
     rear.add(box(1.6, 10.4, 0.15, M.zinc, x, 6.2, -0.2, 0.02));
     rear.add(screw(x, 11.7, -0.32, "z", 0.25));
   }
-  // CGA card connectors on bracket 1: DE-9 (RGBI) and RCA (composite)
-  const de9 = box(1.0, 2.0, 0.5, M.black, -22, 7.5, -0.5, 0.15); rear.add(de9);
-  const rca = cyl(0.35, 0.8, M.gold, 16); rca.rotation.x = Math.PI / 2; rca.position.set(-22, 4.5, -0.6); rear.add(rca);
-  // floppy controller DC-37 on bracket 3
-  rear.add(box(1.0, 4.6, 0.5, M.black, -22 + 2 * 2.54, 6.5, -0.5, 0.15));
   // keyboard + cassette DIN sockets
   for (const [x, lbl] of [[-8.5, "KB"], [-5.5, "CAS"]]) {
     const s = cyl(0.75, 0.6, M.black, 24); s.rotation.x = Math.PI / 2; s.position.set(x, 2.2, -0.4); rear.add(s);
@@ -203,55 +187,65 @@ export function buildPC() {
   const mb = new THREE.Group();
   mb.position.set(-13.2, 0.55, -4.2);
   inside.add(mb);
+  mb.userData.part = "board";
+  for (const x of [-23, -3.4]) for (const z of [-18, 10]) {
+    const post = cyl(0.32, 0.07, M.ceramic);
+    post.position.set(x, 0.435, z); pan.add(post);
+  }
   mb.add(box(21.5, 0.16, 30.5, M.pcb, 0, 0, 0, 0.02));
   // traces: thin copper-ish lines on the board
   const traceMat = new THREE.MeshStandardMaterial({ color: 0x2f7a50, roughness: 0.5 });
   for (let i = 0; i < 22; i++) mb.add(box(19, 0.01, 0.05, traceMat, 0, 0.085, -14 + i * 1.3, 0));
-  for (const [x, z] of [[-10, -14.5], [10, -14.5], [-10, 14.5], [10, 14.5], [0, 0]]) mb.add(screw(x, 0.12, z, "y", 0.3));
+  for (const [x, z] of [[-9.8, -13.8], [9.8, -13.8], [-9.8, 14.2], [9.8, 14.2]]) mb.add(screw(x, 0.12, z, "y", 0.3));
   // 8088 CPU and the empty 8087 socket
+  mb.add(box(1.8, 0.3, 5.4, M.black, 4.2, 0.23, 4.5, 0.02));
+  mb.add(box(0.35, 0.04, 0.14, M.beige, 4.2, 0.36, 7.13, 0));
   const cpu = dip(40, M.chip, "8088");
-  cpu.rotation.y = Math.PI / 2; cpu.position.set(3, 0.08, 5); mb.add(tag(cpu, { part: "cpu" }));
+  cpu.rotation.y = Math.PI / 2; cpu.position.set(4.2, 0.38, 4.5); mb.add(tag(cpu, { part: "cpu" }));
   const sock = new THREE.Group();
   sock.add(box(5.4, 0.3, 1.7, M.ceramic, 0, 0.25, 0, 0.04));
   sock.add(box(5.0, 0.32, 0.7, M.slot, 0, 0.26, 0, 0.02));
-  sock.rotation.y = Math.PI / 2; sock.position.set(6, 0.08, 5); mb.add(tag(sock, { part: "fpu" }));
+  sock.rotation.y = Math.PI / 2; sock.position.set(6.6, -0.02, 4.5); mb.add(tag(sock, { part: "fpu" }));
   // ROM: BIOS + 4 x Cassette BASIC
   const roms = new THREE.Group();
   for (let i = 0; i < 5; i++) {
     const c = dip(24, M.chip, i === 0 ? "BIOS" : "BASIC");
-    c.rotation.y = Math.PI / 2; c.position.set(-7 + i * 2.2, 0.08, 9); roms.add(c);
+    c.rotation.y = Math.PI / 2; c.position.set(-6.6 + i * 2.15, 0.09, 11.7); roms.add(c);
   }
   mb.add(tag(roms, { part: "rom" }));
   // RAM: 4 banks x 9 chips (8 data + parity)
   const ram = new THREE.Group();
   for (let b = 0; b < 4; b++) for (let i = 0; i < 9; i++) {
     const c = dip(16, M.chip, null);
-    c.rotation.y = Math.PI / 2; c.position.set(-9 + i * 1.35, 0.08, -2 - b * 2.6); ram.add(c);
+    c.rotation.y = Math.PI / 2; c.position.set(-7.1 + i * 1.13, 0.09, 4.9 - b * 2.6); ram.add(c);
   }
   mb.add(tag(ram, { part: "ram" }));
   // support logic (8253 timer, 8259 PIC, 8237 DMA, 8255 PPI, 8284 clock) and TTL glue
   const support = new THREE.Group();
-  [["8253", -6, 3.5], ["8259", -2.5, 3.5], ["8237", 1, -1], ["8255", -6, 6.5], ["8284", 6.5, 9.5]].forEach(([l, x, z]) => {
-    const c = dip(l === "8284" ? 18 : l === "8237" ? 40 : 24, M.chip, l); c.rotation.y = Math.PI / 2; c.position.set(x, 0.08, z); support.add(c);
-  });
-  for (let i = 0; i < 10; i++) { const c = dip(14); c.rotation.y = Math.PI / 2; c.position.set(-8 + (i % 5) * 4, 0.08, 12.5 + Math.floor(i / 5) * 1.6); support.add(c); }
+  for (const [label, pins, x, z] of [["8253", 24, -6.5, 8], ["8259", 28, -2.6, 8],
+    ["8237", 40, 6.7, 9.8], ["8255", 40, 7.9, -3], ["8284", 18, 4.6, -3]]) {
+    const c = dip(pins, M.chip, label); c.position.set(x, 0.09, z); support.add(c);
+  }
+  for (let i = 0; i < 6; i++) {
+    const c = dip(14); c.position.set(-6.6 + i * 2.7, 0.09, 14.1); support.add(c);
+  }
   mb.add(tag(support, { part: "support" }));
   // crystal (14.31818 MHz)
-  const xtal = box(1.1, 0.45, 0.45, M.steel, 8.5, 0.35, 11.5, 0.2); mb.add(tag(xtal, { part: "crystal" }));
+  const xtal = box(1.1, 0.45, 0.45, M.steel, 4.6, 0.305, -4.8, 0.2); mb.add(tag(xtal, { part: "crystal" }));
   // DIP switch blocks (memory / drive configuration)
   const dips = new THREE.Group();
   for (let s = 0; s < 2; s++) {
-    dips.add(box(2.2, 0.35, 0.9, new THREE.MeshStandardMaterial({ color: 0x2856a8, roughness: 0.5 }), 6 + s * 3, 0.3, -9));
-    for (let k = 0; k < 8; k++) dips.add(box(0.12, 0.1, 0.3, M.beige, 5.1 + s * 3 + k * 0.26, 0.5, -9 + (k % 3 === 0 ? 0.12 : -0.12), 0));
+    dips.add(box(2.2, 0.35, 0.9, new THREE.MeshStandardMaterial({ color: 0x2856a8, roughness: 0.5 }), 6 + s * 3, 0.255, -9));
+    for (let k = 0; k < 8; k++) dips.add(box(0.12, 0.1, 0.3, M.beige, 5.1 + s * 3 + k * 0.26, 0.48, -9 + (k % 3 === 0 ? 0.12 : -0.12), 0));
   }
   mb.add(tag(dips, { part: "dipsw" }));
   // power connectors P8 / P9 on the board edge
-  mb.add(box(5.2, 1.0, 0.7, new THREE.MeshStandardMaterial({ color: 0xf2f0e6, roughness: 0.6 }), 7, 0.55, -13.6));
+  mb.add(box(5.2, 1.0, 0.7, new THREE.MeshStandardMaterial({ color: 0xf2f0e6, roughness: 0.6 }), 6.7, 0.58, -13.6));
   // expansion slots: 5 x 62-pin, running front to back
   const slots = new THREE.Group();
   for (let i = 0; i < 5; i++) {
-    slots.add(box(0.8, 0.9, 8.5, M.black, -8.8 + i * 2.54, 0.55, -9.5, 0.05));
-    slots.add(box(0.2, 0.92, 7.9, M.slot, -8.8 + i * 2.54, 0.56, -9.5, 0));
+    slots.add(box(0.8, 0.9, 8.5, M.black, -8.8 + i * 2.54, 0.54, -9.5, 0.05));
+    slots.add(box(0.2, 0.92, 7.9, M.slot, -8.8 + i * 2.54, 0.54, -9.5, 0));
   }
   mb.add(tag(slots, { part: "slots" }));
 
@@ -259,14 +253,20 @@ export function buildPC() {
   function card(slotIdx, length, label, part) {
     const g = new THREE.Group();
     const x = -22 + slotIdx * 2.54;
-    g.add(box(0.16, 10, length, M.pcbCard, x, 6.3, -D / 2 + 1 + length / 2, 0.02));
-    g.add(box(0.3, 0.8, 7.8, M.gold, x, 1.3, -9.5 - 4.2, 0)); // edge fingers
+    g.add(box(0.16, 10, length, M.pcbCard, x, 7.35, -D / 2 + 1 + length / 2, 0.02));
+    g.add(box(0.3, 0.8, 7.8, M.gold, x, 1.95, -9.5 - 4.2, 0)); // edge fingers
     for (let i = 0; i < Math.floor(length / 3); i++) {
       const c = box(0.45, 1.8, 1.0 + (i % 2) * 0.6, M.chip, x + 0.3, 7.2 - (i % 3) * 2.4, -D / 2 + 3 + i * 2.6, 0.04);
       g.add(c);
     }
     const lbl = decal(textTexture(label, { w: 256, h: 48, fg: "#e8e8d8", font: "600 24px monospace" }), 6, 1.1);
     lbl.rotation.y = Math.PI / 2; lbl.position.set(x + 0.3, 10.2, -D / 2 + 1 + length / 2); g.add(lbl);
+    // A vertical bracket comes away with the adapter. The rear wall represents its inner lip.
+    g.add(box(1.6, 11.3, 0.15, M.zinc, x, 6.6, -19.575, 0.02), screw(x, 11.7, -19.76, "z", 0.25));
+    if (part === "cga") {
+      g.add(box(1, 2, 1, M.black, x, 7.5, -20.15, 0.12));
+      const rca = cyl(0.35, 1.2, M.gold, 16); rca.rotation.x = Math.PI / 2; rca.position.set(x, 4.5, -20.25); g.add(rca);
+    } else g.add(box(1, 4.6, 1, M.black, x, 6.5, -20.15, 0.12));
     return tag(g, { part });
   }
   inside.add(card(0, 33, "COLOR/GRAPHICS", "cga"));
@@ -274,21 +274,25 @@ export function buildPC() {
 
   // power supply, rear right
   const psu = new THREE.Group();
-  psu.add(box(14.5, 13, 21.5, M.steel, 0, 6.5, 0, 0.15));
+  psu.add(box(14.5, 13, 20, M.steel, 0, 6.5, 0, 0.15));
   for (let i = 0; i < 10; i++) psu.add(box(10, 0.05, 0.45, M.slot, 0, 13.02, -8 + i * 1.6, 0)); // top vents
   const psuLabel = decal(textTexture(["POWER SUPPLY", "120 V ~  60 Hz"], { w: 256, h: 96, bg: "#e9e4d4", fg: "#333", font: "600 22px Arial" }), 6, 2.2, false);
   psuLabel.rotation.x = -Math.PI / 2; psuLabel.position.set(0, 13.03, 5.5); psu.add(psuLabel);
-  psu.position.set(17.2, 0.4, -8.8);
+  psu.position.set(17, 0.4, -9.25);
   inside.add(tag(psu, { part: "psu" }));
 
   // floppy drive mechanisms behind the faces
   const driveX = [2.6, 17.4];
+  const mechanisms = [];
   driveX.forEach((x, i) => {
+    for (const dx of [-4.3, 4.3]) pan.add(box(0.6, 3.1, 16, M.zinc, x + dx, 1.95, 10));
+
     const mech = new THREE.Group();
-    mech.add(box(14.2, 8.2, 20, M.steel, 0, 0, 0, 0.1));
+    mech.add(box(14.2, 8.2, 19.2, M.steel, 0, 0, 0, 0.1));
     mech.add(box(10, 0.4, 7, new THREE.MeshStandardMaterial({ color: 0x2f6a45, roughness: 0.6 }), 0, 4.3, -5, 0.02)); // drive logic board
     const spindle = cyl(1.8, 0.5, M.zinc, 32); spindle.position.set(0, 4.3, 3); mech.add(spindle);
-    mech.position.set(x, 5.4, fz - 1.4 - 10.3);
+    mech.position.set(x, 7.6, 10.8);
+    mechanisms.push(mech);
     inside.add(tag(mech, { part: i === 0 ? "driveA" : "driveB" }));
   });
 
@@ -298,43 +302,44 @@ export function buildPC() {
   const cone = new THREE.Mesh(new THREE.ConeGeometry(2.6, 1.0, 32, 1, true), new THREE.MeshStandardMaterial({ color: 0x3a3226, roughness: 0.9, side: THREE.DoubleSide }));
   cone.rotation.x = Math.PI; cone.position.y = 1.0; spk.add(cone);
   const magnet = cyl(1.0, 0.4, M.black, 24); magnet.position.y = 1.45; spk.add(magnet);
-  spk.position.set(-18, 0.4, 13);
+  spk.position.set(-17, 0.4, 15.2);
   inside.add(tag(spk, { part: "speaker" }));
 
-  // cables inside: drive ribbon (controller -> drives) and PSU leads
-  const ribbonPts = [];
-  for (let i = 0; i <= 8; i++) {
-    const t = i / 8;
-    ribbonPts.push(new THREE.Vector3(-22 + 2 * 2.54 + 0.3 + t * 30, 9 + Math.sin(t * Math.PI) * 2.5, -4 + t * 7));
+  // The stripe marks conductor one. The three connectors lift clear before the drives move.
+  const ribbon = new THREE.Group();
+  ribbon.add(box(0.8, 0.55, 2, M.black, -16.92, 12.625, -4));
+  for (const x of driveX) ribbon.add(box(0.8, 0.78, 1.6, M.black, x, 12.49, 3.5));
+  for (let k = 0; k < 14; k++) {
+    const off = (k - 6.5) * 0.11;
+    ribbon.add(tube([[-16.92, 12.91, -4 + off], [-9, 13.18, 0.5 + off],
+      [2.6, 12.91, 3.5 + off], [10, 13.16, 3.5 + off], [17.4, 12.91, 3.5 + off]],
+      0.055, k === 0 ? M.wire.red : M.ribbon, 32));
   }
-  // a flat band: a row of thin wires side by side reads as a ribbon cable
-  const band = new THREE.Group();
-  for (let k = 0; k < 9; k++) {
-    const off = new THREE.Vector3(0, 0, (k - 4) * 0.12);
-    const pts = ribbonPts.map((p) => p.clone().add(off));
-    const w = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.065, 5, false), k === 0 ? M.wire.red : M.ribbon);
-    w.castShadow = true;
-    band.add(w);
-  }
-  inside.add(tag(band, { part: "fdc" }));
-  // PSU leads to the two drives and to the motherboard
-  const leadColors = ["yellow", "black", "black", "red"];
-  [[2.6, 9.6], [17.4, 9.6]].forEach(([dx]) => {
-    leadColors.forEach((c, k) => {
-      inside.add(tube([[12, 6 + k * 0.3, -0.5], [10 + (dx - 10) * 0.4, 10.5, 0.5 + k * 0.2], [dx, 10.2 + k * 0.25, -1.8]], 0.12, M.wire[c], 24));
+  inside.add(tag(ribbon, { part: "ribbon" }));
+  const leads = new THREE.Group();
+  leads.add(box(5.2, 0.6, 0.7, M.beige, -6.5, 1.93, -17.8));
+  for (const x of driveX) {
+    leads.add(box(2, 0.7, 0.4, M.beige, x, 8.3, 1));
+    ["yellow", "black", "black", "red"].forEach((c, k) => {
+      const dx = (k - 1.5) * 0.32;
+      leads.add(tube([[10.6 + dx + (x > 10 ? 3 : 0), 8, 0.85], [x + dx, 8.3, 0.88]], 0.09, M.wire[c], 8));
     });
-  });
+  }
   ["orange", "red", "black", "black", "yellow", "red"].forEach((c, k) => {
-    inside.add(tube([[10.5, 4 + k * 0.4, -14], [6, 5.5, -18 + k * 0.2], [-6.2 + k * 0.4, 1.4, -17.8]], 0.12, M.wire[c], 24));
+    leads.add(tube([[9.66, 4 + k * 0.4, -14], [6, 5.5, -18 + k * 0.2], [-7.5 + k * 0.4, 2.25, -17.8]], 0.095, M.wire[c], 24));
   });
+  inside.add(tag(leads, { part: "leads" }));
 
   // ===== front bezel (stays on when the cover comes off) =====
   const bezel = new THREE.Group();
   bezel.position.set(0, 0, fz - 0.8);
   unit.add(bezel);
-  bezel.add(box(W, H, 1.6, M.bezel, 0, H / 2, 0, 0.35));
-  // recessed bays for the drives
-  bezel.add(box(29.6, 9.2, 0.2, M.beigeDark, 10, 7.6, 0.75, 0.15));
+  // Opening through the bezel, so each complete drive can slide out on its rails.
+  bezel.add(box(W, 3.4, 1.6, M.bezel, 0, 1.7, 0, 0.18),
+    box(W, 1.6, 1.6, M.bezel, 0, 13.2, 0, 0.18),
+    box(20.3, 9, 1.6, M.bezel, -14.85, 7.9, 0),
+    box(0.4, 9, 1.6, M.bezel, 24.8, 7.9, 0));
+  for (let i = 0; i < 20; i++) bezel.add(box(0.35, 5.8, 0.08, M.beigeDark, -22 + i * 0.77, 8, 0.81, 0));
   // badge bottom left
   const badge = decal(textTexture("Personal Computer", { w: 512, h: 64, bg: "#ccc5b0", fg: "#2c2a26", font: "500 34px 'IBM Plex Sans', Arial" }), 9, 1.15, false);
   badge.position.set(-17, 2.0, 0.81); bezel.add(badge);
@@ -345,7 +350,7 @@ export function buildPC() {
   parts.drives = [];
   driveX.forEach((x, i) => {
     const d = new THREE.Group();
-    d.position.set(x, 7.6, 0.95);
+    d.position.set(0, 0, 9.85);
     d.add(box(14.2, 8.2, 0.5, M.driveFace, 0, 0, 0, 0.12));
     d.add(box(13.5, 0.55, 0.12, M.slot, 0, 1.25, 0.24, 0.05)); // disk slot
     d.add(box(13.6, 0.04, 0.04, M.black, 0, -3.6, 0.26, 0)); // lower trim line
@@ -360,18 +365,19 @@ export function buildPC() {
     // tiny maker plate
     const plate = decal(textTexture(i === 0 ? "A" : "B", { w: 64, h: 64, fg: "#9a968c", font: "700 40px Arial" }), 0.7, 0.7);
     plate.position.set(5.9, -2.8, 0.26); d.add(plate);
-    bezel.add(tag(d, { action: i === 0 ? "driveA" : "driveB", part: i === 0 ? "driveA" : "driveB" }));
+    mechanisms[i].add(tag(d, { action: i === 0 ? "driveA" : "driveB", part: i === 0 ? "driveA" : "driveB" }));
     parts.drives.push({ group: d, lever, led, closed: false });
   });
 
   // ===== cover: top + sides, slides off =====
   const cover = new THREE.Group();
   unit.add(cover);
+  cover.userData.part = "cover";
   cover.add(box(W, 0.3, D - 1.6, M.beige, 0, H - 0.15, -0.8, 0.12));
   cover.add(box(0.3, H, D - 1.6, M.beige, -W / 2 + 0.15, H / 2, -0.8, 0.12));
   cover.add(box(0.3, H, D - 1.6, M.beige, W / 2 - 0.15, H / 2, -0.8, 0.12));
   // the slight recess line running round the cover
-  cover.add(box(W + 0.02, 0.05, 0.05, M.beigeDark, 0, H - 2.6, fz - 1.7, 0));
+  for (const x of [-25, 25]) cover.add(box(0.05, 0.05, 39, M.beigeDark, x, H - 2.6, -0.8, 0));
   parts.cover = cover;
 
   // big red power switch on the right side, toward the rear
@@ -381,8 +387,32 @@ export function buildPC() {
   const rocker = box(1.0, 3.2, 2.0, M.red, 0.45, 0, 0, 0.3);
   const rockerPivot = new THREE.Group(); rockerPivot.add(rocker);
   sw.add(rockerPivot);
-  unit.add(tag(sw, { action: "power", part: "power" }));
+  cover.add(tag(sw, { action: "power", part: "power" }));
   parts.powerRocker = rockerPivot;
+
+  parts.unit = unit;
+  parts.driveX = driveX;
+  return parts;
+}
+
+// ---------- the whole scene object ----------
+export function buildPC() {
+  const root = new THREE.Group();
+  const parts = {}; // named moving parts for main.js
+
+  // ===== desk =====
+  const desk = box(210, 4, 120, M.desk, 0, -2, 6, 0.6);
+  desk.castShadow = false;
+  root.add(desk);
+  // wood grain stripes (thin darker inlays running the length of the desk)
+  for (let i = 0; i < 14; i++) {
+    const s = box(210, 0.02, 0.25 + (i % 3) * 0.15, new THREE.MeshStandardMaterial({ color: 0x4e3320, roughness: 0.8 }), 0, 0.011, -52 + i * 8.3 + (i % 2) * 2, 0);
+    s.castShadow = false;
+    root.add(s);
+  }
+
+  const { unit } = buildSystemUnit(parts);
+  root.add(unit);
 
   // ===== floppy disk on the desk (click to insert) =====
   function floppy(label, color) {
@@ -402,12 +432,26 @@ export function buildPC() {
   root.add(tag(diskA, { action: "diskA", part: "disk" }), tag(diskB, { action: "diskB", part: "disk" }));
   parts.diskA = diskA; parts.diskB = diskB;
   parts.diskHome = { A: diskA.position.clone(), B: diskB.position.clone(), rA: diskA.rotation.y, rB: diskB.rotation.y };
-  parts.unit = unit;
-  parts.driveX = driveX;
 
+  buildPeripherals(root, parts);
+  // Straight run round the left of the unit to the rear DIN socket (in world coords).
+  root.add(tube([[-26, 1.35, 18.5], [-29, 0.35, 12], [-29.5, 0.35, -18], [-20, 0.35, -28.5], [-10, 2.0, -26.2], [-8.5, 3.1, -25.6]], 0.2, M.cableBeige, 80));
+  // monitor video + power cables behind (hidden while the monitor is moved aside)
+  const monCables = new THREE.Group();
+  root.add(monCables);
+  parts.monCables = monCables;
+  monCables.add(tube([[0, 22, -32], [-6, 14, -35], [-18, 6, -31], [-22, 8.4, -25.8]], 0.32, M.cable, 60));
+  monCables.add(tube([[6, 22, -32], [14, 12, -35], [21, 8.5, -26.5]], 0.3, M.cable, 60));
+  root.add(tube([[21, 11.5, -26.5], [22, 9, -32], [26, 0.4, -40], [40, 0.4, -55]], 0.35, M.cable, 60));
+
+  return { root, parts };
+}
+
+export function buildPeripherals(root, parts) {
+  const { unit } = parts;
   // ===== monitor (IBM 5153 style colour display) on top of the unit =====
   const mon = new THREE.Group();
-  mon.position.set(0, unit.position.y + H + 0.05, -4.5);
+  mon.position.set(0, unit.position.y + H + 0.45, -4.5);
   root.add(mon);
   parts.monitor = mon;
   const MW = 38, MH = 31;
@@ -468,12 +512,15 @@ export function buildPC() {
   });
   const mBadge = decal(textTexture("Color Display", { w: 256, h: 48, fg: "#4c4940", font: "500 26px 'IBM Plex Sans', Arial" }), 5, 0.95);
   mBadge.position.set(-14, 2.0, mfz + 0.01); mon.add(mBadge);
+  // Lower plinth joins the rear feet to the tapered enclosure.
+  mon.add(box(31, 0.6, 27, M.beigeDark, 0, 0.35, 0.3, 0.12));
+  mon.add(box(21, 5.4, 20, M.beige, 0, 3.35, -2, 0.3));
   // monitor feet resting on the unit cover
   for (const x of [-14, 14]) for (const z of [mfz - 3, mfz - 30]) { const f = cyl(0.9, 0.5, M.rubber, 16); f.position.set(x, -0.2, z); mon.add(f); }
 
   // ===== keyboard (83 keys) =====
   const kb = new THREE.Group();
-  kb.position.set(-2, 0, 33);
+  kb.position.set(-2, 0.35, 33);
   root.add(kb);
   parts.keyboard = kb;
   const KW = 49.5, KD = 21, KHf = 2.6, KHb = 5.0;
@@ -538,16 +585,6 @@ export function buildPC() {
     coil.push([-14 - t * 10 + Math.cos(a) * 0.45, 1.0 + Math.sin(a) * 0.45, -KD / 2 - 1 - t * 4]);
   }
   kb.add(tube([[cableStart.x, cableStart.y, cableStart.z], [-14, 1.0, -KD / 2 - 0.8], ...coil.slice(1)], 0.13, M.cableBeige, 900));
-  // straight run round the left of the unit to the rear DIN socket (in world coords)
-  root.add(tube([[-26, 1.0, 18.5], [-29, 0.35, 12], [-29.5, 0.35, -18], [-20, 0.35, -28.5], [-10, 2.0, -26.2], [-8.5, 3.1, -25.6]], 0.2, M.cableBeige, 80));
-  // monitor video + power cables behind (hidden while the monitor is moved aside)
-  const monCables = new THREE.Group();
-  root.add(monCables);
-  parts.monCables = monCables;
-  monCables.add(tube([[0, 22, -32], [-6, 14, -35], [-18, 6, -31], [-22, 8.4, -25.8]], 0.32, M.cable, 60));
-  monCables.add(tube([[6, 22, -32], [14, 12, -35], [21, 8.5, -26.5]], 0.3, M.cable, 60));
-  root.add(tube([[21, 11.5, -26.5], [22, 9, -32], [26, 0.4, -40], [40, 0.4, -55]], 0.35, M.cable, 60));
-
   // keyboard feet
   for (const x of [-22, 22]) { const f = box(3, 0.6, 1.2, M.rubber, x, 0.3, -KD / 2 + 1.5, 0.2); kb.add(f); }
   return { root, parts };

@@ -44,7 +44,7 @@ button.link { background: none; border: 0; color: var(--ink-2); text-decoration:
 .more summary::-webkit-details-marker { display: none; }
 .menu {
   position: absolute; right: 0; top: calc(100% + 8px); width: 300px; background: var(--paper-2); border: 1px solid var(--ink);
-  border-radius: var(--r); padding: 8px 16px 16px; display: grid; gap: 8px; z-index: 10;
+  max-height: calc(100dvh - 125px); overflow-y: auto; border-radius: var(--r); padding: 8px 16px 16px; display: grid; gap: 8px; z-index: 10;
 }
 .menu p { margin: 0; color: var(--ink-2); font-size: 12px; }
 .file { display: block; }

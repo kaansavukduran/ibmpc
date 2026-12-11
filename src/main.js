@@ -6,13 +6,25 @@ import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { buildPC } from "./pc-model.js";
 import { Beam } from "./crt.js";
 import { Machine } from "./emulator.js";
-import { PART_INFO } from "./lessons.js";
+import { PART_INFO as INFO_TR } from "./lessons.js";
 import { initTutor } from "./tutor.js";
-import { TOUR, REMOVABLE } from "./tour.js";
+import { hardware, extraParts } from "./tour.js";
+import { lang, setLang } from "./shared/lang.ts";
+import { localizeDesk } from "./desk-en.js";
 import { installKeyboard, installLiveInput } from "./input.js";
 import { MODIFIER_SC } from "./keyboard-layout.js";
 
 const $ = (s) => document.querySelector(s);
+const en = lang === "en";
+const { TOUR, REMOVABLE } = hardware(lang);
+const PART_INFO = en ? localizeDesk(TOUR) : { ...INFO_TR };
+for (const [id, labels] of Object.entries(extraParts)) {
+  PART_INFO[id] ??= [labels[+en], labels[2 + +en]];
+}
+$("#btn-lang").addEventListener("click", async () => {
+  await machine.persist();
+  setLang(en ? "tr" : "en");
+});
 const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---------- renderer / scene ----------
@@ -134,13 +146,13 @@ function setMonitor(on) {
   state.monitorOn = on;
   $("#btn-monitor").setAttribute("aria-pressed", on);
   updateBeam();
-  if (state.on) setStatus(on ? "Açık · monitör açıldı" : "Açık · monitör kapalı (PC çalışmaya devam ediyor)");
-  else if (on) setStatus("Monitör açık · şimdi PC'nin kırmızı şalterine bas");
+  if (state.on) setStatus(on ? (en ? "On · monitor on" : "Açık · monitör açıldı") : (en ? "On · monitor off, PC still running" : "Açık · monitör kapalı (PC çalışmaya devam ediyor)"));
+  else if (on) setStatus((en ? "Monitor on · press the red PC switch" : "Monitör açık · şimdi PC'nin kırmızı şalterine bas"));
 }
 async function setPower(on) {
-  if (on === state.on) return;
+  if (on === state.on || machine.booting) return;
   if (on && partOut("psu")) {
-    setStatus("Güç kaynağı takılı değil");
+    setStatus((en ? "Power supply missing" : "Güç kaynağı takılı değil"));
     toast(REMOVABLE.psu.out);
     return;
   }
@@ -150,51 +162,53 @@ async function setPower(on) {
     state.on = true; deadBoot = true;
     document.body.classList.add("on");
     $("#btn-power").setAttribute("aria-pressed", true);
-    $("#btn-power").textContent = "Kapat";
+    $("#btn-power").textContent = (en ? "Turn off" : "Kapat");
     updateBeam();
-    setStatus("Açık ama çalışmıyor: bir parça eksik");
+    setStatus((en ? "Power on · missing component" : "Açık ama çalışmıyor: bir parça eksik"));
     toast(REMOVABLE[dead].out);
     return;
   }
   if (!on && deadBoot) {
-    state.on = false; deadBoot = false;
+    state.on = false; deadBoot = false; updateBeam();
     document.body.classList.remove("on");
     $("#btn-power").setAttribute("aria-pressed", false);
-    $("#btn-power").textContent = "Aç";
-    setStatus("Kapalı");
+    $("#btn-power").textContent = (en ? "Turn on" : "Aç");
+    setStatus((en ? "Off" : "Kapalı"));
     return;
   }
   // drive or controller missing: the system disk cannot be read
   if (on) {
     const noDrive = partOut("fdc") || partOut("driveA");
+    if (partOut("fdc") && machine.diskB) machine.ejectB();
+    else if (!partOut("fdc") && state.diskB && !machine.diskB) await machine.insertB();
     if (noDrive && machine.diskA) machine.ejectA();
     else if (!noDrive && state.diskA && !machine.diskA) await machine.insertA("sistem");
   }
   state.on = on;
   document.body.classList.toggle("on", on);
   $("#btn-power").setAttribute("aria-pressed", on);
-  $("#btn-power").textContent = on ? "Kapat" : "Aç";
+  $("#btn-power").textContent = on ? (en ? "Turn off" : "Kapat") : (en ? "Turn on" : "Aç");
   beam.set(false);
   if (on) {
-    setStatus("Açılıyor…");
+    setStatus((en ? "Starting…" : "Açılıyor…"));
     try {
       await machine.powerOn();
       updateBeam();
       const miss = ["cga", "fdc", "driveA", "speaker"].find(partOut);
       if (miss) {
         toast(REMOVABLE[miss].out);
-        setStatus({ cga: "Açık · görüntü yok: ekran kartı eksik", fdc: "Açık · disket okunamıyor: disket kartı eksik",
-          driveA: "Açık · disket okunamıyor: A: sürücüsü eksik", speaker: "Açık · ses yok: hoparlör eksik" }[miss]);
-      } else setStatus(!state.monitorOn ? "Açık · ama monitör kapalı: monitörün sağ alttaki düğmesine bas"
-        : state.diskA ? "Açık · A: diskinden yükleniyor" : "Açık · A: boş, disket yok");
+        setStatus({ cga: (en ? "No video · adapter missing" : "Açık · görüntü yok: ekran kartı eksik"), fdc: (en ? "Disk unreadable · adapter missing" : "Açık · disket okunamıyor: disket kartı eksik"),
+          driveA: (en ? "Disk unreadable · drive A missing" : "Açık · disket okunamıyor: A: sürücüsü eksik"), speaker: (en ? "No sound · speaker missing" : "Açık · ses yok: hoparlör eksik") }[miss]);
+      } else setStatus(!state.monitorOn ? (en ? "On · press the monitor button at bottom right" : "Açık · ama monitör kapalı: monitörün sağ alttaki düğmesine bas")
+        : state.diskA ? (en ? "On · booting from A" : "Açık · A: diskinden yükleniyor") : (en ? "On · drive A empty" : "Açık · A: boş, disket yok"));
       focusKeyboard();
     } catch (e) {
       state.on = false;
-      setStatus("Emülatör başlatılamadı: " + e.message);
+      setStatus((en ? "Emulator failed to start · " : "Emülatör başlatılamadı: ") + e.message);
     }
   } else {
     machine.powerOff();
-    setStatus("Kapalı");
+    setStatus((en ? "Off" : "Kapalı"));
   }
 }
 
@@ -203,6 +217,10 @@ machine.addEventListener("status", (e) => setStatus(e.detail));
 // ---------- disks and drives ----------
 const diskAnim = { A: state.diskA ? 1 : 0, B: 0 }; // 1 = inside the drive
 async function toggleDisk(drive) {
+  if (partOut("fdc") || (drive === "A" && partOut("driveA"))) {
+    toast(REMOVABLE[partOut("fdc") ? "fdc" : "driveA"].out);
+    return;
+  }
   if (drive === "A") {
     state.diskA = !state.diskA;
     if (state.diskA) await machine.insertA("sistem"); else machine.ejectA();
@@ -213,8 +231,8 @@ async function toggleDisk(drive) {
   updateDiskButtons();
 }
 function updateDiskButtons() {
-  $("#btn-diskA").textContent = state.diskA ? "A: çıkar" : "A: tak";
-  $("#btn-diskB").textContent = state.diskB ? "B: çıkar" : "B: boş disket tak";
+  $("#btn-diskA").textContent = state.diskA ? (en ? "Eject A" : "A: çıkar") : (en ? "Insert A" : "A: tak");
+  $("#btn-diskB").textContent = state.diskB ? (en ? "Eject B" : "B: çıkar") : (en ? "Insert blank B" : "B: boş disket tak");
 }
 
 // ---------- keyboard: sticky modifiers for clicks on the 3D keys ----------
@@ -278,7 +296,7 @@ machine.sendScancodes = (codes) => {
 // typing bar: on phones it is the keyboard (each letter goes in live)
 const typeBar = $("#typebar-input");
 document.querySelectorAll("[data-sc]").forEach((b) => b.addEventListener("click", () => {
-  if (!state.on) { toast("Önce bilgisayarı aç"); return; }
+  if (!state.on) { toast((en ? "Turn on the PC first" : "Önce bilgisayarı aç")); return; }
   const codes = b.dataset.sc.split(",").map((x) => parseInt(x, 16));
   machine.sendScancodes(codes);
   if (b.dataset.sc === "3d,bd") tutor.track.recall();
@@ -354,7 +372,7 @@ $("#info-close").addEventListener("click", hideInfo);
 let caseT = 0; // 0 closed .. 1 open
 function setCase(open) {
   state.caseOpen = open;
-  $("#btn-inside").textContent = open ? "Kasayı kapat" : "İçini aç";
+  $("#btn-inside").textContent = open ? (en ? "Close case" : "Kasayı kapat") : (en ? "Open case" : "İçini aç");
   $("#btn-inside").setAttribute("aria-pressed", open);
   if (!open && tourOn) { tourOn = false; document.body.classList.remove("tour"); $("#tour").hidden = true; markerName = tutor.stepNow()?.target || null; }
   goView(open ? "ic" : "genel");
@@ -392,16 +410,16 @@ $("#btn-keys").addEventListener("click", () => {
 });
 $("#img-input").addEventListener("change", async (e) => {
   const f = e.target.files[0];
-  if (!f) return;
+  if (!f || partOut("driveA") || partOut("fdc")) return;
   const buf = await f.arrayBuffer();
   state.diskA = true;
   await machine.insertA("kendi", buf);
   updateDiskButtons();
-  setStatus(`A: ${f.name} takıldı. Bu diskten açmak için kapatıp aç.`);
+  setStatus(`A: ${f.name}${en ? " inserted. Restart to boot this disk." : " takıldı. Bu diskten açmak için kapatıp aç."}`);
 });
 $("#btn-save").addEventListener("click", () => {
   const blob = machine.saveDisk("A");
-  if (!blob) { toast("Önce bilgisayarı aç"); return; }
+  if (!blob) { toast((en ? "Turn on the PC first" : "Önce bilgisayarı aç")); return; }
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
   a.download = "disket-a.img";
@@ -412,7 +430,7 @@ updateDiskButtons();
 
 // ---------- the course ----------
 $("#typebar-enter").addEventListener("click", () => {
-  if (!state.on) { toast("Önce bilgisayarı aç"); return; }
+  if (!state.on) { toast((en ? "Turn on the PC first" : "Önce bilgisayarı aç")); return; }
   machine.sendScancodes([0x1c, 0x9c]);
   tutor.track.enter();
   typeBar.value = "";
@@ -468,25 +486,15 @@ function targetObject(name) {
 // first (outermost) object tagged with a part name
 const partObjects = new Map();
 root.traverse((o) => { const p = o.userData.part; if (p && !partObjects.has(p)) partObjects.set(p, o); });
-{
-  // for the drive, the mechanism inside (not the front face) is the part that comes out
-  let best = null, vol = 0;
-  root.traverse((o) => {
-    if (o.userData.part !== "driveA" || o.parent?.userData.part === "driveA") return;
-    const s = new THREE.Box3().setFromObject(o).getSize(new THREE.Vector3());
-    if (s.x * s.y * s.z > vol) { vol = s.x * s.y * s.z; best = o; }
-  });
-  if (best) partObjects.set("driveA", best);
-}
 const partObject = (p) => partObjects.get(p) || null;
 
 // ---------- taking parts out and putting them back ----------
 const removed = new Map(); // part -> { obj, home, desk, t, out }
 function partOut(name) { return removed.get(name)?.out === true; }
 function setPartOut(name, out) {
-  if (state.on) { toast("Önce bilgisayarı kapat: açıkken parça sökülmez."); return; }
+  if (state.on) { toast((en ? "Turn off the PC before removing parts." : "Önce bilgisayarı kapat: açıkken parça sökülmez.")); return; }
   const obj = partObject(name);
-  if (!obj) return;
+  if (!obj || !Object.hasOwn(REMOVABLE, name)) return;
   let r = removed.get(name);
   if (!r) {
     obj.updateWorldMatrix(true, true);
@@ -498,12 +506,23 @@ function setPartOut(name, out) {
     removed.set(name, r);
   }
   r.out = out;
-  toast(out ? `${TOUR.find((x) => x.part === name)?.name || name} söküldü` : "Yerine takıldı");
-  if (name === "fdc" || name === "driveA") drivesChanged = true;
+  toast(out ? `${TOUR.find((x) => x.part === name)?.name || name}${en ? " removed" : " söküldü"}` : (en ? "Refitted" : "Yerine takıldı"));
+  // Disconnect the bundles before their endpoints leave the case.
+  partObject("ribbon").visible = !partOut("fdc") && !partOut("driveA");
+  partObject("leads").visible = !partOut("psu") && !partOut("driveA");
 }
 function updateParts(dt, rate) {
-  for (const [, r] of removed) {
+  for (const [id, r] of removed) {
     r.t = follow(r.t, r.out ? 1 : 0, 1.8 * rate, dt);
+    if (id === "driveA") {
+      // Clear the front rails before travelling to the desk.
+      const slide = Math.min(1, r.t / 0.4);
+      const carry = Math.max(0, (r.t - 0.4) / 0.6);
+      r.obj.position.lerpVectors(r.home, r.desk, carry);
+      r.obj.position.z += 24 * slide * (1 - carry);
+      r.obj.position.y += 15 * Math.sin(carry * Math.PI);
+      continue;
+    }
     const lift = 22;
     const p1 = Math.min(r.t / 0.3, 1), p2 = Math.min(Math.max((r.t - 0.3) / 0.5, 0), 1), p3 = Math.max((r.t - 0.8) / 0.2, 0);
     const top = r.home.y + lift;
@@ -514,10 +533,10 @@ function updateParts(dt, rate) {
     );
   }
 }
-let drivesChanged = false;
+
 let deadBoot = false;
 $("#btn-putback").addEventListener("click", () => {
-  if (state.on) { toast("Önce bilgisayarı kapat"); return; }
+  if (state.on) { toast((en ? "Turn off the PC first" : "Önce bilgisayarı kapat")); return; }
   for (const [n, r] of removed) if (r.out) setPartOut(n, false);
   if (tourOn) renderTour();
 });
@@ -574,7 +593,7 @@ function updateMarker() {
   if (pv.z > 1 || Math.abs(pv.x) > 1.05 || Math.abs(pv.y) > 1.05) { pointer.hidden = true; return; }
   const r = canvas.getBoundingClientRect();
   pointer.hidden = false;
-  pointer.firstChild.textContent = markerName.startsWith("part:") ? tourLabel() : markerName === "screen" ? "Ekrana bak" : touch ? "Buraya dokun" : "Buraya tıkla";
+  pointer.firstChild.textContent = markerName.startsWith("part:") ? tourLabel() : markerName === "screen" ? (en ? "Look at the screen" : "Ekrana bak") : touch ? (en ? "Tap here" : "Buraya dokun") : (en ? "Click here" : "Buraya tıkla");
   pointer.style.left = r.left + ((pv.x + 1) / 2) * r.width + "px";
   pointer.style.top = r.top + ((1 - pv.y) / 2) * r.height + "px";
 }
@@ -587,7 +606,7 @@ function enterUse(on) {
   useMode = on;
   document.body.classList.toggle("use", on);
   $("#btn-use").setAttribute("aria-pressed", on);
-  $("#btn-use").textContent = on ? "Geri çekil" : "Ekrana yaklaş";
+  $("#btn-use").textContent = on ? (en ? "Step back" : "Geri çekil") : (en ? "Zoom to screen" : "Ekrana yaklaş");
   const p = $("#lessons");
   if (on) { panelWasOpen = !p.hidden; p.hidden = true; }
   else p.hidden = !panelWasOpen;
@@ -618,14 +637,14 @@ setInterval(() => { if (state.on) machine.persist(); }, 30000);
 document.addEventListener("visibilitychange", () => { if (document.hidden && state.on) machine.persist(); });
 addEventListener("pagehide", () => { if (state.on) machine.persist(); });
 $("#btn-wipe").addEventListener("click", async () => {
-  if (!confirm("Disketlerdeki tüm değişikliklerin silinsin mi? Bilgisayar kapanır, disketler ilk hâline döner.")) return;
+  if (!confirm((en ? "Discard all disk changes? The PC will turn off and restore the original disks." : "Disketlerdeki tüm değişikliklerin silinsin mi? Bilgisayar kapanır, disketler ilk hâline döner."))) return;
   await machine.resetDisks();
   state.on = false;
   document.body.classList.remove("on");
   beam.set(false);
   $("#btn-power").setAttribute("aria-pressed", false);
-  $("#btn-power").textContent = "Aç";
-  setStatus("Disketler ilk hâline döndü · açmak için şaltere bas");
+  $("#btn-power").textContent = (en ? "Turn on" : "Aç");
+  setStatus((en ? "Disks restored · press the power switch" : "Disketler ilk hâline döndü · açmak için şaltere bas"));
 });
 
 // ---------- hardware tour ----------
@@ -636,20 +655,21 @@ function renderTour() {
   const st = TOUR[tourI];
   const info = PART_INFO[st.part];
   $("#tour").innerHTML = `
-    <div class="g-head"><span class="g-tag">Donanım turu · ${tourI + 1} / ${TOUR.length}</span><span class="g-title"></span>
-      <button class="g-list" data-tour-end title="Turu bitir">×</button></div>
+    <div class="g-head"><span class="g-tag">${en ? "Hardware tour" : "Donanım turu"} · ${tourI + 1} / ${TOUR.length}</span><span class="g-title"></span>
+      <button class="g-list" data-tour-end title="${en ? "End tour" : "Turu bitir"}">×</button></div>
     <div class="g-steps">${TOUR.map((_, i) => `<i class="${i < tourI ? "d" : i === tourI ? "n" : ""}"></i>`).join("")}</div>
     <div class="t-name">${st.name}</div>
     <div class="g-text">${st.t}</div>
+    <a class="home" href="./parca.html?d=ibmpc&part=${st.part}">${en ? "Parts and assembly" : "Parçalar ve montaj"} ↗</a>
     <p class="t-like">💡 ${st.like}</p>
-    <details class="g-why"><summary>Daha fazla</summary><p>${info ? info[1] : ""}</p></details>
+    <details class="g-why"><summary>${en ? "More" : "Daha fazla"}</summary><p>${info ? info[1] : ""}</p></details>
     ${REMOVABLE[st.part] ? `<div class="t-swap">${partOut(st.part)
-      ? `<p>🧩 Masada duruyor. ${REMOVABLE[st.part].out} İstersen kasayı kapatıp bilgisayarı açmayı dene.</p><button class="big" data-part-in>Yerine tak</button>`
-      : `<button class="big" data-part-out ${state.on ? "disabled" : ""}>🔧 Sök</button>${state.on ? `<span class="dim">Önce bilgisayarı kapat.</span>` : ""}`}</div>` : ""}
-    ${[...removed.values()].some((r) => r.out) ? `<button class="link" id="tour-putback">Sökülen tüm parçaları geri tak</button>` : ""}
+      ? `<p>🧩 ${en ? "On the desk." : "Masada duruyor."} ${REMOVABLE[st.part].out} ${en ? "Try closing the case and turning the PC on." : "İstersen kasayı kapatıp bilgisayarı açmayı dene."}</p><button class="big" data-part-in>${en ? "Refit" : "Yerine tak"}</button>`
+      : `<button class="big" data-part-out ${state.on ? "disabled" : ""}>${en ? "🔧 Remove" : "🔧 Sök"}</button>${state.on ? `<span class="dim">${en ? "Turn off the PC first." : "Önce bilgisayarı kapat."}</span>` : ""}`}</div>` : ""}
+    ${[...removed.values()].some((r) => r.out) ? `<button class="link" id="tour-putback">${en ? "Refit all parts" : "Sökülen tüm parçaları geri tak"}</button>` : ""}
     <div class="tools-row">
-      <button data-tour-go="-1" ${tourI === 0 ? "disabled" : ""}>← Önceki</button>
-      ${tourI < TOUR.length - 1 ? `<button class="big primary-next" data-tour-go="1">Sonraki parça →</button>` : `<button class="big primary-next" data-tour-end>Turu bitir ✓</button>`}
+      <button data-tour-go="-1" ${tourI === 0 ? "disabled" : ""}>${en ? "← Previous" : "← Önceki"}</button>
+      ${tourI < TOUR.length - 1 ? `<button class="big primary-next" data-tour-go="1">${en ? "Next part →" : "Sonraki parça →"}</button>` : `<button class="big primary-next" data-tour-end>${en ? "End tour" : "Turu bitir"} ✓</button>`}
     </div>`;
   $("#tour").querySelectorAll("[data-tour-go]").forEach((b) => b.addEventListener("click", () => tourGo(tourI + Number(b.dataset.tourGo))));
   $("#tour").querySelectorAll("[data-tour-end]").forEach((b) => b.addEventListener("click", () => endTour(true)));
@@ -737,7 +757,7 @@ function frame() {
   // case: the monitor slides aside first, then the cover lifts and moves back
   caseT = follow(caseT, state.caseOpen ? 1 : 0, 2.6 * r, dt);
   const a = Math.min(caseT / 0.5, 1), b = Math.max((caseT - 0.45) / 0.55, 0);
-  parts.monitor.position.set(monHome.x - 62 * a, monHome.y - (monHome.y) * a + Math.sin(a * Math.PI) * 8, monHome.z + 4 * a);
+  parts.monitor.position.set(monHome.x - 62 * a, monHome.y - (monHome.y - 0.45) * a + Math.sin(a * Math.PI) * 8, monHome.z + 4 * a);
   // lift straight up, carry to the right and set it down on the desk
   const lift = Math.min(b / 0.35, 1), carry = Math.max((b - 0.3) / 0.7, 0);
   parts.cover.position.set(coverHome.x + 76 * carry, coverHome.y + 24 * lift - (24 + parts.unit.position.y) * carry * carry, coverHome.z + 4 * carry);

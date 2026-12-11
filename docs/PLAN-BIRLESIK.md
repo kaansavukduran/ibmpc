@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.29.0 | X2 uygulandı | [5150](IBM-5150.md), 21 grup, 32 ders yolu ve 13 tur bağlantısı iki dilde. Sekiz eksik parça, FreeDOS açılışı, DIR, diske yazma ve yeniden yüklemeden sonra TYPE geçti. Kılavuzla ölçü doğrulaması ve gerçek telefon denemesi açık. |
 | 4.27.0 | Bitti | Kasa animasyonu duruma göre beklenir. Yükleme, kapak ve geometri hataları cihaz bazında raporlanır. Q ve Playwright araçları kök kilit dosyasında. Atölye'de disket/IDE POST düzeltildi. PC Topla tarayıcı paketi 11/11, 472 birim testi geçti (119 Fish testi atlandı). |
 | 4.28.0 | Bitti | Bilgisayardan önce kanadında çağ ve kaynak süzgeçleri. 39 durak korunuyor. Pascaline kartı aynı kimlikle cihaz ve Q sayfasına açılıyor. Q sayma çarkı kartı modelin sınırını açıklıyor. Süzgeçler, derin bağlantı ve 390 px düzen TR/EN doğrulandı. Pascaline 5/5 ders ve iki dilde Q geçti. Genel 3B taraması 50 cihaz, 325 parça grubu, 0 bulgu. |
 | B1.1 | Bitti | `tools/museum-3d-audit.mjs`: ilk tam koşu 49 cihaz, 292 bulgu (2 cihaz temiz: tabletpc, core) |

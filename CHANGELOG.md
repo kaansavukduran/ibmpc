@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.29.0 · 2026-12-11
+- TR: IBM PC 5150 masası ve 21 gruplu parça sayfası aynı modeli kullanıyor. 32 ders, sınavlar ve tur Türkçe ve İngilizce açılıyor. Eski disket kayıtlarının yeniden takılması ve azaltılmış harekette ilk kare düzeltildi. [Model ve test sınırları](docs/IBM-5150.md).
+- EN: The 5150 desk and 21-group parts bench share geometry. All 32 lesson routes, quizzes and the tour support English and Turkish. Fixed reinsertion of saved floppies and first-frame rendering with reduced motion.
+
 ## 4.28.0 · 2026-12-11
 - TR: Bilgisayardan önce kanadı, kaynak durumuna ek olarak çağa göre süzülebiliyor. Pascaline durağı doğrudan çalışan cihaza ve parça sayfasına açılıyor. Sayma çarkı kartı modelin sadeleştirilmiş aktarımını ve eksik kilit tırnağını açıklıyor.
 - EN: Before Computers can be filtered by era and source status. The Pascaline stop opens the working device or its parts page. The counting-wheel card explains the simplified drive and omitted pawl.

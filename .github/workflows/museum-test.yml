@@ -36,6 +36,7 @@ jobs:
           npx vite preview --port 4173 &
           sleep 5
           node tools/museum-test.mjs
+          npm run test:ibmpc
           node tools/museum-a11y.mjs
       - name: 3D physics audit (exploded-3d rules) on every device model
         run: |

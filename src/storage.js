@@ -21,6 +21,9 @@ async function tx(mode, fn) {
   });
 }
 
-export const saveDisk = (name, buf) => tx("readwrite", (s) => s.put(buf.slice(0), name)).catch(() => null);
+export const saveDisk = (name, buf) => {
+  const image = ArrayBuffer.isView(buf) ? buf.buffer.slice(buf.byteOffset, buf.byteOffset + buf.byteLength) : buf.slice(0);
+  return tx("readwrite", (s) => s.put(image, name)).catch(() => null);
+};
 export const loadDisk = (name) => tx("readonly", (s) => s.get(name)).catch(() => null);
 export const clearDisks = () => tx("readwrite", (s) => s.clear()).catch(() => null);

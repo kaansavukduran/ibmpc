@@ -29,5 +29,7 @@ if (!Q_LOADERS[id]) {
   h1.textContent = c.title;
   document.title = `${c.title} · ${lang === "en" ? "Computer Museum" : "Bilgisayar Müzesi"}`;
   skeleton(root, UI[lang] || UI.tr);
-  mountQ({ parts: c.parts, motions: c.motions || [], lang, title: c.short || c.title });
+  const model = mountQ({ note: c.note, parts: c.parts, motions: c.motions || [], lang, title: c.short || c.title });
+  const part = new URLSearchParams(location.search).get("part");
+  if (model.P.has(part)) model.select(part, true);
 }

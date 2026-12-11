@@ -105,7 +105,7 @@ export function skeleton(el, L) {
 <div id="tip" hidden></div>`;
 }
 
-export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", background = null, title = "" }) {
+export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", background = null, title = "", note = "" }) {
   const L = UI[lang] || UI.tr;
   const MODES = { diy: { t: L.diy, long: L.diyL }, mod: { t: L.mod, long: L.modL }, buy: { t: L.buy, long: L.buyL } };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -249,6 +249,7 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
     return h + "</div>";
   }
   const startHTML = () => `<h2>${esc(L.start(title || L.parts))}</h2><p class="lead">${L.startT(PARTS.length)}</p>
+    ${note ? `<p class="muted">${esc(note)}</p>` : ""}
     <div class="nav start"><button class="primary" data-nav="first">${L.startB}</button><span class="muted">${L.orTap}</span></div>`;
   const card = $("#card");
   card.innerHTML = startHTML();
@@ -411,7 +412,8 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
   let last = performance.now();
   function frame(now) {
     requestAnimationFrame(frame);
-    const dt = Math.min((now - last) / 1000, 0.05); last = now;
+    // The first RAF timestamp can predate setup. A negative delta overflows reduced-motion easing.
+    const dt = Math.max(0, Math.min((now - last) / 1000, 0.05)); last = now;
     if (S.audit) return; // the audit owns the pose while it runs
     const rate = reduced ? 1e3 : 1;
     S.explode = follow(S.explode, S.explodeGoal, 3.2 * rate, dt);

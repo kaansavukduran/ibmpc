@@ -1,3 +1,4 @@
+import { lang } from "./shared/lang.ts";
 // Wraps v86: power, floppies, keyboard and an 80x25 text mirror for lesson checks.
 import { V86 } from "v86";
 import wasmUrl from "v86/build/v86.wasm?url";
@@ -31,7 +32,10 @@ export class Machine extends EventTarget {
   /** The learner's own copy of a floppy if one was saved, else the original image. */
   async diskImage(drive) {
     const saved = await loadDisk(drive);
-    if (saved) return saved;
+    // Older IndexedDB entries are Uint8Array views from get_disk_fd*. v86 expects
+    // an ArrayBuffer on both cold boot and hot insertion. Preserve the exact view.
+    if (ArrayBuffer.isView(saved)) return saved.buffer.slice(saved.byteOffset, saved.byteOffset + saved.byteLength);
+    if (saved instanceof ArrayBuffer) return saved;
     return this.fetchImage(drive === "A" ? "disks/freedos-a.img" : "disks/bos-b.img");
   }
 
@@ -39,8 +43,10 @@ export class Machine extends EventTarget {
   async persist() {
     if (!this.emu) return;
     try {
-      if (this.diskA === "sistem") { const b = this.emu.get_disk_fda(); if (b) await saveDisk("A", b); }
-      if (this.diskB === "bos") { const b = this.emu.get_disk_fdb(); if (b) await saveDisk("B", b); }
+      // Snapshot both drives before an eject can detach the second one.
+      const a = this.diskA === "sistem" && this.emu.get_disk_fda();
+      const b = this.diskB === "bos" && this.emu.get_disk_fdb();
+      await Promise.all([a && saveDisk("A", a), b && saveDisk("B", b)]);
     } catch { /* a failed save never stops the machine */ }
   }
 
@@ -48,7 +54,7 @@ export class Machine extends EventTarget {
     const [bios, vga, a] = await Promise.all([
       this.fetchImage("bios/seabios.bin"),
       this.fetchImage("bios/vgabios.bin"),
-      this.diskImage("A"),
+      this.diskA === "kendi" ? this.customA : this.diskImage("A"),
     ]);
     const opts = {
       wasm_path: wasmUrl,
@@ -80,16 +86,19 @@ export class Machine extends EventTarget {
     if (this.on || this.booting) return;
     this.booting = true;
     this.clearGrid();
-    if (!this.emu) {
-      this.emit("status", "BIOS ve disket yükleniyor…");
-      await this.create();
-    } else {
-      this.emu.restart();
+    try {
+      if (!this.emu) {
+        this.emit("status", lang === "en" ? "Loading BIOS and disks…" : "BIOS ve disket yükleniyor…");
+        await this.create();
+      } else {
+        this.emu.restart();
+      }
+      this.emu.run();
+      this.on = true;
+      this.emit("power", true);
+    } finally {
+      this.booting = false;
     }
-    this.emu.run();
-    this.on = true;
-    this.booting = false;
-    this.emit("power", true);
   }
 
   /** Throw away the learner's saved disks and start from the original images. */
@@ -119,6 +128,7 @@ export class Machine extends EventTarget {
 
   async insertA(kind, buffer) {
     this.diskA = kind;
+    this.customA = kind === "kendi" ? buffer : null;
     if (!this.emu) return;
     const buf = kind === "sistem" ? await this.diskImage("A") : buffer;
     await this.emu.set_fda({ buffer: buf });
