@@ -262,6 +262,8 @@ export class LessonRunner {
   async playDemo() {
     const s = this.step;
     if (s.kind !== 'demo' && s.kind !== 'type') return;
+    // the terminal waits for something else: the demo cannot start, so the button stays usable
+    if (this.session.busy) return;
     this.demoPlayed = true;
     this.onChange();
     this.session.focus();

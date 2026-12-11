@@ -37,6 +37,8 @@ async function prepare(os: OsId, profile: string) {
 }
 
 const HINTS: Record<string, Key> = {
+  'demo-typing': 'busyTyping',
+  'hidden-input': 'hiddenInput',
   'paste-linux': 'hintPasteLinux',
   'paste-mac': 'hintPasteMac',
   'paste-mintty': 'hintPasteMintty',
@@ -256,6 +258,17 @@ export class App {
     window.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') this.closeOverlays();
     });
+    // the learner clicked outside the terminal and types: the keys go to the terminal, not nowhere
+    document.addEventListener('keydown', (e) => {
+      if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || e.isComposing) return;
+      if (e.key.length !== 1 || e.key === ' ') return;
+      const el = e.target as HTMLElement;
+      if (el.closest('input, textarea, select, [contenteditable], .modal-wrap, .ctx, .term-host')) return;
+      if (this.labOn || document.querySelector('.modal-wrap') || !this.els.drawer.classList.contains('hidden')) return;
+      e.preventDefault();
+      this.session.focus();
+      this.session.input(e.key);
+    }, true);
     document.addEventListener('click', (e) => {
       const m = document.querySelector('.ctx');
       if (m && !m.contains(e.target as Node)) m.remove();
@@ -692,6 +705,28 @@ export class App {
     this.els.win.classList.add('flash');
   }
 
+  /** true if the terminal can take a demo or a solution; if not, say why */
+  private ready(): boolean {
+    const b = this.session.busy;
+    if (!b) return true;
+    const key: Record<string, Key> = { typing: 'busyTyping', running: 'busyRunning', read: 'busyRead', pager: 'busyPager', editor: 'busyEditor', exited: 'busyExited', search: 'busySearch', pending: 'busyPending' };
+    this.toast(t(key[b]));
+    this.session.focus();
+    return false;
+  }
+
+  /** a click on Continue before the step is done: say what to do first */
+  private nudge(kind: string, btn: HTMLElement) {
+    const key: Record<string, Key> = { type: 'waitType', task: 'waitTask', quiz: 'waitQuiz', demo: 'waitDemo', key: 'waitKey' };
+    const box = btn.closest('.panel, .modal')?.querySelector('.nudge') ?? h('p', { class: 'nudge', role: 'status' });
+    box.textContent = t(key[kind] ?? 'waitType');
+    if (!box.isConnected) btn.closest('.p-actions')?.before(box);
+    btn.classList.remove('shake');
+    void btn.offsetWidth;
+    btn.classList.add('shake');
+    if (kind !== 'quiz') this.session.focus();
+  }
+
   private toast(msg: string) {
     document.querySelector('.toast')?.remove();
     const el = h('div', { class: 'toast', role: 'status' }, msg);
@@ -794,7 +829,7 @@ export class App {
     }
     if (s.kind === 'demo') {
       parts.push(h('p', { class: 'lbl' }, t('watch')), h('pre', { class: 'cmd' }, r.cmd(s.cmd)));
-      parts.push(h('button', { class: 'btn primary', type: 'button', disabled: r.demoPlayed && !r.stepDone, onclick: () => r.playDemo() }, t('play')));
+      parts.push(h('button', { class: 'btn primary', type: 'button', disabled: r.demoPlayed && !r.stepDone, onclick: () => this.ready() && r.playDemo() }, t('play')));
     }
     if (s.kind === 'key') {
       parts.push(h('p', { class: 'lbl' }, t('pressKey')), kbd(fill(s.label, this.vars)));
@@ -807,7 +842,7 @@ export class App {
         parts.push(
           h('p', { class: 'lbl' }, t('solutionLabel')),
           h('pre', { class: 'cmd' }, r.cmd(s.solution)),
-          h('button', { class: 'btn ghost', type: 'button', onclick: () => r.runSolution() }, t('runIt')),
+          h('button', { class: 'btn ghost', type: 'button', onclick: () => this.ready() && r.runSolution() }, t('runIt')),
         );
       }
     }
@@ -840,14 +875,14 @@ export class App {
 
     const actions: (Node | null)[] = [];
     if (r.stepIdx > 0) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.prev() }, t('back')));
-    if (s.kind === 'type' && !r.stepDone) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.playDemo() }, t('showMe')));
+    if (s.kind === 'type' && !r.stepDone) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => this.ready() && r.playDemo() }, t('showMe')));
     if (s.kind === 'task' && !r.stepDone && r.triesLeft === 0) {
       if (r.hintIdx < s.hints.length) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.hint() }, t('hint')));
       // practice lesson: the solution only after all hints
       if (!r.showSolution && (!r.lesson.challenge || r.hintIdx >= s.hints.length)) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.solution() }, t('solution')));
     }
     actions.push(h('span', { class: 'spacer' }));
-    actions.push(h('button', { class: 'btn primary', type: 'button', disabled: !r.stepDone, onclick: () => r.next() }, t('next')));
+    actions.push(h('button', { class: `btn primary${r.stepDone ? '' : ' off'}`, type: 'button', 'aria-disabled': r.stepDone ? null : 'true', onclick: (e: Event) => (r.stepDone ? r.next() : this.nudge(s.kind, e.currentTarget as HTMLElement)) }, t('next')));
 
     panel.replaceChildren(
       head,
@@ -1018,7 +1053,7 @@ export class App {
         parts.push(
           h('p', { class: 'lbl' }, t('solutionLabel')),
           h('pre', { class: 'cmd' }, fill(st.solution, this.vars)),
-          rv.result ? null : h('button', { class: 'btn ghost', type: 'button', onclick: () => r.runSolution() }, t('runIt')),
+          rv.result ? null : h('button', { class: 'btn ghost', type: 'button', onclick: () => this.ready() && r.runSolution() }, t('runIt')),
         );
       if (rv.result)
         parts.push(h('div', { class: `fb ${rv.result === 'right' ? 'ok' : 'err'}`, role: 'status' }, rv.result === 'right' ? t('reviewRight').replace('{n}', days) : t('reviewTaskWrong')));
@@ -1039,7 +1074,7 @@ export class App {
         h('span', { class: 'spacer' }),
         h(
           'button',
-          { class: 'btn primary', type: 'button', disabled: it.kind === 'quiz' && !rv.result, onclick: () => this.nextItem() },
+          { class: `btn primary${it.kind === 'quiz' && !rv.result ? ' off' : ''}`, type: 'button', 'aria-disabled': it.kind === 'quiz' && !rv.result ? 'true' : null, onclick: (e: Event) => (it.kind === 'quiz' && !rv.result ? this.nudge('quiz', e.currentTarget as HTMLElement) : this.nextItem()) },
           it.kind === 'task' && !rv.result ? t('reviewSkip') : t('next'),
         ),
       ),
