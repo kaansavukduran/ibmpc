@@ -22,3 +22,16 @@ describe("museum catalog and routes", () => {
     expect(STATIONS.find((s) => s.id === "pascaline")?.date.tr).toBe("1642");
   });
 });
+
+it("keeps preliminary references chronological and separate from working devices", async()=>{
+  const {queued,referenceCards}=await import("../../src/museum/catalog-queue.js");
+  expect(queued.map(d=>d.year)).toEqual(queued.map(d=>d.year).sort((a,b)=>a-b));
+  expect(new Set(queued.map(d=>d.name)).size).toBe(queued.length);
+  for(const d of queued){
+    expect(d.url.startsWith("https://")).toBe(true);
+    const decade=Math.floor(d.year/10)*10;
+    expect(referenceCards(decade,d.kind,"en")).toContain(d.name);
+    expect(referenceCards(decade,"hepsi","tr")).not.toContain("device.html");
+    expect(referenceCards(decade,"mekanik","tr")).toBe("");
+  }
+});

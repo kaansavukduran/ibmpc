@@ -1,4 +1,5 @@
 import "./museum.css";
+import { referenceCards } from "./catalog-queue.js";
 import { DEVICES, KINDS, deviceUrl } from "./catalog.js";
 import { READY } from "./devices/index.js";
 import { EN } from "./catalog-en.js";
@@ -47,7 +48,7 @@ function render() {
           ${PC_ERA[d.id] ? `<a class="m-go m-app" href="./pc-topla.html?view=eras&amp;era=${PC_ERA[d.id]}">${t("Bu dönemin PC'sini topla →")}</a>` : ""}
         </div>
       </article>`).join("")}
-    </section>`).join("");
+    ${referenceCards(dec,filter,lang)}</section>`).join("");
 }
 
 $("#filter").innerHTML = [["hepsi", t("Hepsi")], ...Object.entries(KINDS).filter(([k]) => DEVICES.some((d) => d.kind === k)).map(([k, v]) => [k, t(v.name)])]

@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.33.1 · 2026-12-11
+- TR: Dokuz cihazın donanım turunda sinyal yolları, araştırma sırasındaki dokuz aile ve tarihsel donanım notları.
+- EN: Trace signals on nine hardware tours, browse nine preliminary references and distinguish later upgrades from launch hardware.
+
 ## 4.33.0 · 2026-12-11
 - TR: PDP-8 ön paneli ve Intel 4004 üzerinde örnek komutlarla 12 bit ve 4 bit taşması.
 - EN: Step through 12-bit and 4-bit overflow on a PDP-8 panel and Intel 4004 instruction models.

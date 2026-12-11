@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.33.1 | Uygulandı | X3 · PDP-8, 4004, Alto, Altair, Apple II, PET, TRS-80, C64 ve Spectrum. Bağlantılar mevcut 3B parçalara gider. Yeni başvuru kartları oynatıcı veya ilerleme kaydı açmaz. Alto kasası hâlâ temsili. |
 | 4.33.0 | Uygulandı | X3 · PDP-8 için 4096 girişte TAD ve DCA, 4004 için 16 girişte LDM, XCH ve ADD. Yalnızca ders programları yürütülür. Kasa kopyası ve tam emülasyon yok. Kaynaklar dış doğrulama bekliyor. |
 | 4.32.15 | Uygulandı | Elektronik geçiş 2. Dört ayrı işlem 16 girişle sınandı. Ekranlar ders gösterimidir. Tam donanım emülasyonu yok. Kaynakların dış doğrulaması açık. |
 | 4.32.14 | Uygulandı | Elektronik geçiş 1. 16 giriş için işaret sayımı ve iki katına çıkarma. Masa maketleri. Kaynak bağlantıları eklendi, dış sayfalar doğrulanmadı. |

@@ -87,3 +87,7 @@ body:not(.on) .typebar { display: none; }
 .loom-sample span { aspect-ratio: 1; }
 .loom-sample .warp { background: linear-gradient(90deg, #20675f, #61b5a5, #20675f); }
 .loom-sample .weft { background: linear-gradient(#915a30, #fad597, #915a30); }
+
+.t-route { display: grid; gap: 4px; margin-block: 8px; font-size: 13px; }
+.t-route button { text-align: left; white-space: normal; min-height: 38px; line-height: 1.4; }
+.t-name:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }

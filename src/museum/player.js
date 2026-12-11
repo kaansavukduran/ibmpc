@@ -7,6 +7,7 @@ import { onTheme, cssVar, themeButton } from "../shared/theme.ts";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { DEVICES } from "./catalog.js";
+import { linksFor } from "./connections.js";
 import { LOADERS } from "./devices/index.js";
 import { desk } from "./kit3d.js";
 import { t, lang, applyStatic, langButton } from "./i18n.js";
@@ -248,12 +249,15 @@ function run(dev) {
     const st = tourStops[tourI];
     if (!st) return;
     const out = partOut(st.part);
+    const links = linksFor(id,st.part,tourStops,lang);
     $("#tour").innerHTML = `
       <div class="g-head"><span class="g-tag">${t("Donanım turu")} · ${tourI + 1} / ${tourStops.length}</span><span class="g-title"></span><button class="g-list" id="tour-x" aria-label="${t("Turu kapat")}">×</button></div>
       <div class="g-steps">${tourStops.map((_, i) => `<i class="${i < tourI ? "d" : i === tourI ? "n" : ""}"></i>`).join("")}</div>
       ${cur() && !exam ? `<p class="t-lesson">📘 ${cur().t}</p>` : ""}
       <div class="t-name">${st.name}</div>
       <div class="g-text">${st.t}</div>
+      ${links.length ? `<div class="t-route"><b>${lang==="en"?"Follow the signal":"Sinyali izle"}</b>
+        ${links.map(({index,label})=>`<button type="button" data-route="${index}">${label}</button>`).join("")}</div>` : ""}
       ${st.like ? `<p class="t-like">💡 ${st.like}</p>` : ""}
       ${st.out ? `<div class="t-swap">${out
         ? `<p>🧩 ${t("Masada duruyor.")} ${st.out} ${t("İstersen kapağı kapatıp cihazı açmayı dene.")}</p><button class="big" data-in>${t("Yerine tak")}</button>`
@@ -267,6 +271,12 @@ function run(dev) {
         <button data-go="-1" ${tourI === 0 ? "disabled" : ""}>${t("← Önceki")}</button>
         ${tourI < tourStops.length - 1 ? `<button class="big primary-next" data-go="1">${t("Sonraki parça →")}</button>` : `<button class="big primary-next" id="tour-end">${t("Turu bitir ✓")}</button>`}
       </div>`;
+    $("#tour").querySelectorAll("[data-route]").forEach(b=>b.addEventListener("click",()=>{
+      tourGo(Number(b.dataset.route));
+      const name=$("#tour .t-name");
+      name.tabIndex=-1;
+      name.focus();
+    }));
     $("#tour").querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => tourGo(tourI + Number(b.dataset.go))));
     $("#tour-end")?.addEventListener("click", () => endTour());
     $("#tour-x").addEventListener("click", () => endTour());
