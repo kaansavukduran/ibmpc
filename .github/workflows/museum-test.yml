@@ -13,10 +13,14 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  smoke:
+  museum:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [smoke, accessibility, geometry, parts-tr, parts-en]
     # Shell parity targets fish 3.7 and GNU coreutils (Noble).
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -24,30 +28,34 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npm run test:6502 && npm run test:z80
+      - if: matrix.suite == 'smoke'
+        run: npm run test:6502 && npm run test:z80
       - name: Type check (src/shared, src/apps)
+        if: matrix.suite == 'smoke'
         run: npm run typecheck
       - name: Unit tests (shared modules; Terminal Kadıköy parity on the museum's shell copy, real bash and fish as reference)
+        if: matrix.suite == 'smoke'
         run: sudo apt-get install -y fish && npm test
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - name: Open every device, power it on, check for page errors; accessibility audit and keyboard pass
+      - name: Test the production build
+        env:
+          BASE: http://localhost:4173
+          SUITE: ${{ matrix.suite }}
         run: |
-          npx vite preview --port 4173 &
-          sleep 5
-          node tools/museum-test.mjs
-          npm run test:ibmpc
-          node tools/museum-a11y.mjs
-      - name: 3D physics audit (exploded-3d rules) on every device model
-        run: |
-          curl -sf http://localhost:4173/ >/dev/null || { npx vite preview --port 4173 & sleep 5; }
-          BASE=http://localhost:4173 node tools/museum-3d-audit.mjs
-      - name: exploded-3d-q check (physics audit, content rules, seven screenshots) on every parts page
-        run: |
-          curl -sf http://localhost:4173/ >/dev/null || { npx vite preview --port 4173 & sleep 5; }
-          BASE=http://localhost:4173 node tools/q-check.mjs --all
-          BASE=http://localhost:4173 QLANG=en OUT=shots/q-en node tools/q-check.mjs --all
-      - name: PC Topla e2e in the museum (guided build, BIOS, 3D parts, course, eras, TR/EN, phone)
-        run: |
-          curl -sf http://localhost:4173/ >/dev/null || { npx vite preview --port 4173 & sleep 5; }
-          BASE=http://localhost:4173 node src/apps/pctopla/e2e/run.cjs
+          npx vite preview --port 4173 --strictPort &
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 "$BASE/" >/dev/null
+          case "$SUITE" in
+            smoke)
+              node tools/museum-test.mjs
+              npm run test:ibmpc
+              ;;
+            accessibility)
+              node tools/museum-a11y.mjs
+              node src/apps/pctopla/e2e/run.cjs
+              ;;
+            geometry) node tools/museum-3d-audit.mjs ;;
+            parts-tr) node tools/q-check.mjs --all ;;
+            parts-en) QLANG=en OUT=shots/q-en node tools/q-check.mjs --all ;;
+            *) exit 1 ;;
+          esac

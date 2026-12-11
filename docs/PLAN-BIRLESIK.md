@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.30.3 | Uygulandı | Fuze ve yaylı saat. İdeal modelde son vuruşta yarım çekiş ve iki kat yarıçap. Paletlerin görevi adım hesabıyla temsil edildi. Q TR/EN 0 hata, 1,65 kg, dururken ve hareket sırasında en az 4,34 cm (t=0). |
 | 4.30.2 | Uygulandı | Beş parçalı tek piston deneyi. 2 cm krank, 8 cm biyel, 4 cm strok. 73 açıdaki uç konumları ve 4 ders doğrulandı. Q TR/EN 0 hata, 1,46 kg, dengede 4,50 cm, hareket sırasında en az 4,43 cm (t=0,208). Hidrolik ve valfler kapsam dışı. |
 | 4.30.1 | Uygulandı | Güneyi gösteren araba, 6 grup. İki yönde ±180°, %90 aktarımda 18° sapma. Kutunun içindeki dişliler temsilî hesapla çalışır. Q TR/EN 0 hata, 1,83 kg, dururken ve dönerken en az 9,98 cm (t=0). Söküm ve 4 ders geçti. |
 | 4.30.0 | Uygulandı | E4 · Antikythera. 5 grup, 3 dişli oranı, 4/4 ders, 42 tarayıcı kontrolü. 19 yılda 254 yıldız ayı ve 235 kavuşum ayı, −40 ve +183 için Saros hücresi 184. Plaka, dizilim, kütle ve ölçüler eğitim maketi tahminleri. Saros ve Meton kadranları sayısal. Kaynaklar durak 13 ve Freeth 2014. |

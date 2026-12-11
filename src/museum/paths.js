@@ -2,6 +2,16 @@
 // (its index in that device's lesson list) and what to notice. Progress comes from each device's own saved lesson list.
 export const PATHS = [
   {
+    id:"mekanik", title:"Çarktan hesap makinesine", titleEn:"From wheels to calculators",
+    stops:[
+      ["antikythera",1,"Dişli sayıları iki dönme hızının oranını belirler. Yıl çarkından Ay döngüsüne geç.","Tooth counts set the ratio of two speeds. Follow the year wheel to the lunar cycle."],
+      ["south-pointing",1,"Tekerlek ve mil çiftlerinin yol farkını kullanarak yönü koru.","Use the difference in travel between two wheels and axles to keep a bearing."],
+      ["al-jazari",1,"Krank kolunun yarıçapını düz bir piston hareketine bağla.","Relate the crank radius to the straight stroke of a piston."],
+      ["spring-clock",2,"Bir kaldıraç gibi çalışan fuzenin değişken kolu yayın azalan çekişini dengeler.","A fusee acts like a lever. Its changing arm compensates for the weakening pull of a spring."],
+      ["pascaline",2,"Bir tek dişin hareketini 999 + 1 işleminde tüm basamaklara aktar.","Pass a single tooth of movement through all the digits in 999 + 1."],
+    ],
+  },
+  {
     id: "acilis", title: "Açılış: elle girilen programdan UEFI'ye", titleEn: "Start-up: from hand-entered programs to UEFI",
     stops: [
       ["altair", 2, "ROM bile yok: program ön paneldeki anahtarlarla bayt bayt elle girilir.", "Not even a ROM: the program is entered byte by byte with the front-panel switches."],

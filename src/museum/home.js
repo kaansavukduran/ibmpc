@@ -69,7 +69,7 @@ function renderPaths() {
       const n = ok.filter(Boolean).length;
       return `<details class="m-path"${n === p.stops.length ? " data-done" : ""}><summary><span>${lang === "en" ? p.titleEn : p.title}</span><span class="m-pcount">${n} / ${p.stops.length}</span></summary>
         <ol>${p.stops.map(([d, l, tr, en], i) => { const dev = byId[d];
-          return `<li${ok[i] ? " class=ok" : ""}><a href="./device.html?d=${d}&ders=${l}"><b>${ok[i] ? "✓ " : ""}${(lang === "en" && dev?.nameEn) || dev?.name || d}</b> <span>${dev?.year || ""}</span></a><p>${lang === "en" ? en : tr}</p></li>`; }).join("")}</ol></details>`;
+          return `<li${ok[i] ? " class=ok" : ""}><a href="./device.html?d=${d}&ders=${l}"><b>${ok[i] ? "✓ " : ""}${(lang === "en" && dev?.nameEn) || dev?.name || d}</b> <span>${dev?.period?.[lang === "en" ? 1 : 0] ?? dev?.year ?? ""}</span></a><p>${lang === "en" ? en : tr}</p></li>`; }).join("")}</ol></details>`;
     }).join("");
 }
 renderPaths();

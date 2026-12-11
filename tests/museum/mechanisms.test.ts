@@ -1,3 +1,4 @@
+import { content as clock, clockAt, ticks } from "../../src/museum/q/spring-clock.js";
 import { content as crank, linkage } from "../../src/museum/q/al-jazari.js";
 import { expect, it } from "vitest";
 import { content } from "../../src/museum/q/antikythera.js";
@@ -57,4 +58,19 @@ it("keeps both ends of the 8 cm rod on their pins for a complete crank revolutio
   }
   expect(linkage(90).travel).toBeCloseTo(1.746,3);
   expect(linkage(270).travel).toBeCloseTo(linkage(90).travel);
+});
+
+it("meters equal work per tooth as the spring unwinds and the fusee doubles its radius", () => {
+  const q = clock("tr");
+  const parts = Object.fromEntries(q.parts.map(p => [p.id, p.build().children[0]]));
+  for (let n=0; n<=ticks; n++) {
+    q.pose(n);
+    const {energy,u,radius,input,output} = clockAt(n);
+    expect(energy).toBeCloseTo(1-(u-u*u/4)/0.75);
+    expect(radius*input).toBeCloseTo(1);
+    expect(output).toBeCloseTo(1);
+    expect(parts.escape.rotation.y).toBeCloseTo(-Math.PI*n/12);
+    expect(parts.fusee.rotation.y).toBeCloseTo(-parts.escape.rotation.y);
+  }
+  expect(clockAt(ticks)).toMatchObject({radius:2,energy:0,input:0.5});
 });
