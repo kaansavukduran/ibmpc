@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.30.2 · 2026-12-11
+- TR: El-Cezeri durağında krankı döndür, pistonun strokunu ölç ve çeyrek turdaki biyel açısını incele.
+- EN: Turn the crank at the Al-Jazari station, measure piston stroke and inspect the rod angle at a quarter turn.
+
 ## 4.30.1 · 2026-12-11
 - TR: Güneyi gösteren arabayı sehpa üzerinde döndür, okun yönünü ve hatalı oranla oluşan sapmayı karşılaştır. Parçaları ayırırken hareket durur.
 - EN: Turn the south-pointing chariot on a stand and compare the bearing with a mismatched drive ratio. Taking the model apart stops the motion.

@@ -1,3 +1,4 @@
+import { content as crank, linkage } from "../../src/museum/q/al-jazari.js";
 import { expect, it } from "vitest";
 import { content } from "../../src/museum/q/antikythera.js";
 import antikythera from "../../src/museum/devices/antikythera.js";
@@ -39,4 +40,21 @@ it("responds to left and right wheel travel with an equal counterrotation", () =
     const p = headingAt(n, 0.9);
     expect(p.heading + p.pointer).toBeCloseTo(n * Math.PI / 1800);
   }
+});
+
+it("keeps both ends of the 8 cm rod on their pins for a complete crank revolution", () => {
+  const q = crank("en");
+  const parts = Object.fromEntries(q.parts.map(p => [p.id, p.build().children[0]]));
+  for (let n=0; n<=360; n+=5) {
+    q.pose(n);
+    const { x, z, slider, travel } = linkage(n);
+    expect(travel).toBeGreaterThanOrEqual(0);
+    expect(travel).toBeLessThanOrEqual(4);
+    expect(Math.hypot(slider-x,z)).toBeCloseTo(8);
+    const end = parts.rod.children[3].getWorldPosition(parts.slider.position.clone());
+    expect(end.x).toBeCloseTo(parts.slider.position.x);
+    expect(end.z).toBeCloseTo(0);
+  }
+  expect(linkage(90).travel).toBeCloseTo(1.746,3);
+  expect(linkage(270).travel).toBeCloseTo(linkage(90).travel);
 });

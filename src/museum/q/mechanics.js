@@ -50,3 +50,19 @@ export function replica(lang, joins, connects, stock, steps, check) {
     tools: [en ? "Ruler and pencil" : "Cetvel ve kalem", en ? "Cutting mat and craft knife" : "Kesim altlığı ve maket bıçağı"],
     safety: en ? "An adult should cut the parts on a mat." : "Kesim işini bir yetişkin altlık üzerinde yapsın." };
 }
+
+// Bilingual part sheets for the workbench. 'build' keeps the joint transform
+// inside the outer group moved by both disassembly viewers.
+export function workbench(lang, title, stock) {
+  const parts = [], joints = {};
+  function add(id, name, plain, mass, color, explode, stage, connects, steps, check, build) {
+    parts.push({ id, name, plain, group:title, mass, color, explode, stage, order:parts.length,
+      make:replica(lang, steps.at(-1), connects, stock, steps, check),
+      build() {
+        joints[id] = build();
+        return group(joints[id]);
+      },
+    });
+  }
+  return { parts, joints, add };
+}
