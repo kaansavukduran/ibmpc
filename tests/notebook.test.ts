@@ -32,3 +32,22 @@ describe('command notebook', () => {
     expect(nb.linux.ls).toBeDefined();
   });
 });
+
+import { deck, mask, isRight } from '../src/lessons/notebook';
+describe('notebook self-test', () => {
+  it('hides the name, not parts of other words', () => {
+    expect(mask('`ls` lists; also lsblk and ls-x', 'ls')).toBe('`___` lists; also lsblk and ls-x');
+    expect(mask('Get-ChildItem lists', 'get-childitem')).toBe('___ lists');
+  });
+  it('puts the least used commands first and skips empty meanings', () => {
+    const nb: Notebook = { linux: { ls: { ex: 'ls', n: 9, t: 1 }, grep: { ex: 'grep a', n: 1, t: 1 }, zz: { ex: 'zz', n: 1, t: 1 } } };
+    const d = deck(nb, 'linux', (n) => (n === 'zz' ? '' : n + ' does it'), 5, () => 0.5);
+    expect(d.map((c) => c.name)).toEqual(['grep', 'ls']);
+    expect(d[0].clue).toBe('___ does it');
+  });
+  it('checks letter case only for Unix shells', () => {
+    expect(isRight(' ls ', 'ls', false)).toBe(true);
+    expect(isRight('LS', 'ls', false)).toBe(false);
+    expect(isRight('get-childitem', 'Get-ChildItem', true)).toBe(true);
+  });
+});

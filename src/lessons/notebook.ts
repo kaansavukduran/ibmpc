@@ -46,3 +46,32 @@ export function asText(nb: Notebook, track: string, meaning: (name: string) => s
     .map(([name, e]) => `${name}\t${meaning(name)}\n\t${e.ex}`)
     .join('\n');
 }
+
+/** a card to test yourself: the meaning, with the command name hidden */
+export interface Card {
+  name: string;
+  ex: string;
+  clue: string;
+}
+
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/** hides the command name in a text (also inside the example) */
+export function mask(text: string, name: string): string {
+  return text.replace(new RegExp(`(^|[^\\w-])${esc(name)}(?![\\w-])`, 'gi'), '$1___');
+}
+
+/** up to n cards; commands used less often come first, ties in random order */
+export function deck(nb: Notebook, track: string, meaning: (name: string, ex: string) => string, n = 5, rand = Math.random): Card[] {
+  const all = entries(nb, track)
+    .map(([name, e]) => ({ name, ex: e.ex, clue: meaning(name, e.ex), n: e.n, r: rand() }))
+    .filter((c) => c.clue.trim());
+  all.sort((a, b) => a.n - b.n || a.r - b.r);
+  return all.slice(0, n).map(({ name, ex, clue }) => ({ name, ex, clue: mask(clue, name) }));
+}
+
+/** PowerShell and cmd do not care about letter case; Unix shells do */
+export function isRight(answer: string, name: string, caseless: boolean): boolean {
+  const a = answer.trim();
+  return caseless ? a.toLowerCase() === name.toLowerCase() : a === name;
+}
