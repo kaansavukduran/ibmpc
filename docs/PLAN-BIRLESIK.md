@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.31.1 | Uygulandı | Müzik kutusu. Yedi pim ve beş tarak dişi. Web Audio ile sentez. 1,07 kg, en az 5,29 cm denge payı (t=0,611). |
 | 4.31.0 | Uygulandı | Dört kesit aynı basamak ve çarpma hesabını paylaşır. Odhner pimli çark, diğer üçü kademeli tambur. Tek hane, sabit örnek ayar, sayısal elde. Her biri 0,94 kg. En düşük denge payı Odhner için 4,11 cm, diğerlerinde 4,15 cm (t=0,264). Sayaç çarkından önce kol çıkarılır. |
 | 4.30.3 | Uygulandı | Fuze ve yaylı saat. İdeal modelde son vuruşta yarım çekiş ve iki kat yarıçap. Paletlerin görevi adım hesabıyla temsil edildi. Q TR/EN 0 hata, 1,65 kg, dururken ve hareket sırasında en az 4,34 cm (t=0). |
 | 4.30.2 | Uygulandı | Beş parçalı tek piston deneyi. 2 cm krank, 8 cm biyel, 4 cm strok. 73 açıdaki uç konumları ve 4 ders doğrulandı. Q TR/EN 0 hata, 1,46 kg, dengede 4,50 cm, hareket sırasında en az 4,43 cm (t=0,208). Hidrolik ve valfler kapsam dışı. |

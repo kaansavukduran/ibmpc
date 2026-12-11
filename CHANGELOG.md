@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.31.1 · 2026-12-11
+- TR: Pimli silindirde sekiz adımlık özgün bir ezgiyi çal. Beşinci sıradaki boşluk sus işaretidir.
+- EN: Play an original eight-step melody on the pinned cylinder. The empty fifth row encodes a rest.
+
 ## 4.31.0 · 2026-12-11
 - TR: Leibniz, Thomas Arithmometresi, Odhner ve Curta modellerinde birler ve onlar basamağını beş turda çarp. Mekanizma panelinden diğer yıllara geç.
 - EN: Explore five-turn multiplication on the Leibniz, Thomas, Odhner and Curta teaching models. Switch years from the mechanism panel.

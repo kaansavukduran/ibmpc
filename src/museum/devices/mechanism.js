@@ -4,7 +4,7 @@ import { THREE, tag } from "../kit3d.js";
 import { lang } from "../i18n.js";
 
 export const T = (tr, en) => lang === "en" ? en : tr;
-export function mechanism({ model, input, output, min, max, increment, controls, read, pose, lessons, first, views }) {
+export function mechanism({ model, input, output, min, max, increment, controls, read, onStep, pose, lessons, first, views }) {
   const q = model(lang);
   const state = { position: 0, turns: 0, ...read(0) };
   const fault = q.parts.find(p => p.id === output).without;
@@ -41,6 +41,7 @@ export function mechanism({ model, input, output, min, max, increment, controls,
         const n = Math.min(max, Math.max(min, Math.round(value)));
         if (n !== state.position) state.turns++;
         Object.assign(state, { position: n }, read(n));
+        onStep?.(n);
         ctx.setStatus(state.summary);
         ctx.redraw();
       }

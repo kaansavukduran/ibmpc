@@ -1,3 +1,4 @@
+import { content as musicBox, score } from "../../src/museum/q/music-box.js";
 import { forModel, reckoning, models } from "../../src/museum/q/reckoner.js";
 import { content as clock, clockAt, ticks } from "../../src/museum/q/spring-clock.js";
 import { content as crank, linkage } from "../../src/museum/q/al-jazari.js";
@@ -87,5 +88,21 @@ it.each(models)("links the %s setting to a five-turn multiplication with a stati
     expect(parts.crank.rotation.y).toBeCloseTo(-Math.PI*2*(n>=4?n-1:n));
     expect(parts.carriage.position.x).toBe(n>=4 ? -1 : 1);
     expect(parts.register.rotation.y).toBeCloseTo(-parts.crank.rotation.y*k/10);
+  }
+});
+
+it("places each music pin opposite its own tine and leaves beat five empty", () => {
+  const q = musicBox("en");
+  const parts = Object.fromEntries(q.parts.map(p=>[p.id,p.build().children[0]]));
+  const pins = parts.drum.children.slice(4);
+  expect(pins).toHaveLength(7);
+  for(const [i,note] of score.entries()) {
+    q.pose(i+1);
+    const active = pins.filter(pin=>pin.getWorldPosition(pin.position.clone()).z>0.6);
+    if (i===4) expect(active).toHaveLength(0);
+    else {
+      expect(active).toHaveLength(1);
+      expect(active[0].position.x).toBeCloseTo(parts.comb.children[note!+1].position.x);
+    }
   }
 });

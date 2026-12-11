@@ -49,6 +49,7 @@ jobs:
             smoke)
               node tools/museum-test.mjs
               npm run test:ibmpc
+              node tools/music-box-test.mjs
               ;;
             accessibility)
               node tools/museum-a11y.mjs

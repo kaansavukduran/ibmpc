@@ -8,6 +8,7 @@ export const Q_LOADERS = {
   "arithmometer": async () => (await import("./reckoner.js")).forModel("arithmometer"),
   "odhner": async () => (await import("./reckoner.js")).forModel("odhner"),
   "curta": async () => (await import("./reckoner.js")).forModel("curta"),
+  "music-box": () => import("./music-box.js"),
   pascaline: () => import("./pascaline.js"),
   ibmpc: () => import("./ibmpc.js"),
 };
