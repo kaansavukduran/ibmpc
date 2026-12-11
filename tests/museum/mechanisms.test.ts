@@ -1,3 +1,4 @@
+import { train } from "../../src/museum/q/first-gears.js";
 import { spindleAt } from "../../src/museum/q/bow-drill.js";
 import { hoist } from "../../src/museum/q/pulley.js";
 import { rotationAt } from "../../src/museum/q/wheel.js";
@@ -209,4 +210,12 @@ it("reverses the spindle on the return stroke and conserves ideal tackle work", 
     expect(rise).toBe(pull/4);
     expect(load*rise).toBe(effort*pull);
   }
+});
+
+it("places shafts at pitch distance and preserves direction only after two meshes", () => {
+  const wheels=train([36,20,12]);
+  expect(wheels.map(w=>w.turns)).toEqual([1,-1.8,3]);
+  expect(wheels[1].x-wheels[0].x).toBeCloseTo(5.6);
+  expect(wheels[2].x-wheels[1].x).toBeCloseTo(3.2);
+  expect(train([60,12]).at(-1)?.turns).toBe(-5);
 });

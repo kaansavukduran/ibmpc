@@ -21,6 +21,8 @@ export const Q_LOADERS = {
   "windlass": () => import("./windlass.js"),
   "bow-drill": () => import("./bow-drill.js"),
   "pulley": () => import("./pulley.js"),
+  "first-gears": () => import("./first-gears.js"),
+  "water-mill": () => import("./water-mill.js"),
   pascaline: () => import("./pascaline.js"),
   ibmpc: () => import("./ibmpc.js"),
 };

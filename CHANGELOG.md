@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.32.4 · 2026-12-11
+- TR: Ara dişlinin yön üzerindeki etkisini ve su çarkından değirmen taşına hız artışını ölç.
+- EN: Measure the direction change from an idler and the speed gain from water wheel to millstone.
+
 ## 4.32.3 · 2026-12-11
 - TR: Yay matkabında ileri geri dönüşü, palangada dört ip kolunun yükü nasıl paylaştığını incele.
 - EN: Explore reversing rotation on a bow drill and load sharing across four runs of a tackle.
