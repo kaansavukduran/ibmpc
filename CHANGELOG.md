@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.32.15 · 2026-12-11
+- TR: Colossus darbe sayımı, ENIAC onluk taşması, Manchester Baby ve EDSAC saklı işlem örnekleri.
+- EN: Count matching pulses, watch decimal rollover and run short stored operations on the Baby and EDSAC.
+
 ## 4.32.14 · 2026-12-11
 - TR: 1890 Hollerith ve 1941 Z3 için dört bitlik giriş, işlem ve sayaç ya da lamba çıkışı.
 - EN: Supply a four-bit input, process it and read a counter or lamps on the Hollerith and Z3 teaching models.

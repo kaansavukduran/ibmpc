@@ -12,7 +12,7 @@ export function forModel(id) {
     const T=(tr,en)=>lang==="en"?en:tr;
     const title=spec.title;
     const {parts,joints,add}=workbench(lang,title,T("Karton, kâğıt, boyalı boncuk ve tutkal","Card, paper, painted beads and glue"));
-    const card=spec.feed==="card",dial=spec.display==="dial";
+    const card=spec.feed==="card",switches=spec.feed==="switch",dial=spec.display==="dial",crt=spec.display==="crt";
     const labels=[spec.input,spec.core,spec.output].map(p=>T(...p));
     const ids=["input","core","output"];
     add("base",T("Deney tablası","Demonstration bed"),T("Üç bölümü soldan sağa izle.","Follow the three sections from left to right.")+" "+labels.join(" → ")+".",
@@ -23,18 +23,18 @@ export function forModel(id) {
     add("input",labels[0],T(...spec.steps),
       .14,bronze,[-5,2,0],1,["base","core"],
       [T("6 × 6 cm okuyucu tabanı yap.","Make a 6 × 6 cm reader bed."),
-        card?T("Dört sütunlu kart hazırla.","Prepare a four-column card."):T("İki makara arasına şerit sar.","Wind a strip between two spools."),
+        switches?T("Dört anahtarı sırala.","Arrange four switches."):card?T("Dört sütunlu kart hazırla.","Prepare a four-column card."):T("İki makara arasına şerit sar.","Wind a strip between two spools."),
         T("Sol ayağa yapıştır.","Glue it to the left foot.")],
       T("Ortadaki dört işaret görünür kalmalı.","Keep the four central marks visible."),()=>{
         const g=group(box(6,1.05,6,enamel,0,1.675));
         g.add(box(5.2,.12,card?4.4:2.5,paper,0,2.26));
-        if(!card)for(const z of [-2,2]){
+        if(!card&&!switches)for(const z of [-2,2]){
           const reel=cylinder(.68,5.3,bronze,0,2.88,z);reel.rotation.z=Math.PI/2;g.add(reel);
           for(const x of [-2.76,2.76]){
             const rim=cylinder(.83,.22,iron,x,2.88,z);rim.rotation.z=Math.PI/2;g.add(rim);
           }
         }
-        for(let i=0;i<4;i++)g.add(cylinder(.27,.05,ink,(i-1.5)*1.12,2.345));
+        for(let i=0;i<4;i++)g.add(switches?box(.6,.48,1.35,iron,(i-1.5)*1.12,2.56):cylinder(.27,.05,ink,(i-1.5)*1.12,2.345));
         g.position.x=-7;return g;
       });
     add("core",labels[1],T(...spec.explanation),
@@ -54,7 +54,7 @@ export function forModel(id) {
     add("output",labels[2],dial?T("Bir tam tur on birimdir. Çizginin yönünü oku.","One revolution is ten counts. Follow the hand."):
       T("Soldan sağa ağırlıklar 16, 8, 4, 2 ve 1. Yananları topla.","Weights from left to right are 16, 8, 4, 2 and 1. Add the lit positions."),
       .21,enamel,[5,2,0],1,["base","core"],
-      [T("6 cm kutu yap.","Make a 6 cm box."),dial?T("On eşit çizgi koy.","Draw ten equal marks."):T("Beş boncuğu sırala.","Arrange five beads."),
+      [T("6 cm kutu yap.","Make a 6 cm box."),crt?T("Beş iz çiz.","Draw five traces."):dial?T("On eşit çizgi koy.","Draw ten equal marks."):T("Beş boncuğu sırala.","Arrange five beads."),
         T("Sağ ayağa sabitle.","Fasten to the right foot.")],
       T("Gösterge öne bakar.","Indicator faces forward."),()=>{
         const g=group(box(6,5.8,3.6,enamel,0,4.05));
@@ -69,19 +69,23 @@ export function forModel(id) {
           hand.position.set(0,4.1,2.23);g.add(hand);
         }else{
           g.add(box(5.6,1.6,.2,ink,0,4.8,1.9));
-          for(let i=0;i<5;i++)g.add(face(.38,.2,brass,(i-2)*1.04,4.8,2.1));
+          for(let i=0;i<5;i++)g.add(crt?box(.67,.18,.14,brass,(i-2)*1.04,4.8,2.07):face(.38,.2,brass,(i-2)*1.04,4.8,2.1));
         }
         g.position.x=7;return g;
       });
     parts.find(p=>p.id==="core").without=T("İşlem için orta birimi tak.","Refit the centre unit to process input.");
     function pose(n,active=true){
       const value=active?execute(id,n).value:0;
-      joints.input.children.slice(-4).forEach((m,i)=>m.material.color.set(n&(8>>i)?ink:0xc2b794));
+      joints.input.children.slice(-4).forEach((m,i)=>{
+        const bit=n&(8>>i);
+        m.material.color.set(bit?ink:0xc2b794);
+        if(switches)m.position.z=bit?-.45:.45;
+      });
       if(dial)joints.output.children.at(-1).rotation.z=-value*TAU/10;
       else joints.output.children.slice(-5).forEach((m,i)=>{
         const on=value&(16>>i);
-        m.material.color.set(on?0xffca54:0x45423c);
-        m.material.emissive.set(on?0xe29a26:0);
+        m.material.color.set(on?(crt?0x5aff99:0xffca54):0x45423c);
+        m.material.emissive.set(on?(crt?0x48ed84:0xe29a26):0);
       });
     }
     return {title,parts,pose,note:T(...spec.note)+" "+T("Ölçüler ve kütleler masa maketine aittir.","Dimensions and masses describe the desk model."),
