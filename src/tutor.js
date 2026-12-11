@@ -105,13 +105,22 @@ export function initTutor({ machine, state, onTarget, onStep, toast, openPanel }
     renderGuide();
   }
 
+  // U2 (one-path guide): the step's one action. Typing steps type for you; steps on a 3D part get the toolbar
+  // button that does the same thing (Kaan, 2026-12-11: "Next is always on, the asked action is suggested").
+  const TOOL = { power: "#btn-power", monitorPower: "#btn-monitor", driveA: "#btn-diskA", diskA: "#btn-diskA", driveB: "#btn-diskB", diskB: "#btn-diskB" };
   function stepTools(s) {
-    return `<div class="tools-row">
-      ${s.cmd ? `<button class="cmd big" data-type="${esc(s.cmd)}" title="Komutu senin yerine yazar ve Enter'a basar">⌨ Benim yerime yaz</button>` : ""}
+    const tool = !s.cmd && TOOL[s.target];
+    const label = tool ? (document.querySelector(tool)?.textContent || "").trim() : "";
+    return `<div class="tools-row g-act">
+      ${s.cmd ? `<button class="cmd big primary" data-type="${esc(s.cmd)}" title="Komutu senin yerine yazar ve Enter'a basar">⌨ Benim yerime yaz</button>` : ""}
+      ${tool ? `<button class="big primary" data-tool="${tool}">${label}</button>` : ""}
       ${s.ack ? `<button class="ack big" data-ack>${s.ack}</button>` : ""}
-      ${s.target ? `<button data-show="${s.target}">Nerede?</button>` : ""}
     </div>`;
   }
+  // after Back, wait for the learner to do something before a satisfied step auto-advances
+  let hold = false;
+  for (const ev of ["pointerdown", "keydown"]) document.addEventListener(ev, (e) => { if (!e.target.closest?.("[data-back]")) hold = false; }, true);
+  const skipped = new Set(); // missions where the learner pressed Next past an unfinished step
 
   function recallHtml(m) {
     if (!m.recall) return "";
@@ -126,7 +135,15 @@ export function initTutor({ machine, state, onTarget, onStep, toast, openPanel }
       trackText(t);
       machine.typeText(t, 60);
     }));
-    root.querySelectorAll("[data-show]").forEach((b) => b.addEventListener("click", () => onTarget(b.dataset.show, true)));
+    root.querySelectorAll("[data-tool]").forEach((b) => b.addEventListener("click", () => $(b.dataset.tool)?.click()));
+    root.querySelectorAll("[data-skip]").forEach((b) => b.addEventListener("click", () => { skipped.add(m.id); stepTo(m, stepIndex(m) + 1); }));
+    root.querySelectorAll("[data-back]").forEach((b) => b.addEventListener("click", () => {
+      const i = stepIndex(m);
+      hold = true; // a step already true must not jump straight forward again
+      if (!prog.done.has(m.id) && i > 0) stepTo(m, i - 1);
+      else go(current - 1);
+    }));
+    root.querySelectorAll("[data-redo]").forEach((b) => b.addEventListener("click", () => { skipped.delete(m.id); stepTo(m, 0); }));
     root.querySelectorAll("[data-ack]").forEach((b) => b.addEventListener("click", () => advance(m)));
     root.querySelectorAll("[data-reveal]").forEach((b) => b.addEventListener("click", () => { b.nextElementSibling.hidden = false; b.remove(); }));
     root.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(current + Number(b.dataset.go))));
@@ -147,16 +164,21 @@ export function initTutor({ machine, state, onTarget, onStep, toast, openPanel }
       const done = prog.done.has(m.id);
       const head = `<div class="g-head"><span class="g-tag">Ders ${no} / ${missionCount}</span><span class="g-title">${m.title}</span>
         <button class="g-list" data-panel title="Tüm dersler">☰</button></div>`;
-      if (done) {
+      if (!done && idx >= m.steps.length) {
+        guide.innerHTML = `${head}<div class="g-text">Ders sonu. Bazı adımları atladın; bu ders bitmiş sayılmadı.</div>
+          <div class="tools-row"><button class="big" data-redo>Dersi baştan al</button></div>
+          <div class="g-nav"><button data-back>‹ Geri</button><button class="primary-next" data-go="1">Sonraki ders ›</button></div>`;
+      } else if (done) {
         guide.innerHTML = `${head}<div class="g-text g-done">✓ Bu dersi bitirdin!</div>
           ${m.recall ? `<details class="g-why"><summary>Kendini yokla</summary><p>${m.recall.q}</p><button data-reveal>Cevabı göster</button><p class="answer" hidden>${m.recall.a}</p></details>` : ""}
-          <div class="tools-row"><button class="big primary-next" data-go="1">Sonraki ders →</button></div>`;
+          <div class="g-nav"><button data-back>‹ Geri</button><button class="big primary-next" data-go="1">Sonraki ders ›</button></div>`;
       } else {
         const s = m.steps[idx];
         const dots = m.steps.map((_, i) => `<i class="${i < idx ? "d" : i === idx ? "n" : ""}"></i>`).join("");
         guide.innerHTML = `${head}<div class="g-steps" title="Adım ${idx + 1} / ${m.steps.length}">${dots}</div>
           <div class="g-text">${s.t}</div>${stepTools(s)}
-          <details class="g-why"><summary>Neden?</summary><p>${m.intro}</p>${m.real ? `<p class="g-real"><b>Gerçek 5150'de:</b> ${m.real}</p>` : ""}</details>`;
+          <details class="g-why"><summary>Neden?</summary><p>${m.intro}</p>${m.real ? `<p class="g-real"><b>Gerçek 5150'de:</b> ${m.real}</p>` : ""}</details>
+          <div class="g-nav"><button data-back ${current === 0 && idx === 0 ? "disabled" : ""}>‹ Geri</button><button data-skip title="Bu adımı yapmadan geç">İleri ›</button></div>`;
       }
       wireTools(guide, m);
     }
@@ -234,10 +256,20 @@ export function initTutor({ machine, state, onTarget, onStep, toast, openPanel }
   document.querySelectorAll("[data-tab]").forEach((b) => b.addEventListener("click", () => showTab(b.dataset.tab)));
 
   // ----- progress -----
+  // move inside a lesson without marking it done (Back / Next / redo)
+  function stepTo(m, i) {
+    prog.step[m.id] = Math.max(0, Math.min(m.steps.length, i));
+    missionStart = Date.now();
+    if (prog.step[m.id] < m.steps.length) startStep(m); else onTarget(null);
+    save();
+    render();
+  }
   function advance(m) {
     const i = stepIndex(m) + 1;
     prog.step[m.id] = i;
-    if (i >= m.steps.length) {
+    if (i >= m.steps.length && skipped.has(m.id)) {
+      onTarget(null);
+    } else if (i >= m.steps.length) {
       prog.done.add(m.id);
       toast(`✓ Ders tamam: ${m.title}`);
       onTarget(null);
@@ -273,8 +305,10 @@ export function initTutor({ machine, state, onTarget, onStep, toast, openPanel }
 
   function tick(lines) {
     coach(lines);
+    const tb = guide.querySelector("[data-tool]"); // keep the step's button saying what it will do now
+    if (tb) { const t = ($(tb.dataset.tool)?.textContent || "").trim(); if (t && tb.textContent !== t) tb.textContent = t; }
     const it = items[current];
-    if (it.type !== "mission" || prog.done.has(it.m.id)) return;
+    if (hold || it.type !== "mission" || prog.done.has(it.m.id)) return;
     const m = it.m;
     const ctx = ctxFor(lines);
     // several steps may already be satisfied (the learner ran ahead)

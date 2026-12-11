@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.25.0 · 2026-12-11
+- TR: IBM PC sayfası da tek yollu rehber: üstte yalnız "Araçlar" menüsü; ders kartında adımın tek düğmesi (Aç, A: çıkar, Benim yerime yaz…) ve altta Geri / İleri. İleri hep açık; atlanan adım varsa ders bitmiş sayılmaz, "Dersi baştan al" çıkar.
+- EN: The IBM PC page is a one-path guide too: only a "Tools" menu on top; the lesson card shows the step's one button (Power, Eject A:, Type it for me…) and Back / Next below. Next is always on; a lesson with a skipped step does not count as finished and offers "Redo the lesson".
+
 ## 4.24.0 · 2026-12-11
 - TR: Kablolar: klavye, fare, monitör, disket sürücü, kaset ve oyun kolu artık gövdeye kabloyla bağlı (49 cihazın masaüstü ve konsol olanları; kablosuz DualShock 4 ve DualSense'te kablo yok). Kablo arka porttan çıkar, masaya iner, parça taşınınca yeniden döşenir.
 - EN: Cables: keyboard, mouse, monitor, floppy drive, tape deck and gamepad now plug into the body (the desktop and console devices among the 49; the wireless DualShock 4 and DualSense have none). Each cable leaves its port, drops to the desk and is laid again when a part moves.

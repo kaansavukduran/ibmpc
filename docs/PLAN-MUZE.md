@@ -369,6 +369,7 @@ Terminal Kadıköy, PC Topla ve GearsGears bu depoya, bu müzenin yapısında bi
 - 4.17 · 2026-12-10 · E1: "Bilgisayardan önce" kanadında 39 istasyon kartı (kaynak durumu, kaynak listesi, süzgeç); GearsGears ilerlemesi bir kez taşınır.
 - 4.18 · 2026-12-10 · Plan: 3B standardı exploded-3d (X0–X4); E3 hazırlığı (motor `broken`, oynatıcı `mech` seviyesi).
 - 4.19 · 2026-12-10 · 3B standardı exploded-3d-q (PLAN-BIRLESIK bölüm 0); skill repoda.
+- 4.25 · 2026-12-11 · U2: IBM PC sayfası tek yol rehber (Araçlar menüsü, kartta tek düğme, Geri/İleri).
 - 4.24 · 2026-12-11 · U4: klavye, fare, monitör, disket, kaset ve oyun kolu kabloyla gövdeye bağlı.
 - 4.23 · 2026-12-11 · U3: varsayılan karanlık tema, açık tema menüde.
 - 4.22 · 2026-12-11 · U1: cihaz sayfası tek yol rehber (Araçlar menüsü, kartta adımın tek düğmesi, Geri/İleri); parça sayfası masaüstünde yan yana.

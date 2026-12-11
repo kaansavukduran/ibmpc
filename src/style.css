@@ -88,7 +88,8 @@ button.link { background: none; border: 0; color: var(--ink-2); text-decoration:
 .recall { background: var(--paper); border: 1px dashed var(--ink-2); border-radius: 0; padding: 8px; margin: 0 0 16px; }
 .recall p { margin: 4px 0 8px; }
 .recall .answer { color: var(--ink); margin: 0; }
-.primary-next { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+button.primary-next { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+button.primary-next:hover { background: var(--ink-hover); }
 .quiz-q { border-top: 1px solid var(--line); padding: 10px 0; }
 .quiz-q p { margin: 0 0 8px; }
 .opts { display: grid; gap: 5px; }
@@ -168,6 +169,13 @@ body:not(.on) .guide { bottom: 12px; }
 .g-text { font-size: 16px; line-height: 1.45; }
 .g-done { color: var(--ink); font-weight: 700; }
 .guide .tools-row { margin-top: 10px; }
+/* U2: one-path guide card (same as the device player) */
+.menu-main { padding-bottom: 8px; }
+.menu-main > * { flex: 1 1 auto; }
+.g-act { margin-top: 10px; }
+.g-help { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 6px; }
+.g-help button.link { font-size: 13px; }
+.g-nav { display: flex; justify-content: space-between; gap: 8px; margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--rule-soft); }
 .g-why { margin-top: 8px; font-size: 13px; color: var(--ink-2); }
 .g-why summary { background: none; border: 0; padding: 2px 0; color: var(--ink-2); font-size: 12px; text-decoration: underline; }
 .g-why p { margin: 6px 0 0; }
