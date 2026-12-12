@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.59.3 | Uygulandı | Telefonda dişli takımından atölyeye dön. Donanım turunda bağlantıyı izlerken odak yeni parçanın adında kalır. |
 | 4.59.2 | Uygulandı | IBM 5150 montajında mobil parça seçimini ve masaüstü adım listesini ayrı ayrı doğrula. Çark ve 5150 görsellerini canlı yayın doğrulamasına ekle. |
 | 4.59.1 | Uygulandı | Küçük ekranlarda Windows kurulumu ve pencere başlığı ekrana sığar. Cihazın çalışma notları ve kaynakları sayfa düğmeleriyle okunur. |
 | 4.59.0 | Uygulandı | Zaman çizgisinde 129 modelin görseli, tek cihaz ve yıl sırasıyla gezinme. Telefon dersinde sayfaları değiştirirken sahne ve ölçüm tuşları yerinde kalır. |

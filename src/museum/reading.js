@@ -5,6 +5,7 @@ export function phoneReading(panel,en) {
   let dispose;
   function prepare(){
     if(panel.querySelector(".lesson-copy") && phone.matches)return;
+    const focused=panel.contains(document.activeElement)?document.activeElement:null;
     observer.disconnect();
     dispose?.();
     const header=panel.querySelector(".g-head");
@@ -41,8 +42,9 @@ export function phoneReading(panel,en) {
         copy.remove();
         dispose=null;
       };
-
     }
+    // Moving a focused title or lesson action detaches it briefly.
+    if(focused?.isConnected && document.activeElement!==focused) focused.focus({preventScroll:true});
     observer.observe(panel,{childList:true});
   }
   const observer=new MutationObserver(prepare);

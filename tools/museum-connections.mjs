@@ -25,6 +25,20 @@ try {
         assert.notEqual(target,null,id+" "+from+" → "+to);
         const button=page.locator('#tour [data-route="'+target+'"]');
         assert.equal(await button.textContent(),lang==="en"?en:tr);
+        // On a phone, use the same page turns as a reader. Auto-scrolling a
+        // hidden column into the middle can move the target during a click.
+        if(await page.locator("#tour .lesson-copy").count()){
+          const forward=page.locator("#tour .lesson-pages button:last-child");
+          const inView=()=>button.evaluate(el=>{
+            const r=el.getBoundingClientRect(),pane=el.closest(".lesson-copy").getBoundingClientRect();
+            return r.left>=pane.left-1 && r.right<=pane.right+1 && r.top>=pane.top-1 && r.bottom<=pane.bottom+1;
+          });
+          for(let n=0;n<20 && !await inView();n++){
+            assert.ok(await forward.isVisible() && await forward.isEnabled(),id+" "+from+" → "+to);
+            await forward.click();
+          }
+          assert.ok(await inView(),id+" "+from+" → "+to);
+        }
         await button.click();
         assert.ok(await page.evaluate(to=>window.__dev.P.seen.has(to)&&document.activeElement?.matches("#tour .t-name"),to));
         assert.ok(await page.evaluate(()=>document.querySelector("#tour").scrollWidth<=document.querySelector("#tour").clientWidth+1));

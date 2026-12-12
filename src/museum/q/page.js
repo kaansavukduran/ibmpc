@@ -51,8 +51,9 @@ if (!Object.hasOwn(Q_LOADERS,id)) {
   const original={label:back.textContent,href:back.href};
   function compactHeader(){
     (narrow.matches?heading:nav).append(...buttons);
-    back.href=narrow.matches&&meta?"./index.html#st-"+id:original.href;
-    back.textContent=narrow.matches&&meta?(lang==="en"?"‹ Museum":"‹ Müze"):original.label;
+    const returnToTimeline=narrow.matches && meta && !bench && !c.explore;
+    back.href=returnToTimeline?"./index.html#st-"+id:original.href;
+    back.textContent=returnToTimeline?(lang==="en"?"‹ Museum":"‹ Müze"):original.label;
     setTop();
   }
   compactHeader();
