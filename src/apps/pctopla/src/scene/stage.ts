@@ -124,6 +124,8 @@ export function createStage(host: HTMLElement): Stage {
   let last = 0;
   const loop = () => {
     raf = requestAnimationFrame(loop);
+    // The opaque timeline covers the entire scene, including on phones.
+    if (document.hidden || host.querySelector(":scope > .eras")) return;
     const t = performance.now() / 1000;
     if (low && t - last < 1 / 31) return;
     last = t;

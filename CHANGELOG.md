@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.35.1 · 2026-12-12
+- TR: Dönemler ekranında Socket 7, Slot 1 ve Socket A yapılarını topla. İki IDE sürücüsünde jumper çakışmasını düzelt, SATA yolunu izle ve önceki seçimine dön.
+- EN: Build Socket 7, Slot 1 and Socket A profiles in Eras. Resolve a shared-channel jumper conflict, trace SATA and resume a saved build.
+
 ## 4.35.0 · 2026-12-11
 - TR: PC Topla’nın eski ATX anakartını, güç fişlerini ve SATA diskini aynı parça kimlikleriyle keşfet. Kesitten ilgili modele geri dön.
 - EN: Explore the classic ATX board, power plugs and SATA drive with shared PC Builder component IDs and return to the same model.

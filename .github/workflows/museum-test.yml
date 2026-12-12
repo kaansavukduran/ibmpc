@@ -77,6 +77,7 @@ jobs:
               node tools/museum-camera.mjs
               node tools/museum-gears.mjs
               node tools/museum-builds.mjs
+              node tools/museum-period.mjs
               node tools/museum-connections.mjs
               GEAR_TEETH=36,20,24,16,12 OUT=shots/q-gears node tools/q-check.mjs first-gears
               ;;

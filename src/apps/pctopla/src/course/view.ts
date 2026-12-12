@@ -91,6 +91,7 @@ export class CourseView {
       <h2>${ls.chapter}. ${esc(pick(CHAPTERS[ls.chapter]!))}: ${esc(pick(ls.title))}</h2>
       <p><b>${pick(l("Hedef", "Goal"))}:</b> ${esc(pick(ls.goal))}</p>
       <ol class="steps">${ls.steps.map((s) => `<li>${esc(pick(s))}</li>`).join("")}</ol>
+      ${ls.reference?`<p><a class="btnlink" href="${esc(ls.reference.url)}" target="_blank" rel="noopener">${pick(l("İleri okuma","Further reading"))} · ${esc(ls.reference.title)} ↗</a></p>`:""}
       <p class="real"><b>${pick(l("Gerçekte", "In real life"))}:</b> ${esc(pick(ls.real))}</p>
       <div class="row">${show}${ls.action !== "none" ? `<button type="button" data-c="act:${ls.action}">${esc(pick(ACTION_LABEL[ls.action]))}</button>` : ""}<button type="button" data-c="next">${pick(l("Sonraki ders", "Next lesson"))} →</button></div>
     </div>`;

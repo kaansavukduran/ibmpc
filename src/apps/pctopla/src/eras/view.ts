@@ -1,5 +1,6 @@
 // Eras screen over the 3D scene: a timeline from 1981 to today. Every era links to machines of its years in the museum.
 import { pick } from "../i18n";
+import { mountWorkbench } from "./workbench";
 import type { L } from "../data/schema";
 import { ERAS, IBMPC_SITE, srcUrl } from "./eras";
 
@@ -30,6 +31,12 @@ export class ErasView {
     this.el.addEventListener("keydown", (e) => e.key === "Escape" && this.close());
     host.append(this.el);
     this.render();
+    for(const e of ERAS){
+      const host=document.createElement("section");
+      host.className="era-bench";
+      mountWorkbench(host,e.id);
+      if(host.childElementCount)this.el.querySelector("#era-"+e.id)?.append(host);
+    }
     this.el.focus();
   }
 

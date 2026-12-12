@@ -14,6 +14,7 @@ export interface Lesson {
   goal: L;
   steps: L[];
   real: L;
+  reference?: {title:string;url:string};
   action: Action;
   /** Part shown in 3D in "Parts up close" (src/explore/models.ts). */
   show?: string;
@@ -863,6 +864,7 @@ const RAW: Lesson[] = [
   },
   // ---------------------------------------------------------------- 10. Eras: what changed in 20 years
   {
+    reference: {title:"ATX",url:"https://en.wikipedia.org/w/index.php?title=ATX&oldid=1389040985"},
     id: "c10-atx", show: "board-old", chapter: 10, title: l("Eski ATX anakart: AGP, PCI, IDE", "Old ATX board: AGP, PCI, IDE"),
     goal: l("1995–2005 dönemi anakartını bugünküyle karşılaştırabilmek.", "Compare a 1995–2005 era board with today's."),
     steps: [
@@ -882,6 +884,48 @@ const RAW: Lesson[] = [
       sh("board-old", l("Kuzey köprüsü işlemciyi belleğe ve AGP'ye bağlar. Bugün bu iş işlemcinin içinde.", "The northbridge links the CPU to memory and AGP. Today this job is inside the CPU."), { sel: "northbridge", work: true }),
       sh("board-old", l("Arkada PS/2, seri ve paralel bağlantılar var; bugün çoğunun yerini USB aldı.", "At the back are PS/2, serial and parallel ports; today USB replaced most of them."), { sel: "io", turn: -60 }),
     ],
+  },
+  {
+    id:"c10-sockets",chapter:10,action:"eras",show:"board-old",
+    title:l("Soket ve kartuş","Socket and cartridge"),
+    goal:l("Socket 7 ve Slot 1 için doğru işlemciyi seç.","Match processors to Socket 7 and Slot 1."),
+    steps:[
+      l("1997 örneğinde pinli Pentium MMX işlemciyi seç. PCI ekran kartını kullan.","Choose a pin-grid Pentium MMX in the 1997 profile and add a PCI display card."),
+      l("1998 kartında Pentium II kartuşuna geç. AGP kartının gerilimini de kontrol et.","Change to a Pentium II cartridge on the 1998 board. Check the AGP voltage too.")],
+    real:l("Genel kesitte ZIF soket gösterilir. Slot 1 dikey bir kartuş taşır.","The generic cutaway shows a ZIF socket. Slot 1 holds a vertical cartridge."),
+    reference:{title:"Intel 440BX",url:"https://en.wikipedia.org/wiki/Intel_440BX"},
+    tour:[
+      sh("board-old",l("Kare soketin kilit kolunu bul.","Locate the locking lever on the square socket."),{sel:"socket"}),
+      sh("board-old",l("PCI yuvalarını say.","Count the PCI slots."),{sel:"pci"}),
+      sh("board-old",l("Bu AGP yuvası 440BX örneğindeki görüntü yolunu temsil eder.","This AGP slot illustrates the video path in the 440BX profile."),{sel:"agp"})]
+  },
+  {
+    id:"c10-ide",chapter:10,action:"eras",show:"board-old",
+    title:l("IDE kanalında iki sürücü","Two drives on one IDE channel"),
+    goal:l("Disk ve CD sürücüsündeki rol çakışmasını çöz.","Resolve a role conflict between a disk and a CD drive."),
+    steps:[
+      l("İki sürücüyü aynı IDE kanalına bağla. İkisini de Master seçip uyarıyı oku.","Connect both drives to one IDE channel. Set both to Master and read the warning."),
+      l("Diski Master, CD sürücüsünü Slave seç. Açılış satırını kontrol et.","Choose Master for the hard disk and Slave for the CD drive. Check the boot report.")],
+    real:l("Jumper konumu sürücü etiketinde belirtilir. Cable Select ayrı bir seçenektir.","The drive label specifies jumper positions. Cable Select is another option."),
+    reference:{title:"Parallel ATA",url:"https://en.wikipedia.org/wiki/Parallel_ATA"},
+    tour:[
+      sh("board-old",l("Her mavi başlık bir kanaldır.","Each blue header serves one channel."),{sel:"ide"}),
+      sh("board-old",l("Şeridin renkli kenarı pin 1’i işaretler.","The coloured edge of the ribbon indicates pin 1."),{sel:"ribbon"}),
+      sh("board-old",l("Bu köprü anakart üzerindedir. Sürücü rolü diskin arkasında ayarlanır.","This jumper is on the board. Set the drive role on the drive itself."),{sel:"jumper"})]
+  },
+  {
+    id:"c10-sata",chapter:10,action:"eras",show:"hdd",
+    title:l("Socket A ve ilk SATA","Socket A and early SATA"),
+    goal:l("IDE ile SATA veri yollarını karşılaştır.","Compare IDE and SATA storage paths."),
+    steps:[
+      l("2003 örneğinde Athlon XP ile DDR bellek kullan.","Use Athlon XP with DDR memory in the 2003 profile."),
+      l("SATA diski seç. Bu hatta tek disk bağlı olduğu için ikinci aygıt rolü gerekmez.","Choose a SATA disk. This link serves one drive, so no second device role is needed.")],
+    real:l("Bu örnek VT8237 kullanır. SATA desteği anakart denetleyicisine bağlıdır.","This example uses VT8237. SATA support depends on the board controller."),
+    reference:{title:"Serial ATA",url:"https://en.wikipedia.org/wiki/SATA"},
+    tour:[
+      sh("board-old",l("Önce eski şerit kablonun genişliğine bak.","First check the width of the older ribbon."),{sel:"ribbon"}),
+      sh("hdd",l("SATA diskte dar veri fişini geniş güç fişinden ayır.","Distinguish the narrow SATA data plug from the wide power plug."),{sel:"conn"}),
+      sh("hdd",l("Diskin altındaki kart sinyalleri işler.","The board underneath processes drive signals."),{sel:"pcb"})]
   },
   {
     id: "c10-mem", show: "ram", chapter: 10, title: l("DDR2'den DDR5'e", "From DDR2 to DDR5"),
@@ -915,6 +959,7 @@ const RAW: Lesson[] = [
     ],
   },
   {
+    reference: {title:"ATX",url:"https://en.wikipedia.org/w/index.php?title=ATX&oldid=1389040985"},
     id: "c10-power", show: "board", chapter: 10, title: l("Güç bağlantıları nasıl değişti", "How power connectors changed"),
     goal: l("Güç fişlerinin gelişimini parçaların artan gücüyle ilişkilendirebilmek.", "Link the growth of power plugs to the rising power of parts."),
     steps: [
