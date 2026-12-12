@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.44.4 · 2026-12-12
+- TR: Çarkta kendi ölçülerinle pim ve kovan boşluklarını hesapla.
+- EN: Calculate sleeve clearance from user measurements.
+
 ## 4.44.3 · 2026-12-12
 - TR: Yay matkabında karton dönüş maketi, küt mil ve ip sarımını göster.
 - EN: Teach the winding direction with a blunt tabletop model.

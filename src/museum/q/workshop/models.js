@@ -83,3 +83,10 @@ recipes["bow-drill"]=(c,T)=>{
   bow.make.safety=T("Yalnızca yavaş dönüşü gözle. Küt uç kullan, delme ve ısıtma yapma. Kesimleri yetişkin yapsın.","Observe slow rotation only. Use blunt ends, avoid drilling or heating and ask an adult to cut the parts.");
   pattern(c,T,"bow-drill",["İpi 31,4 mm kaydırınca işaret yaklaşık bir tur döner. Geri çekerken yön değişir.","Slide the cord 31.4 mm for about one turn. Reverse the stroke to reverse rotation."]);
 };
+
+import { wheelGauge } from "./clearance.js";
+recipes["potters-wheel"]=(c,T)=>{
+  c.workshop.gauge=wheelGauge;
+  c.workshop.intro+=" "+T("Önerilen ölçülerle önce tutkalsız prova yap.","Dry-fit the proposed dimensions before gluing.");
+  for(const p of c.parts) p.make.source.search=p.make.materials;
+};

@@ -53,6 +53,7 @@ export function assemblyGuide({build, ordered, workshop, lang, L, esc, ol, motio
       ${section(m.label ? T("Kartta bul","Locate on the board") : electronic && !workshop ? T("Bağlantıyı incele","Trace the connection") : T("Yerine tak","Fit the part"), line("",m.joins) + line(T("Bağlandığı parçalar","Connects to"),neighbours.join(" · ")))}
       ${section(T("Sonucu gözle","What to look for"),line("",m.check) + line("",m.remedy))}
       <button class="primary" data-step="next">${n===ordered.length-1 ? next.textContent : T("Sıradaki","Next")+" · "+esc(ordered[n+1].name)+" ›"}</button>`;
+    workshop?.gauge?.(article.querySelector(".build-links"),lang==="en");
   }
   return {render,template};
 }
