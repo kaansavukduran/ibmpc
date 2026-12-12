@@ -1,3 +1,5 @@
+import {readingPages} from "./reading";
+import { linkedProfile, computerOf, computers, terminalsFor, type Computer } from './platforms';
 import { t, tx, setLang, lang, Key } from '../i18n';
 import { TermSession } from '../term/session';
 import { waitFonts } from './fonts';
@@ -85,12 +87,12 @@ export class App {
       s.current[tr] = start.lessons[0].id;
       save(s);
     }
-    // A museum lesson URL also works after first-run onboarding.
-    if(new URLSearchParams(location.search).get('lesson')==='linux:m1.l1'){
-      s.os='linux';
-      s.profile=defaultProfile(s.os);
+    const target=linkedProfile(location.search);
+    if(target){
+      s.os=target.os;
+      s.profile=target.id;
       s.mode='lessons';
-      s.current.linux='m1.l1';
+      if(new URLSearchParams(location.search).get('lesson')==='linux:m1.l1')s.current.linux='m1.l1';
       save(s);
     }
     await Promise.all([waitFonts(profileById(s.profile).fontFamily), prepare(s.os, s.profile)]);
@@ -207,6 +209,7 @@ export class App {
     const win = h('div', { class: 'win' });
     const desk = h('div', { class: 'desk' }, win);
     const panel = h('aside', { class: 'panel' });
+    readingPages(panel);
     const top = h('header', { class: 'top' });
     const drawer = h('div', { class: 'drawer hidden' });
     const keys = h('div', { class: 'keybar' });
@@ -274,78 +277,59 @@ export class App {
 
   private renderTop() {
     const { top } = this.els;
-    const profSel = h('select', { class: 'sel', title: t('terminal'), 'aria-label': t('terminal') }) as HTMLSelectElement;
-    const sorted = [...PROFILES].sort((a, b) => a.rank - b.rank);
-    for (const p of sorted) {
-      const usable = p.status === 'ready' && p.os === this.os;
-      const label = p.status === 'soon' ? `${p.name} — ${t('soon')} (${p.release})` : p.os !== this.os ? `${p.name} (${p.os === 'linux' ? 'Linux' : p.os === 'windows' ? 'Windows' : 'macOS'})` : p.name;
-      const o = h('option', { value: p.id, disabled: !usable && p.status === 'soon' }, label) as HTMLOptionElement;
-      if (p.id === this.profile.id) o.selected = true;
-      profSel.append(o);
+    const host = computerOf(this.profile);
+    const system = h('select', {class:'sel', 'aria-label':lang()==='tr'?'İşletim sistemi':'Operating system',id:'tk-host'});
+    for(const [key,label] of Object.entries(computers)){
+      system.append(h('option',{value:key, selected:key===host},label));
     }
-    profSel.onchange = async () => {
-      const p = profileById(profSel.value);
-      if (p.os !== this.os) {
-        void this.switchOs(p.os as OsId, p.id);
-        return;
-      }
-      await prepare(this.os, p.id);
-      // PowerShell 7 and Windows PowerShell 5.1 are different programs: start the new one
-      const restart = (p.os === 'windows' && p.ps !== this.session.spec.ps) || p.unix !== this.session.spec.unix;
-      if (restart) this.flushSandbox();
-      this.s.profile = p.id;
-      this.persist();
-      this.renderChrome();
-      this.session.spec = { ...this.session.spec, ps: p.ps, unix: p.unix };
-      this.session.setProfile(p);
-      this.renderKeys();
-      if (restart) {
-        this.renderPanel();
-        this.enterMode();
+    const terminal = h('select', {class:'sel', 'aria-label':t('terminal'),id:'tk-profile'});
+    for(const p of terminalsFor(host)){
+      const label=p.name.replace('Windows Terminal + ','WT · ').replace('Windows Console + ','').replace('Windows PowerShell','PowerShell').replace('Command Prompt (cmd)','cmd').replace(' (Ubuntu 24.04)','');
+      terminal.append(h('option',{value:p.id,selected:p.id===this.profile.id,title:p.name},label));
+    }
+    const change = async (p:Profile) => {
+      system.disabled=terminal.disabled=true;
+      try {
+        const url=new URL(location.href);
+        url.searchParams.delete('lesson');
+        url.searchParams.delete('profile');
+        history.replaceState(history.state,'',url);
+        if(p.os!==this.os || p.unix!==this.profile.unix || p.ps!==this.profile.ps){
+          await this.switchOs(p.os,p.id);
+        }else{
+          // A different window on the same shell keeps the live prompt and files.
+          this.s.profile=p.id;
+          this.persist();
+          this.look=null;
+          this.renderChrome();
+          this.session.setProfile(p);
+          this.renderKeys();
+        }
+      } finally {
+        system.disabled=terminal.disabled=false;
+        this.renderTop();
       }
     };
-    const pathSel = h(
-      'select',
-      { class: 'sel', 'aria-label': t('path') },
-      h('option', { value: 'linux' }, t('pathLinux')),
-      h('option', { value: 'sh' }, t('pathSh')),
-      PROFILES.some((p) => p.id === 'gnome-fish' && p.status === 'ready') ? h('option', { value: 'fish' }, t('pathFish')) : null,
-      PROFILES.some((p) => p.id === 'gnome-nu' && p.status === 'ready') ? h('option', { value: 'nu' }, t('pathNu')) : null,
-      h('option', { value: 'arch' }, t('pathArch')),
-      h('option', { value: 'fedora' }, t('pathFedora')),
-      h('option', { value: 'freebsd' }, t('pathFreeBsd')),
-      h('option', { value: 'tcsh' }, t('pathTcsh')),
-      h('option', { value: 'openbsd' }, t('pathOpenBsd')),
-      h('option', { value: 'alpine' }, t('pathAlpine')),
-      h('option', { value: 'wsl' }, t('pathWsl')),
-      h('option', { value: 'gitbash' }, t('pathGitBash')),
-      h('option', { value: 'macos' }, t('pathMac')),
-      h('option', { value: 'windows' }, t('pathWin')),
-      h('option', { value: 'cmd' }, t('pathCmd')),
-    ) as HTMLSelectElement;
-    pathSel.value = this.track;
-    pathSel.onchange = () => {
-      // a learning path is an OS plus, for some, the window that runs another shell
-      const v = pathSel.value as Track;
-      const map: Record<Track, [OsId, string | undefined]> = { linux: ['linux', undefined], sh: ['linux', 'gnome-sh'], fish: ['linux', 'gnome-fish'], nu: ['linux', 'gnome-nu'], wsl: ['linux', 'wt-wsl'], gitbash: ['linux', 'mintty'], arch: ['linux', 'kgx-arch'], fedora: ['linux', 'ptyxis-fedora'], freebsd: ['linux', 'vt-freebsd'], tcsh: ['linux', 'vt-tcsh'], openbsd: ['linux', 'wscons-openbsd'], alpine: ['linux', 'gnome-alpine'], macos: ['macos', undefined], windows: ['windows', undefined], cmd: ['windows', 'wt-cmd'] };
-      const [os, prof] = map[v];
-      void this.switchOs(os, prof);
-    };
-
+    system.onchange=()=>void change(terminalsFor(system.value as Computer)[0]);
+    terminal.onchange=()=>void change(profileById(terminal.value));
+    const tools = h('details',{class:'tk-tools'},
+      h('summary',{'aria-label':lang()==='tr'?'Araçlar':'Tools'},'•••'),
+      h('div',{},
+        h('button',{class:'btn ghost',onclick:()=>this.notebook()},t('notebook')),
+        h('button',{class:'btn ghost',onclick:()=>this.roadmap()},t('roadmap')),
+        h('button',{class:'btn ghost',onclick:()=>this.settings()},t('settings'))));
+    tools.addEventListener('click',e=>{if((e.target as Element).closest('button'))tools.open=false;});
+    tools.onkeydown=e=>{if(e.key==='Escape')tools.open=false;};
     const tab = (mode: Settings['mode'], label: string) =>
       h('button', { class: `tab${this.s.mode === mode && !this.labOn ? ' on' : ''}`, type: 'button', onclick: () => (this.labOn ? this.closeLab(mode) : this.setMode(mode)) }, label);
-
     top.replaceChildren(
-      h('div', { class: 'brand' }, h('span', { class: 'logo-mark' }, '>_'), h('h1', { class: 'brand-name' }, 'Terminal Kadıköy')),
-      h('nav', { class: 'tabs' }, tab('lessons', t('lessons')), tab('sandbox', t('sandbox')), h('button', { class: `tab${this.labOn ? ' on' : ''}`, type: 'button', onclick: () => this.openLab() }, t('labTab'))),
-      h('div', { class: 'spacer' }),
-      h('label', { class: 'field' }, h('span', {}, t('path')), pathSel),
-      h('label', { class: 'field' }, h('span', {}, t('terminal')), profSel),
-      h('button', { class: 'btn ghost small', type: 'button', onclick: () => this.toggleLang() }, lang() === 'tr' ? 'EN' : 'TR'),
-      h('button', { class: 'btn ghost small', type: 'button', onclick: () => this.notebook() }, t('notebook')),
-      h('button', { class: 'btn ghost small', type: 'button', onclick: () => this.roadmap() }, t('roadmap')),
-      h('button', { class: 'btn ghost small', type: 'button', onclick: () => this.settings() }, t('settings')),
+      h('h1',{class:'brand-name'},'Terminal Kadıköy'),
+      h('nav',{class:'tabs'},tab('lessons',t('lessons')),tab('sandbox',t('sandbox')),
+        host==='linux' ? h('button',{class:`tab${this.labOn?' on':''}`,type:'button',onclick:()=>this.openLab()},t('labTab')) : null),
+      tools,
+      this.labOn ? '' : h('div',{class:'tk-selects'},system,terminal),
     );
+
   }
 
   private renderChrome() {
@@ -480,6 +464,12 @@ export class App {
         };
         this.els.keys.append(b);
       }
+    const extras=h('select',{class:'extra-keys sel','aria-label':lang()==='tr'?'Diğer tuşlar':'More keys'},
+      h('option',{value:''},lang()==='tr'?'Tuşlar':'Keys'));
+    const buttons=Array.from(this.els.keys.querySelectorAll('button'));
+    buttons.slice(4).forEach((b,i)=>extras.append(h('option',{value:String(i+4)},b.textContent)));
+    extras.onchange=()=>{if(extras.value)buttons[Number(extras.value)].click();extras.value='';};
+    this.els.keys.append(extras);
   }
 
   // ---------------------------------------------------------------- real Linux lab
@@ -578,6 +568,7 @@ export class App {
   private async switchOs(os: OsId, profile?: string) {
     await prepare(os, profile ?? defaultProfile(os));
     if (this.s.mode === 'sandbox') this.flushSandbox();
+    this.look=null;
     this.s.os = os;
     this.s.profile = profile ?? defaultProfile(os);
     this.persist();
@@ -1003,6 +994,7 @@ export class App {
               this.persist();
               const app = new App(this.root, this.s);
               app.mount();
+              (window as any).__tk = app;
             },
           },
           t('changeSetup'),

@@ -102,10 +102,9 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
             h('div', { class: 'ob-fam' },
               h('p', { class: 'ob-fam-t' }, tx(f.name)),
               h('div', { class: 'ob-grid three' }, ...f.distros.map((x) => card(x.name, null, distroId === x.id, () => {
-                const wasBase = shell === distroById(distroId).track;
                 distroId = x.id;
                 path = 'linux';
-                if (wasBase) shell = x.track;
+                shell = x.track;
                 render();
               }))),
             ),
@@ -119,7 +118,7 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
           h('h3', { class: 'ob-h3' }, t('obShell')),
           h('div', { class: 'ob-grid' },
             card(baseName, t('obShellBase'), shell === base && path === 'linux', pickShell(base, 'linux')),
-            ...shellCards(SHELLS_FOR.linux, 'linux'),
+            ...(d.id==='ubuntu' ? shellCards(SHELLS_FOR.linux, 'linux') : []),
           ),
           distroId !== 'ubuntu' ? h('p', { class: 'ob-note ob-after' }, t('obOtherShells')) : null,
         ];
@@ -136,6 +135,20 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
           ...parts,
           nav(true, () => ((step = 3), render())),
         ];
+        if(matchMedia('(max-width:900px)').matches) {
+          const win = computer==='windows', mac=computer==='macos', bsd=computer==='bsd';
+          const linux=!win&&!mac&&!bsd;
+          const distros=h('select',{class:'sel','aria-label':t('obDistro')},
+            ...FAMILIES.map(f=>h('optgroup',{label:tx(f.name)},...f.distros.map(x=>h('option',{value:x.id,selected:x.id===distroId},x.name)))));
+          distros.onchange=()=>{distroId=distros.value;path='linux';shell=distroById(distroId).track;render();};
+          const choices=linux?[{id:base,name:baseName,desc:d.note},...(d.id==='ubuntu'?SHELLS_FOR.linux:[])]:
+            win?SHELLS_FOR.windows:mac?SHELLS_FOR.macos:SHELLS_FOR.bsd;
+          const select=h('select',{class:'sel','aria-label':t('obShell')},...choices.map(x=>h('option',{value:x.id,selected:x.id===shell},x.name)));
+          select.onchange=()=>pickShell(select.value,win?'windows':mac?'macos':'linux')();
+          body=[h('h2',{},t('obShell')),linux?h('label',{},t('obDistro'),distros):null,select,
+            h('p',{class:'ob-info',role:'status'},...inl(tx((choices.find(x=>x.id===shell)??choices[0]).desc))),
+            nav(true,()=>{step=3;render();})];
+        }
       } else if (step === 3) {
         const lv = (n: 0 | 1 | 2) => () => {
           level = n;

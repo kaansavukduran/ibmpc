@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.57.0 · 2026-12-12
+- TR: Terminal Kadıköy 1.39.0 ile karşılaştırıldı. Sisteme uygun terminal seçimi, doğrudan profil bağlantısı ve telefonda sayfalı dersler.
+- EN: Scope terminal profiles by host, preserve shell sessions and paginate mobile lessons.
+
 ## 4.56.1 · 2026-12-12
 - TR: Dokunarak ilerletilen 11 şema, paylaşılabilir kesitler ve canlı A4 kalıp doğrulaması.
 - EN: Add eleven touch-controlled diagrams, shareable section views and live template verification.

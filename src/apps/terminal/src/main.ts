@@ -12,6 +12,7 @@ import { lang as museumLang } from '../../../shared/lang';
 import { syncMuseum } from './museum';
 import './museum.css';
 import { load, onSettingsSaved } from './ui/store';
+import { linkedProfile } from './ui/platforms';
 import { onboarding } from './ui/onboarding';
 import { setLang } from './i18n';
 import { loadAllFonts } from './ui/fonts';
@@ -30,7 +31,10 @@ mountNav('terminal');
 // the onboarding needs no terminal font, and App.boot waits for the font of the chosen profile
 const appModule = import('./ui/app');
 (async () => {
-  const r = s ? undefined : await onboarding(root, null);
+  const target=linkedProfile(location.search);
+  const r = s ? undefined : target ? {
+    lang:museumLang, user:museumLang==='tr'?'ogrenci':'student', level:0 as const, os:target.os, profile:target.id
+  } : await onboarding(root, null);
   const { App } = await appModule;
   const app = await App.boot(root, s, r);
   (window as any).__tk = app;
