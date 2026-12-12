@@ -194,3 +194,7 @@ tr.pick { cursor: pointer; } tr.pick:hover { background: var(--paper-2); }
 .gauge label { display:flex; justify-content:space-between; gap:8px; align-items:center; margin-bottom:6px; }
 .gauge input { width:6em; font:16px var(--mono); padding:8px; color:var(--ink); background:var(--paper-2); border:1px solid var(--rule-soft); border-radius:6px; }
 .gauge output { display:block; margin-top:8px; padding:10px; background:var(--sel-bg); }
+#manualFit { margin:0 0 12px; }
+#manualFit label { display:flex; gap:12px; align-items:center; font-size:14px; font-weight:600; }
+#manualFit input { min-width:0; flex:1; margin:0; height:38px; touch-action:pan-y; accent-color:var(--cga); }
+#manualFit small { display:block; color:var(--ink-2); font-size:13px; }

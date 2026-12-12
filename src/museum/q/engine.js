@@ -1,3 +1,4 @@
+import { manualFit } from "./fit.js";
 // exploded-3d-q engine for the museum (PLAN-BIRLESIK section 0). It is the ENGINE part of the skill's starter
 // (.claude/skills/exploded-3d-q/assets/starter.html) moved into a module, in the museum's look (paper, ink, one cyan),
 // in two languages. The DOM ids and window.__exploded are the ones the skill's check (audit.js + content rules) expects.
@@ -313,11 +314,14 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
     const showSection = open => {
       diagram.hidden = !open;
       fit.inert = open;
+      hand.show(!open && !fit.hidden);
       canvas.inert = open;
       toggleSection.setAttribute("aria-pressed",String(open));
       toggleSection.textContent = open ? (lang==="en" ? "3D model" : "3B model") : (lang==="en" ? "Cross section" : "Kesit");
     };
-    showSection(false);
+    diagram.hidden=true;
+    toggleSection.setAttribute("aria-pressed","false");
+    toggleSection.textContent=lang==="en"?"Cross section":"Kesit";
     toggleSection.onclick = () => showSection(diagram.hidden);
   }
   let lastStep = 0, offset = 0, lifted = false;
@@ -325,7 +329,13 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
     lifted = out;
     fit.textContent = out ? (lang==="en" ? "Fit part" : "Yerine tak") : (lang==="en" ? "Lift part" : "Parçayı ayır");
   }
-  fit.onclick = () => toggleFit(!lifted);
+  let manual=false;
+  const hand=manualFit({canvas,camera,controls,pick,boundsOf,en:lang==="en",
+    current:()=>S.step===null?null:P.get(ORDER[S.step]),
+    read:()=>offset,
+    write:t=>{manual=true;camGoal=null;offset=t;toggleFit(t>0);}
+  });
+  fit.onclick = () => {manual=false; toggleFit(!lifted);};
   function setStep(n) {
     const entering = S.step === null;
     stopMotion();
@@ -333,6 +343,7 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
     S.step = n;
     const badge = $("#stepBadge");
     fit.hidden = true;
+    manual=false;hand.show(false);
     if (n === null) {
       badge.style.display = "none";
       if (S.tab==="build") { guide.render(null); select(null); }
@@ -347,6 +358,7 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
     for (const [k, p] of P) p.btn.setAttribute("aria-current", k === d.id ? "true" : "false");
     card.innerHTML = cardHTML(d);
     fit.hidden = !part.dir.lengthSq();
+    hand.show(!fit.hidden);
     toggleFit(false);
     offset = reduced ? 0 : 1;
     if (entering) overview(false);
@@ -522,7 +534,8 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
     applyExplode(S.explode);
     if (S.step!==null) {
       // Move the active joint or a model-specific subassembly, never the camera.
-      offset = reduced ? Number(lifted) : THREE.MathUtils.clamp(offset + (lifted ? 1 : -1)*dt/0.95,0,1);
+      if (!manual) offset = reduced ? Number(lifted) : THREE.MathUtils.clamp(offset + (lifted ? 1 : -1)*dt/0.95,0,1);
+      hand.sync(offset);
       const active = P.get(ORDER[S.step]);
       const travel = Math.min(1, radius * 0.39 / (active.dir.length() || 1));
       if (!workshop?.place?.(active.def.id, ease(offset), P))
