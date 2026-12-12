@@ -141,7 +141,7 @@ for (const d of devices) {
   process.stdout.write(".");
 }
 
-// concept-path stops and badge exams must point at real lessons
+// Topic links and walkthroughs must point at real lessons
 const lessonOk = (d, l) => DEVICES.some((x) => x.id === d) && (lessonCount[d] === undefined || l < lessonCount[d]);
 for (const p of PATHS) for (const [d, l] of p.stops) check(lessonOk(d, l), `path ${p.id}: ${d} has no lesson ${l}`);
 for (const [id,key,lesson] of walkthroughs) if (typeof lesson==="number") check(lessonOk(id,lesson), `guide ${key}: ${id} has no lesson ${lesson}`);

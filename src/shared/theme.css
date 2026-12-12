@@ -1,5 +1,5 @@
 /* The museum's look: a 1981 IBM technical reference manual (Kaan's design brief, 2026-12-10; PLAN-BIRLESIK D1).
-   Cream paper, black text (now the light theme; dark is the default), numbered sections, tables for technical values. 8 px grid, 0-2 px corners, thin straight rules,
+   Cream paper, black text (now the light theme; dark is the default), numbered sections, tables for technical values. Terminal Kadıköy type and spacing, thin straight rules,
    no shadows and no gradients. One accent from the CGA palette (cyan), used as a fill under dark text, never as text on paper.
    No IBM logo and no advertising characters. Colours are PROPOSED approximations, not measured from a real 5150. */
 @import "./fonts.css";
@@ -24,9 +24,9 @@
   --scene-bg: #1D1C19;   /* 3D stage background */
   --grid-1: #4A463D; --grid-2: #34312B;
   --s1: 8px; --s2: 16px; --s3: 24px; --s4: 32px; --s6: 48px;
-  --r: 2px;
-  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r: 8px;
+  --sans: system-ui, -apple-system, "Segoe UI", Ubuntu, Cantarell, "Noto Sans", sans-serif;
+  --mono: "Ubuntu Mono", "DejaVu Mono", Menlo, monospace;
   --screen-font: "PxPlus IBM VGA 8x16", "VT323", monospace;
   /* names kept for older rules */
   --bg: var(--paper); --text: var(--ink); --dim: var(--ink-2); --line: var(--rule-soft); --accent: var(--ink);

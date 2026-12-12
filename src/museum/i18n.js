@@ -18,6 +18,7 @@ const EN = {
   "Gerçek makine kodu çalışır.": "Real machine code runs.",
   "Menü ve mini oyunlar simülasyon; Demo ROM ve senin ROM dosyan gerçek emülasyonla çalışır.": "The menu and mini games are simulated; the Demo ROM and your own ROM file run under real emulation.",
   "Ekran ve davranış aslına göre canlandırıldı; içinde özgün yazılım çalışmaz. Terminaller ve BASIC'ler müzenin kendi motorlarıdır, yazdığın komutlar gerçekten çalışır.": "The screen and behavior are re-created after the original; no original software runs inside. The terminals and BASICs are the museum's own engines, so the commands you type really run.",
+  "Zaman çizgisi": "Timeline",
   "Bilgisayar Müzesi": "Computer Museum",
   "1972'den bugüne. Bir cihaz seç: aç, kullan, içini aç, parçalarını sök.": "From 1972 to today. Pick a device: turn it on, use it, open it up, take parts out.",
   "Atölye: PC topla, BIOS kurcala, zaman yolculuğu →": "Workshop: build a PC, tinker with the BIOS, time travel →",
@@ -32,7 +33,7 @@ const EN = {
   "Aç ve kullan →": "Open and use →", "Bu dönemin PC'sini topla →": "Build a PC of this era →", "Hazırlanıyor": "Coming soon",
   "foot1": "<b>Real emulation</b>: real software runs inside. <b>Visual simulation</b>: the picture and behavior match the original, but no real code runs.",
   "foot2": "Source code under the MIT license. Trademarks belong to their owners; this site is not affiliated with them.",
-  "foot3": "Fonts: IBM Plex Sans and Plex Mono (SIL OFL 1.1); on the screens PxPlus IBM by VileR, <a href=\"https://int10h.org/oldschool-pc-fonts/\">The Ultimate Oldschool PC Font Pack</a> (CC BY-SA 4.0).",
+  "foot3": "Fonts: Ubuntu Mono and DejaVu Sans Mono; on the screens PxPlus IBM by VileR, <a href=\"https://int10h.org/oldschool-pc-fonts/\">The Ultimate Oldschool PC Font Pack</a> (CC BY-SA 4.0).",
   "dilnot": "Everything is in English, including the texts inside the device screens. Only what you type yourself stays as you wrote it.",
   // player
   "‹ Müze": "‹ Museum", "Müzeye dön": "Back to the museum", "Yükleniyor…": "Loading…",

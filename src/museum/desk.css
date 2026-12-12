@@ -1,0 +1,140 @@
+/* Terminal Kadıköy panel and tab metrics. The 3D viewport owns its rectangle,
+   so neither the keyboard nor a multi-line explanation can cover the model. */
+.study {
+  display:grid; height:100dvh; min-width:0; overflow-x:hidden; overflow-y:auto;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-rows:auto auto auto minmax(120px,1fr) auto auto auto auto;
+  grid-template-areas:"top" "tabs" "intro" "stage" "status" "lesson" "keys" "next";
+  background:var(--paper-2); font:15px/1.5 var(--sans);
+}
+.study > * { min-width:0 }
+.study .bar { grid-area:top; position:relative; inset:auto; flex-flow:row nowrap; align-items:center; padding:8px 10px; gap:6px; border-bottom:1px solid var(--rule-soft); z-index:9; }
+.study .brand,.study .tools { padding:0; background:none; border:0; flex-flow:row nowrap; gap:8px; align-items:center; }
+.study .brand { min-width:0; flex:1; }
+.study .brand .home { display:flex; align-items:center; gap:8px; color:var(--ink); font-size:15px; line-height:1.2; font-weight:700; margin:0; }
+.study .home b { font:700 15px/1.5 var(--mono); background:var(--cga); border-radius:6px; padding:0 6px; }
+.study button,.study summary,.studying #lessons button,.studying #devpanel button {
+  border:1px solid var(--rule-soft); background:var(--hover); color:var(--ink); padding:8px 14px; border-radius:8px;
+  font:inherit; line-height:1.2; white-space:normal;
+}
+.study :is(button,summary):hover { border-color:var(--ink-2) }
+.study button:disabled { opacity:.45 }
+.study :is(button.primary,button.primary-next,button[aria-pressed=true],.g-nav [data-skip],a.primary-next) {
+  background:var(--cga); border:1px solid var(--cga); color:var(--ink); font-weight:600; border-radius:8px;
+}
+.study .tools>button,.study .tools summary { padding:5px 10px; font:13px/1.2 var(--sans); display:inline-flex; gap:6px; align-items:center; min-height:30px; }
+.study .tools :is(summary,.lang-btn,#btn-lang) { background:transparent; }
+.study .tools summary { padding:5px 7px }
+.study .menu { top:calc(100% + 12px); padding:14px 18px; border-color:var(--rule-soft); max-height:calc(100dvh - 78px); }
+.study .menu button { font-size:14px; }
+.study .menu .lvl { justify-self:start; margin:0; }
+.desk-tabs { grid-area:tabs; margin:2px 10px 10px; display:flex; gap:2px; padding:3px; background:var(--paper); border-radius:9px; }
+.study .desk-tabs button { flex:1; font:14px/1.5 var(--sans); border:0; border-radius:7px; padding:5px 8px; color:var(--ink-2); background:none; }
+.study .desk-tabs button[aria-current=true],.study .desk-tabs button:hover { background:var(--hover); color:var(--ink); }
+.device-intro { grid-area:intro; padding:14px 18px 10px; border-bottom:1px solid var(--rule-soft); }
+.device-intro .period,.course-position { display:flex; align-items:center; gap:6px; color:var(--ink-2); font-size:13px; }
+.device-intro h1 { margin:6px 0 8px; font-size:20px; line-height:1.25; overflow-wrap:anywhere; }
+.course-position { gap:10px; font-size:12px; }
+.course-position div { flex:1; height:5px; background:var(--rule-soft); border-radius:5px; overflow:hidden; }
+.course-position i { display:block; height:100%; background:var(--cga); }
+.model-stage { grid-area:stage; position:relative; min-height:0; background:var(--scene-bg); overflow:hidden; }
+.model-stage.wide { position:fixed; inset:0; z-index:20; grid-area:auto; }
+.study #scene { position:absolute; width:100%; height:100%; }
+.study .expand-model { position:absolute; bottom:10px; right:10px; padding:8px; background:var(--paper-2); display:flex; z-index:4; }
+.study #status,.measurements { grid-area:status; display:flex; align-items:center; justify-content:center; background:var(--paper); padding:10px 18px; color:var(--ink-2); font-size:13px; border-bottom:1px solid var(--rule-soft); max-height:60px; overflow:auto; }
+.study #status.status-reading { display:none }
+.measurements { padding-inline:0; }
+.measurements span { display:flex; width:50%; gap:6px; align-items:center; justify-content:center; }
+.measurements span+span { border-left:1px solid var(--rule-soft); }
+.measurements b { font:700 17px var(--mono); color:var(--ink); }
+.study #guide,.study #tour { grid-area:lesson; position:static; inset:auto; transform:none; width:100%; max-height:40dvh; overflow:auto; overscroll-behavior:contain; padding:14px 18px; border:0; border-radius:0; z-index:1; }
+.study #guide .g-head { margin:0 0 6px; }
+.study #guide :is(.g-tag,.g-list,.g-steps) { display:none; }
+.study #guide .g-title { white-space:normal; font:700 16px/1.5 var(--sans); color:var(--ink); overflow:visible; }
+.study .g-text { font:inherit; }
+.study .g-choices { margin:14px 0 2px; gap:8px; }
+.study .g-choices button { padding:8px 6px; font-weight:600; min-height:44px; }
+.study .g-nav { display:flex; align-items:center; margin:14px -18px -14px; padding:12px 18px; border-top:1px solid var(--rule-soft); }
+.study .g-nav>button { min-height:40px; }
+.study .g-nav [data-back] { background:transparent; }
+.study button.link,.study .g-why summary { font-size:13px; line-height:1.5; padding:4px; background:none; border:0; color:var(--ink-2); text-decoration:underline; }
+.study .g-why summary { display:inline-block; }
+.study .g-why p { font-size:14px; }
+.study .tools-row { flex-wrap:wrap; }
+.study a.primary-next { display:inline-block; padding:8px 14px; }
+.study .desk-steps { grid-area:next; align-self:end; width:100%; display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); background:var(--paper); border-top:1px solid var(--rule-soft); padding:8px 18px max(8px,env(safe-area-inset-bottom)); font:14px/1.5 var(--sans); }
+.study .desk-steps span { grid-column:2; color:var(--ink-2); font-size:13px; max-width:none; }
+.study .desk-steps a { min-width:0; max-width:100%; width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--ink-2); text-decoration:none; font-weight:400; margin:0; }
+.study .desk-steps a:hover { color:var(--ink); text-decoration:underline; }
+.study .desk-steps a:last-child { grid-column:3; text-align:right; font-weight:400; margin-left:0; }
+.study .typebar { grid-area:keys; position:static; max-width:none; border-radius:0; border:0; border-top:1px solid var(--rule-soft); }
+.study .typebar button { padding:7px; font-size:13px; white-space:nowrap; }
+.studying :is(#lessons,#devpanel) { z-index:8; top:100px; max-height:calc(100dvh - 115px); bottom:auto; border:1px solid var(--rule-soft); border-radius:14px; }
+.studying #lessons { height:calc(100dvh - 115px); }
+.studying .lessons-head { padding:14px 18px; }
+.studying .lessons-head h1 { font-size:18px; padding-right:32px; }
+.studying #lessons .x,.studying #devpanel .x { padding:4px 10px; font-size:18px; }
+.studying #lessons .toc button { font-size:14px; padding:6px 8px; border:0; text-align:left; }
+.studying #lessons button[aria-current=true] { background:var(--sel-bg); }
+.studying #pointer { max-width:100vw; }
+.studying #toast { width:max-content; max-width:min(460px,90vw); pointer-events:none; }
+.studying #pointer span { font-size:13px!important; padding:6px 10px!important; border-width:1px; }
+
+.study .model-stage #screen2d,body.sharp .study #v86 { position:absolute; inset:0; transform:none; padding:0; border:0; background:var(--crt); width:100%; height:100%; }
+.study #screen2d:not([hidden]),body.sharp .study #v86 { display:grid; place-items:center; }
+/* Mouse/touch hit-testing uses the canvas rectangle. Size the actual canvas
+   to the emulated aspect ratio instead of letterboxing inside it. */
+.study .model-stage #screen2d { container-type:size; }
+.study .model-stage #screen2d canvas { width:min(100cqw,calc(100cqh * var(--ar))); height:auto; max-height:100%; }
+body.sharp .study #v86 canvas { width:100%; height:100%; max-height:100%; object-fit:contain; min-height:0; }
+@media(max-width:620px) {
+  .study .more .menu { top:94px; }
+  .study .tools { gap:5px; }
+  .study .brand .home { font-size:clamp(13px,3.65vw,15px); }
+}
+@media(max-height:736px), (max-width:360px) {
+  .study .bar { padding-block:5px }
+  .device-intro { padding:6px 12px; }
+  .device-intro h1 { font-size:17px; margin:2px 0; }
+  .study .desk-tabs { margin-bottom:4px; }
+  .study .desk-steps { padding:2px 12px; }
+  .study #guide,.study #tour { max-height:36dvh; }
+  .study .g-choices { gap:4px; }
+  .study #guide:has(.g-choices) { padding:10px 12px; }
+  .study #guide:has(.g-choices) .g-nav { margin:8px -12px -10px; padding:6px 12px; }
+}
+@media(min-width:901px),(orientation:landscape) and (max-height:600px) {
+  .study { grid-template-columns:min(390px,42vw) minmax(0,1fr); grid-template-rows:auto auto auto minmax(0,1fr) auto auto; grid-template-areas:"top top" "tabs stage" "intro stage" "lesson stage" "next status" "keys keys"; }
+  .study .bar { padding:10px 14px; }
+  .study .desk-tabs { margin-top:12px; }
+  .study #guide,.study #tour { max-height:none; }
+  .study .g-nav { flex-wrap:wrap; }
+  .study .desk-steps { font-size:13px; }
+  .study #status { max-height:none; }
+}
+@media(max-height:540px) {
+  .study .device-intro .period,.study .course-position { display:none; }
+  .study .device-intro h1 { font-size:15px; margin:0; }
+  .study #status,.study .measurements { padding:3px 8px; }
+}
+.choice-note p { font-size:14px; color:var(--ink-2); margin:10px 0 0; }
+.study .choice-note .g-help { margin:4px 0 0; }
+
+.study .desk-tabs button { min-width:0; overflow-wrap:anywhere; }
+.study .g-choices button[aria-pressed=true] { font-size:inherit; }
+.study .typebar .special:empty { display:none; }
+.study .g-nav a { max-width:75%; overflow-wrap:anywhere; }
+.study .t-swap p { margin:8px 0; }
+@media(max-width:360px) {
+  .study .tools>button,.study .tools summary { padding:5px 6px; }
+  .study .g-nav { gap:4px; }
+  .study .g-nav button { padding-inline:8px; }
+  .study .desk-tabs button { padding-inline:4px; font-size:13px; }
+}
+@media(max-width:620px) and (max-height:660px) {
+  .study .period { display:none; }
+  .study #status,.study .measurements { padding:4px 8px; }
+  .study #guide,.study #tour { max-height:33dvh; }
+  .study .typebar { gap:4px; padding:4px 8px; }
+  .study .typebar button { padding-block:5px; }
+}

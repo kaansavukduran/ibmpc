@@ -1,8 +1,10 @@
 # Bilgisayar Müzesi
 
-[Müzeyi aç](https://kaansavukduran.github.io/ibmpc/) · [Cihazlar ve parçalar](docs/ENVANTER.md) · [4.41 yayın defteri](docs/YAYIN-4.41.md)
+[Müzeyi aç](https://kaansavukduran.github.io/ibmpc/) · [Cihazlar ve parçalar](docs/ENVANTER.md) · [4.42 sürüm notları](CHANGELOG.md) · [4.41 yayın defteri](docs/YAYIN-4.41.md)
 
 Mekanik hesap makinelerinden ev bilgisayarlarına, konsollara ve güncel PC montajına uzanan 120 cihazlık kronoloji. Atölye, PC Topla ve Terminal Kadıköy aynı gezinme ve ilerleme kaydını paylaşır.
+
+[Eğik düzlem dersinde](https://kaansavukduran.github.io/ibmpc/device.html?d=wedge&ders=1) 4 cm’yi seç. Yükün ne kadar yükseldiğini sahnenin altından oku. **Parçalar** ile yükü söküp takabilir, **Mekanizma** ile ölçümleri inceleyebilirsin. Modelin sağ alt köşesindeki düğme görünümü büyütür. **Ders** sekmesi kaldığın adıma geri döner.
 
 ## Sanal IBM PC 5150
 

@@ -1,6 +1,4 @@
 @import "../shared/theme.css";
-/* Museum pages in the look of a 1981 technical reference manual (see src/shared/theme.css).
-   8 px grid, 0-2 px corners, 1 px straight rules, no shadow, no gradient. The CGA cyan is the only accent: a fill under ink. */
 * { box-sizing: border-box; }
 body.museum { margin: 0; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
 a { color: var(--ink); }
@@ -39,16 +37,15 @@ body.museum { counter-reset: wing; }
 
 /* timeline of devices */
 .m-timeline { max-width: 880px; margin: 0 auto; padding: 0 var(--s2) var(--s4); }
-.m-dec h2 { position: sticky; top: 0; z-index: 2; margin: var(--s3) 0 var(--s1); padding: var(--s1) 0; font: 600 13px var(--mono);
-  letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2); background: var(--paper); border-bottom: 1px solid var(--rule-soft); }
-.m-card { display: grid; grid-template-columns: 28px minmax(0,1fr); padding: 10px 0; border-left: 1px solid var(--rule); margin-left: 18px; scroll-margin-top: 72px; }
-.m-year { margin-left: -18px; margin-top: 14px; width: 36px; text-align: center; font: 600 13px var(--mono); color: #111; background: var(--k);
-  border: 1px solid var(--ink); border-radius: var(--r); padding: 2px 0; height: fit-content; }
+.m-dec h2 { position: sticky; top: 0; z-index: 2; margin: var(--s3) 0 var(--s1); padding: var(--s1) 0; font: 600 14px var(--sans); color: var(--ink-2); background: var(--paper); border-bottom: 1px solid var(--rule-soft); }
+.m-card { display: grid; grid-template-columns: 28px minmax(0,1fr); padding: 10px 0; border-left: 1px solid var(--rule-soft); margin-left: 18px; scroll-margin-top: 72px; }
+.m-year { margin-left: -18px; margin-top: 14px; width: 36px; text-align: center; font: 700 14px var(--mono); color: var(--ink); background: var(--cga);
+  border: 1px solid var(--cga); border-radius: var(--r); padding: 2px 0; height: fit-content; }
 .m-body { background: var(--paper-2); border: 1px solid var(--rule); border-radius: var(--r); padding: 14px var(--s2); overflow-wrap: anywhere; }
-.m-kind { font: 12px var(--mono); color: var(--ink-2); }
+.m-kind { font: 13px var(--sans); color: var(--ink-2); }
 .m-kind::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; background: var(--k); border: 1px solid var(--ink); vertical-align: 0; }
 .m-kind .warn { color: var(--warn-ink); font-weight: 600; }
-.m-body h3 { margin: 4px 0; font-size: 21px; }
+.m-body h3 { margin: 6px 0 8px; font-size: 20px; line-height: 1.25; }
 .m-body p { margin: 0 0 var(--s1); }
 .m-body ul { margin: 0 0 12px; padding-left: 18px; color: var(--ink-2); font-size: 13px; }
 .m-card.soon .m-body { border-style: dashed; }
@@ -67,7 +64,7 @@ body.museum { counter-reset: wing; }
 .l-dim { color: var(--ink-2); font-size: 13px; }
 .l-row { display: flex; flex-wrap: wrap; gap: var(--s1); margin: 12px 0; align-items: center; }
 .l-set { border: 1px solid var(--rule); border-radius: var(--r); margin: var(--s1) 0; padding: var(--s1) 12px 12px; background: var(--paper-2); }
-.l-set legend { font: 600 13px var(--mono); padding: 0 4px; }
+.l-set legend { font: 600 14px var(--sans); padding: 0 4px; }
 .l-opt { display: block; padding: 4px 0; cursor: pointer; }
 .l-result { margin-top: 12px; padding: 12px var(--s2); border-radius: var(--r); border: 1px solid var(--rule); background: var(--paper-2); }
 .l-result.bad { border: 2px solid var(--bad); }
@@ -156,7 +153,7 @@ body.museum { counter-reset: wing; }
 .m-start, .m-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; margin: 12px 0; }
 .m-start a:not(.m-go), .m-actions a:not(.m-go) { padding: 8px 0; font-size: 14px; }
 .m-pickers { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 10px; }
-.m-pickers span { display: block; font: 13px var(--mono); color: var(--ink-2); margin-bottom: 5px; }
+.m-pickers span { display: block; font: 13px var(--sans); color: var(--ink-2); margin-bottom: 5px; }
 .m-pickers select { width: 100%; font: inherit; color: var(--ink); background: var(--paper-2); padding: 7px; min-height: 42px; border: 1px solid var(--rule); border-radius: var(--r); }
 .m-dec h2 { margin: 14px 0 4px; line-height: 1.5; }
 .m-kind strong { color: var(--ink); }
@@ -176,3 +173,30 @@ body.museum { counter-reset: wing; }
 .m-practice { border-top: 1px solid var(--rule-soft); padding: 9px 0; }
 .m-practice summary { font-weight: 600; cursor: pointer; }
 .m-practice p { margin: 6px 0; }
+.m-head { padding:20px 18px 8px; }
+.m-head h1 { font-size:24px; line-height:1.25; }
+.m-head p { margin:6px 0 14px; }
+.m-timeline { padding-inline:18px; }
+.m-go,.l-chip,.ft-bar button { padding:8px 14px; border-radius:8px; font:15px/1.2 var(--sans); }
+.m-go,.ft-bar button,.l-chip[aria-pressed=true] { border-color:var(--cga); color:var(--ink); background:var(--cga); font-weight:600; }
+.m-go:hover,.ft-bar button:hover { border-color:var(--ink-2); }
+.l-chip,.m-pickers select,.gb-controls select { background:var(--hover); border-color:var(--rule-soft); }
+.m-pickers select { padding:8px 10px; font-size:14px; border-radius:8px; min-height:40px; }
+.m-body,.l-set,.l-result { border:1px solid var(--rule-soft); border-radius:10px; background:var(--paper-2); padding:14px 18px; }
+.m-actions { gap:8px 14px; margin:10px 0; }
+.m-info>summary { color:var(--ink-2); }
+.m-kind::before { width:7px; height:7px; border:0; border-radius:50%; vertical-align:1px; }
+.l-sec h2 { padding-bottom:10px; border-color:var(--rule-soft); line-height:1.25; }
+.l-dim { font-size:14px; }
+.l-set legend { padding:0 8px; }
+.l-opt { padding:6px 0; }
+.l-opt input { accent-color:var(--cga); }
+.m-actions a:not(.m-go),.m-start a:not(.m-go) { color:var(--ink-2); font-size:13px; }
+.m-card { padding:5px 0; }
+@media(max-width:540px) {
+  .m-head { padding:16px 14px 6px; }
+  .m-timeline { padding-inline:14px; }
+  .m-body,.l-set { padding:12px 14px; }
+  .m-actions { gap:6px 10px; }
+  .m-actions .m-go { padding:9px 12px; }
+}

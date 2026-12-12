@@ -1,14 +1,27 @@
 @import "./theme.css";
-/* Shared top menu: a plain index line, like the running head of a manual. Current page = accent fill under ink. */
-.app-nav { display: flex; align-items: center; gap: var(--s1); max-width: 880px; margin: 0 auto; padding: var(--s1) var(--s2);
-  font: 500 13px/1 var(--sans); border-bottom: 1px solid var(--rule); }
-.app-nav ul { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; flex: 1; }
-.app-nav a { display: inline-block; color: var(--ink); text-decoration: none; padding: var(--s1) 12px; border-radius: var(--r);
-  border: 1px solid transparent; }
-.app-nav a:hover { border-color: var(--rule); }
-.app-nav a[aria-current="page"] { background: var(--cga); border-color: var(--ink); font-weight: 600; }
-.app-nav a:focus-visible, .app-nav-lang:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-.app-nav-lang { font: 600 12px/1 var(--mono); color: var(--ink); background: var(--paper-2); border: 1px solid var(--rule);
-  border-radius: var(--r); padding: var(--s1) 12px; cursor: pointer; }
-.app-nav-lang:hover { background: var(--cga); }
-@media (max-width: 520px) { .app-nav { padding: var(--s1); } .app-nav a { padding: var(--s1); } }
+/* Shared application switcher, with Terminal Kadıköy's compact segmented tabs. */
+.app-nav {
+  display:flex; align-items:center; gap:8px; width:100%; max-width:1040px; margin:0 auto;
+  padding:10px 14px; font:15px/1.5 var(--sans); border-bottom:1px solid var(--rule-soft);
+  color:var(--ink); background:var(--paper-2);
+}
+.app-nav-title { display:flex; gap:8px; align-items:center; margin-right:auto; font-weight:700; line-height:1.2; }
+.app-nav-title b { font:700 15px/1.5 var(--mono); padding:0 6px; border-radius:6px; background:var(--cga); }
+.app-nav ul { display:flex; align-items:stretch; gap:2px; margin:0; padding:3px; list-style:none; border-radius:9px; background:var(--paper); }
+.app-nav li { display:flex; flex:auto; min-width:0; }
+.app-nav a { display:grid; place-items:center; width:100%; padding:5px 10px; text-align:center; font-size:14px; line-height:1.5; border-radius:7px; color:var(--ink-2); text-decoration:none; }
+.app-nav a:hover,.app-nav a[aria-current=page] { background:var(--hover); color:var(--ink); }
+.app-nav a:focus-visible,.app-nav-lang:focus-visible { outline:2px solid var(--ink); outline-offset:2px; }
+.app-nav .app-nav-lang { flex:none; font:13px/1.2 var(--sans); color:var(--ink); background:transparent; border:1px solid var(--rule-soft); border-radius:8px; padding:5px 10px; min-height:30px; cursor:pointer; }
+.app-nav .app-nav-theme { background:var(--hover); }
+.app-nav-lang:hover { border-color:var(--ink-2); }
+@media(max-width:890px) {
+  .app-nav { flex-wrap:wrap; gap:8px; padding:8px 10px; }
+  .app-nav ul { order:2; width:100%; }
+}
+@media(max-width:530px) {
+  .app-nav a { font-size:clamp(12px,3.35vw,14px); padding:6px 3px; }
+  .app-nav-title { font-size:clamp(13px,3.65vw,15px); }
+  .app-nav .app-nav-lang { padding:5px 8px; }
+}
+@media(max-width:355px) { .app-nav ul { flex-wrap:wrap; } }

@@ -18,7 +18,6 @@ try {
   });
   await page.goto(base+"/device.html?d=music-box&lang=en");
   await page.waitForFunction(()=>window.__dev);
-  await page.click(".tools .more summary");
   await page.click("#btn-panel");
   assert.deepEqual(await page.evaluate(()=>window.played),[]);
   const expected = [261.63,329.63,293.66,440,null,392,329.63,261.63];

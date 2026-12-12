@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.42.0 · 2026-12-12
+- TR: Müzenin yedi sayfası Terminal Kadıköy’ün yazı ve aralık düzenini müzenin gece ve gündüz renkleriyle kullanıyor. Ders, parçalar ve cihaz kontrolleri aynı ekranda. Modeli büyütüp aynı adıma dönebilir, zaman çizgisinde önceki ve sonraki cihazı adıyla görebilirsin.
+- EN: All seven museum pages pair Terminal Kadıköy typography and spacing with museum colours. Switch between the lesson, parts and device controls, enlarge the model and return to the same step. The timeline names the previous and next devices.
+
 ## 4.41.0 · 2026-12-12
 - TR: 120 cihazı 11 dönemde sırayla gez, son cihazdan devam et. Dokuz konuyu ilgili cihazda rehberle öğren. IBM PC ve Terminal bölümleri açıklama ve örneklerle ilerler. Eğik düzlemde uzaklığı doğrudan ders kartından seç. Sökme ve takma boyunca kamera parçayı kadrajda tutar.
 - EN: Explore 120 devices in 11 periods and resume at the last device. Nine guided topics now sit with the relevant devices. IBM PC and Terminal show explanations and examples. Select travel directly on the incline lesson card. The camera frames the part through removal and refitting.

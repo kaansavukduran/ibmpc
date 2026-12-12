@@ -26,12 +26,12 @@ export function mountSteps(id) {
     if (d) a.title = dateLabel(d) + " · " + label(d);
     return a;
   };
-  if (i) nav.append(link(DEVICES[i-1], en ? "← Previous" : "← Önceki"));
+  if (i) nav.append(link(DEVICES[i-1], "← " + label(DEVICES[i-1])));
   const current = document.createElement("span");
-  current.textContent = dateLabel(DEVICES[i]);
+  current.textContent = (i+1) + " / " + DEVICES.length;
   nav.append(current);
   const next = DEVICES[i+1];
-  nav.append(next ? link(next, (en ? "Next · " : "Sırada · ") + label(next) + " →")
+  nav.append(next ? link(next, label(next) + " →")
     : link(null,en ? "Back to start" : "Başa dön"));
   brand.append(nav);
 }

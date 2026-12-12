@@ -129,3 +129,21 @@ tr.pick { cursor: pointer; } tr.pick:hover { background: var(--paper-2); }
   #toCard { display: none !important; }
 }
 @media (prefers-reduced-motion: reduce) { .lbl { transition: none; } }
+
+/* Keep the stage controls compact at phone widths, like the lesson tabs. */
+.q-head { padding:14px 18px; gap:8px 16px; background:var(--paper-2); border-color:var(--rule-soft); }
+.q-head h1,#card h2 { font:700 20px/1.25 var(--sans); }
+.q-back,#card .meta,#card .prog { font:13px/1.5 var(--sans); }
+#stage,#bar,#parts button.name,#parts button.name[aria-current=true] { border-color:var(--rule-soft); }
+#bar { border-radius:10px; }
+.q-page button { padding:8px 14px; line-height:1.2; background:var(--hover); border-color:var(--rule-soft); }
+.q-page button:is(.primary,[aria-pressed=true],[aria-selected=true]) { background:var(--cga); color:var(--ink); border-color:var(--cga); }
+#card .nav { gap:8px; flex-wrap:wrap; }
+#card .nav button { padding:8px 14px; min-height:40px; }
+#card .lead { font-size:15px; line-height:1.5; }
+#card .two > div h4,#card .h4s,#partsCol h2 { font:600 14px/1.5 var(--sans); text-transform:none; letter-spacing:normal; }
+#card .two > div { border-color:var(--rule-soft); border-radius:10px; padding:12px 14px; }
+@media(max-width:820px) {
+  #main { padding:14px 18px 28px; }
+  #bar button { min-height:36px; padding:5px 8px; font-size:13px; }
+}

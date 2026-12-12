@@ -18,6 +18,19 @@ try {
     await page.locator(".desk-steps a:last-child").tap();
     await page.waitForFunction(()=>window.__dev?.os);
     assert.equal(new URL(page.url()).searchParams.get("d"),"wedge");
+    if(width===390){
+      await page.locator(".desk-tabs #btn-panel").tap();
+      await page.waitForSelector("#devpanel:not([hidden])");
+      await page.locator(".desk-tabs button:first-child").tap();
+      assert.ok(await page.locator("#devpanel").isHidden());
+      await page.locator(".expand-model").tap();
+      const stage=await page.locator("#scene").boundingBox();
+      assert.equal(stage.height,height);
+      await page.locator(".expand-model").tap();
+      await page.locator("#btn-lessons").tap();
+      await page.waitForSelector("#lessons:not([hidden])");
+      await page.locator("#lessons-close").tap();
+    }
     await page.locator("#guide [data-ack]").tap();
     const set = async n => {
       const button=page.getByRole("button",{name:n+" cm",exact:true});
@@ -32,9 +45,19 @@ try {
     await set(4);
     await page.waitForFunction(()=>window.__dev.prog.s===1);
     await shot("four");
+    assert.equal(await page.locator(".measurements b").last().textContent(),"1 cm");
+    assert.equal(await page.locator("#guide .g-choices button[aria-pressed=true]").innerText(),"4 cm");
+    if(width===390){
+      await page.locator("#guide .g-nav .link").tap();
+      await page.waitForSelector(".choice-note:not([hidden]) [data-do]");
+      await page.locator("#guide .g-nav .link").tap();
+    }
     await set(8);
     await page.locator("#guide [data-next]").tap();
-    await page.locator('#guide [data-tool="inside"]').tap();
+    if(width===390) {
+      await page.waitForSelector('#guide [data-tool="inside"]');
+      await page.locator(".desk-tabs button:nth-child(2)").tap();
+    } else await page.locator('#guide [data-tool="inside"]').tap();
     await page.waitForSelector("#tour:not([hidden])");
     for(let i=0; i<4 && !await page.locator("#tour [data-out]").count(); i++) await page.locator('#tour [data-go="1"]').tap();
     const inFrame = async out => {
@@ -42,8 +65,9 @@ try {
         const {built,camera}=window.__dev;
         const obj=built.parts.load.children[0];
         const v=obj.getWorldPosition(obj.position.clone()).project(camera);
-        const y=(1-v.y)*innerHeight/2;
-        return Math.abs(v.x)<0.95 && y>document.querySelector(".bar").getBoundingClientRect().bottom &&
+        const rect=document.querySelector("#scene").getBoundingClientRect();
+        const y=rect.top+(1-v.y)*rect.height/2;
+        return Math.abs(v.x)<0.95 && Math.abs(v.y)<0.95 && y>document.querySelector(".bar").getBoundingClientRect().bottom &&
           y<document.querySelector("#tour").getBoundingClientRect().top && (built.parts.load.position.x>5)===out;
       },out,{timeout:25000});
     };

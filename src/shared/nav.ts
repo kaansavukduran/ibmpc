@@ -8,7 +8,7 @@ export type NavId = "museum" | "lab" | "terminal" | "pctopla" | "gears";
 
 // In the order of the timeline: before computers, the museum, the workshop, building a PC; the terminal is a layer of every era.
 const ITEMS: { id: NavId; href: string; tr: string; en: string }[] = [
-  { id: "gears", href: "./index.html#oncesi", tr: "Bilgisayardan önce", en: "Before computers" },
+  { id: "gears", href: "./index.html#oncesi", tr: "Mekanik", en: "Mechanics" },
   { id: "museum", href: "./index.html", tr: "Müze", en: "Museum" },
   { id: "lab", href: "./lab.html", tr: "Atölye", en: "Workshop" },
   { id: "pctopla", href: "./pc-topla.html", tr: "PC Topla", en: "PC Builder" },
@@ -30,7 +30,12 @@ export function buildNav(current: NavId, opts: { langButton?: boolean; language?
     li.append(a);
     ul.append(li);
   }
-  nav.append(ul);
+  const brand = document.createElement("span");
+  brand.className = "app-nav-title";
+  const mark = document.createElement("b");
+  mark.textContent = "PC";
+  brand.append(mark, en ? "Computer Museum" : "Bilgisayar Müzesi");
+  nav.append(brand, ul);
   nav.append(themeButton(en, "app-nav-lang app-nav-theme"));
   if (opts.langButton === false) return nav;
   const b = document.createElement("button");

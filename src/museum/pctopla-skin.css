@@ -109,3 +109,23 @@ details.more summary { color: var(--ink-2); }
 .bios-x { color: var(--ink); background: var(--paper); border-color: var(--ink-2); border-radius: var(--r); }
 .bios:not(.classic) .bios-x { color: #d7e3ee; background: none; border-color: #334; }
 .bios.classic .bios-x { color: #000; border-color: #000; background: #a8a8a8; }
+
+/* Museum controls use the same metrics as Terminal Kadıköy. BIOS, the
+   simulated display and the keyboard retain their hardware typography. */
+body.app-page { font:15px/1.5 var(--sans); }
+body.app-page > .app-nav { padding:8px 10px; background:var(--paper-2); border-color:var(--rule-soft); }
+#app > header { background:var(--paper-2); border-color:var(--rule-soft); padding:10px 14px; gap:10px; }
+#app > header h1,aside h2 { font:700 20px/1.25 var(--sans); }
+aside { padding:14px 18px; border-color:var(--rule-soft); }
+aside label,.note,dt { font:13px/1.5 var(--sans); }
+:is(aside,#app>header,.course,.eras,.explore) :is(button,select,a.btnlink) {
+  font:14px/1.2 var(--sans); background:var(--hover); border:1px solid var(--rule-soft); border-radius:8px; padding:8px 12px;
+}
+:is(aside,#app>header,.course,.eras,.explore) :is(button.primary,button[aria-pressed=true],a.btnlink) { background:var(--cga); color:var(--ink); border-color:var(--cga); font-weight:600; }
+.guide,.explore .xtour,.wcap,.eras .era { border:1px solid var(--rule-soft); border-radius:10px; padding:12px 14px; }
+.guide h3 { font:600 15px/1.5 var(--sans); text-transform:none; letter-spacing:normal; }
+@media(max-width:760px) {
+  #app > header { flex-wrap:wrap; gap:6px; padding:8px 10px; }
+  #app > header button { font-size:13px; padding:5px 10px; }
+  #app > header h1 { font-size:17px; }
+}

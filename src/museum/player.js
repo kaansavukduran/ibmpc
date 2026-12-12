@@ -1,10 +1,11 @@
 import { walkthroughs } from "./walkthroughs.js";
-import { partView, tourViewport } from "./tour-camera.js";
+import { partView } from "./tour-camera.js";
 import { service } from "./service.js";
 // Generic museum device player: loads one device module and gives it a desk, a camera, a screen,
 // power, case opening, the parts tour with removal, a coach card with lessons, and phone input.
 import "../style.css";
 import "./player.css";
+import { mountDesk } from "./desk.js";
 import * as THREE from "three";
 import { onTheme, cssVar, themeButton } from "../shared/theme.ts";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -164,25 +165,37 @@ function run(dev) {
   }
   const VIEW_NAMES = Object.fromEntries(Object.entries({ genel: "Genel", ekran: "Ekran", ic: "İçi", arka: "Arka", klavye: "Klavye", panel: "Panel" }).map(([k, v]) => [k, t(v)]));
   $("#views").innerHTML = Object.keys(VIEWS).map((k) => `<button data-view="${k}">${VIEW_NAMES[k] || k}</button>`).join("");
-  let camGoal = null;
+  let camGoal = null, autoView = null;
   function goView(name) {
+    autoView = name;
     const v = VIEWS[name];
     if (!v) return;
     const target = new THREE.Vector3(...v.target);
     const pos = new THREE.Vector3(...v.pos);
     const aspect = canvas.clientWidth / canvas.clientHeight;
-    if (aspect < 1) {
-      pos.sub(target).multiplyScalar(Math.min(1.9, 1 / aspect ** 0.7));
-      if (dev.mechanical && name==="genel") {
-        const half = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect);
-        pos.setLength(Math.max(pos.length(),(sz.length()/2+target.distanceTo(c0))*1.08/Math.sin(half)));
+    if (name==="genel") {
+      // Keep the complete device inside the narrow dimension of the actual viewport.
+      const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov/2));
+      const back = pos.clone().sub(target).normalize();
+      const right = camera.up.clone().cross(back).normalize();
+      const up = back.clone().cross(right);
+      let distance = pos.distanceTo(target);
+      for (const x of [bb.min.x,bb.max.x]) for (const y of [bb.min.y,bb.max.y]) for (const z of [bb.min.z,bb.max.z]) {
+        const point = new THREE.Vector3(x,y,z).sub(target);
+        const extent = Math.max(Math.abs(point.dot(right))/aspect,Math.abs(point.dot(up)));
+        distance = Math.max(distance,point.dot(back)+extent*1.08/tan);
       }
+      controls.maxDistance = Math.max(260,distance+1);
+      pos.copy(target).addScaledVector(back,distance);
+    } else if (aspect < 1) {
+      pos.sub(target).multiplyScalar(Math.min(1.9, 1 / aspect ** 0.7));
       pos.add(target);
     }
     camGoal = { pos, target, t0: performance.now() };
   }
   function focusPart(name) {
     if (!P.tourOn || tourStops[tourI]?.part !== name || !parts[name]) return;
+    autoView = null;
     const r = removed.get(name);
     const path = r && (r.out || r.p>0) ? [r.home, r.spot, r.home.clone().add(r.lift), r.spot.clone().add(r.lift)] : [];
     const dir = new THREE.Vector3(...(dev.tourDir || [0.2, 1, 0.65]));
@@ -195,7 +208,7 @@ function run(dev) {
   const v0 = VIEWS.genel;
   camera.position.set(...v0.pos);
   controls.target.set(...v0.target);
-  canvas.addEventListener("pointerdown", () => (camGoal = null));
+  controls.addEventListener("start", () => { autoView=null; camGoal=null; });
 
   function resize() {
     const w = canvas.clientWidth, h = canvas.clientHeight;
@@ -203,13 +216,14 @@ function run(dev) {
     camera.aspect = w / h;
     camera.fov = w < h ? 58 : 38;
     camera.updateProjectionMatrix();
+    if(autoView && !P.tourOn) goView(autoView);
   }
   new ResizeObserver(resize).observe(canvas);
   // the top bar can wrap to two rows on a phone: panels below it start under its real bottom edge
   const bar = document.querySelector(".bar");
   if (bar) new ResizeObserver(() => document.documentElement.style.setProperty("--bar-b", `${Math.round(bar.getBoundingClientRect().bottom) + 8}px`)).observe(bar);
   resize();
-  if (canvas.clientWidth < canvas.clientHeight) goView("genel");
+
 
   // ---------- power ----------
   function screenLive() {
@@ -257,7 +271,7 @@ function run(dev) {
   }
   let tourI = 0;
   const adjustTour = () => {
-    if (P.tourOn) tourViewport(camera,canvas,true);
+    if (P.tourOn) focusPart(tourStops[tourI].part);
   };
   const tourLayout = new ResizeObserver(adjustTour);
   for (const el of [$("#tour"),bar,canvas]) tourLayout.observe(el);
@@ -338,7 +352,7 @@ function run(dev) {
     P.tourOn = false;
     document.body.classList.remove("tour");
     $("#tour").hidden = true;
-    tourViewport(camera,canvas,false);
+
     controls.maxDistance=260;
     goView(!dev.mechanical && VIEWS.ic ? "ic" : "genel");
   }
@@ -755,6 +769,30 @@ function run(dev) {
         <button data-back ${prog.l === 0 && prog.s === 0 ? "disabled" : ""}>${t("‹ Geri")}</button>
         ${s.ack || !s.check ? `<button class="big primary-next" data-ack>${s.ack || t("Tamam")}</button>` : `<button data-skip>${t("İleri ›")}</button>`}
       </div>`;
+    if (s.choices) {
+      const help = el.querySelector(".g-help");
+      const why = el.querySelector(".g-why");
+      const explain = document.createElement("button");
+      explain.className = "link";
+      explain.textContent = lang==="en" ? "How it works" : "Nasıl çalışır?";
+      explain.setAttribute("aria-expanded","false");
+      const detail = document.createElement("div");
+      detail.className = "choice-note";
+      detail.hidden=true;
+      const note = document.createElement("p");
+      note.textContent = s.why || L.recap || simNote().replace(/<[^>]*>/g,"");
+      detail.append(note);
+      why?.remove();
+      if (help) detail.append(help);
+      const nav=el.querySelector(".g-nav");
+      nav.before(detail);
+      nav.firstElementChild.after(explain);
+      explain.onclick=()=>{
+        detail.hidden=!detail.hidden;
+        explain.setAttribute("aria-expanded",String(!detail.hidden));
+        if(!detail.hidden) el.scrollTop=el.scrollHeight;
+      };
+    }
     bindGuide();
   }
   // a keyboard user who pressed a card button keeps the focus on the card when it changes to the next step
@@ -925,10 +963,13 @@ function run(dev) {
     const b = new THREE.Box3().setFromObject(o);
     if (b.isEmpty()) o.getWorldPosition(tmpV); else { b.getCenter(tmpV); tmpV.y = b.max.y; }
     tmpV.project(camera);
-    if (tmpV.z > 1) { pointer.hidden = true; return; }
+    if (tmpV.z > 1 || Math.abs(tmpV.x)>1.05 || Math.abs(tmpV.y)>1.05) { pointer.hidden = true; return; }
     pointer.hidden = false;
-    pointer.style.left = ((tmpV.x + 1) / 2) * canvas.clientWidth + "px";
-    pointer.style.top = ((1 - tmpV.y) / 2) * canvas.clientHeight - 6 + "px";
+    const rect = canvas.getBoundingClientRect();
+    const x=rect.left+(tmpV.x+1)*rect.width/2, y=rect.top+(1-tmpV.y)*rect.height/2;
+    const edge=pointer.offsetWidth/2+4;
+    pointer.style.left = Math.max(rect.left+edge,Math.min(rect.right-edge,x))+"px";
+    pointer.style.top = Math.max(rect.top+pointer.offsetHeight,Math.min(rect.bottom,y-6))+"px";
     const touch = matchMedia("(pointer: coarse)").matches;
     pointer.querySelector("span").textContent = s.target === "screen" ? t("Ekrana bak") : s.label || (touch ? t("Buraya dokun") : t("Buraya tıkla"));
   }
@@ -970,10 +1011,17 @@ function run(dev) {
   }
   requestAnimationFrame(frame);
 
+  mountDesk(id, { state:os.state, mechanical:dev.mechanical, openTour:startTour, closeTour:()=>setCase(false) });
+  resize();
+  goView("genel");
   saveProg();
   startStep();
   setStatus(t(dev.mechanical ? "Mekanik · elektrik gerekmez" : "Kapalı"));
-  if (lang === "en" && !sessionStorage.getItem("muze-dilnot")) { sessionStorage.setItem("muze-dilnot", "1"); toast(t("dilnot"), 5000); }
+  if (lang === "en") {
+    const languageNote = document.createElement("p");
+    languageNote.textContent = t("dilnot");
+    $("#dev-about").append(languageNote);
+  }
   // test hook: advance one step exactly as a passed step does (used by tools/museum-solve.mjs for hand-only steps)
   const skipStep = () => { prog.s++; if (prog.s >= LESSONS[prog.l].steps.length && !prog.done.includes(prog.l)) prog.done.push(prog.l); saveProg(); startStep(); };
   // lesson helpers ("Do it for me") for steps that need the museum itself: power and the parts on the table

@@ -1,8 +1,8 @@
 /* Keep xterm profile colours inside the terminal. The frame follows the museum. */
 :root {
-  --bg:var(--paper);--bg2:var(--paper-2);--bg3:var(--rule-soft);
+  --bg:var(--paper);--bg2:var(--paper-2);--bg3:var(--hover);
   --fg:var(--ink);--fg2:var(--ink-2);--line:var(--rule-soft);--ui:var(--sans);
-  --acc:var(--cga);--acc2:#81d8db;--acc-btn:#146368;--acc-btn2:#16575a;
+  --acc:var(--cga);--acc2:#81d8db;--acc-btn:var(--cga);--acc-btn2:var(--cga);
 }
 :root[data-theme=light] {
   color-scheme:light;--acc2:#07565a;--ok:#135826;--err:#8e1919;--info:#114782;
@@ -11,14 +11,26 @@ body {display:grid;grid-template-rows:auto minmax(0,1fr);background:var(--paper)
 .app-nav {width:100%}
 #app {min-width:0;min-height:0}
 .ob-wrap {background:var(--paper)}
-.ob-card, .ob-box, .btn, .modal {border-radius:var(--r);box-shadow:none}
+.ob-card, .ob-box, .btn, .modal {box-shadow:none}
 .ob-card:hover:not(:disabled),.btn:not(.primary):hover:not(:disabled){background:var(--cga);color:var(--ink);border-color:var(--ink)}
 @media(max-width:760px){body{display:block}#app{height:auto}.ob-wrap{padding:16px}}
 .ob-card.picked, .ob-card:hover:not(:disabled){background:var(--paper-2);border-color:var(--ink);box-shadow:inset 4px 0 var(--cga)}
 .ob-card.picked .ob-card-t {text-decoration:underline;text-underline-offset:3px}
 .ob-input, .ob-warn, .hint, .explain, .md-table thead th, .opt.right, .opt.wrongpick {background:var(--paper-2);color:var(--ink)}
 .md strong {color:var(--ink)}
-pre.cmd, .logo-mark {color:#fff;background:#143e42}
+pre.cmd, .md code, .ob-input, .ob-warn, .hint, .explain, .md-table th, .md-table td {color:var(--fg);background:var(--bg);border-color:var(--line)}
+pre.cmd {border-left-color:var(--acc)}
+.logo-mark,.btn.primary,.btn.primary:hover:not(:disabled) {color:var(--fg);background:var(--cga);border-color:var(--cga)}
+.les.cur,.ob-info {background:var(--sel-bg);color:var(--fg)}
+.ob-dots .past {background:var(--fg2)}
+.ob-near {color:var(--warn-ink)}
+.btn.danger {color:var(--bad);border-color:var(--bad)}
+.ob-wrap .ob {min-width:0}
+@media(max-width:520px){
+  .ob-wrap .ob {padding:18px}
+  .ob-wrap h1 {font-size:24px}
+  .ob-wrap .ob-grid {grid-template-columns:minmax(0,1fr)}
+}
 :root[data-theme=light] .btn.danger {color:#7a2a24}
 :root[data-theme=light] .btn:not(.primary):hover:not(:disabled){background:var(--paper-2)}
 @media(max-width:900px){body{display:block}#app{height:auto}}

@@ -1,5 +1,6 @@
-import { partView, tourViewport } from "./museum/tour-camera.js";
+import { partView } from "./museum/tour-camera.js";
 import "./style.css";
+import { mountDesk } from "./museum/desk.js";
 import * as THREE from "three";
 import { onTheme, cssVar, themeButton } from "./shared/theme.ts";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -103,12 +104,6 @@ function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
-  // keep the machine centred in the space the lessons panel leaves free
-  const panel = document.getElementById("lessons");
-  const side = !panel.hidden && w > 900 ? panel.offsetWidth + 20 : 0;
-  const below = !panel.hidden && w <= 900 ? panel.offsetHeight + 20 : 0;
-  if (side || below) camera.setViewOffset(w + side, h + below, side, below, w, h);
-  else camera.clearViewOffset();
   // phones: pull back so the whole machine fits a tall screen
   camera.fov = w < h ? 58 : 38;
   camera.updateProjectionMatrix();
@@ -694,11 +689,11 @@ function frameTourPart() {
   const r = removed.get(name);
   const lift = new THREE.Vector3(0,22,name==="driveA"?24:0);
   const path = r && (r.out || r.t>0) ? [r.home,r.desk,r.home.clone().add(lift),r.desk.clone().add(lift)] : [];
-  tourViewport(camera,canvas,true);
+
   camGoal=partView(camera,obj,path,new THREE.Vector3(14,44,36),controls.minDistance);
   controls.maxDistance=Math.max(260,camGoal.pos.distanceTo(camGoal.target)+1);
 }
-new ResizeObserver(()=>{ if (tourOn) tourViewport(camera,canvas,true); }).observe($("#tour"));
+new ResizeObserver(()=>{ if (tourOn) frameTourPart(); }).observe(canvas);
 function tourGo(i) {
   tourI = Math.max(0, Math.min(TOUR.length - 1, i));
   state.partsSeen.add(TOUR[tourI].part);
@@ -718,7 +713,6 @@ function startTour() {
 }
 function endTour(close) {
   tourOn = false;
-  tourViewport(camera,canvas,false);
   controls.maxDistance=260;
   document.body.classList.remove("tour");
   $("#tour").hidden = true;
@@ -738,6 +732,9 @@ function onStep(s) {
   if (s.cmd) enterUse(true);
   else if (s.target && s.target !== "screen") enterUse(false);
 }
+mountDesk("ibmpc");
+resize();
+goView("genel");
 const tutor = initTutor({ machine, state, onTarget: setTarget, onStep, toast, openPanel });
 installKeyboard({ machine, onKeyVisual: keyVisual, track: tutor.track });
 installLiveInput(typeBar, { machine, track: tutor.track });

@@ -1,10 +1,8 @@
-/* Type system (Kaan's design brief, 2026-12-10; PLAN-BIRLESIK D1):
-   IBM Plex Sans for interface text, IBM Plex Mono for technical labels (both SIL OFL 1.1, self-hosted through @fontsource),
-   PxPlus IBM pixel fonts inside the virtual screens (CC BY-SA 4.0, VileR / int10h.org; public/fonts/int10h). */
-@import "@fontsource/ibm-plex-sans/400.css";
-@import "@fontsource/ibm-plex-sans/600.css";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/600.css";
+/* Match Terminal Kadıköy in the interface. Preserve historical screen faces. */
+@import "@fontsource/ubuntu-mono/400.css";
+@import "@fontsource/ubuntu-mono/700.css";
+@import "@fontsource/dejavu-mono/400.css";
+@import "@fontsource/dejavu-mono/700.css";
 @font-face { font-family: "PxPlus IBM VGA 8x16"; src: url("/fonts/int10h/PxPlus_IBM_VGA_8x16.woff") format("woff"); font-display: swap; }
 @font-face { font-family: "PxPlus IBM MDA"; src: url("/fonts/int10h/PxPlus_IBM_MDA.woff") format("woff"); font-display: swap; }
 @font-face { font-family: "PxPlus IBM CGA"; src: url("/fonts/int10h/PxPlus_IBM_CGA.woff") format("woff"); font-display: swap; }
