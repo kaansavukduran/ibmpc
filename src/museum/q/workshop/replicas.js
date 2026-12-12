@@ -85,3 +85,13 @@ Object.assign(layouts,{
  hollerith:["base card signal counter","Bir karttaki açık delikleri say. Boncukları aynı sütunlara taşı. İkinci kartta toplanan değeri izle.","Count open holes. Move beads to those columns and accumulate a second card."],
  "differential-analyzer":["base disk disk slider pointer","Temas tekerini diskin merkezine getir. Merkezde hız sıfıra yaklaşır. Karşı tarafa geçince yön değişir.","Move the roller to the disc centre. Speed approaches zero and reverses across the centre."]
 });
+Object.assign(layouts,{
+ z3:["base ribbon signal signal","0101 + 0101 işlemini röle maketinde renklerle takip et. Sonuç 1010.","Trace 0101 + 0101 on the relay model. The result is 1010."],
+ colossus:["base ribbon signal counter","1011 ile 1010 şeritlerini üst üste koy. Eşleşen üç konumu işaretle.","Overlay 1011 and 1010 and mark the three matching positions."],
+ eniac:["base signal counter counter","8 + 7 için birler göstergesini 5 konumuna getir. Ayrı bir renkle elde 1’i göster.","Set units to 5 for 8 + 7. Mark carry 1 with a different colour."],
+ curta:["base drum counter slider arm","Bir basamak seç. Ortadaki kademeli tamburun bir turda hangi sayacı ilerlettiğini izle.","Choose a digit. Follow the central drum to the register it advances in a turn."],
+ baby:["base signal signal signal","Bellekteki başlangıç bitlerini kâğıda kaydet. İşlem sonrası değişen konumları işaretle.","Copy initial memory bits onto paper. Mark positions changed by execution."],
+ edsac:["base ribbon signal signal","Komut şeridini bir satır ilerlet. Çıkış ile toplayıcının durumunu karşılaştır.","Advance the instruction strip a row. Compare the output with the accumulator."],
+ pdp8:["base signal signal signal","On iki anahtarı dörder değil üçer bitlik gruplara ayır. Her üçlü bir sekizlik rakamı gösterir.","Group the twelve switches into threes. Each triple represents an octal digit."],
+ i4004:["base card signal signal","Dört bitlik akümülatörde 15 üzerine 1 eklenince sıfıra dönüşü ve elde bitini izle.","Observe wraparound and carry when adding 1 to 15 in a four-bit accumulator."]
+});

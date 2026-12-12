@@ -201,3 +201,6 @@ tr.pick { cursor: pointer; } tr.pick:hover { background: var(--paper-2); }
 .cycle { display:grid; grid-template-columns:1fr auto; align-items:center; gap:2px 10px; margin:14px 0; font-weight:600; }
 .cycle input { grid-column:1; grid-row:2; min-width:0; width:100%; height:38px; accent-color:var(--cga); }
 .cycle output { grid-column:2; grid-row:2; font:14px var(--mono); }
+.logic svg { width:100%; display:block; }
+.logic select { color:var(--ink); background:var(--paper); font:inherit; padding:8px; border-radius:6px; }
+.logic li { margin-block:8px; }

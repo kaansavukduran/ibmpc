@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.50.0 · 2026-12-12
+- TR: İlk elektronik bilgisayarların yanında ayrı 3 V LED deneyi, deney tahtası çizimi ve etkileşimli yarım toplayıcı.
+- EN: Explore a low-voltage indicator circuit and a simulated one-bit adder.
+
 ## 4.49.0 · 2026-12-12
 - TR: Jacquard’dan diferansiyel analizöre kart, sayı şeridi ve analog hesap modelleri.
 - EN: Track punched cards, finite differences and mechanical integration.
