@@ -73,7 +73,7 @@ if (!only.length && shard!=="second") {
   const { page, errs } = await open("/index.html");
   await page.waitForSelector(".m-card");
   check(await page.$$eval(".m-card", (c) => c.length) === DEVICES.length, `home: ${DEVICES.length} device cards`);
-  check(await page.$$eval(".m-path", (c) => c.length) === PATHS.length, `home: ${PATHS.length} concept paths`);
+  check(await page.$$eval(".m-path", (c) => c.length) === PATHS.length+1, `home: ${PATHS.length} concept paths`);
   check(await page.$$eval(".m-badge", (c) => c.length) === BADGES.length, `home: ${BADGES.length} badges`);
   await page.locator("#st-pascaline").waitFor({ state: "attached" });
   check(await page.locator(".p-st").count() === 39, "home: 39 mechanical stations");

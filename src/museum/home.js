@@ -1,3 +1,4 @@
+import { museumRoute } from "./museum-route.js";
 import { service } from "./service.js";
 import "./museum.css";
 import { referenceCards } from "./catalog-queue.js";
@@ -67,7 +68,7 @@ render();
 function renderPaths() {
   const byId = Object.fromEntries(DEVICES.map((d) => [d.id, d]));
   $("#paths").innerHTML = `<h2 id="paths-h">${t("Kavram yolları")}</h2><p class="m-pnote">${t("Bir fikri cihazdan cihaza izle. Her durak o cihazı doğrudan ilgili derste açar.")}</p>` +
-    PATHS.map((p) => {
+    museumRoute(lang==="en")+PATHS.map((p) => {
       const ok = p.stops.map(([d, l]) => doneLessons(d).includes(l));
       const n = ok.filter(Boolean).length;
       return `<details class="m-path"${n === p.stops.length ? " data-done" : ""}><summary><span>${lang === "en" ? p.titleEn : p.title}</span><span class="m-pcount">${n} / ${p.stops.length}</span></summary>
@@ -99,7 +100,21 @@ async function renderBadges() {
 }
 renderBadges();
 // a badge earned in another tab (an app page) shows up here without a reload
-onProgress(() => renderBadges());
+onProgress(() => {
+  renderBadges();
+  const route=$("#paths .m-route");
+  if(!route)return;
+  const next=document.createElement("template");
+  next.innerHTML=museumRoute(lang==="en");
+  const updated=next.content.firstElementChild;
+  route.querySelector(".m-pcount").textContent=updated.querySelector(".m-pcount").textContent;
+  route.toggleAttribute("data-done",updated.hasAttribute("data-done"));
+  const rows=updated.querySelectorAll("li");
+  route.querySelectorAll("li").forEach((row,i)=>{
+    row.classList.toggle("ok",rows[i].classList.contains("ok"));
+    row.querySelector("b").textContent=rows[i].querySelector("b").textContent;
+  });
+});
 
 // Wings 1 and 3 load their data in a separate chunk, so the home page entry does not grow (PLAN-BIRLESIK B5.4).
 renderWings();

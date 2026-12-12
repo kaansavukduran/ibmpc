@@ -1,4 +1,10 @@
-# Sanal IBM PC 5150
+# Bilgisayar Müzesi
+
+[Müzeyi aç](https://kaansavukduran.github.io/ibmpc/) · [Cihazlar ve parçalar](docs/ENVANTER.md) · [4.40 yayın defteri](docs/YAYIN-4.40.md)
+
+Mekanik hesap makinelerinden ev bilgisayarlarına, konsollara ve güncel PC montajına uzanan 120 cihazlık kronoloji. Atölye, PC Topla ve Terminal Kadıköy aynı gezinme ve ilerleme kaydını paylaşır.
+
+## Sanal IBM PC 5150
 
 1981 IBM Personal Computer'ın tarayıcıda çalışan 3 boyutlu canlandırması.
 Monitörün düğmesine bas, kırmızı şalterle PC'yi aç, disketi sürücüye tak, kendi klavyenle DOS komutları yaz,

@@ -70,7 +70,15 @@ jobs:
               node tools/q-check.mjs "${ids[@]}"
               QLANG=en OUT=shots/q-en node tools/q-check.mjs "${ids[@]}"
               ;;
-            smoke-second) MUSEUM_HALF=second node tools/museum-test.mjs ;;
+            smoke-second)
+              node tools/inventory.mjs --check
+              mkdir -p "$RUNNER_TEMP/site"
+              ln -s "$PWD/dist" "$RUNNER_TEMP/site/ibmpc"
+              python3 -m http.server 4491 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" >/dev/null 2>&1 &
+              curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4491/ibmpc/ >/dev/null
+              BASE=http://127.0.0.1:4491/ibmpc node tools/release-check.mjs
+              MUSEUM_HALF=second node tools/museum-test.mjs
+              ;;
             smoke)
               MUSEUM_HALF=first node tools/museum-test.mjs
               npm run test:ibmpc

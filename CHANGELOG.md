@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.40.0 · 2026-12-12
+- TR: Hesaplamanın tarihini beş bölümde ve sekiz durakta izle. 120 cihazın parça sicilini aç, kayıtlarını koruyarak bölümler arasında ilerle.
+- EN: Follow the history of computing across eight stops in five sections. Explore the parts register for 120 devices and carry progress between sections.
+
 ## 4.40.0-rc.1 · 2026-12-12
 - TR: Terminal Kadıköy 1.39.0, gerçek Linux laboratuvarı, ortak dil ve ders kaydı. Çevrimdışı kapsamı terminal sayfasıyla sınırla.
 - EN: Integrate Terminal Kadıköy 1.39.0 with the Linux lab, shared language and progress. Limit offline control to the terminal page.
