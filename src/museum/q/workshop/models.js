@@ -61,3 +61,25 @@ recipes.wedge=(c,T)=>{
     {join:["Küpü kızağın ortasına bantla. Kızağın alt kenarını 40 mm çizgisine kadar it.","Tape the cube to the sled centre. Push the lower edge to the 40 mm line."]});
   pattern(c,T,"wedge",["Aynı köşenin yüksekliğini önce sıfırda, sonra 40 mm’de ölç. Fark 10 mm olmalı.","Measure the same corner at zero and 40 mm. Its height should increase by 10 mm."]);
 };
+
+recipes["bow-drill"]=(c,T)=>{
+  const [base,pad,shaft,cap,bow]=c.parts;
+  stock(base,T,["160 × 90 mm mukavva","160 × 90 mm board"],["İki katın toplam kalınlığı yaklaşık 7 mm olsun.","Use two layers about 7 mm thick in total."],
+    ["Tabla kayarsa kaymaz örtü üzerinde çalış.","Use a non-slip mat under a sliding board."],{qty:2,alt:card});
+  stock(pad,T,["Ø32 mm kâğıt disk","Ø32 mm paper disc"],["Ortaya çift taraflı bantla değiştirilebilir bir iz pedi koy.","Use removable tape under the marking pad."],
+    ["Disk buruşursa değiştir.","Replace a creased disc."],{join:["Diski tablanın merkezine bantla. Üst yüzü kuru kalsın.","Tape the disc at the centre. Keep its face dry."]});
+  stock(shaft,T,["Ø10 × 60 mm küt ahşap silindir","Ø10 × 60 mm blunt wooden cylinder"],
+    ["Düz, kıymıksız iki uç ve pürüzsüz çevre seç. Dönüşü görmek için yanına çizgi çek.","Choose smooth, flat ends and a splinter-free side. Add a visible stripe."],
+    ["Mil kaçıyorsa basıncı azaltıp işarete dik getir.","Ease pressure and realign if the spindle wanders."],
+    {mode:"mod",where:dowelShop,alt:["Aynı çapta sıkı sarılmış kâğıt rulo","Tightly rolled paper of the same diameter"]});
+  stock(cap,T,["Ø24 mm kalın karton disk","Ø24 mm card disc"],["Alttaki iki diskin merkezinde Ø11 mm boşluk bırak. Üst disk kapalı kalsın.","Leave an 11 mm opening in the lower two discs and keep the top one solid."],
+    ["Mil dönmüyorsa içteki tutkal taşmasını temizle.","Remove excess glue inside if the spindle binds."],
+    {qty:3,join:["Yatağı milin üstüne geçir ve elinle hafifçe tut. Mil serbest dönsün.","Slip over the spindle and hold lightly by hand. Allow free rotation."]});
+  stock(bow,T,["Kavisli karton tutamak ve 180 mm pamuk ip","Curved card handle and 180 mm cotton thread"],
+    ["Uçları 100 mm aralıklı tut. İpin gevşek ucunu mil çevresinden bir kez dola.","Keep the ends 100 mm apart. Loop the loose end of the cord around the spindle once."],
+    ["Kayarsa ipi biraz kısalt. Takılırsa gevşet. Hızlı sürtme yapma.","If it slips, shorten the cord slightly. If it sticks, loosen it. Keep motion slow."],
+    {join:["Tek sarımdan sonra ikinci ucu bağla. Tutamağı yatay ve yavaşça iki yana kaydır.","After one wrap, tie the second end. Move the handle slowly from side to side."]});
+  bow.make.steps=[T("Kalıptaki kavisli karton tutamağı kes.","Cut the curved card handle from the pattern."),T("İpin bir ucunu tutamağa bağla, mil çevresinde tek tur dola.","Tie one end to the handle and loop once around the spindle."),bow.make.joins];
+  bow.make.safety=T("Yalnızca yavaş dönüşü gözle. Küt uç kullan, delme ve ısıtma yapma. Kesimleri yetişkin yapsın.","Observe slow rotation only. Use blunt ends, avoid drilling or heating and ask an adult to cut the parts.");
+  pattern(c,T,"bow-drill",["İpi 31,4 mm kaydırınca işaret yaklaşık bir tur döner. Geri çekerken yön değişir.","Slide the cord 31.4 mm for about one turn. Reverse the stroke to reverse rotation."]);
+};

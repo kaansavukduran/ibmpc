@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.44.3 | Uygulandı | Yay matkabında karton dönüş maketi, küt mil ve ip sarımını göster. |
 | 4.44.2 | Uygulandı | Eğik düzlemde 120 mm ray, sıfır işareti ve 40 mm yolun ölçümü. |
 | 4.44.1 | Uygulandı | Kaldıraçta dayanak, perçin boşluğu, kol uzunluğu ve elle hareket ölçümü. |
 | 4.44.0 | Uygulandı | Parça kartı, malzeme listesi ve montaj için tek yapım kaydı ve alım ölçütleri. |

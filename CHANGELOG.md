@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.44.3 · 2026-12-12
+- TR: Yay matkabında karton dönüş maketi, küt mil ve ip sarımını göster.
+- EN: Teach the winding direction with a blunt tabletop model.
+
 ## 4.44.2 · 2026-12-12
 - TR: Eğik düzlemde 120 mm ray, sıfır işareti ve 40 mm yolun ölçümü.
 - EN: Dimension the incline and the sliding reference edge.
