@@ -1,6 +1,6 @@
 // exploded-3d-q content per device (PLAN-BIRLESIK section 0). Each module exports content(lang) -> { title, parts, motions }.
 import { systems } from "../console-models.js";
-export const Q_LOADERS = {
+const loaders = {
   ...Object.fromEntries(Object.keys(systems).map(id=>[id,async()=> (await import("./board-view.js")).boardView(id)])),
   antikythera: () => import("./antikythera.js"),
   "south-pointing": () => import("./south-pointing.js"),
@@ -96,3 +96,12 @@ export const Q_LOADERS = {
   "pc-hdd": async () => (await import("./pc-parts.js")).pcParts("hdd"),
   ibmpc: () => import("./ibmpc.js"),
 };
+
+// A custom gear train carries its own dimensions and stock.
+export const Q_LOADERS = Object.fromEntries(Object.entries(loaders).map(([id,load])=>[id,async()=>{
+  const [model,{prepare}]=await Promise.all([load(),import("./workshop/index.js")]);
+  return {...model,content(lang,...args){
+    const c=model.content(lang,...args);
+    return args[1] ? c : prepare(id,c,lang);
+  }};
+}]));

@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.44.0 | Uygulandı | Parça kartı, malzeme listesi ve montaj için tek yapım kaydı ve alım ölçütleri. |
 | 4.43.1 | Uygulandı | Montajda kovan adımını yenileme ve model alanı erişilebilirliği · tools/museum-assembly.mjs |
 | 4.43.0 | Uygulandı | Montaj rehberi · tools/museum-assembly.mjs · Çömlekçi çarkı ve Raspberry Pi 4 · public/potters-wheel.svg |
 | 4.42.0 | Uygulandı | Terminal Kadıköy düzeni, ayrı model alanı, canlı ölçümler, büyütme ve kronolojik geçiş. tools/museum-touch.mjs, tools/release-check.mjs ve tools/music-box-test.mjs. |

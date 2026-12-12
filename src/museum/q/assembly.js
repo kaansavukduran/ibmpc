@@ -1,7 +1,7 @@
 // The part card, shopping list and guided build share the same manufacturing notes.
 export function assemblyGuide({build, ordered, workshop, lang, L, esc, ol, motion}) {
   const T = (tr,en) => lang === "en" ? en : tr;
-  const template = workshop?.template ? `<a class="pattern" href="${esc(workshop.template)}" target="_blank" rel="noopener">${T("A4 kalıp ve rehber · PDF","A4 cutting template · 1∶1")}</a>` : "";
+  const template = workshop?.template ? `<a class="pattern" href="${esc(workshop.template)}" target="_blank" rel="noopener">${workshop.template.endsWith(".pdf") ? T("A4 kalıp ve rehber · PDF","A4 guide · PDF") : T("A4 kesim kalıbı · 1∶1","A4 cutting template · 1∶1")}</a>` : "";
   const section = (title,body) => body ? `<section><h3>${title}</h3>${body}</section>` : "";
   const line = (label,text) => text ? `<p><b>${label}</b> ${esc(text)}</p>` : "";
   const electronic = ordered.every(d => d.make.mode === "buy");
@@ -46,6 +46,7 @@ export function assemblyGuide({build, ordered, workshop, lang, L, esc, ol, motio
       ${section(m.label ? T("Kartın üzerinde","On the board") : m.mode==="buy" ? T("Parçayı seç","Choose the part") : T("Malzemeyi hazırla","Gather supplies"),
         line(m.qty ? esc(m.qty)+" ×" : "", names) + line("",m.why) +
         line(T("Nereden?","Where?"),m.label ? "" : src.where?.join(" · ")) + line("",src.spec) + line(T("Alternatif","Alternative"),src.alt) +
+        line(T("Arama terimi","Search term"),src.search?.filter(q=>!names?.includes(q)).join(" · ")) +
         line(T("Araçlar","Tools"),m.tools?.join(" · ")))}
       ${safety ? `<p class="take-care">${esc(safety)}</p>` : ""}
       ${section(m.mode==="mod" ? L.howMod : T("Parçayı yap","Make the part"),ol(prep))}
