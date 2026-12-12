@@ -22,7 +22,11 @@ export const BADGES = [
   { id: "ibmpc", quiz: true, title: "Gerçek 5150'yi kullanabilirim", titleEn: "I can use a real 5150",
     goal: "IBM PC kursundaki bölüm sorularının hepsini tam puanla bitir. Makinede gerçek DOS çalışır; cevaplar sen seçene kadar gizlidir.",
     goalEn: "Finish every chapter quiz of the IBM PC course with a full score. The machine runs real DOS; answers stay hidden until you pick." },
-  { id: "pc", lab: 3, title: "Bir PC toplayabilirim", titleEn: "I can build a PC",
+  { id: "pc-post", app:"pctopla", href:"./pc-topla.html?build=compact",
+    title: "Bir PC toplayabilirim", titleEn: "I can build a PC", where:"PC Topla · Montaj",whereEn:"PC Builder · Assembly",
+    goal:"Uyumluluk hatalarını gider, rehberli veya serbest montajı kendin bitir ve POST’u geç.",
+    goalEn:"Clear compatibility errors, finish a guided or free assembly yourself and pass POST." },
+  { id: "pc", lab: 3, title: "Üç dönemde parça seçebilirim", titleEn: "I can choose parts across three eras",
     goal: "Atölyede üç farklı dönem için uyumlu bir PC topla: hiçbir uyumsuzluk hatası kalmasın.",
     goalEn: "In the workshop, build a compatible PC for three different eras, with no compatibility error left." },
 ];

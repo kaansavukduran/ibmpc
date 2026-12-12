@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.37.0 · 2026-12-12
+- TR: Mini-ITX ve ATX referanslarını gerçek montaj rehberinde kur. EPS arızasını gider, POST’u tekrarla ve sök. Eski dönem rozeti korunur. Yeni rozet uyumlu elle montaj ve POST gerektirir.
+- EN: Assemble Mini-ITX and ATX presets in the guided builder. Disconnect and restore EPS, retry POST and disassemble. The new badge requires manual assembly and a compatible POST. Workshop progress is preserved.
+
 ## 4.36.0 · 2026-12-12
 - TR: 2006–2015 dönemini yıl ve amaca göre süz. 11 sokette 12 örnek yapıda BIOS, DDR2/DDR3, fan, depolama ve güç denetimi. Atölye ile PC Topla E6600 verisini paylaşır.
 - EN: Filter 12 sample builds on 11 sockets by year and workload. Check BIOS support, DDR2 or DDR3, fan, storage and power. Workshop and PC Builder share an E6600 reference.

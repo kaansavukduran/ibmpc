@@ -14,14 +14,15 @@ const results = [];
 async function check(browser, name, fn) {
   const t0 = Date.now();
   const pages = [];
-  async function openPage(opts = {}, lang) {
+  async function openPage(opts = {}, lang, preset) {
     const p = await browser.newPage({ viewport: { width: 1280, height: 900 }, locale: "tr-TR", ...opts });
     pages.push(p);
     p.errors = [];
     p.on("pageerror", (e) => p.errors.push(String(e)));
     p.on("console", (m) => m.type() === "error" && p.errors.push(m.text()));
     if (lang) await p.addInitScript((l) => localStorage.setItem("pctopla.lang", l), lang);
-    await p.goto(URL);
+    if (preset) await p.addInitScript(()=>localStorage.setItem("pctopla.lowDetail","1"));
+    await p.goto(URL+(preset?"&build="+preset:""));
     await p.waitForSelector("#scene canvas");
     return p;
   }
@@ -72,6 +73,25 @@ async function runGuide(p, startSel) {
   const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
   console.log("PC Topla e2e");
 
+  for(const id of ["compact","desktop"]) await check(browser,"reference "+id,async(openPage)=>{
+    const p=await openPage({viewport:{width:960,height:750}},"en",id);
+    const report=await p.evaluate(()=>window.__buildReport());
+    assert(report.post && !report.issues.length,JSON.stringify(report));
+    const badge=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("muze-ilerleme")||"{}").badges?.["pc-post"]);
+    assert(!await badge(),"preset alone earned the badge");
+    const n=await runGuide(p,"#g-start");
+    assert(await badge(),"no assembly badge: "+await p.innerText("#guide"));
+    const matched=await p.evaluate(k=>JSON.parse(localStorage.getItem("muze-ilerleme")).done.pctopla["reference-"+k],id);
+    assert(matched,"preset mismatch");
+    await p.click("#g-eps");
+    assert(!await p.evaluate(()=>window.__buildReport().eps) && await p.isDisabled("#g-remove"),"missing EPS did not block");
+    assert((await p.innerText("#guide")).includes("CPU"),"missing CPU diagnosis");
+    await p.click("#g-eps");
+    assert(await p.evaluate(()=>window.__buildReport().eps) && (await p.innerText("#guide")).includes("POST OK"),"EPS recovery");
+    const m=await runGuide(p,"#g-remove");
+    assert(!p.errors.length,p.errors.join(" | "));
+    return n+" build, EPS fault and repair, "+m+" removal";
+  });
   await check(browser, "full guided build, then full take-apart", async (openPage) => {
     const p = await openPage();
     const n = await runGuide(p, "#g-start");

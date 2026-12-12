@@ -1,3 +1,5 @@
+import { references, canCertify } from "./data/reference";
+import { earnBadge, markDone, earnedBadges, isDone } from "../../../shared/progress";
 import "./style.css";
 import { t, getLang, setLang, pick, type Key } from "./i18n";
 import { FORM_FACTORS, FF_ORDER } from "./data/formfactors";
@@ -20,7 +22,7 @@ import { effects, loadSettings, post, postLines, saveSettings, type BiosSettings
 import { CABLES, CASES, COOLERS, MONITORS, gpuPlug, PSU_WATTS, RAM_HEIGHT_MM, psuPreset, type Cable, type CaseKind, type CoolerKind, type Lighting, type Os, type PsuStd } from "./data/classes";
 import { boardClass } from "./data/boards";
 
-const SPEEDS: Record<MemType, number[]> = { DDR2: [800], DDR3: [1600], DDR4: [2666, 3200, 3600], DDR5: [4800, 5600, 6000, 6400] };
+const SPEEDS: Record<MemType, number[]> = { DDR2: [800], DDR3: [1600], DDR4: [2666, 3200, 3600], DDR5: [4800, 5200, 5600, 6000, 6400] };
 
 const byDate = (a: Cpu | Gpu | Chipset, b: Cpu | Gpu | Chipset) => b.released.localeCompare(a.released) || a.name.localeCompare(b.name);
 const firstSocket = sockets().includes("AM5") ? "AM5" : sockets()[0]!;
@@ -33,7 +35,10 @@ const state = { form: "ATX" as FormFactor, socket: firstSocket, cpuId: cpusForSo
 // A share link (#pc=...) sets the part choices before the first render.
 const DEFAULT_STATE = { ...state } as Choices;
 const fromLink = typeof location === "undefined" ? null : decodeChoices(location.hash, DEFAULT_STATE);
+const presetId = typeof location==="undefined" ? null : new URLSearchParams(location.search).get("build");
+const preset = references.find(r=>r.id===presetId);
 if (fromLink) Object.assign(state, fromLink);
+else if (preset) Object.assign(state,preset.choices);
 const store = () => (typeof localStorage === "undefined" ? undefined : localStorage);
 // Same key as scene/stage.ts (kept here so that the first render does not load three.js).
 const isLow = () => store()?.getItem("pctopla.lowDetail") === "1";
@@ -440,10 +445,14 @@ const guideCtx = () => ({ dimmSlots: boardLayout(state.form, state.mem).dimmCoun
 const guideKey = () => (guide || faultShown ? `|g|${state.coolerKind}|${!!gpu()}|${state.caseKind}|${faultShown ?? ""}` : "");
 // A part change during disassembly restarts the build guide (the parts on the board no longer match).
 
+// A watch or an upgrade scenario can create a fully populated machine
+// without the visitor assembling it. Only track guides started by hand.
+let manualGuide:Guide|null=null;
 function startGuide(mode: GuideMode = "build", keepWatch = false) {
   if (!keepWatch) stopWatch();
   faultShown = null;
   guide = new Guide(guideCtx(), mode);
+  manualGuide = !keepWatch && mode!=="remove" ? guide : null;
   gmsg = mode === "free" ? { kind: "info", text: pick({ tr: "Serbest toplama: parlayan her yere tıklayabilirsin. Bir adım beklemek zorundaysa nedeni yazılır.", en: "Free build: you can click any glowing place. If a step has to wait, the reason is shown." }) } : null;
   if (mode === "remove") {
     refreshHighlight();
@@ -508,6 +517,14 @@ function onResult(r: ClickResult) {
       removeInstalled(i);
     }
   if (r.kind === "ok" && r.install.length) drawCables(true);
+  if (r.kind==="ok" && guide && guide===manualGuide && guide.finished && !watching && !faultShown &&
+      installedParts.some(i=>i.part==="poweron") && powered && canCertify(build(),biosFlash.updated)) {
+    const matched=references.find(ref=>Object.entries(ref.choices).every(([k,v])=>state[k as keyof typeof state]===v));
+    markDone("pctopla",matched?"reference-"+matched.id:"custom-post");
+    earnBadge("pc-post");
+    gmsg={kind:"ok",text:pick({tr:"Montaj ve POST tamam. Bir PC toplayabilirim rozetini kazandın.",
+      en:"Assembly and POST complete. You earned the I can build a PC badge."})};
+  }
   refreshHighlight();
   renderGuide();
 }
@@ -519,7 +536,11 @@ function renderGuide() {
   const P = (tr: string, en: string) => pick({ tr, en });
   if (!guide) {
     const near = pickedExplore && gmsg ? `<button id="g-near" type="button">${t("explore.near")}</button>` : "";
-    el.innerHTML = `<button id="g-start" type="button" class="primary">${t("guide.start")}</button><p class="note">${t("guide.hint")}</p>
+    const count=references.filter(ref=>isDone("pctopla","reference-"+ref.id)).length;
+    el.innerHTML = `<p class="note">${P("Montaj ve POST", "Assembly and POST")} · ${count}/${references.length}
+      ${earnedBadges()["pc-post"] ? "✓" : ""}</p>
+      <div class="row">${references.map(ref=>`<a class="btnlink" href="./pc-topla.html?build=${ref.id}">${ref.name}</a>`).join("")}</div>
+      <button id="g-start" type="button" class="primary">${t("guide.start")}</button><p class="note">${t("guide.hint")}</p>
       <div class="row"><button id="g-free" type="button">${P("Serbest topla", "Free build")}</button></div>
       <p class="note">${P("Serbest toplamada sıra sende: parlayan her yere tıklayabilirsin; bir adım beklemek zorundaysa nedeni yazılır.", "In the free build you choose the order: click any glowing place; if a step has to wait, the reason is shown.")}</p>
       <h3>${P("Yükseltme senaryoları", "Upgrade scenarios")}</h3>
@@ -563,6 +584,34 @@ function renderGuide() {
       : guide.mode === "build"
         ? `<h2>${t("guide.done")}</h2>${msg}<p>${t("guide.doneText")}</p><div class="row"><button id="g-remove" type="button" class="primary">${t("guide.removeStart")}</button><button id="g-restart" type="button">${t("guide.restart")}</button>${close}</div>`
         : `<h2>${t("guide.removed")}</h2>${msg}<p>${t("guide.removedText")}</p><div class="row"><button id="g-restart" type="button" class="primary">${t("guide.restart")}</button>${close}</div>`;
+  const remove=el.querySelector<HTMLButtonElement>("#g-remove");
+  if(remove && guide===manualGuide && !watching){
+    const fitted=has("epsplug");
+    const btn=document.createElement("button");
+    btn.id="g-eps";
+    btn.type="button";
+    btn.textContent=fitted?P("EPS kablosunu çıkar ve dene","Test without EPS power"):
+      P("EPS kablosunu tak ve POST’u dene","Reconnect EPS and retry POST");
+    remove.disabled=!fitted;
+    remove.before(btn);
+    btn.onclick=()=>{
+      anim?.finishAll();
+      powerOff();
+      if(fitted){
+        installedParts=installedParts.filter(i=>i.part!=="epsplug");
+        installedOn(boardObj,"epsplug").forEach(obj=>obj.removeFromParent());
+      }else{
+        const plug:Install={part:"epsplug",at:"eps"};
+        installedParts.push(plug);
+        addInstalled(plug,true);
+      }
+      drawCables(true);
+      const result=powerOn(true);
+      gmsg={kind:result.ok?"ok":"wrong",text:result.ok?"POST OK":result.why?pick(result.why):"POST"};
+      renderGuide();
+      el.querySelector<HTMLElement>("#g-eps")?.focus();
+    };
+  }
   el.querySelector("#g-remove")?.addEventListener("click", () => startGuide("remove"));
   el.querySelector("#g-confirm")?.addEventListener("click", () => onResult(guide!.confirm()));
   el.querySelector("#g-restart")?.addEventListener("click", () => startGuide("build"));
@@ -650,7 +699,9 @@ function removeMonitor() {
 function powerOn(animate: boolean): ReturnType<typeof post> {
   const b = build();
   const f = faultShown ? FAULTS.find((x) => x.id === faultShown) : null;
-  const res: ReturnType<typeof post> = f
+  const res: ReturnType<typeof post> = !f && guide?.finished && guide===manualGuide && !has("epsplug")
+    ? {ok:false,led:"CPU",beep:null,why:{tr:"CPU · EPS gücü yok. İşlemci başlayamadı.",en:"CPU · EPS power missing. The processor cannot start."},needsFlashback:false}
+    : f
     ? { ok: !f.symptoms.led && !FAULT_3D[f.id]?.dark, led: f.symptoms.led ?? null, beep: null, why: null, needsFlashback: false }
     : post(b, biosFlash.updated);
   if (f && !f.symptoms.fans) {
@@ -1086,6 +1137,8 @@ async function mountScene() {
   if (new URLSearchParams(location.search).has("test"))
     Object.assign(window, {
       __pick: onPick,
+      __buildReport: () => ({issues:check(build()).filter(f=>f.level==="error").map(f=>f.rule),
+        post:post(build(),biosFlash.updated).ok,eps:has("epsplug"),cpu:state.cpuId}),
       // End-to-end tests read the guide's current step to drive a full build and take-apart (e2e/run.cjs).
       __guide: () => (guide ? { step: guide.step?.id ?? null, confirm: !!guide.step?.confirm, pending: guide.pending, finished: guide.finished, mode: guide.mode } : null),
     });

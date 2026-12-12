@@ -64,3 +64,14 @@ describe("BIOS model", () => {
       }
   });
 });
+
+import { canCertify } from "../src/data/reference";
+import { CASES,COOLERS,MONITORS,psuPreset } from "../src/data/classes";
+it("requires compatibility and a fitted drive as well as a clean POST for assembly credit",()=>{
+  const complete:Build={...am5,storage:{m2:1,sata:0},case:CASES.mid,cooler:COOLERS.tower,
+    psu:psuPreset(750,"ATX 3.x"),display:{monitor:MONITORS.find(x=>x.id==="1440p144")!,cable:"DP 1.4"}};
+  expect(canCertify(complete,true)).toBe(true);
+  expect(canCertify({...complete,storage:{m2:0,sata:0}},true)).toBe(false);
+  expect(canCertify({...complete,case:CASES.itx},true)).toBe(false);
+  expect(canCertify({...complete,ram:undefined},true)).toBe(false);
+});

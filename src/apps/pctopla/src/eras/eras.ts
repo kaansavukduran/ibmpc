@@ -127,6 +127,8 @@ export const ERAS: Era[] = [
     facts: [],
     build: [l("Soket, yonga seti, DDR4/DDR5, PCIe 4.0/5.0, M.2, 12V-2x6.", "Socket, chipset, DDR4/DDR5, PCIe 4.0/5.0, M.2, 12V-2x6.")],
     links: [
+      { label: l("Mini-ITX · DDR4 · dahili grafik", "Mini-ITX · DDR4 · integrated graphics"), ibmpc: "pc-topla.html?build=compact" },
+      { label: l("ATX · DDR5 · harici grafik", "ATX · DDR5 · discrete graphics"), ibmpc: "pc-topla.html?build=desktop" },
       { label: l("Bu uygulamada topla", "Build in this app"), inApp: true },
       { label: l("Müzede: Windows 11 PC'sini aç (2021)", "In the museum: open the Windows 11 PC (2021)"), ibmpc: "device.html?d=win11" },
       { label: l("Müzede: Panther Lake'i aç (2026)", "In the museum: open Panther Lake (2026)"), ibmpc: "device.html?d=pantherlake" },
