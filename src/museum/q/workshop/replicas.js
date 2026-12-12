@@ -55,3 +55,12 @@ Object.assign(layouts,{
  "hero-cart":["base block drum disk disk","İpin pim çevresindeki sarım yönünü izle. Yön değişince aynı çekiş tekerleri tersine döndürür.","Trace the winding at each peg. A change of wrap reverses the wheels during the same pull."],
  "south-pointing":["base block disk disk gear pointer","Tekerlerin aldığı yollar farklılaştığında okun gövdeye göre açısını izle. Başlangıç yönünü elle belirle.","Set the initial heading by hand. Watch the pointer relative to the body as the wheels travel different distances."]
 });
+
+Object.assign(layouts,{
+ "su-song":["base shaft blades strip arm","Kepçenin konumu değişince tutucu kolun çarkı hangi anda bıraktığına bak. Suyu kâğıt işaretle temsil et.","Use a paper mark for water. Watch the catch release the wheel as a scoop advances."],
+ windmill:["base block gear shaft blades","Bir kanadı izle. Milin dönüşünü taç çark üzerinden düşey eksene aktar.","Follow one blade through the crown gear to the vertical shaft."],
+ "al-jazari":["base strip disk slider arm","Krankı bir tur yavaşça çevir. Piston iki uçtan geçip başladığı konuma döner. Raylarla biyel arasında boşluk bırak.","One crank turn moves the piston to both extremes and back. Leave clearance between rod and guides."],
+ "verge-clock":["base gear gear gear pointer","Giriş ve akrep çarkında birer diş boya. Ara milin hızı nasıl düşürdüğünü izle.","Colour a tooth on input and hour gears. Observe the speed reduction at the compound shaft."],
+ astrarium:["base gear gear gear drum","Ortak giriş bir tur döndüğünde 36 dişli çark 2/3, 48 dişli çark 1/2 tur döner.","One input turn drives the 36-tooth wheel through 2/3 turn and the 48-tooth wheel through 1/2 turn."],
+ "spring-clock":["base drum disk gear pointer cord","İpin koniye temas ettiği yarıçapı izle. Karton makette yayı elle çevirme hareketi temsil eder. Gerçek zemberek kullanma.","Observe the changing cord radius. Turn by hand to represent the spring. Use no wound spring."]
+});
