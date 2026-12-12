@@ -1,10 +1,18 @@
 # Bilgisayar Müzesi
 
-[Müzeyi aç](https://kaansavukduran.github.io/ibmpc/) · [Cihazlar ve parçalar](docs/ENVANTER.md) · [4.56 sürüm notları](CHANGELOG.md) · [4.41 yayın defteri](docs/YAYIN-4.41.md)
+[Müzeyi aç](https://kaansavukduran.github.io/ibmpc/) · [Cihazlar ve parçalar](docs/ENVANTER.md) · [Sürüm notları](CHANGELOG.md) · [4.41 yayın defteri](docs/YAYIN-4.41.md)
 
 Mekanik hesap makinelerinden ev bilgisayarlarına, konsollara ve güncel PC montajına uzanan 129 cihazlık kronoloji. Atölye, PC Topla ve Terminal Kadıköy aynı gezinme ve ilerleme kaydını paylaşır.
 
 [Eğik düzlem dersinde](https://kaansavukduran.github.io/ibmpc/device.html?d=wedge&ders=1) 4 cm’yi seç. Yükün ne kadar yükseldiğini sahnenin altından oku. **Parçalar** ile yükü söküp takabilir, **Mekanizma** ile ölçümleri inceleyebilirsin. Modelin sağ alt köşesindeki düğme görünümü büyütür. **Ders** sekmesi kaldığın adıma geri döner.
+
+Telefonda alttaki oklarla zamanda ilerle veya cihazı listeden seç. **Parçalar** görünümünde bir parçayı seçip **Tek göster**’e dokun. **Yerinde gör** ile bütüne dön. **Malzeme** sekmesinde seçtiğin parçanın ölçülerini ve temin bilgilerini bulabilirsin. **Montaj** sekmesi aynı parçayı açar.
+
+[Çarkı kendin kur](https://kaansavukduran.github.io/ibmpc/parca.html?d=potters-wheel&montaj=1&kur=1). Parçayı sürükle, sürgüyü Takılı ucuna kaydır veya **Yerine tak**’a dokun. **Kullanım** ile çalışan modele dön. Uzun açıklamalarda sayfa okları yalnızca metni değiştirir.
+
+### Terminal Kadıköy
+
+Müze [Terminal Kadıköy 1.39.0](https://github.com/kaansavukduran/terminalkadikoy/tree/a6f8863) içeriğini kullanır. [Terminalde](https://kaansavukduran.github.io/ibmpc/terminal.html) önce bilgisayarın sistemini, ardından o sistemdeki terminali seç. WSL ve Git Bash Windows altında yer alır. Dersler müzedeki rehberli anlatımı kullanır.
 
 ### Evde montaj
 

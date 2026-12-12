@@ -62,6 +62,7 @@ try{
       routes.add(u.href);
     }
     for(const d of DEVICES)assert.ok(links.includes(url(deviceUrl(d))),d.id);
+    if(width<760)await p.locator("#stop-picker").selectOption("st-altair");
     await p.locator("#st-altair .m-practice summary").focus();
     await p.keyboard.press("Enter");
     assert.ok(await p.locator("#st-altair .m-practice[open]").count());

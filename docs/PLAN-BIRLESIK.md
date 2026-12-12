@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.59.0 | Uygulandı | Zaman çizgisinde 129 modelin görseli, tek cihaz ve yıl sırasıyla gezinme. Telefon dersinde sayfaları değiştirirken sahne ve ölçüm tuşları yerinde kalır. |
 | 4.58.0 | Uygulandı | Telefonda parçayı tek başına incele, malzemeyi ve yapım adımlarını oku, Kendin kur ile parçayı sürükle ve kullanıma geç. Terminal ayarları değişince eski profil bağlantısı temizlenir. |
 | 4.57.0 | Uygulandı | Terminal Kadıköy 1.39.0 ile karşılaştırıldı. Sisteme uygun terminal seçimi, doğrudan profil bağlantısı ve telefonda sayfalı dersler. |
 | 4.56.1 | Uygulandı | Dokunarak ilerletilen 11 şema, paylaşılabilir kesitler ve canlı A4 kalıp doğrulaması. |

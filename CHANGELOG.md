@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.59.0 · 2026-12-12
+- TR: Zaman çizgisinde 129 modelin görseli, tek cihaz ve yıl sırasıyla gezinme. Telefon dersinde sayfaları değiştirirken sahne ve ölçüm tuşları yerinde kalır.
+- EN: Show one illustrated stop at a time, browse 129 models in chronological order and keep lesson controls fixed while reading.
+
 ## 4.58.0 · 2026-12-12
 - TR: Telefonda parçayı tek başına incele, malzemeyi ve yapım adımlarını oku, Kendin kur ile parçayı sürükle ve kullanıma geç. Terminal ayarları değişince eski profil bağlantısı temizlenir.
 - EN: Inspect isolated parts, read materials and instructions, fit parts by hand and open the device on a single mobile screen. Clear stale terminal links when reconfiguring.

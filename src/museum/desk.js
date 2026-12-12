@@ -4,6 +4,7 @@ import { DEVICES, KINDS } from "./catalog.js";
 import { dateLabel, label } from "./chronology.js";
 import { lang, t } from "./i18n.js";
 import "./desk.css";
+import { phoneReading } from "./reading.js";
 
 const en = lang === "en";
 const $ = selector => document.querySelector(selector);
@@ -113,6 +114,8 @@ export function mountDesk(id, { state, mechanical, openTour, closeTour } = {}) {
   };
   new MutationObserver(updateLesson).observe(guide,{childList:true});
   updateLesson();
+  phoneReading(guide,en);
+  phoneReading($("#tour"),en);
   if(id==="wedge"){
     const measurements=document.createElement("div");
     measurements.className="measurements";

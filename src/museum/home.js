@@ -1,3 +1,4 @@
+import { phoneTimeline } from "./timeline-phone.js";
 import { walkthroughLinks } from "./walkthroughs.js";
 import { mechanism, bindStories } from "./pre-view.js";
 import { label, dateLabel, lastStop } from "./chronology.js";
@@ -21,6 +22,7 @@ const specs = (d) => (lang === "en" && EN[d.id]?.specs) || d.specs;
 
 const $ = (s) => document.querySelector(s);
 const en = lang === "en";
+const sequence=phoneTimeline(en);
 const L = (tr, english) => en ? english : tr;
 const eras = [
   [-Infinity, "oncesi", "İlk aletler ve antik makineler", "Early tools and ancient machines"],
@@ -106,6 +108,7 @@ function render() {
     return `<section class="m-dec" id="${id}"><h2 tabindex="-1">${range} · ${title}</h2>${entries.join("")}</section>`;
   }).join("");
   $("#jump").innerHTML=options.join("");
+  sequence.refresh();
 }
 function reveal(){
   const hash=location.hash.slice(1);
@@ -116,12 +119,14 @@ function reveal(){
     render();
   }
   if(hash==="rozetler") document.querySelector("#st-altair .m-practice").open=true;
-  document.getElementById(target)?.scrollIntoView();
+  sequence.show(document.getElementById(target));
+  if(!document.body.classList.contains("one-stop"))document.getElementById(target)?.scrollIntoView();
 }
 $("#filter").onchange=()=>{ history.replaceState(null,"",location.pathname+location.search); render(); };
 $("#jump").onchange=e=>{
   if(!e.target.value)return;
   location.hash=e.target.value;
+  sequence.show(document.getElementById(e.target.value));
   document.getElementById(e.target.value).querySelector("h2").focus();
   e.target.value="";
 };

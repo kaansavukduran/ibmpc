@@ -9,9 +9,16 @@ try {
     const errors=[];
     page.on("pageerror",e=>errors.push(e.message));
     await page.addInitScript(()=>sessionStorage.setItem("muze-dilnot","1"));
-    const shot=async name=>{ if(process.env.SHOTS) await page.screenshot({path:process.env.SHOTS+"/"+width+"-"+name+".png"}); };
+    const shot=async name=>{
+      assert.ok(await page.evaluate(()=>innerWidth===screen.width && document.documentElement.scrollHeight<=innerHeight+1 &&
+        ![...document.querySelectorAll(".study,#guide,#tour,.one-stop .current-stop")].some(el=>el.clientHeight && el.scrollHeight>el.clientHeight+1)),name);
+      if(process.env.SHOTS) await page.screenshot({path:process.env.SHOTS+"/"+width+"-"+name+".png"}); };
     await page.goto(base+"/index.html?lang="+lang);
+    await page.waitForSelector("#stop-picker");
+    await page.locator(".stop-nav button:last-child").tap();
     await page.waitForSelector("#st-wedge");
+    assert.equal(await page.locator("#stop-picker").inputValue(),"st-wedge");
+    await page.locator(".stop-nav button:first-child").tap();
     await shot("home");
     await page.locator("#st-lever .m-go").tap();
     await page.waitForFunction(()=>window.__dev?.os);
@@ -89,7 +96,7 @@ try {
     assert.equal(await page.locator("#guide a.primary-next").getAttribute("href"),
       new URL("device.html?d=bow-drill",page.url()).href);
     await page.locator(".brand .home").tap();
-    await page.waitForSelector("#st-wedge");
+    await page.waitForSelector("#stop-picker");
     assert.equal(await page.locator(".m-start a").first().getAttribute("href"),"device.html?d=wedge");
     await page.goto(base+"/device.html?d=win3&sinav=bios");
     await page.waitForFunction(()=>window.__dev?.prog.l===1);
