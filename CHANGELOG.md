@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.54.0 · 2026-12-12
+- TR: 2000–2008 için 16 sistemde uyumluluk ve bağlantı rehberi, parçaya göre sorun giderme.
+- EN: Describe media and interface compatibility on 16 systems and add component-specific guidance.
+
 ## 4.53.0 · 2026-12-12
 - TR: 1985–1998 sistemleri, kartuş ve kayıt yolları, üç PC kesiti.
 - EN: Teach system setup and media paths for 1985–98 and mark study-only parts.

@@ -32,6 +32,18 @@ const roles={
  camera:["Görüntü algılayıcısından işlemciye uzanan bağlantıyı izle.","Trace the link from image sensor to processor."],
  board:["Dış bağlantı kenarını bul. Kasanın açıklıkları kartın yönünü gösterir.","Locate the port edge. Case openings show which way the board faces."]
 };
+const remedies={
+  cpu:["Kartın destek listesinde tam işlemci kodunu ve gereken BIOS sürümünü bul.","Look up the exact CPU code and minimum BIOS version on the support list."],
+  ram:["Bellek neslini kartın teknik belgesinden doğrula. Lehimli belleği yerinden çıkarma.","Verify memory generation in the board specification. Leave soldered memory in place."],
+  gpu:["Görüntü yoksa seçilen ekran girişini ve kabloyu kontrol et.","If the screen stays blank, check the selected display input and lead."],
+  battery:["Şişmiş veya sızıntılı pil kullanma. Kapalı pil grubu için servise başvur.","Stop using swollen or leaking batteries. Refer sealed packs to service."],
+  psu:["Gerilim ve fiş bilgisini üretici etiketinden doğrula. Güç kutusunu açma.","Confirm voltage and connector on the manufacturer label. Leave the supply closed."],
+  disc:["Ortamın biçimini ve bölgesini doğrula. Okuyucuyu açma.","Check media format and region. Keep the reader closed."],
+  cart:["Kartuşun neslini kontrol et. Yuvaya uymuyorsa zorlama.","Check cartridge generation. Stop if the shell does not fit."],
+  memcard:["Kayıt görünmüyorsa kullanıcıyı, yuvayı ve kalan alanı kontrol et. Kartı biçimlendirme.","For missing saves, check the profile, slot and free space. Avoid formatting the card."],
+  storage:["Açılış ortamını ve boş alanı kontrol et. Veriyi silmeden önce yedeği doğrula.","Check the boot medium and free space. Verify a backup before erasing data."],
+  fan:["Hava girişlerini açık tut. Aşırı ısınırsa cihazı kapat.","Keep intake vents clear. Shut down if overheating occurs."]
+};
 export function systemGuide(id,c,T){
   const profile=paths[id];
   if(!profile)return;
@@ -59,7 +71,7 @@ export function systemGuide(id,c,T){
     m.source.spec=conceptual?T("Boyut ve uyumluluk tahminîdir. Satın alma için kullanma.","Speculative dimensions and fit. Do not use for purchases."):
       kit+" · "+T("Model ve revizyonu etiketten doğrula.","Verify model and revision on the label.");
     m.check=p===board?T("Arka ve ön bağlantıları karşılaştır.","Compare front and rear connections."):p.without || role;
-    m.remedy=T("Eşleşme belirsizse bağlantıyı zorlama. Modelin parça kodunu ve yön işaretini kontrol et.",
+    m.remedy=remedies[p.id] ? T(...remedies[p.id]) : T("Eşleşme belirsizse bağlantıyı zorlama. Modelin parça kodunu ve yön işaretini kontrol et.",
       "If the fit is uncertain, avoid force. Check the model’s part number and orientation marks.");
     if(view){
       m.inspect=true;
@@ -106,4 +118,23 @@ Object.assign(paths,{
  "pc-board-old":["AGP · PCI · ISA · IDE", "Modelde bellek çentiğini, AGP yuvasını ve IDE şeridini bul. Şeridin işaretli kenarını karttaki 1 numaralı uçla eşleştir.", "Locate the memory key, AGP slot and IDE ribbon. Align the marked ribbon edge with pin 1 on the board."],
  "pc-power-old":["AT · ATX 20/24 · ATX12V", "Yalnız modelde kilit konumlarını ve uç sayılarını karşılaştır. AT ve ATX kablolarını birbirine dönüştürme. Güç kutusunu kapalı tut.", "Compare latches and pin counts on the model only. Keep AT and ATX leads separate and the power supply sealed."],
  "pc-hdd":["SATA · 7 + 15", "Kapalı sürücüde kısa veri ve uzun güç soketini ayır. L biçimli anahtarların yönünü modelle karşılaştır. Kapağı açma.", "Identify the short data and longer power connectors on a sealed drive. Compare the L-shaped keys with the model. Keep the cover closed."]
+});
+
+Object.assign(paths,{
+ "ps2":["PS2 · DVD · 8 MB", "Oyun diskini okuyucuyla, PS2 kayıt kartını ön yuvayla eşleştir. PS1 kayıt kartının biçimi benzer olsa da PS2 oyunlarının kaydı için PS2 kartı gerekir.", "Match the disc to the reader and the PS2 card to the front slot. A similar-looking PS1 card cannot store PS2 game saves."],
+ "winxp":["Pentium 4 · DDR · AGP", "Kartın DDR çentiğini ve AGP gerilim anahtarını kontrol et. XP kurulumu için CD’den aç, kurulumdan sonra sistem diskini öne al.", "Check DDR keying and AGP voltage compatibility. Boot the XP installer from CD, then give the system disk priority."],
+ "macosx":["Mac OS X · PowerPC", "Kurulum ortamının Mac modelini desteklediğini kontrol et. Sistem diskinden açılışı izle. Dock’tan Terminal’e geçip pwd yaz.", "Check installation media against the Mac model. Follow startup from the system drive. Open Terminal from the Dock and type pwd."],
+ "xbox":["Xbox · DVD · IDE", "DVD okuyucu ile dahili diski bul. Oyunu optik ortamdan başlat ve kaydın sabit diske yazılmasını izle. Orijinal disk konsolla eşleştirilmiştir.", "Locate the DVD drive and internal disk. Start the game from optical media and follow a save to the hard disk. The original disk is paired with the console."],
+ "gba":["AGB-001 · ARM7TDMI · 2 × AA", "Klasik GBA’da kartuşun kılavuzunu ve iki AA pilin yönünü kontrol et. Bu modelin ekranında dahili aydınlatma bulunmaz.", "Check cartridge guides and both AA cells on the original GBA. Its screen relies on ambient light."],
+ "gamecube":["DOL · 8 cm · Memory Card", "8 cm oyun diskini okuyucuyla, kayıt kartını A yuvasıyla eşleştir. Yazma bitene kadar kartı yerinde bırak.", "Match the 8 cm game disc to the reader and the save card to slot A. Leave it seated until writing finishes."],
+ "tabletpc":["Tablet PC · XP Tablet PC Edition", "Kalemi ekranın köşelerine götür. Ekranı döndürünce işaretçi kayarsa önce yönü ayarla, sonra kalemi kalibre et.", "Move the pen to the corners. If the pointer drifts after rotation, set orientation first and recalibrate the pen."],
+ "athlon64":["Athlon 64 · DDR", "754 ve 939 soketleri farklı işlemciler kullanır. İşlemciyi kartın destek listesi ve BIOS sürümüyle eşleştir. Bellek hattı CPU’ya gider.", "Sockets 754 and 939 take different processors. Check board support and BIOS revision. Follow the memory path to the CPU."],
+ "nds":["Nintendo DS · Slot-1", "DS kartını Slot-1 ile eşleştir. İlk DS’teki Slot-2 daha geniş GBA kartuşları içindir. Kalem yalnız alt ekranda çalışır.", "Match the DS card to Slot-1. Slot-2 on the original DS accepts wider GBA cartridges. The stylus works on the lower screen."],
+ "psp":["PSP-1000 · UMD · Memory Stick Duo", "UMD’yi koruyucu kasasıyla arka okuyucuya, kayıt kartını yan yuvaya eşleştir. Kayıt için Memory Stick’te boş alan olmalı.", "Match the enclosed UMD to the rear reader and the save card to the side slot. Check free space on the Memory Stick."],
+ "xbox360":["Xbox 360 · DVD · 20 GB HDD", "Bu örnekte oyunu DVD’den başlat. Kaydı çıkarılabilir sabit diske yönlendir. Disk modülü konsol kasasının sürümüyle eşleşmeli.", "Start from DVD and save to the detachable hard drive in this example. Match the drive enclosure to the console revision."],
+ "core":["Intel Core · 2 çekirdek / cores", "İki çekirdeğin aynı işlemci paketinde bulunduğunu izle. Mobil ve masaüstü sürümleri seçerken soketle birlikte yonga seti desteğini kontrol et.", "Locate both cores in one package. Check chipset support as well as socket type when comparing mobile and desktop versions."],
+ "ps3":["Cell · Blu-ray · 60 GB", "Oyun diskini ve dahili diski ayır. Oyun verisi ile kullanıcı kaydı farklıdır. Disk değişiminden önce kayıtları yedekle.", "Identify the optical disc and internal drive. Game data and user saves are separate. Back up saves before drive replacement."],
+ "wii":["Wii Disc · NAND · Sensor Bar", "Oyun diskini okuyucuyla eşleştir. Kumandanın işaretleme özelliği için sensör çubuğunu ekranın üstüne veya altına hizala. Kaydı dahili bellekte bul.", "Match the disc to the reader. Align the sensor bar above or below the display for pointing. Locate the save in internal memory."],
+ "iphone":["iPhone 2007 · 30-pin", "Alt kenardaki 30 uçlu bağlantıyı bul. Şarj ve veri aynı soketi kullanır. Dokunma katmanı giriş alır, LCD görüntüyü gösterir.", "Find the 30-pin connector on the bottom edge. It carries charging and data. The touch layer senses input and the LCD displays output."],
+ "htcdream":["HTC Dream · Android · microSD", "Klavyeyi açınca ekranın yönünü izle. Fotoğrafların tutulduğu microSD ile aboneliği tanımlayan SIM’in görevlerini ayır.", "Slide out the keyboard and observe display orientation. Distinguish the microSD for photos from the SIM identifying the subscription."]
 });
