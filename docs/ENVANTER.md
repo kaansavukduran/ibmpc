@@ -1,6 +1,6 @@
 # Müze ve parça sicili
 
-120 cihaz, 123 parça sayfası, 710 parça kaydı. Sayı her modelde ayrı hesaplanır. Aynı parça başka cihazda tekrar sayılabilir.
+124 cihaz, 127 parça sayfası, 730 parça kaydı. Sayı her modelde ayrı hesaplanır. Aynı parça başka cihazda tekrar sayılabilir.
 
 Cihaz adı çalışan sayfaya, sayı parça görünümüne gider. Kimlikler Türkçe ve İngilizce içerikten üretilir. Tarih sütununda gösterim aralığı varsa sıralama yılı yerine o aralık yazılır.
 
@@ -58,10 +58,14 @@ Kaynaklar katalogdaki başvuru bağlantılarıdır. Bekleyen kayıtlar ayrıca i
 | 1972 | [Magnavox Odyssey](https://kaansavukduran.github.io/ibmpc/device.html?d=odyssey) · `odyssey` | Simülasyon | [1](<https://en.wikipedia.org/wiki/Magnavox_Odyssey>) | [4](https://kaansavukduran.github.io/ibmpc/parca.html?d=odyssey) · `board`, `logic`, `card`, `battery` |
 | 1973 | [Xerox Alto](https://kaansavukduran.github.io/ibmpc/device.html?d=alto) · `alto` | Simülasyon | [1](<https://en.wikipedia.org/wiki/Xerox_Alto>) | [4](https://kaansavukduran.github.io/ibmpc/parca.html?d=alto) · `board`, `cpu`, `ram`, `gpu` |
 | 1975 | [Altair 8800](https://kaansavukduran.github.io/ibmpc/device.html?d=altair) · `altair` | İşlemci emülasyonu | [1](<https://en.wikipedia.org/wiki/Altair_8800>) | [6](https://kaansavukduran.github.io/ibmpc/parca.html?d=altair) · `board`, `cpu`, `ram`, `fp`, `bus`, `psu` |
+| 1976 | [KIM-1](https://kaansavukduran.github.io/ibmpc/device.html?d=kim1) · `kim1` | Simülasyon | [1](<https://en.wikipedia.org/wiki/KIM-1>) · Bekliyor | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=kim1) · `board`, `cpu`, `ram`, `io`, `probes` |
+| 1976 | [Apple I](https://kaansavukduran.github.io/ibmpc/device.html?d=apple1) · `apple1` | Simülasyon | [1](<https://en.wikipedia.org/wiki/Apple_I>) · Bekliyor | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=apple1) · `board`, `cpu`, `ram`, `io`, `probes` |
 | 1977 | [Apple II](https://kaansavukduran.github.io/ibmpc/device.html?d=apple2) · `apple2` | Simülasyon ve CPU kodu | [1](<https://en.wikipedia.org/wiki/Apple_II>) | [8](https://kaansavukduran.github.io/ibmpc/parca.html?d=apple2) · `board`, `cpu`, `rom`, `ram`, `slots`, `diskcard`, `speaker`, `psu` |
 | 1977 | [Commodore PET 2001](https://kaansavukduran.github.io/ibmpc/device.html?d=pet) · `pet` | Simülasyon ve CPU kodu | [1](<https://en.wikipedia.org/wiki/Commodore_PET>) | [6](https://kaansavukduran.github.io/ibmpc/parca.html?d=pet) · `board`, `cpu`, `rom`, `ram`, `vram`, `pia` |
 | 1977 | [TRS-80 Model I](https://kaansavukduran.github.io/ibmpc/device.html?d=trs80) · `trs80` | Simülasyon ve CPU kodu | [1](<https://en.wikipedia.org/wiki/TRS-80>) | [7](https://kaansavukduran.github.io/ibmpc/parca.html?d=trs80) · `board`, `cpu`, `rom`, `ram`, `vram`, `chargen`, `kbd` |
 | 1977 | [Atari 2600](https://kaansavukduran.github.io/ibmpc/device.html?d=atari2600) · `atari2600` | Simülasyon | [1](<https://en.wikipedia.org/wiki/Atari_2600>) | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=atari2600) · `board`, `cart`, `cpu`, `gpu`, `ram` |
+| 1979 | [Atari 400 / 800](https://kaansavukduran.github.io/ibmpc/device.html?d=atari800) · `atari800` | Simülasyon | [1](<https://en.wikipedia.org/wiki/Atari_8-bit_computers>) · Bekliyor | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=atari800) · `board`, `cpu`, `ram`, `io`, `probes` |
+| 1980 | [VIC-20](https://kaansavukduran.github.io/ibmpc/device.html?d=vic20) · `vic20` | Simülasyon | [1](<https://en.wikipedia.org/wiki/VIC-20>) · Bekliyor | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=vic20) · `board`, `cpu`, `ram`, `io`, `probes` |
 | 1981 | [IBM PC 5150](https://kaansavukduran.github.io/ibmpc/ibm-pc.html) · `ibmpc` | Emülasyon | [1](<https://en.wikipedia.org/wiki/IBM_Personal_Computer>) | [21](https://kaansavukduran.github.io/ibmpc/parca.html?d=ibmpc) · `chassis`, `board`, `slots`, `cpu`, `fpu`, `ram`, `rom`, `support`, `crystal`, `dipsw`, `speaker`, `psu`, `cga`, `fdc`, `driveA`, `driveB`, `leads`, `ribbon`, `cover`, `monitor`, `keyboard` |
 | 1982 | [Commodore 64](https://kaansavukduran.github.io/ibmpc/device.html?d=c64) · `c64` | Simülasyon ve CPU kodu | [1](<https://en.wikipedia.org/wiki/Commodore_64>) | [10](https://kaansavukduran.github.io/ibmpc/parca.html?d=c64) · `board`, `cpu`, `vic`, `sid`, `kernal`, `basicrom`, `ram`, `cia`, `pla`, `modulator` |
 | 1982 | [ZX Spectrum](https://kaansavukduran.github.io/ibmpc/device.html?d=spectrum) · `spectrum` | Simülasyon ve CPU kodu | [1](<https://en.wikipedia.org/wiki/ZX_Spectrum>) | [11](https://kaansavukduran.github.io/ibmpc/parca.html?d=spectrum) · `board`, `cpu`, `ula`, `rom`, `ram`, `ramUpper`, `modulator`, `regulator`, `membrane`, `edge`, `jacks` |
@@ -139,10 +143,6 @@ Kaynaklar katalogdaki başvuru bağlantılarıdır. Bekleyen kayıtlar ayrıca i
 
 Bu kartlar çalışan cihaz ve parça toplamına girmez.
 
-- 1976 · [KIM-1](<https://en.wikipedia.org/wiki/KIM-1>) · MOS 6502 · 1 KB
-- 1976 · [Apple I](<https://en.wikipedia.org/wiki/Apple_I>) · MOS 6502 · 4 KB
-- 1979 · [Atari 400 / 800](<https://en.wikipedia.org/wiki/Atari_8-bit_computers>) · MOS 6502 · ANTIC / CTIA
-- 1980 · [VIC-20](<https://en.wikipedia.org/wiki/VIC-20>) · MOS 6502 · VIC-I
 - 1981 · [ZX81](<https://en.wikipedia.org/wiki/ZX81>) · Z80 · 1 KB
 - 1981 · [BBC Micro](<https://en.wikipedia.org/wiki/BBC_Micro>) · MOS 6502 · Model A / B
 - 1982 · [NEC PC-9801](<https://en.wikipedia.org/wiki/PC-98>) · 8086 · 16 bit

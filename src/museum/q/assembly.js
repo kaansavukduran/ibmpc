@@ -30,6 +30,7 @@ export function assemblyGuide({build, ordered, workshop, lang, L, esc, ol, motio
     if (n===null) {
       article.innerHTML = `<h2>${T("Birleşmiş model","Assembled model")}</h2>
         <p>${esc(workshop?.finish || T("Modeli döndürerek bağlantıları farklı açılardan incele. Bir parçayı yeniden takmak için aşağıdan seç.","Rotate the model to inspect the joints. Pick a part below to fit it again."))}</p>
+        ${workshop?.trace ? `<h3>${T("Parçayı modelde bul","Locate a part")}</h3><div class="chips">${ordered.map((p,i)=>`<button data-trace="${i}" aria-pressed="false">${esc(p.name)}</button>`).join("")}</div><p id="explain" aria-live="polite"></p>` : ""}
         ${scrub ? `<label class="cycle">${T("Hareketi adım adım izle","Trace the motion")}<input id="cycle" type="range" min="0" max="100" value="0"><output>0%</output></label>` : ""}
         ${motion ? `<button data-step="play" aria-pressed="false">${esc(motion)}</button>` : ""}
         <button data-step="restart">${T("Baştan kur","Start over")}</button> ${template}`;
@@ -44,14 +45,14 @@ export function assemblyGuide({build, ordered, workshop, lang, L, esc, ol, motio
       <p>${esc(d.plain)}</p>
       ${n===0 || electronic ? `<p class="scope">${esc(scope)}</p>` : ""}
       <div class="build-links"><button data-step="details">${m.mode==="buy" ? T("Temin ve bağlantı","Parts and fitting") : T("Yapım ve montaj","Make and fit")} ↓</button>${template}</div>
-      ${section(m.label ? T("Kartın üzerinde","On the board") : m.mode==="buy" ? T("Parçayı seç","Choose the part") : T("Malzemeyi hazırla","Gather supplies"),
+      ${section(m.label ? T("Modeldeki yeri","In the model") : m.mode==="buy" ? T("Parçayı seç","Choose the part") : T("Malzemeyi hazırla","Gather supplies"),
         line(m.qty ? esc(m.qty)+" ×" : "", names) + line("",m.why) +
         line(T("Nereden?","Where?"),m.label ? "" : src.where?.join(" · ")) + line("",src.spec) + line(T("Alternatif","Alternative"),src.alt) +
         line(T("Arama terimi","Search term"),src.search?.filter(q=>!names?.includes(q)).join(" · ")) +
         line(T("Araçlar","Tools"),m.tools?.join(" · ")))}
       ${safety ? `<p class="take-care">${esc(safety)}</p>` : ""}
       ${section(m.mode==="mod" ? L.howMod : T("Parçayı yap","Make the part"),ol(prep))}
-      ${section(m.label ? T("Kartta bul","Locate on the board") : electronic && !workshop ? T("Bağlantıyı incele","Trace the connection") : T("Yerine tak","Fit the part"), line("",m.joins) + line(T("Bağlandığı parçalar","Connects to"),neighbours.join(" · ")))}
+      ${section(m.label ? T("Bağlantısı","Connection") : electronic && !workshop ? T("Bağlantıyı incele","Trace the connection") : T("Yerine tak","Fit the part"), line("",m.joins) + line(T("Bağlandığı parçalar","Connects to"),neighbours.join(" · ")))}
       ${section(T("Sonucu gözle","What to look for"),line("",m.check) + line("",m.remedy))}
       <button class="primary" data-step="next">${n===ordered.length-1 ? next.textContent : T("Sıradaki","Next")+" · "+esc(ordered[n+1].name)+" ›"}</button>`;
     workshop?.gauge?.(article.querySelector(".build-links"),lang==="en");

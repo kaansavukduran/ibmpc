@@ -1,6 +1,8 @@
+import { micros } from "../micro.js";
 // Device modules, loaded only when their page opens.
 import { systems } from "../console-models.js";
 export const LOADERS = {
+  ...Object.fromEntries(Object.keys(micros).map(id=>[id,async()=> (await import("./micro.js")).forMicro(id)])),
   ...Object.fromEntries(Object.keys(systems).map(id=>[id,async()=> (await import("../kits/series.js")).forSystem(id)])),
   antikythera: () => import("./antikythera.js"),
   "south-pointing": () => import("./south-pointing.js"),

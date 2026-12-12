@@ -1,3 +1,4 @@
+import { micros, microCard } from "./micro.js";
 import { consoleCards } from "./console-models.js";
 // Every device in the museum, oldest first.
 // level: "emu" = real emulation, "cpu" = the processor is really emulated (Altair 8080), otherwise visual simulation
@@ -15,6 +16,7 @@ export const KINDS = {
 };
 
 export const DEVICES = [
+  ...Object.keys(micros).map(id=>microCard(id,false)),
   { id: "lever", year: -10000, period: ["Tarih öncesi", "Prehistory"], name: "Kaldıraç", nameEn: "Lever", kind: "mekanik", level: "mech",
     sources: [["MacTutor, Univ. of St Andrews · Archimedes on statics", "https://mathshistory.st-andrews.ac.uk/Extras/Archimedes_on_statics/"], ["NYU Courant (C. Rorres) · Archimedes' Law of the Lever", "https://math.nyu.edu/Archimedes/Lever/LeverLaw.html"], ["Encyclopaedia Britannica · Lever", "https://www.britannica.com/technology/lever"]],
     specs: ["Dayanak, yük ve kuvvet", "9 cm ve 3 cm", "İdeal oran 3"],

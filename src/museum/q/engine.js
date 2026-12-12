@@ -193,7 +193,7 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
   // ---------- part list ----------
   const counts = { diy: 0, mod: 0, buy: 0 };
   for (const d of PARTS) counts[d.make?.mode] = (counts[d.make?.mode] || 0) + 1;
-  const included = PARTS.filter(d=>d.make.label).length;
+  const included = PARTS.filter(d=>d.make.label=== (lang==="en"?"On board":"Kartla gelir")).length;
   $("#summary").textContent = included
     ? (lang==="en" ? `${included} groups come with the board.` : `${included} parça grubu kartla birlikte gelir.`)
     : L.summary(PARTS.length, counts);
@@ -382,6 +382,15 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
     e.target.nextElementSibling.value=e.target.value+"%";
   });
   build.addEventListener("click", e => {
+    const trace=e.target.closest("[data-trace]");
+    if(trace){
+      const id=ORDER[Number(trace.dataset.trace)];
+      const active=S.sel===id?null:id;
+      select(active);
+      for(const b of build.querySelectorAll("[data-trace]"))b.setAttribute("aria-pressed",String(ORDER[Number(b.dataset.trace)]===active));
+      $("#explain").textContent=active?P.get(active).def.make.joins:"";
+      return;
+    }
     const li = e.target.closest("#steps li");
     if (li) return goStep(+li.dataset.n);
     const b = e.target.closest("button[data-step]");

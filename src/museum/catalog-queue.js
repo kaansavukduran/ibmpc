@@ -1,10 +1,6 @@
 // Reference cards only. Keep them outside DEVICES until a working player
 // exists so a catalogue entry cannot masquerade as a lesson or save target.
 export const queued=[
-  [1976,"KIM-1","MOS 6502 · 1 KB","KIM-1"],
-  [1976,"Apple I","MOS 6502 · 4 KB","Apple_I"],
-  [1979,"Atari 400 / 800","MOS 6502 · ANTIC / CTIA","Atari_8-bit_computers"],
-  [1980,"VIC-20","MOS 6502 · VIC-I","VIC-20"],
   [1981,"ZX81","Z80 · 1 KB","ZX81"],
   [1981,"BBC Micro","MOS 6502 · Model A / B","BBC_Micro"],
   [1982,"NEC PC-9801","8086 · 16 bit","PC-98"],
