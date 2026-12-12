@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.44.1 · 2026-12-12
+- TR: Kaldıraçta dayanak, perçin boşluğu, kol uzunluğu ve elle hareket ölçümü.
+- EN: Explain the lever pivot, arm marks and travel.
+
 ## 4.44.0 · 2026-12-12
 - TR: Parça kartı, malzeme listesi ve montaj için tek yapım kaydı ve alım ölçütleri.
 - EN: Share workshop records across assembly, part cards and inventory.
