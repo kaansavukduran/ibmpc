@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.46.0 · 2026-12-12
+- TR: Su saatinden yön arabasına dokuz makette parça malzemesi ve izlenecek hareket. Birleşmiş düzeneğin hareketi elle ilerletilebilir.
+- EN: Scrub assembly motion and describe nine early mechanical models.
+
 ## 4.45.0 · 2026-12-12
 - TR: Tekerlek, şaduf, palanga, bocurgat ve ilk dişliler için yapım tarifleri, ip yolu ve kesim kalıpları.
 - EN: Add axle and hoist instructions, reeving diagram and gear patterns.

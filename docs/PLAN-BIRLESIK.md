@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.46.0 | Uygulandı | Su saatinden yön arabasına dokuz makette parça malzemesi ve izlenecek hareket. Birleşmiş düzeneğin hareketi elle ilerletilebilir. |
 | 4.45.0 | Uygulandı | Tekerlek, şaduf, palanga, bocurgat ve ilk dişliler için yapım tarifleri, ip yolu ve kesim kalıpları. |
 | 4.44.7 | Uygulandı | Telefon dokunuşunda parça hareketi, sabit kamera ve çark ölçüleri için tarayıcı denetimi. |
 | 4.44.6 | Uygulandı | Kaldıraç, eğik düzlem ve dönüş maketi için A4 kesim kalıpları ve ölçek işaretleri. |

@@ -1,5 +1,5 @@
 // The part card, shopping list and guided build share the same manufacturing notes.
-export function assemblyGuide({build, ordered, workshop, lang, L, esc, ol, motion}) {
+export function assemblyGuide({build, ordered, workshop, lang, L, esc, ol, motion, scrub}) {
   const T = (tr,en) => lang === "en" ? en : tr;
   const template = workshop?.template ? `<a class="pattern" href="${esc(workshop.template)}" target="_blank" rel="noopener">${workshop.template.endsWith(".pdf") ? T("A4 kalıp ve rehber · PDF","A4 guide · PDF") : T("A4 kesim kalıbı · 1∶1","A4 cutting template · 1∶1")}</a>` : "";
   const section = (title,body) => body ? `<section><h3>${title}</h3>${body}</section>` : "";
@@ -30,6 +30,7 @@ export function assemblyGuide({build, ordered, workshop, lang, L, esc, ol, motio
     if (n===null) {
       article.innerHTML = `<h2>${T("Birleşmiş model","Assembled model")}</h2>
         <p>${esc(workshop?.finish || T("Modeli döndürerek bağlantıları farklı açılardan incele. Bir parçayı yeniden takmak için aşağıdan seç.","Rotate the model to inspect the joints. Pick a part below to fit it again."))}</p>
+        ${scrub ? `<label class="cycle">${T("Hareketi adım adım izle","Trace the motion")}<input id="cycle" type="range" min="0" max="100" value="0"><output>0%</output></label>` : ""}
         ${motion ? `<button data-step="play" aria-pressed="false">${esc(motion)}</button>` : ""}
         <button data-step="restart">${T("Baştan kur","Start over")}</button> ${template}`;
       return;

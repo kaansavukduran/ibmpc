@@ -300,7 +300,7 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
   const stepIndex = new Map(ORDER.map((id, n) => [id, n]));
   const build = $("#build");
   const guide = assemblyGuide({build, ordered:ORDER.map(id=>P.get(id).def), workshop, lang, L, esc, ol,
-    motion: !reduced && MOTIONS.length ? (MOTIONS[0].name || L.btnMotion) : ""});
+    scrub:MOTIONS.length>0, motion: !reduced && MOTIONS.length ? (MOTIONS[0].name || L.btnMotion) : ""});
   if (guide.template) $("#bom").insertAdjacentHTML("afterbegin",guide.template);
   const fit = $("#fitPart");
   const section = workshop?.section;
@@ -373,6 +373,14 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
     const n = S.step === null ? ORDER.length-1 : S.step+dir;
     if (n>=0) goStep(n===ORDER.length ? null : n);
   }
+  build.addEventListener("input",e=>{
+    if(e.target.id!=="cycle")return;
+    stopMotion();
+    build.querySelector('[data-step="play"]')?.setAttribute("aria-pressed","false");
+    S.mt=Number(e.target.value)/100;
+    S.motion.apply(S.mt,ctx);
+    e.target.nextElementSibling.value=e.target.value+"%";
+  });
   build.addEventListener("click", e => {
     const li = e.target.closest("#steps li");
     if (li) return goStep(+li.dataset.n);
@@ -450,7 +458,7 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
 
   // ---------- toolbar and keys ----------
   function stopMotion() {
-    if (!S.playing) return;
+    if (!S.playing && !S.mt) return;
     S.playing = false;
     S.mt = 0;
     S.motion.apply(0, ctx);
@@ -531,6 +539,10 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
     }
     controls.update();
     if (S.motion && S.playing && S.explode < 0.001 && !reduced) { S.mt = (S.mt + dt / (S.motion.duration || 4)) % 1; S.motion.apply(S.mt, ctx); }
+    if(S.playing && S.tab==="build"){
+      const cycle=$("#cycle");
+      if(cycle){cycle.value=String(Math.round(100*S.mt));cycle.nextElementSibling.value=cycle.value+"%";}
+    }
     applyExplode(S.explode);
     if (S.step!==null) {
       // Move the active joint or a model-specific subassembly, never the camera.
