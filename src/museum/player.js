@@ -825,6 +825,13 @@ function run(dev) {
     prog.l = 0; prog.s = 0; prog.done = []; saveProg(); startStep();
   });
   $("#dev-about").innerHTML = `<p class="dim">${simNote()} ${service(meta.id,lang==="en")}</p>`;
+  if(["linux","rpi4","steamdeck","deckoled","macosx","win95","win10","win11"].includes(id)){
+    const link=document.createElement("a");
+    link.href="./terminal.html"+(["linux","rpi4","steamdeck","deckoled"].includes(id)?"?lesson=linux:m1.l1":"");
+    link.textContent=lang==="en"?"Practise commands in Terminal Kadıköy →":"Terminal Kadıköy’de komutları çalış →";
+    $("#dev-about").append(link);
+  }
+
 
   // ---------- O8: export / import this device's saves (disks, tapes, records, BIOS, part choices, progress) ----------
   const PFX = `muze-${id}-`;

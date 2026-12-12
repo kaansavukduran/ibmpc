@@ -5,7 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, mkdirSync, existsSync, realpathSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createShell } from '../../src/vendor/tk/shell/setup';
+import { createShell } from '../../src/apps/terminal/src/shell/setup';
 import { testHost } from './helpers';
 
 const FILES: Record<string, string> = {

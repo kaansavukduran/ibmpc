@@ -1,17 +1,18 @@
 <!doctype html>
 <html lang="tr">
-<head>
-  <script>try{if(localStorage.getItem("muze-tema")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Terminal Kadıköy</title>
-</head>
-<body class="museum">
-  <main class="stub"><h1>Terminal Kadıköy</h1></main>
-  <script type="module">
-    import "./src/museum/museum.css";
-    import { mountStub } from "./src/shared/stub.ts";
-    mountStub("terminal");
-  </script>
-</body>
+  <head>
+    <script>try{if(localStorage.getItem("muze-tema")==="light")document.documentElement.dataset.theme="light"}catch(e){}</script>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Terminal Kadıköy: Linux ve macOS terminalini gerçek görünümlü, etkileşimli derslerle öğren. Learn the Linux and macOS terminal with interactive lessons." />
+    <meta name="theme-color" content="#1b1c22" />
+    <link rel="icon" href="./tk-favicon.svg" type="image/svg+xml" />
+    <link rel="manifest" href="./tk-manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="./tk-icon-192.png" />
+    <title>Terminal Kadıköy</title>
+  </head>
+  <body>
+    <div id="app"><noscript>Terminal Kadıköy JavaScript gerektirir. / Terminal Kadıköy needs JavaScript.</noscript></div>
+    <script type="module" src="./src/apps/terminal/src/main.ts"></script>
+  </body>
 </html>

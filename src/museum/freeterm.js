@@ -1,9 +1,11 @@
 // S4 · Serbest terminal: pick a shell from any era, type freely; each shell's files are kept in this browser.
-// Shell engines are the Terminal Kadıköy copy (src/vendor/tk); their parity tests run in tests/tk.
+// Shell engines are shared with Terminal Kadıköy (src/apps/terminal/src); their parity tests run in tests/tk.
 import { ShellSession, TermBuf } from "./kits/terminal.js";
-import { VFS } from "../vendor/tk/shell/vfs.ts";
+import { VFS } from "../apps/terminal/src/shell/vfs.ts";
 
 const SHELLS = [
+  { k: "tcsh", y: 1981, tr: "tcsh, FreeBSD", en: "tcsh, FreeBSD", host: "muze" },
+  { k: "nu", y: 2019, tr: "Nushell, tablolar ve borular", en: "Nushell, tables and pipelines", host: "muze" },
   { k: "sh", y: 1979, tr: "sh, Bourne kabuğu ailesi (bugünkü POSIX sh)", en: "sh, the Bourne shell family (today's POSIX sh)", host: "muze" },
   { k: "cmd", y: 1993, tr: "cmd.exe, Windows NT komut istemi", en: "cmd.exe, Windows NT command prompt", host: "MUZE-PC" },
   { k: "bash", y: 1989, tr: "bash, GNU/Linux", en: "bash, GNU/Linux", host: "muze" },

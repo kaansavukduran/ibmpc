@@ -1,5 +1,5 @@
-import { createShell, SystemSpec } from '../../src/vendor/tk/shell/setup';
-import type { Host } from '../../src/vendor/tk/shell/shell';
+import { createShell, SystemSpec } from '../../src/apps/terminal/src/shell/setup';
+import type { Host } from '../../src/apps/terminal/src/shell/shell';
 
 export function testHost(): Host {
   return {
@@ -20,7 +20,7 @@ export function makeShell(os: SystemSpec['os'] = 'linux') {
 export async function run(sh: ReturnType<typeof makeShell>, line: string) {
   let out = '';
   let err = '';
-  const tree = (await import('../../src/vendor/tk/shell/parser')).parse(line);
+  const tree = (await import('../../src/apps/terminal/src/shell/parser')).parse(line);
   const code = await (sh as any).exec(tree, { stdin: '', out: (s: string) => (out += s), err: (s: string) => (err += s), isTTY: false, inTTY: false });
   return { out, err, code };
 }

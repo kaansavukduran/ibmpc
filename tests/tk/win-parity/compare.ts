@@ -4,8 +4,8 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { createFs, addSampleFiles, createShell } from '../../../src/vendor/tk/shell/setup';
-import { PwshShell, PsExit, stripAnsi } from '../../../src/vendor/tk/pwsh/shell';
+import { createFs, addSampleFiles, createShell } from '../../../src/apps/terminal/src/shell/setup';
+import { PwshShell, PsExit, stripAnsi } from '../../../src/apps/terminal/src/pwsh/shell';
 
 export function loadRuns(file: string) {
   return JSON.parse(readFileSync(file, 'utf8').replace(/^\uFEFF/, ''));

@@ -45,7 +45,7 @@ jobs:
       - name: Type check (src/shared, src/apps)
         if: matrix.suite == 'smoke' || matrix.suite == 'additions'
         run: npm run typecheck
-      - name: Unit tests (shared modules; Terminal Kadıköy parity on the museum's shell copy, real bash and fish as reference)
+      - name: Unit tests (shared modules; shared Terminal Kadıköy engines, real bash and fish as reference)
         if: matrix.suite == 'smoke' || matrix.suite == 'additions'
         run: sudo apt-get install -y fish && npm test
       - run: npm run build
@@ -75,6 +75,7 @@ jobs:
               MUSEUM_HALF=first node tools/museum-test.mjs
               npm run test:ibmpc
               node tools/music-box-test.mjs
+              node tools/terminal-check.mjs
               node tools/console-media.mjs
               node tools/museum-sbc.mjs
               node tools/museum-camera.mjs
@@ -93,3 +94,29 @@ jobs:
             parts-en) QLANG=en OUT=shots/q-en node tools/q-check.mjs --all ;;
             *) exit 1 ;;
           esac
+
+  windows-parity:
+    if: needs.scope.outputs.matrix != '' && contains(needs.scope.outputs.matrix, 'smoke')
+    needs: scope
+    runs-on: windows-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Collect native PowerShell and cmd output on the hosted runner
+        shell: pwsh
+        run: ./src/apps/terminal/tests/win-parity/collect.ps1
+      - name: Compare the simulated shells with this run
+        shell: pwsh
+        run: |
+          Copy-Item out/win-parity.json src/apps/terminal/tests/win-parity/golden.json
+          npx vitest run src/apps/terminal/tests/win-parity.test.ts
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-parity
+          path: out/win-parity.json

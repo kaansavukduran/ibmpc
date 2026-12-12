@@ -216,3 +216,8 @@ renderBuilder(); renderBios(); renderTime();
 
 // ---------------- S4 · Free terminal ----------------
 freeTerminal($("#freeterm"), { en: EN, store: { get: (k, d) => store.get("term-" + k, d), set: (k, v) => store.set("term-" + k, v) } });
+
+const terminalLink=document.createElement("a");
+terminalLink.href="./terminal.html";
+terminalLink.textContent=T("Terminal Kadıköy · Dersler ve Linux laboratuvarı →","Terminal Kadıköy · Lessons and Linux lab →");
+$("#freeterm").append(terminalLink);

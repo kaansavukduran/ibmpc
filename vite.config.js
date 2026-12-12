@@ -18,5 +18,6 @@ export default defineConfig({
       },
     },
   },
+  resolve: {alias:{"@xterm/headless":resolve(import.meta.dirname,"node_modules/@xterm/headless/lib-headless/xterm-headless.mjs")}},
   optimizeDeps: { exclude: ["v86"] },
 });

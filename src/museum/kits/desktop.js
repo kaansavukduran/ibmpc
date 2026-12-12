@@ -2,7 +2,7 @@
 // boot splash, then a desktop with windows, menus and a handful of working apps sharing one file system.
 import { pcFont } from "./pcfont.js";
 import { ShellSession, TermBuf } from "./terminal.js";
-import { VFS } from "../../vendor/tk/shell/vfs.ts";
+import { VFS } from "../../apps/terminal/src/shell/vfs.ts";
 import { THEMES, drawFrame, titleButtons, clientRect, fillSpec, drawIcon, bevel } from "./themes.js";
 import { Bios, roundRect } from "./bios.js";
 import { tone } from "./sound.js";

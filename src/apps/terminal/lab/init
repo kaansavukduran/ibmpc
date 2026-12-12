@@ -1,0 +1,50 @@
+#!/bin/busybox sh
+# Terminal Kadikoy lab: the first program of this small Linux (PID 1)
+/bin/busybox --install -s /bin
+mount -t proc proc /proc
+mount -t sysfs sysfs /sys
+mount -t devtmpfs devtmpfs /dev 2>/dev/null
+mkdir -p /dev/pts && mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /tmp
+hostname kadikoy-lab
+U=ogrenci
+ROWS=24
+COLS=80
+for a in $(cat /proc/cmdline); do
+  case "$a" in
+    tk.user=*) U="${a#tk.user=}" ;;
+    tk.rows=*) ROWS="${a#tk.rows=}" ;;
+    tk.cols=*) COLS="${a#tk.cols=}" ;;
+  esac
+done
+case "$U" in ''|*[!a-z0-9_-]*) U=ogrenci ;; esac
+adduser -D -s /bin/bash -h /home/$U $U 2>/dev/null
+H=/home/$U
+mkdir -p $H/belgeler $H/projeler
+printf 'Merhaba Linux!\nBu dosya gercek bir Linux cekirdeginde duruyor.\n' > $H/merhaba.txt
+printf 'elma\narmut\nkiraz\nelma\nincir\n' > $H/meyveler.txt
+printf 'Toplanti notlari\n- terminal\n- dosyalar\n' > $H/belgeler/notlar.txt
+chown -R $U:$U $H
+# the terminal belongs to the user, as after login(1)
+chown $U /dev/ttyS0
+chmod 620 /dev/ttyS0
+# a serial line has no size: give it one (the size of the page at the start)
+case "$ROWS$COLS" in *[!0-9]*) ROWS=24 COLS=80 ;; esac
+stty -F /dev/ttyS0 rows $ROWS cols $COLS
+# the page sends a new size as "rows cols" lines on the second serial port; stty sets it on the
+# console, and the kernel sends SIGWINCH to the program in the foreground (bash, less, vi)
+stty -F /dev/ttyS1 -echo 2>/dev/null
+( while read -r R C; do
+    case "$R$C" in ''|*[!0-9]*) continue ;; esac
+    stty -F /dev/ttyS0 rows "$R" cols "$C"
+  done < /dev/ttyS1 ) &
+dmesg -n 1
+clear
+echo "Terminal Kadikoy - gercek Linux laboratuvari / real Linux lab"
+echo
+while true; do
+  setsid cttyhack su - $U
+  echo
+  echo "Oturum kapandi. Yeni oturum aciliyor... / Session closed. Opening a new one..."
+  sleep 1
+done

@@ -15,8 +15,8 @@ const ITEMS: { id: NavId; href: string; tr: string; en: string }[] = [
   { id: "terminal", href: "./terminal.html", tr: "Terminal", en: "Terminal" },
 ];
 
-export function buildNav(current: NavId, opts: { langButton?: boolean } = {}): HTMLElement {
-  const en = lang === "en";
+export function buildNav(current: NavId, opts: { langButton?: boolean; language?: "en" | "tr" } = {}): HTMLElement {
+  const en = (opts.language ?? lang) === "en";
   const nav = document.createElement("nav");
   nav.className = "app-nav";
   nav.setAttribute("aria-label", en ? "Apps" : "Uygulamalar");
@@ -45,7 +45,7 @@ export function buildNav(current: NavId, opts: { langButton?: boolean } = {}): H
 }
 
 /** Puts the menu at the very top of <body> (before the skip target). */
-export function mountNav(current: NavId, opts: { langButton?: boolean } = {}): HTMLElement {
+export function mountNav(current: NavId, opts: { langButton?: boolean; language?: "en" | "tr" } = {}): HTMLElement {
   document.documentElement.lang = lang;
   const nav = buildNav(current, opts);
   document.body.prepend(nav);

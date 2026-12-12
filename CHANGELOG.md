@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.40.0-rc.1 · 2026-12-12
+- TR: Terminal Kadıköy 1.39.0, gerçek Linux laboratuvarı, ortak dil ve ders kaydı. Çevrimdışı kapsamı terminal sayfasıyla sınırla.
+- EN: Integrate Terminal Kadıköy 1.39.0 with the Linux lab, shared language and progress. Limit offline control to the terminal page.
+
 ## 4.39.1 · 2026-12-12
 - TR: On bir telefon ve tablet kesitinde servis ve genişletme farklarını incele. Raspberry Pi 4’te microSD ile açılış, komut ve arıza alıştırmaları.
 - EN: Explore service and expansion limits on eleven phones and tablets. Boot a Raspberry Pi 4, work with microSD files and test startup faults.

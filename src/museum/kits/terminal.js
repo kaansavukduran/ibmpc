@@ -1,5 +1,6 @@
 // Canvas terminal: an ANSI cell buffer plus a line editor wired to the Terminal Kadıköy shell engines.
-import { createShell } from "../../vendor/tk/shell/setup.ts";
+import "../../apps/terminal/src/engines/all.ts";
+import { createShell } from "../../apps/terminal/src/shell/setup.ts";
 
 export const ANSI = ["#1e1e1e", "#cd3131", "#0dbc79", "#e5e510", "#2472c8", "#bc3fbc", "#11a8cd", "#e5e5e5",
   "#666666", "#f14c4c", "#23d18b", "#f5f543", "#3b8eea", "#d670d6", "#29b8db", "#ffffff"];
@@ -128,7 +129,7 @@ export class ShellSession {
       : kind === "ps5" ? { os: "windows", user, ps: "5" }
       : kind === "ps7" ? { os: "windows", user, ps: "7" }
       : kind === "zsh" ? { os: "macos", user }
-      : kind === "fish" ? { os: "linux", user, unix: "fish" }
+      : ["nu","tcsh","fish"].includes(kind) ? { os: "linux", user, unix: kind }
       : kind === "sh" ? { os: "linux", user, unix: "sh" }
       : { os: "linux", user };
     const self = this;
@@ -153,7 +154,7 @@ export class ShellSession {
     try {
       switch (this.kind) {
         case "ps5": case "ps7": return `PS ${sh.winCwd}> `;
-        case "cmd": case "fish": return sh.promptText();
+        case "cmd": case "nu": case "tcsh": case "fish": return sh.promptText();
         case "zsh": return `${sh.opt.user}@${sh.opt.host} ${sh.cwd === sh.opt.home ? "~" : sh.cwd.split("/").pop() || "/"} % `;
         case "sh": return "$ ";
         default: return `\x1b[1;32m${sh.opt.user}@${sh.opt.host}\x1b[0m:\x1b[1;34m${sh.tildify(sh.cwd)}\x1b[0m$ `;

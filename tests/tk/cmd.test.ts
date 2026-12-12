@@ -1,9 +1,9 @@
 // cmd.exe behavior that the parity cases (cmd /c, no console) cannot show.
 import { describe, it, expect } from 'vitest';
-import { createShell, createFs, addSampleFiles } from '../../src/vendor/tk/shell/setup';
-import { CmdShell } from '../../src/vendor/tk/cmd/shell';
-import { PsExit } from '../../src/vendor/tk/pwsh/shell';
-import { IncompleteInput } from '../../src/vendor/tk/shell/parser';
+import { createShell, createFs, addSampleFiles } from '../../src/apps/terminal/src/shell/setup';
+import { CmdShell } from '../../src/apps/terminal/src/cmd/shell';
+import { PsExit } from '../../src/apps/terminal/src/pwsh/shell';
+import { IncompleteInput } from '../../src/apps/terminal/src/shell/parser';
 import { testHost } from './helpers';
 
 function make(answers: string[] = []) {

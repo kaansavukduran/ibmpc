@@ -9,7 +9,11 @@ Kontrol tarihi: 2026-12-09. Paket sürümleri `package.json` ve `node_modules/*/
 | Ne | Lisans | Not |
 |---|---|---|
 | Bu depodaki kod (`src/`, `tools/`, sayfalar) | MIT, [LICENSE](../LICENSE) | Telif: Kaan Savukduran |
-| `src/vendor/tk` (Terminal Kadıköy kabuk motorları) | MIT, `src/vendor/tk/LICENSE` | Aynı sahibin deposu; değiştirilmeden alındı |
+| [Terminal Kadıköy](https://github.com/kaansavukduran/terminalkadikoy/tree/a6f8863) 1.39.0 | [MIT](../src/apps/terminal/LICENSE) | 2026-12-12 · Motorlar, komutlar ve dersler ortak. Müze menüsü, kayıt, PWA kapsamı ve laboratuvar yolu uyarlandı. |
+| `public/tk-lab` | v86 BSD-2-Clause, SeaBIOS LGPL-3.0, Linux 6.8 ve BusyBox GPL-2.0, Bash GPL-3.0, glibc LGPL | [Kaynak sürümleri ve üretim yordamı](../src/apps/terminal/lab/README.md) · [v86 lisansı](../public/tk-lab/LICENSE.v86) |
+| xterm 6.0.0, headless 6.0.0, addon-fit 0.11.0 | MIT | Terminal ve terminal ölçüleri |
+| Fontsource 5.3.1 | Cascadia Mono ve DejaVu Mono OFL-1.1, Ubuntu Mono UFL-1.0 (paket beyanları) | Terminal profilleri |
+| 4.38–4.39 konsol demoları | Müze MIT | Yeni donanım profilleri özgün mini oyunları kullanır. Üçüncü taraf oyun arşivi eklenmedi. |
 | `public/roms/muze-demo.nes`, `public/roms/muze-demo.gb` | MIT | Bu proje için yazıldı; üreten betikler `tools/demo-nes.py`, `tools/demo-gb.py`. Logo ya da başka oyunun kodu yok |
 | Cihazların 3D modelleri, ekranları, mini oyunları, BASIC yorumlayıcıları, 8080 çekirdeği, assembler ve ayrıştırıcılar | MIT | Hepsi müzenin kendi kodu; gerçek ürünlerin logoları ve bitmapleri kopyalanmadı |
 

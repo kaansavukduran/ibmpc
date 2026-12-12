@@ -31,6 +31,10 @@ async function check(browser, name, fn) {
     results.push({ name, ok: true, info, ms: Date.now() - t0 });
     console.log(`  ✓ ${name}${info ? ` — ${info}` : ""}`);
   } catch (e) {
+    if(process.env.GITHUB_ACTIONS){
+      const reason=String(e.message||e).split("\n").slice(0,3).join(" ").replaceAll("%","%25");
+      console.error(`::error title=PC Builder::${name} · ${reason}`);
+    }
     results.push({ name, ok: false, info: String(e && e.message ? e.message : e) });
     console.log(`  ✗ ${name} — ${String(e && e.message ? e.message : e).split("\n")[0]}`);
   } finally {
@@ -53,7 +57,7 @@ async function runGuide(p, startSel) {
       assert(g.pending.length, `step ${g.step} has nothing to click`);
       await p.evaluate((x) => window.__pick(x), g.pending[0]);
     }
-    await p.waitForTimeout(40);
+    await p.waitForFunction(previous=>JSON.stringify(window.__guide())!==previous,JSON.stringify(g));
   }
   throw new Error("guide did not finish in 120 actions");
 }
@@ -123,7 +127,7 @@ async function runGuide(p, startSel) {
     const ids = await p.$$eval(".xtabs [data-x^='part:']", (x) => x.map((e) => e.dataset.x));
     for (const id of ids) {
       await p.click(`.xtabs [data-x='${id}']`);
-      await p.waitForTimeout(150);
+      await p.waitForSelector(`.xtabs [data-x='${id}'].on`);
     }
     assert(ids.length >= 16, `only ${ids.length} parts`);
     assert(!p.errors.length, p.errors.join(" | "));
@@ -177,12 +181,14 @@ async function runGuide(p, startSel) {
       const p = await openPage({}, lang);
       for (const id of ["explore", "course", "eras", "bios", "bench", "lab"]) {
         await p.click(`#${id}-open`);
-        await p.waitForTimeout(600);
+        const panel = id==="bench"?".bench-in":"."+id+" .bios-x";
+        await p.waitForSelector(panel);
         const bad = await p.evaluate(() => document.body.innerText.match(/undefined|NaN|\[object/));
         assert(!bad, `${lang}/${id}: "${bad && bad[0]}" on screen`);
         await p.keyboard.press("Escape");
-        const x = await p.$(".bios-x");
-        if (x && (await x.isVisible())) await x.click().catch(() => {});
+        const close=p.locator(".bios-x:visible").first();
+        if(await close.isVisible())await close.click();
+        await p.waitForSelector(panel,{state:"hidden"});
         n++;
       }
       assert(!p.errors.length, p.errors.join(" | "));

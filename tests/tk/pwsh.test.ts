@@ -1,7 +1,7 @@
 // PowerShell engine tests. Expected texts come from real PowerShell 7.6 and Windows PowerShell 5.1 output.
 import { describe, it, expect } from 'vitest';
-import { createShell, addSampleFiles, createFs } from '../../src/vendor/tk/shell/setup';
-import { PwshShell, stripAnsi } from '../../src/vendor/tk/pwsh/shell';
+import { createShell, addSampleFiles, createFs } from '../../src/apps/terminal/src/shell/setup';
+import { PwshShell, stripAnsi } from '../../src/apps/terminal/src/pwsh/shell';
 import { testHost } from './helpers';
 
 export function ps(flavor: '7' | '5' = '7', answers: string[] = []) {
