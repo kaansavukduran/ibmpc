@@ -297,6 +297,19 @@ export function controller(style = "pad", color = 0x2b2b2b) {
     const top = cyl(0.6, 0.6, mat(0x111111, 0.5), 12, 0, 4.9, 0); tag(top, { key: "ArrowUp" }); c.add(top);
     btn(" ", -1.6, -1.6, 0xc0392b, 0.6).position.y=1.76;
     [["ArrowLeft", -1.9, 0.6], ["ArrowRight", 1.9, 0.6], ["ArrowDown", 0, 1.9]].forEach(([k, x, z]) => { const b = box(0.6, 0.3, 0.6, mat(0x333333, 0.5), x, 1.7, z, 0.1); tag(b, { key: k }); c.add(b); });
+  } else if (["three","four","six","n64"].includes(style)) {
+    const shell=style==="n64";
+    c.add(box(13,1.6,5.1,m,0,.8,0,1.1));
+    dpad(-4.25,0);
+    if(shell){
+      for(const x of [-4.8,0,4.8])c.add(box(2.6,1.5,5,m,x,.75,3.1,.9));
+      c.add(cyl(.65,.55,M.slot,22,0,1.8,2.15));
+    }
+    const keys=style==="three"?[[2.25,.45],[3.6,0],[4.95,-.45]]:
+      style==="four"?[[3.7,1.1],[4.9,0],[2.5,0],[3.7,-1.1]]:
+        [[2.3,.72],[3.6,.72],[4.9,.72],[2.3,-.72],[3.6,-.72],[4.9,-.72]];
+    keys.forEach(([x,z],i)=>btn([" ","x","Tab","ArrowUp","ArrowLeft","ArrowRight"][i],x,z,[0xaa4141,0x3963a1,0x286454,0xd3a13a][i%4],.46));
+    btn("Enter",0,-.6,0x606265,.43);
   } else if (style === "pad") {
     c.add(box(10, 1.0, 4.4, m, 0, 0.5, 0, 0.4));
     dpad(-3, 0.2); btn("x", 2.4, 0.6); btn(" ", 3.8, 0.2);
@@ -508,7 +521,30 @@ export function buildHandConsole(scr, spec) {
   };
   const btn = (k, x, y, r, col) => { const b = cyl(r, 0.4, mat(col, 0.4), 18, x, y, z); b.rotation.x = Math.PI / 2; key(k, b); };
   const u = o.u ?? 0.8;
-  if (o.layout === "wide") {
+  if(o.layout==="landscape" || o.layout==="dual"){
+    const dual=o.layout==="dual", y=o.h*(dual ? .25 : .5);
+    dp(-o.w*.365,y,u);
+    btn(" ",o.w*.395,y+.3,.44,0x434154);
+    btn("x",o.w*.32,y-.3,.44,0x434154);
+    if(dual){
+      btn("Enter",o.w*.32,y+.87,.41,0x434154);
+      btn("Tab",o.w*.395,y-.87,.41,0x434154);
+      body.add(box(o.w,.36,.3,mat(0x777c88,.4),0,o.h/2,z,.1));
+      // Four active touch zones on the lower display.
+      body.add(box(6.6,.12+4.8,.1,M.slot,0,y,z,.04));
+      for(const [k,x,dy,a] of [["ArrowUp",0,1.18,0],["ArrowDown",0,-1.18,Math.PI],
+          ["ArrowLeft",-1.8,0,Math.PI/2],["ArrowRight",1.8,0,-Math.PI/2]]){
+        key(k,box(1.64,1.54,.13,mat(0x36657c,.45),x,y+dy,z+.09,.05));
+        for(const side of [-1,1]){
+          const stroke=box(.48,.095,.06,mat(0xeffaf5,.4),x+side*.16*Math.cos(a),y+dy+side*.16*Math.sin(a),z+.18,.02);
+          stroke.rotation.z=a-side*.75;key(k,stroke);
+        }
+      }
+    }else{
+      key("Tab",box(.85,.36,.23,M.slot,-.68,.61,z,.08));
+      key("Enter",box(.85,.36,.23,M.slot,.68,.61,z,.08));
+    }
+  } else if (o.layout === "wide") {
     // detachable side controllers
     const gw = o.gw ?? 3.2;
     [-1, 1].forEach((sd) => body.add(box(gw, o.h, o.d * 0.6, mat(sd < 0 ? o.grips?.[0] ?? 0x00a2e8 : o.grips?.[1] ?? 0xff3c28, 0.45), sd * (o.w / 2 + gw / 2), o.h / 2, o.d * 0.25, o.r ?? 0.8)));

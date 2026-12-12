@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.38.1 · 2026-12-12
+- TR: Mega Drive, SNES, Saturn, Nintendo 64, Dreamcast, GBA, GameCube, DS ve PSP’yi kronolojiye ekle. Dokuz cihazda özgün demolar, kayıt alıştırması ve kart kesiti.
+- EN: Add Mega Drive, SNES, Saturn, Nintendo 64, Dreamcast, GBA, GameCube, DS and PSP to the timeline. Play original demos, practise saving and inspect each board.
+
 ## 4.38.0 · 2026-12-12
 - TR: Odyssey’den Xbox’a yedi konsol kesiti. Atari kartuşla başlar. Pilli kartuş, hafıza kartı ve dahili kayıt ayrıldı. Kart yokken rekor korunur ve kayıt dersi tekrar çalışır.
 - EN: Explore seven cutaways from Odyssey to Xbox. Boot the Atari from its cartridge. Separate battery-backed cartridges, memory cards and internal saves. Preserve old records while a card is absent.

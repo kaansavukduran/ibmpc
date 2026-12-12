@@ -1,5 +1,7 @@
 // English text for the catalog. Same ids as catalog.js; specs keep the same order.
+import { systems, consoleText } from "./console-models.js";
 export const EN = {
+  ...Object.fromEntries(Object.entries(systems).map(([id,p])=>[id,consoleText(p,true)])),
   "lever": { story: "Push the long arm to lift the load on the short arm. Measure the travel at both ends.", specs: ["Pivot, load and effort", "9 cm and 3 cm", "Ideal ratio 3"] },
   "wedge": { story: "Slide the load up a wedge. Measure the extra travel needed to lift with less force.", specs: ["12 cm ramp", "3 cm rise", "Ideal ratio 4"] },
   "bow-drill": { story: "Move a cord back and forth to turn the spindle in both directions. Compare net angle with total travel.", specs: ["Indirect evidence from Mehrgarh", "Reciprocating motion", "1 cm spindle diameter"] },

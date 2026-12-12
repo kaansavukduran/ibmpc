@@ -1,5 +1,7 @@
 // exploded-3d-q content per device (PLAN-BIRLESIK section 0). Each module exports content(lang) -> { title, parts, motions }.
+import { systems } from "../console-models.js";
 export const Q_LOADERS = {
+  ...Object.fromEntries(Object.keys(systems).map(id=>[id,async()=> (await import("./board-view.js")).boardView(id)])),
   antikythera: () => import("./antikythera.js"),
   "south-pointing": () => import("./south-pointing.js"),
   "al-jazari": () => import("./al-jazari.js"),

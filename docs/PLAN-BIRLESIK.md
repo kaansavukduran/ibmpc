@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.38.1 | Uygulandı | X3 · Dokuz ek profil. 20 konsolda TR/EN giriş, güç ve kayıt deneyi geçti. PSP’de pil ve UMD kesişimi düzeltildi. Denetlenen kesitlerde hata yok. Kart konumları yaklaşık, teknik kaynaklar kontrol bekliyor. |
 | 4.38.0 | Uygulandı | X3 · İki dilde 11 konsolda giriş, medya çıkarma, kayıt ve güç döngüsü sınandı. Yedi kesitin fizik denetiminde hata yok. Özgün mini oyunların kayıtları gerçek ROM dosyasına yazılmaz. |
 | 4.37.1 | Uygulandı | X3 · 13 kartın kesiti oyuncudaki geometriden üretilir. Eski ssd kayıt anahtarı korunur. Lehimli bellek ve NPU kavramsal ayrılır. Kılavuz ölçüleriyle doğrulama açık. |
 | 4.37.0 | Uygulandı | B3.6 · Yazılımsal 3B sınamada Mini-ITX 24+14, ATX 25+15 adım. İki EPS arıza ve onarım döngüsü geçti. Kasa sınıfı ve kart uzunluğu varsayımsal, performans model tahmini. Rozet M.2 rehberi için. |

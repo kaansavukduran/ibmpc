@@ -1,3 +1,4 @@
+import { consoleCards } from "./console-models.js";
 // Every device in the museum, oldest first.
 // level: "emu" = real emulation, "cpu" = the processor is really emulated (Altair 8080), otherwise visual simulation
 // (looks and behaves like the original, no original software runs). rom: true = real emulation of ROM files on top.
@@ -352,7 +353,8 @@ export const DEVICES = [
     specs: ["9 Eylül 2026'da tanıtıldı", "A20 Pro yonga (2 nm), değişken diyafram", "iPhone Duo: katlanabilir, 7,6 inç iç ekran, kalem desteği"],
     story: "Apple'ın ilk katlanabilir iPhone'u Duo, iPhone 18 Pro ile birlikte duyuruldu.",
     sources: [["ABC7: Apple event 2026, foldable iPhone lineup", "https://abc7.com/post/apple-event-2026-new-ceo-john-ternus-unveil-latest-foldable-iphone-lineup/19810374/"], ["GCN: Apple's first foldable iPhone Duo debuts", "https://gcn.com/apple-first-foldable-iphone-duo-debuts/21741/"]] },
-];
+  ...consoleCards,
+].sort((a,b)=>a.year-b.year);
 
 export function deviceUrl(d) {
   return d.page || `device.html?d=${d.id}`;
