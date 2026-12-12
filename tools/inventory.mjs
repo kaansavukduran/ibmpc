@@ -66,7 +66,7 @@ for(const [id,parts] of records){
   assert.ok(id.startsWith("pc-"),id);
   lines.push("- "+id+" · "+link(id,parts));
 }
-lines.push("","## Araştırma sırası","","Bu kartlar çalışan cihaz ve parça toplamına girmez.","");
+if(queued.length)lines.push("","## Araştırma sırası","","Bu kartlar çalışan cihaz ve parça toplamına girmez.","");
 for(const item of queued)lines.push(`- ${item.year} · [${esc(item.name)}](<${item.url}>) · ${item.hardware}`);
 const content=lines.join("\n")+"\n";
 const path="docs/ENVANTER.md";

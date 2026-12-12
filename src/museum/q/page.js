@@ -36,6 +36,7 @@ if (!Object.hasOwn(Q_LOADERS,id)) {
     back.textContent = lang === "en" ? "‹ Workshop" : "‹ Atölye";
   }
   if (meta && !bench && c.title===back.textContent.slice(2)) back.textContent = lang==="en" ? "‹ Lesson" : "‹ Derse dön";
+  if (meta && !bench) c.workshop = {...c.workshop,lesson:deviceUrl(meta)};
   if (c.explore) {
     back.href = "./pc-topla.html?view=explore&part="+encodeURIComponent(c.explore);
     back.textContent = lang === "en" ? "‹ PC Builder" : "‹ PC Topla";

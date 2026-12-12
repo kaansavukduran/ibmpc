@@ -1,6 +1,6 @@
 # Müze ve parça sicili
 
-124 cihaz, 127 parça sayfası, 730 parça kaydı. Sayı her modelde ayrı hesaplanır. Aynı parça başka cihazda tekrar sayılabilir.
+129 cihaz, 132 parça sayfası, 755 parça kaydı. Sayı her modelde ayrı hesaplanır. Aynı parça başka cihazda tekrar sayılabilir.
 
 Cihaz adı çalışan sayfaya, sayı parça görünümüne gider. Kimlikler Türkçe ve İngilizce içerikten üretilir. Tarih sütununda gösterim aralığı varsa sıralama yılı yerine o aralık yazılır.
 
@@ -66,12 +66,17 @@ Kaynaklar katalogdaki başvuru bağlantılarıdır. Bekleyen kayıtlar ayrıca i
 | 1977 | [Atari 2600](https://kaansavukduran.github.io/ibmpc/device.html?d=atari2600) · `atari2600` | Simülasyon | [1](<https://en.wikipedia.org/wiki/Atari_2600>) | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=atari2600) · `board`, `cart`, `cpu`, `gpu`, `ram` |
 | 1979 | [Atari 400 / 800](https://kaansavukduran.github.io/ibmpc/device.html?d=atari800) · `atari800` | Simülasyon | [1](<https://en.wikipedia.org/wiki/Atari_8-bit_computers>) · Bekliyor | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=atari800) · `board`, `cpu`, `ram`, `io`, `probes` |
 | 1980 | [VIC-20](https://kaansavukduran.github.io/ibmpc/device.html?d=vic20) · `vic20` | Simülasyon | [1](<https://en.wikipedia.org/wiki/VIC-20>) · Bekliyor | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=vic20) · `board`, `cpu`, `ram`, `io`, `probes` |
+| 1981 | [ZX81](https://kaansavukduran.github.io/ibmpc/device.html?d=zx81) · `zx81` | Simülasyon | [1](<https://en.wikipedia.org/wiki/ZX81>) · Bekliyor | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=zx81) · `board`, `cpu`, `ram`, `io`, `probes` |
+| 1981 | [BBC Micro](https://kaansavukduran.github.io/ibmpc/device.html?d=bbcmicro) · `bbcmicro` | Simülasyon | [1](<https://en.wikipedia.org/wiki/BBC_Micro>) · Bekliyor | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=bbcmicro) · `board`, `cpu`, `ram`, `io`, `probes` |
 | 1981 | [IBM PC 5150](https://kaansavukduran.github.io/ibmpc/ibm-pc.html) · `ibmpc` | Emülasyon | [1](<https://en.wikipedia.org/wiki/IBM_Personal_Computer>) | [21](https://kaansavukduran.github.io/ibmpc/parca.html?d=ibmpc) · `chassis`, `board`, `slots`, `cpu`, `fpu`, `ram`, `rom`, `support`, `crystal`, `dipsw`, `speaker`, `psu`, `cga`, `fdc`, `driveA`, `driveB`, `leads`, `ribbon`, `cover`, `monitor`, `keyboard` |
+| 1982 | [NEC PC-9801](https://kaansavukduran.github.io/ibmpc/device.html?d=pc9801) · `pc9801` | Simülasyon | [1](<https://en.wikipedia.org/wiki/PC-98>) · Bekliyor | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=pc9801) · `board`, `cpu`, `ram`, `io`, `probes` |
 | 1982 | [Commodore 64](https://kaansavukduran.github.io/ibmpc/device.html?d=c64) · `c64` | Simülasyon ve CPU kodu | [1](<https://en.wikipedia.org/wiki/Commodore_64>) | [10](https://kaansavukduran.github.io/ibmpc/parca.html?d=c64) · `board`, `cpu`, `vic`, `sid`, `kernal`, `basicrom`, `ram`, `cia`, `pla`, `modulator` |
 | 1982 | [ZX Spectrum](https://kaansavukduran.github.io/ibmpc/device.html?d=spectrum) · `spectrum` | Simülasyon ve CPU kodu | [1](<https://en.wikipedia.org/wiki/ZX_Spectrum>) | [11](https://kaansavukduran.github.io/ibmpc/parca.html?d=spectrum) · `board`, `cpu`, `ula`, `rom`, `ram`, `ramUpper`, `modulator`, `regulator`, `membrane`, `edge`, `jacks` |
+| 1983 | [MSX](https://kaansavukduran.github.io/ibmpc/device.html?d=msx) · `msx` | Simülasyon | [1](<https://en.wikipedia.org/wiki/MSX>) · Bekliyor | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=msx) · `board`, `cpu`, `ram`, `io`, `probes` |
 | 1983 | [IBM PC XT 5160](https://kaansavukduran.github.io/ibmpc/device.html?d=ibmpcxt) · `ibmpcxt` | Simülasyon | [1](<https://en.wikipedia.org/wiki/IBM_Personal_Computer_XT>) · Bekliyor | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=ibmpcxt) · `board`, `cpu`, `ram`, `bios`, `gpu` |
 | 1983 | [Motorola DynaTAC 8000X](https://kaansavukduran.github.io/ibmpc/device.html?d=dynatac) · `dynatac`<br>Pil paketi değiştirilebilir. Kart onarımı servis gerektirir. | Simülasyon | [1](<https://en.wikipedia.org/wiki/Motorola_DynaTAC>) | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=dynatac) · `board`, `logic`, `rf`, `synth`, `battery` |
 | 1983 | [Famicom / NES](https://kaansavukduran.github.io/ibmpc/device.html?d=nes) · `nes` | Simülasyon ve ROM | [1](<https://en.wikipedia.org/wiki/Nintendo_Entertainment_System>) | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=nes) · `board`, `cart`, `cpu`, `gpu`, `ram` |
+| 1984 | [Amstrad CPC 464](https://kaansavukduran.github.io/ibmpc/device.html?d=cpc464) · `cpc464` | Simülasyon | [1](<https://en.wikipedia.org/wiki/Amstrad_CPC>) · Bekliyor | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=cpc464) · `board`, `cpu`, `ram`, `io`, `probes` |
 | 1984 | [Compaq Deskpro](https://kaansavukduran.github.io/ibmpc/device.html?d=deskpro) · `deskpro` | Simülasyon | [1](<https://en.wikipedia.org/wiki/Compaq_Deskpro>) · Bekliyor | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=deskpro) · `board`, `cpu`, `ram`, `bios`, `gpu` |
 | 1984 | [IBM PC/AT](https://kaansavukduran.github.io/ibmpc/device.html?d=ibmpcat) · `ibmpcat` | Simülasyon | [1](<https://en.wikipedia.org/wiki/IBM_Personal_Computer_AT>) | [6](https://kaansavukduran.github.io/ibmpc/parca.html?d=ibmpcat) · `board`, `cpu`, `ram`, `gpu`, `battery`, `bios` |
 | 1984 | [Apple Macintosh 128K](https://kaansavukduran.github.io/ibmpc/device.html?d=mac128) · `mac128` | Simülasyon | [1](<https://en.wikipedia.org/wiki/Macintosh_128K>) | [5](https://kaansavukduran.github.io/ibmpc/parca.html?d=mac128) · `board`, `cpu`, `ram`, `rom`, `iwm` |
@@ -138,13 +143,3 @@ Kaynaklar katalogdaki başvuru bağlantılarıdır. Bekleyen kayıtlar ayrıca i
 - pc-board-old · [15](https://kaansavukduran.github.io/ibmpc/parca.html?d=pc-board-old) · `pcb`, `socket`, `dimm`, `northbridge`, `southbridge`, `agp`, `pci`, `isa`, `ide`, `floppy`, `atx20`, `io`, `jumper`, `cmos`, `ribbon`
 - pc-power-old · [6](https://kaansavukduran.github.io/ibmpc/parca.html?d=pc-power-old) · `tray`, `at`, `atx20`, `atx24`, `p4`, `switch`
 - pc-hdd · [6](https://kaansavukduran.github.io/ibmpc/parca.html?d=pc-hdd) · `base`, `pcb`, `conn`, `coil`, `platter`, `cover`
-
-## Araştırma sırası
-
-Bu kartlar çalışan cihaz ve parça toplamına girmez.
-
-- 1981 · [ZX81](<https://en.wikipedia.org/wiki/ZX81>) · Z80 · 1 KB
-- 1981 · [BBC Micro](<https://en.wikipedia.org/wiki/BBC_Micro>) · MOS 6502 · Model A / B
-- 1982 · [NEC PC-9801](<https://en.wikipedia.org/wiki/PC-98>) · 8086 · 16 bit
-- 1983 · [MSX](<https://en.wikipedia.org/wiki/MSX>) · Z80 · TMS9918
-- 1984 · [Amstrad CPC 464](<https://en.wikipedia.org/wiki/Amstrad_CPC>) · Z80 · 64 KB

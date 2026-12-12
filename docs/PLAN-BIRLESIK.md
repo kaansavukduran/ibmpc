@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.52.0 | Uygulandı | ZX81, BBC Micro, PC-9801, MSX, CPC 464 ve IBM 5150 kablo haritası. |
 | 4.51.0 | Uygulandı | KIM-1, Apple I, Atari 400/800 ve VIC-20 için bayt aktarım dersleri. İlk PC ve konsollarda parça vurgusu. |
 | 4.50.0 | Uygulandı | İlk elektronik bilgisayarların yanında ayrı 3 V LED deneyi, deney tahtası çizimi ve etkileşimli yarım toplayıcı. |
 | 4.49.0 | Uygulandı | Jacquard’dan diferansiyel analizöre kart, sayı şeridi ve analog hesap modelleri. |

@@ -317,11 +317,11 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
       hand.show(!open && !fit.hidden);
       canvas.inert = open;
       toggleSection.setAttribute("aria-pressed",String(open));
-      toggleSection.textContent = open ? (lang==="en" ? "3D model" : "3B model") : (lang==="en" ? "Cross section" : "Kesit");
+      toggleSection.textContent = open ? (lang==="en" ? "3D model" : "3B model") : (workshop.sectionName || (lang==="en" ? "Cross section" : "Kesit"));
     };
     diagram.hidden=true;
     toggleSection.setAttribute("aria-pressed","false");
-    toggleSection.textContent=lang==="en"?"Cross section":"Kesit";
+    toggleSection.textContent=workshop.sectionName || (lang==="en"?"Cross section":"Kesit");
     toggleSection.onclick = () => showSection(diagram.hidden);
   }
   let lastStep = 0, offset = 0, lifted = false;

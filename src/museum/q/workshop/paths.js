@@ -1,3 +1,4 @@
+import { cableMap } from "./ibm.js";
 // External kit and a concrete observation for each reference configuration.
 // Internal parts remain a teaching cutaway. The model is not a service guide.
 export const paths={
@@ -61,4 +62,19 @@ export function systemGuide(id,c,T){
     if(conceptual)m.source={names:[p.name],where:[T("Yalnız kavramsal çizim","Concept illustration only")],spec:m.source.spec,search:[]};
   }
   c.workshop={intro,finish:focus,trace:true};
+  if(id==="ibmpc"){c.workshop.section=cableMap(T);c.workshop.sectionName=T("Kablo yolu","Cable map");}
 }
+
+Object.assign(paths,{
+ ibmpc:["IBM 5150 · 8088 · CGA · FDC","A: sürücüsüne sistem disketi takıp masada aç. POST’tan sonra ROM, denetleyici üzerinden açılış kaydını okur. DOS isteminde DIR yaz.","Insert a system disk in A: and start the desk. After POST the ROM reads the boot record through the controller. Type DIR at the DOS prompt."],
+ c64:["6510 · VIC-II · SID","Bir BASIC satırı yaz. KERNAL klavyeyi okur, VIC-II karakteri çizer. SID ses için ayrı bir yol kullanır.","Enter a BASIC line. KERNAL scans the keyboard and VIC-II draws the character. SID has a separate audio path."],
+ spectrum:["Z80 · ULA · EAR/MIC","Kaset çıkışını EAR girişiyle eşleştir. ULA darbelerini işlemci okur ve programı RAM’e taşır.","Match the tape output to EAR. The ULA supplies pulses to the CPU, which loads the program into RAM."],
+ ibmpcxt:["5160 · 8-bit ISA · MFM","Sabit diski denetleyiciyle eşleştir. Veri ve kontrol kablolarını ayrı izle. ROM açılış ortamını bulur.","Match the drive to the controller. Follow separate control and data ribbons. Firmware locates the boot medium."],
+ dynatac:["DynaTAC · AMPS","Tuşlardan gelen numarayı denetleyici işler. Frekans sentezleyici radyo kanalını belirler. Arama simülasyondur.","The controller processes digits and the synthesizer selects a radio channel. Calls are simulated."],
+ nes:["Famicom 60 · NES 72","Famicom ve NES kartuşlarının temas sayısı farklıdır. Modeline uygun ortamı seç ve görüntü biriminin döşemeleri okuyuşunu izle.","Famicom and NES cartridges differ in contact count. Match media to the console and trace tile reads."],
+ deskpro:["8086 · ISA","16 bit işlemcinin bellek erişimi ile genişleme yuvasının veri genişliğini ayrı incele.","Compare the 16-bit processor’s memory access with expansion bus width."],
+ ibmpcat:["5170 · 80286 · ISA","16 bit ISA uzantısını kısa 8 bit yuvayla karşılaştır. Sabit disk tipi ve kapasitesini açılış ayarıyla eşleştir.","Compare the extra 16-bit ISA section with the shorter 8-bit slot. Match the disk type to setup."],
+ mac128:["68000 · IWM · 400 KB","Sistem disketinden IWM üzerinden belleğe giden yolu izle. CRT gövdesi kapalı kalır.","Follow the system floppy into memory through the IWM. Keep the CRT enclosure closed."],
+ amiga:["68000 · Kickstart · OCS","Amiga 1000’de önce Kickstart, ardından Workbench disketi okunur. İki yükleme aşamasını ayır.","On the Amiga 1000, Kickstart loads before Workbench. Distinguish the two reads."],
+ atarist:["68000 · TOS · GLUE","Örnek kartta TOS ile adres seçimini yapan GLUE devresinin görevlerini ayır.","Distinguish TOS from GLUE address decoding on the example board."]
+});

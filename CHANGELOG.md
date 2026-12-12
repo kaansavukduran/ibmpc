@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.52.0 · 2026-12-12
+- TR: ZX81, BBC Micro, PC-9801, MSX, CPC 464 ve IBM 5150 kablo haritası.
+- EN: Add five byte lessons and an interactive IBM cable map.
+
 ## 4.51.0 · 2026-12-12
 - TR: KIM-1, Apple I, Atari 400/800 ve VIC-20 için bayt aktarım dersleri. İlk PC ve konsollarda parça vurgusu.
 - EN: Teach four 1970s microcomputers on byte probes and trace early system parts.

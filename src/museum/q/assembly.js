@@ -30,6 +30,7 @@ export function assemblyGuide({build, ordered, workshop, lang, L, esc, ol, motio
     if (n===null) {
       article.innerHTML = `<h2>${T("Birleşmiş model","Assembled model")}</h2>
         <p>${esc(workshop?.finish || T("Modeli döndürerek bağlantıları farklı açılardan incele. Bir parçayı yeniden takmak için aşağıdan seç.","Rotate the model to inspect the joints. Pick a part below to fit it again."))}</p>
+        ${workshop?.lesson ? `<a class="pattern" href="${esc(workshop.lesson)}">${T("Cihazı kullan","Use the device")} →</a>` : ""}
         ${workshop?.trace ? `<h3>${T("Parçayı modelde bul","Locate a part")}</h3><div class="chips">${ordered.map((p,i)=>`<button data-trace="${i}" aria-pressed="false">${esc(p.name)}</button>`).join("")}</div><p id="explain" aria-live="polite"></p>` : ""}
         ${scrub ? `<label class="cycle">${T("Hareketi adım adım izle","Trace the motion")}<input id="cycle" type="range" min="0" max="100" value="0"><output>0%</output></label>` : ""}
         ${motion ? `<button data-step="play" aria-pressed="false">${esc(motion)}</button>` : ""}
