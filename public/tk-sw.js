@@ -43,7 +43,14 @@ self.addEventListener("fetch",e=>{
   e.respondWith((async()=>{
     const cache=await caches.open(version);
     const key=page?entry:req;
-    const hit=await cache.match(key);
+    // Module requests can carry Origin while the URL used to prefetch them
+    // has no request headers. Retry the original warm key for static assets
+    // on servers with Vary: Origin. Keep all other Vary checks intact.
+    let hit=await cache.match(key);
+    if(!hit&&!page&&new URL(req.url).pathname.startsWith(here.pathname+"assets/")){
+      const warm=await cache.match(req.url);
+      if(warm?.headers.get("vary")?.trim().toLowerCase()==="origin")hit=warm;
+    }
     if(hit&&!page)return hit;
     try {
       const res=await fetch(req);

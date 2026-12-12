@@ -108,7 +108,7 @@ async function runGuide(p, startSel) {
   await check(browser, "BIOS: POST, EZ mode, advanced mode, save", async (openPage) => {
     const p = await openPage();
     await p.click("#bios-open");
-    await p.waitForSelector(".bios .okbox, .bios .fail", { timeout: 15000 });
+    await p.waitForSelector(".bios .okbox, .bios .fail", { timeout: 45000 });
     await p.click(".bios [data-act=setup]");
     await p.waitForSelector(".bios .ez");
     await p.click(".bios [data-fan=full]");
@@ -116,7 +116,7 @@ async function runGuide(p, startSel) {
     await p.waitForSelector(".bios .btabs");
     await p.click(".bios [data-act=ask]");
     await p.click(".bios [data-act=save]");
-    await p.waitForSelector(".bios .okbox, .bios .fail", { timeout: 15000 });
+    await p.waitForSelector(".bios .okbox, .bios .fail", { timeout: 45000 });
     assert(!p.errors.length, p.errors.join(" | "));
   });
 

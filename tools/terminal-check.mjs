@@ -58,4 +58,10 @@ try{
     console.log(lang,theme,width,"progress, layout, axe and scope passed");
     await ctx.close();
   }
+}catch(error){
+  if(process.env.GITHUB_ACTIONS){
+    const reason=String(error.stack||error).split("\n").slice(0,8).join(" ").replaceAll("%","%25");
+    console.error("::error title=Terminal::"+reason);
+  }
+  throw error;
 }finally{await browser.close()}

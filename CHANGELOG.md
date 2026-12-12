@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.40.2 · 2026-12-12
+- TR: Terminal dersinin çevrimdışı yeniden açılışında Vary: Origin kullanan sunucuların önbellek eşleşmesi düzeltildi. PC Topla BIOS denetimi yavaş çizimde POST sonucunu daha uzun bekliyor.
+- EN: Restore offline Terminal lessons on hosts serving Vary: Origin. Allow slow software renderers more time for PC Builder POST checks.
+
 ## 4.40.1 · 2026-12-12
 - TR: Windows dosya listelerinde yeni öğe ve üst klasör zamanlarını karşılaştırırken test gününün etkisi kaldırıldı. Pages artık dağıtımın ardından HTML ve giriş modüllerini derlemeyle karşılaştırıyor.
 - EN: Make Windows parity independent of the run date for new items and parent folders. Compare live Pages HTML and entry modules with the build after deployment.

@@ -33,6 +33,7 @@ Aşağıdaki denetimler işlevsel kapsamı bildirir. Her satırın tam sürümü
 | 4.40.0-rc.1 | Terminal Kadıköy 1.39.0 geçmişi, ortak motorlar, Windows karşılaştırması için iş akışı, sanal disk, ders, ilerleme, çevrimdışı kapsam ve Linux açılışı | Gerçek Windows çalışması GitHub'ın Windows işine bağlı. Terminal dışındaki sayfalar çevrimdışı kapsamda değil. |
 | 4.40.0 | Sekiz duraklı ortak yol, TR/EN parça kimlikleri, alt dizin, eski kayıt göçü, sürüm geri dönüşü | Fiziksel telefon, tarihsel kaynak karşılaştırması ve doğrudan uzak site gözlemi aşağıda izlenir. |
 | 4.40.1 | 4.40.0’da Windows testinin bulduğu sekiz tarih ve saat farkı için karşılaştırma düzeltildi. Dağıtımdan sonra yedi HTML dosyasının ve giriş modüllerinin SHA-256 değerleri üretim derlemesiyle karşılaştırılır. | Bu kontrol sunulan dosyaları doğrular. Fiziksel telefon ve ekran testi ayrıca yapılır. |
+| 4.40.2 | Vite önizlemesinde çevrimdışı ders, komşu önbellek ve v86. PC Topla BIOS açılışında yavaş çizim için 45 saniye bekleme. | Terminalin önceden indirilmiş dosyaları gerekir. İlk ziyaret internet gerektirir. |
 
 ### 4.40.0 denetiminin sonucu
 
@@ -43,6 +44,14 @@ Yerel Chromium koşusunda 119 cihazda 786 işlev kontrolü geçti. 119 cihazın 
 ### 4.40.1 doğrulaması
 
 Temiz kurulumda 1.152 birim testi geçti, 239 test atlandı. Tip kontrolü, 6502 için 48 ve Z80 için 38 kontrol, üretim derlemesi ve sicil doğrulaması geçti. 4.40.0 ile 4.40.1 üretim dosyaları yerelde birebir aynı çıktı. Alt dizinde 311 adres ve kayıtları koruyan 4.40.0 geri dönüş provası yeniden sınandı. Dağıtım adımı yerel sunucuda yedi sayfa ve yedi giriş betiğini doğruladı, bilerek yanlış verilen SHA-256 değerini reddetti. GitHub sonucunu aynı sürümün [Pages](https://github.com/kaansavukduran/ibmpc/actions/workflows/pages.yml) ve [Museum tests](https://github.com/kaansavukduran/ibmpc/actions/workflows/museum-test.yml) kayıtlarından izle.
+
+### 4.40.2 doğrulaması
+
+[4.40.1 dağıtımında](https://github.com/kaansavukduran/ibmpc/actions/runs/48916750997) yedi sayfa ve yedi modülün SHA-256 değerleri canlı sunucuyla eşleşti. [Windows işi](https://github.com/kaansavukduran/ibmpc/actions/runs/48916750966) de geçti. Vite önizlemesinde çevrimdışı ders açılırken modül istekleri başarısız oluyordu. Sunucu yanıtındaki `Vary: Origin` nedeniyle modül isteğinin başlıkları ve dersin önceden indirdiği dosyanın başlıkları farklıydı. Terminalin servis çalışanı aynı kökenin statik varlıklarını bu durumda ilk indirme adresiyle de arar. Başka uygulamaların önbelleğine dokunmaz.
+
+Üretim derlemesinde `npx vite preview --port 4173 --strictPort` ve ayrı bir kabukta `node tools/terminal-check.mjs` ile kontrol et. Hata düzeltmeden önce yerelde 390 pikselde tekrarlandı. Düzeltmeyle ders çevrimdışı açıldı ve 1280 pikselde v86 Linux başladı. Canlı dosya denetimine `tk-sw.js` ile `tk-manifest.webmanifest` de eklendi.
+
+4.40.2 temiz derlemesinde 1.152 test geçti, 239 test atlandı. 6502 ve Z80 kontrolleri, sicil, tip denetimi, 311 adres ve PC Topla’nın 13 senaryosu geçti. BIOS açılışı ve ayar kaydı bu 13 senaryoya dahil. Yazılım çizimiyle iki ayrıntı ayarında da 6 kare/sn ölçüldü. 4.40.0 ile üretilen dosyalar karşılaştırıldığında yalnız servis çalışanı değişti.
 
 ## Yeniden üretme
 

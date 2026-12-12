@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.40.2 | Uygulandı | B2/B5 · 4.40.1 Windows karşılaştırması ve canlı dosya kontrolü geçti. Vite önizlemesinde çevrimdışı betik hatası yeniden üretildi. Düzeltmeyle 390 px çevrimdışı ders, v86, dört pencere ve komşu önbellek sınandı. |
 | 4.40.1 | Uygulandı | B2/B5 · 4.40.0 Windows karşılaştırmasında sekiz saat ve tarih farkı çıktı. Yeni test gün ve saat değişimini kabul ediyor, örnek dosyada tarih ve sütun sapmasını reddediyor. Pages iş akışına SHA-256 ile canlı içerik denetimi eklendi. |
 | 4.40.0 | Uygulandı | F1/E9/B5 · 311 iç adres, 123 görünümde 710 parça kaydı, eski kayıttan göç ve 4.39.1 geri dönüş provası geçti. [Kabul ve açık doğrulamalar](YAYIN-4.40.md). |
 | 4.40.0-rc.1 | Uygulandı | B2 · a6f8863 ikinci ebeveyn. Yerel terminal kümesinde 877 test geçti. Ölçülen 360, 390, 430 ve 1280 piksel örneklerinde axe kritik veya ciddi ihlal bulmadı. Çevrimdışı ders ve v86 açılışı sınandı. Linux laboratuvarı diski geçicidir. |
