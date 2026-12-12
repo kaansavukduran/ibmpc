@@ -44,6 +44,10 @@ try {
         await page.locator("#tabBuild").tap();
       }
       if (id==="shaft") {
+        assert.equal(new URL(page.url()).searchParams.get("part"),"shaft");
+        await page.reload();
+        await page.waitForSelector("#instruction h2");
+        assert.equal(await page.evaluate(()=>window.__exploded.S.sel),id);
         await page.locator("#sectionToggle").tap();
         assert.ok(await page.locator("#sectionView svg").isVisible());
         await shot("section");
@@ -60,6 +64,7 @@ try {
       await next.tap();
     }
     assert.equal(await page.evaluate(()=>window.__exploded.S.step),null);
+    assert.equal(new URL(page.url()).searchParams.get("montaj"),"all");
     if (lang==="tr") {
       await page.locator('[data-step="play"]').tap();
       await page.waitForFunction(()=>window.__exploded.S.playing && window.__exploded.S.mt>0);

@@ -44,8 +44,18 @@ if (!Object.hasOwn(Q_LOADERS,id)) {
   document.title = `${c.title} · ${lang === "en" ? "Computer Museum" : "Bilgisayar Müzesi"}`;
   setTop();
   skeleton(root, UI[lang] || UI.tr);
-  const model = mountQ({ workshop: c.workshop, note: c.note, parts: c.parts, motions: c.motions || [], lang, title: c.short || c.title });
-  const part = new URLSearchParams(location.search).get("part");
-  if (params.get("montaj") === "1") model.showTab("build", Math.max(0, model.ORDER.indexOf(part)));
+  // Keep shareable progress in this history entry. Back still returns to the lesson.
+  function onAssembly(active,part) {
+    const url = new URL(location.href);
+    if (active) url.searchParams.set("montaj",part ? "1" : "all");
+    else url.searchParams.delete("montaj");
+    if (part) url.searchParams.set("part",part);
+    else url.searchParams.delete("part");
+    if (url.href !== location.href) history.replaceState(history.state,"",url);
+  }
+  const model = mountQ({ onAssembly, workshop: c.workshop, note: c.note, parts: c.parts, motions: c.motions || [], lang, title: c.short || c.title });
+  const part = params.get("part");
+  if (params.get("montaj") === "all") model.showTab("build",null);
+  else if (params.get("montaj") === "1") model.showTab("build", Math.max(0, model.ORDER.indexOf(part)));
   else if (model.P.has(part)) model.select(part, true);
 }

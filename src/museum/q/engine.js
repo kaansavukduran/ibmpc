@@ -65,7 +65,7 @@ const ease = (t) => t * t * (3 - 2 * t);
 /** Fill the page skeleton of parca.html (the stage and the learning panel). */
 export function skeleton(el, L) {
   el.innerHTML = `
-<div id="stage">
+<div id="stage" role="region" aria-label="${esc(L.view)}">
   <canvas id="c" aria-label="${esc(L.canvas)}" tabindex="0"></canvas>
   <p class="q-hint">${esc(L.hint)}</p>
   <div id="stepBadge"></div>
@@ -105,7 +105,7 @@ export function skeleton(el, L) {
 <div id="tip" hidden></div>`;
 }
 
-export function mountQ({ workshop, parts: PARTS, motions: MOTIONS = [], lang = "tr", background = null, title = "", note = "" }) {
+export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = [], lang = "tr", background = null, title = "", note = "" }) {
   const L = UI[lang] || UI.tr;
   const MODES = { diy: { t: L.diy, long: L.diyL }, mod: { t: L.mod, long: L.modL }, buy: { t: L.buy, long: L.buyL } };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -312,6 +312,8 @@ export function mountQ({ workshop, parts: PARTS, motions: MOTIONS = [], lang = "
     fit.before(diagram,toggleSection);
     const showSection = open => {
       diagram.hidden = !open;
+      fit.inert = open;
+      canvas.inert = open;
       toggleSection.setAttribute("aria-pressed",String(open));
       toggleSection.textContent = open ? (lang==="en" ? "3D model" : "3B model") : (lang==="en" ? "Cross section" : "Kesit");
     };
@@ -351,6 +353,7 @@ export function mountQ({ workshop, parts: PARTS, motions: MOTIONS = [], lang = "
   }
   function goStep(n) {
     setStep(n);
+    onAssembly?.(true, ORDER[n]);
     $("#learn").scrollTop = 0;
     if ($("#stage").getBoundingClientRect().top < 0) $("#stage").scrollIntoView({block:"start"});
   }
@@ -388,6 +391,7 @@ export function mountQ({ workshop, parts: PARTS, motions: MOTIONS = [], lang = "
     resize();
     if (name==="build") goStep(n);
     else if (leavingBuild) {
+      onAssembly?.(false, name==="card" ? S.sel : null);
       setStep(null);
       overview(false);
     }

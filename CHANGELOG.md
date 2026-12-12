@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.43.1 · 2026-12-12
+- TR: Montaj bağlantısı etkin parçayı ve birleşmiş görünümü saklar. Yenileme ve dil değişimi aynı adıma döner. Ekran okuyucular model alanını ayrı bir bölüm olarak bulabilir.
+- EN: Assembly links retain the selected part or the completed view across refreshes and language changes. The 3D stage has a named landmark and the cross section hides covered controls from keyboard users.
+
 ## 4.43.0 · 2026-12-12
 - TR: Müze kartlarında ve derslerde Montaj bağlantısı açıldı. Parçaların yapımı, temini, bağlantıları ve sonuçları aynı 3B adımda izlenebilir. Çömlekçi çarkı için beş aşamalı karton maket, hareketli kovan, kesit ve A4 kesim şablonu eklendi. Raspberry Pi 4 kurulumu kartla gelen parçaları ayırır ve güç bağlantısını en sona bırakır.
 - EN: Museum cards and lessons now open guided assembly. Each 3D step brings together fabrication, sourcing, fitting and observations. The five-stage potter’s wheel adds a working sleeve, cross section and A4 cutting template. The Raspberry Pi 4 guide identifies factory-fitted parts and connects power last.
