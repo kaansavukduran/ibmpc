@@ -4,10 +4,10 @@ import { consoleDevice, box, mat, tag, label } from "../kits/console.js";
 export default consoleDevice({
   screen: { lw: 160, lh: 120, scale: 4, size: [28, 21] },
   tv: "crt",
-  pad: "stick", padColor: 0xd9d2c0,
+  pad: "dial", padColor: 0xd9d2c0,
   padPort: "back", // the controllers are wired into the back
   os: {
-    fs: 7, media: "card", noMediaText: "", direct: true, noScore: true,
+    fs: 7, media: "card", noMediaText: "Kart takılı değil", direct: true, noScore: true,
     games: ["raket"],
     look: { bg: "#000", fg: "#fff", a: "#fff", b: "#fff", c: "#fff", sound: false },
     boot: (g, W, H) => { g.fillStyle = "#000"; g.fillRect(0, 0, W, H); },
@@ -35,7 +35,7 @@ export default consoleDevice({
     const l = label("Kaplama", 6, 1, { fg: "#fff" }); l.position.set(-24, 12, -9.5); l.rotation.y = 0.5; root.add(l);
   },
   tour: {
-    logic: { name: "Analog devre: transistör ve diyotlar", t: "İşlemci yok, bellek yok, yazılım yok. Kareler ve çizgi, voltajların zamanlamasıyla doğrudan TV sinyaline çiziliyordu.", like: "Bilgisayar değil, akıllı bir elektrik devresi.", out: "Devre kartı yok: hiçbir şey çizilmez.", effect: "dead" },
+    logic: { name: "Ayrık devreler ve döner kumanda", t: "İşlemci yok, bellek yok, yazılım yok. Kareler ve çizgi, voltajların zamanlamasıyla doğrudan TV sinyaline çiziliyordu.", like: "Bilgisayar değil, akıllı bir elektrik devresi.", out: "Devre kartı yok: hiçbir şey çizilmez.", effect: "dead" },
     card: { name: "Oyun kartı", t: "İçinde program yoktu: sadece kablolar. Kart, devrelerin birbirine nasıl bağlanacağını değiştirip başka bir 'oyun' üretiyordu.", like: "Elektrik prizindeki anahtar düzeni.", out: "Kart yok: ekranda hiçbir şey çizilmez." },
     battery: { name: "Pil yuvası (6 adet C pil)", t: "Odyssey prize değil pile bağlanıyordu.", like: "Yakıt deposu.", out: "Pil yok: konsol açılmaz.", effect: "dead" },
   },

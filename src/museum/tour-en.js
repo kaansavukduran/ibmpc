@@ -6,7 +6,7 @@ export const TOUR_EN = {
   "1992 model DX2 için anakart da değişir. İç saat, dış saatin iki katıdır.": "The 1992 DX2 uses a different board. The internal clock runs at twice the bus clock.",
 
   "AT güç kaynağı +5 V ve +12 V ile eksi gerilimleri sağlar. ATX 3,3 V çıkışı bu dönemde yoktur.": "The AT supply provides +5 V and +12 V as well as negative rails. The ATX 3.3 V rail came later.",
-  "Analog devre: transistör ve diyotlar": "Analog circuit: transistors and diodes",
+  "Ayrık devreler ve döner kumanda": "Discrete circuitry and rotary controller",
   "İşlemci yok, bellek yok, yazılım yok. Kareler ve çizgi, voltajların zamanlamasıyla doğrudan TV sinyaline çiziliyordu.": "No processor, no memory, no software. The squares and the line were drawn straight into the TV signal by the timing of voltages.",
   "Bilgisayar değil, akıllı bir elektrik devresi.": "Not a computer, a clever electric circuit.",
   "Devre kartı yok: hiçbir şey çizilmez.": "No circuit board: nothing is drawn.",

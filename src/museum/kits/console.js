@@ -4,7 +4,7 @@ import { THREE, M, mat, box, cyl, group, label, tag, keyRows, squareChip, board,
 import { crtMonitor } from "./retro3d.js";
 import { lcdMonitor } from "./pc3d.js";
 import { makeGame, GAME_INFO } from "./games.js";
-import { tone } from "./sound.js";
+import { tone as playTone } from "./sound.js";
 import { lang } from "../i18n.js";
 import { screenEn } from "../screen-en.js";
 import { startRom, pickRomFile, fetchRom } from "./romemu.js";
@@ -21,8 +21,14 @@ export function consoleOS(ctx, cfg) {
   const font = cfg.font || "'Press Start 2P', monospace";
   const fs = cfg.fs || Math.max(6, Math.round(LH / 22));
   const look = cfg.look || {};
+  const tone = (...args) => { if (look.sound !== false) playTone(...args); };
   const games = cfg.games || ["raket"];
-  const state = { started: false, played: [], best: ctx.store.get("rekor", {}), score: 0, over: false, saved: false, saveFailed: false, loaded: null, menu: 0, sel: 0, overlay: false, lastLoad: null, dashOpened: [], emu: null, romsRun: 0 };
+  // Simulated records live on the selected medium. A title without save
+  // hardware cannot retrieve a record from a previous power cycle.
+  const savePart = {memcard:"memcard", cartridge:"cart", internal:"storage"}[cfg.save];
+  const canSave = () => !!savePart && !ctx.missing(savePart);
+  const readScores = () => canSave() ? {...ctx.store.get("rekor", {})} : {};
+  const state = { started: false, played: [], best: readScores(), score: 0, over: false, saved: false, saveFailed: false, loaded: null, menu: 0, sel: 0, overlay: false, lastLoad: null, dashOpened: [], emu: null, romsRun: 0 };
   // part lab effects: cfg.fx() -> { load: multiplier for load times, gray: black-and-white picture }
   const loadMs = () => cfg.loadMs * (cfg.fx?.().load || 1);
   let phase = "off", t0 = 0, game = null, gid = null, sel = 0, last = 0, loadEnd = 0, pane = null, host = null, emuBack = "title";
@@ -60,6 +66,11 @@ export function consoleOS(ctx, cfg) {
   const items = () => [...games.map((id) => ({ id, name: GAME_INFO[id].name, game: true })), ...(cfg.dash?.apps || [])];
 
   function start(id) {
+    if (!media() || !games.includes(id)) return;
+    game=null;
+    state.inGame=false;
+    state.saved=false;
+    state.saveFailed=false;
     gid = id; state.loaded = id;
     if (cfg.loadMs) { const ms = loadMs(); phase = "load"; loadEnd = performance.now() + ms; state.lastLoad = Math.round(ms); }
     else begin();
@@ -70,10 +81,16 @@ export function consoleOS(ctx, cfg) {
   }
   function gameOver() {
     state.over = true;
-    const b = state.best[gid] || 0;
-    if (game.score > b) {
-      if (cfg.save === "memcard" && ctx.missing("memcard")) { state.saveFailed = true; ctx.toast("Hafıza kartı takılı değil: rekor kaydedilemedi."); }
-      else { state.best[gid] = game.score; ctx.store.set("rekor", state.best); state.saved = true; }
+    if(cfg.noScore || game.score <= (state.best[gid] || 0)) return;
+    if(savePart && !canSave()) {
+      state.saveFailed=true;
+      ctx.toast(lang==="en"?"Save medium missing. Record not saved.":"Kayıt ortamı takılı değil. Rekor kaydedilemedi.");
+      return;
+    }
+    state.best[gid]=game.score;
+    if(savePart) {
+      ctx.store.set("rekor", {...state.best});
+      state.saved=true;
     }
   }
   function toMenu() { state.inGame = false; game = null; pane = null; phase = cfg.dash ? "dash" : "title"; }
@@ -128,7 +145,11 @@ export function consoleOS(ctx, cfg) {
     state,
     emuHost: () => (phase === "emu" ? host : null),
     cpuKind: cfg.emu?.kind === "gb" ? "sm83" : "6502",
-    boot() { phase = "boot"; t0 = performance.now(); state.started = false; game = null; sel = 0; },
+    boot() {
+      phase="boot"; t0=performance.now(); game=null; sel=0; pane=null;
+      for(const keys of [held,pressed]) for(const k in keys) delete keys[k];
+      Object.assign(state,{started:false,inGame:false,sel:0,best:readScores(),saved:false,saveFailed:false,over:false,score:0});
+    },
     off() { host?.stop(); host = null; state.emu = null; phase = "off"; game = null; },
     frame(now) {
       g.setTransform(SC, 0, 0, SC, 0, 0);
@@ -140,7 +161,7 @@ export function consoleOS(ctx, cfg) {
         if (p >= 1) {
           state.started = true;
           if (cfg.direct) { if (media()) { gid = games[0]; begin(); } else phase = "title"; }
-          else if (cfg.dash) phase = media() || cfg.media === "digital" ? "dash" : "dash";
+          else if (cfg.dash) phase = "dash";
           else phase = "title";
         }
         return true;
@@ -223,12 +244,19 @@ export function consoleOS(ctx, cfg) {
     action(a) {
       if (a === "overlay") { state.overlay = !state.overlay; ctx.toast(state.overlay ? "Renkli plastik kaplama ekrana yapıştırıldı." : "Kaplama çıkarıldı."); }
       else if (a === "reset" && phase === "emu") host?.reset();
-      else if (a === "reset") { if (phase !== "off") { toMenu(); if (cfg.direct) { gid = games[0]; begin(); } } }
+      else if (a === "reset") { if (phase !== "off") { toMenu(); if (cfg.direct && media()) { gid = games[0]; begin(); } } }
       else cfg.onAction?.(a, api);
     },
     start, toMenu, runRom, exitRom,
     get phase() { return phase; }, get game() { return game; },
     play(id) { start(id || games[0]); if (phase === "load") { loadEnd = performance.now(); } },
+    finishDemo(id,minimum=3) {
+      if(!media() || !games.includes(id))return;
+      start(id);
+      if(phase==="load")begin();
+      api.cheat(Math.max(minimum,(state.best[id]||0)+1));
+      api.end();
+    },
     cheat(n) { if (game) { game.score = n; state.score = n; } },
     end() { if (game) { game.over = true; state.score = game.score; gameOver(); } },
   };
@@ -248,16 +276,26 @@ export function consoleOS(ctx, cfg) {
 export function controller(style = "pad", color = 0x2b2b2b) {
   const c = group();
   const m = mat(color, 0.5);
-  const btn = (k, x, z, col = 0xbb2a2a, r = 0.55) => { const b = cyl(r, 0.4, mat(col, 0.4), 16, x, 0.9, z); tag(b, { key: k }); c.add(b); return b; };
+  const keyY = style==="pad"?1.13:1.73;
+  const btn = (k, x, z, col = 0xbb2a2a, r = 0.55) => { const b = cyl(r, 0.4, mat(col, 0.4), 16, x, keyY, z); tag(b, { key: k }); c.add(b); return b; };
   const dpad = (x, z) => {
-    [["ArrowUp", 0, -0.8], ["ArrowDown", 0, 0.8], ["ArrowLeft", -0.8, 0], ["ArrowRight", 0.8, 0]].forEach(([k, dx, dz]) => { const b = box(0.75, 0.4, 0.75, mat(0x151515, 0.5), x + dx, 0.85, z + dz, 0.08); tag(b, { key: k }); c.add(b); });
-    c.add(box(0.75, 0.38, 0.75, mat(0x151515, 0.5), x, 0.84, z, 0.05));
+    [["ArrowUp", 0, -0.8], ["ArrowDown", 0, 0.8], ["ArrowLeft", -0.8, 0], ["ArrowRight", 0.8, 0]].forEach(([k, dx, dz]) => { const b = box(0.75, 0.4, 0.75, mat(0x151515, 0.5), x + dx, keyY, z + dz, 0.08); tag(b, { key: k }); c.add(b); });
+    c.add(box(0.75, 0.38, 0.75, mat(0x151515, 0.5), x, keyY, z, 0.05));
   };
-  if (style === "stick") {
+  if (style === "dial") {
+    // Knobs and their position marks map to opposite directions in the exercise.
+    c.add(box(9,2.6,5,m,0,1.3,0,.28));
+    for(const [x,z,r,a,b] of [[-3,0,1.08,"ArrowLeft","ArrowRight"],[0,0,.74,"ArrowUp","ArrowDown"],[3,0,1.08,"ArrowUp","ArrowDown"]]){
+      const knob=cyl(r,1.12,M.slot,32,x,3.16,z);
+      tag(knob,{key:a});c.add(knob);
+      const stripe=box(r,.06,.17,mat(0xf6eede,.4),x+r*.45,3.74,z,.02);
+      tag(stripe,{key:b});c.add(stripe);
+    }
+  } else if (style === "stick") {
     c.add(box(4.6, 1.6, 4.6, m, 0, 0.8, 0, 0.3));
     const s = cyl(0.35, 3.4, mat(0x111111, 0.5), 12, 0, 3.2, 0); tag(s, { key: "ArrowUp" }); c.add(s);
     const top = cyl(0.6, 0.6, mat(0x111111, 0.5), 12, 0, 4.9, 0); tag(top, { key: "ArrowUp" }); c.add(top);
-    btn(" ", -1.6, -1.6, 0xc0392b, 0.6);
+    btn(" ", -1.6, -1.6, 0xc0392b, 0.6).position.y=1.76;
     [["ArrowLeft", -1.9, 0.6], ["ArrowRight", 1.9, 0.6], ["ArrowDown", 0, 1.9]].forEach(([k, x, z]) => { const b = box(0.6, 0.3, 0.6, mat(0x333333, 0.5), x, 1.7, z, 0.1); tag(b, { key: k }); c.add(b); });
   } else if (style === "pad") {
     c.add(box(10, 1.0, 4.4, m, 0, 0.5, 0, 0.4));
@@ -296,6 +334,8 @@ export function consoleDevice(spec) {
   const W = Math.round(spec.screen.lw * sc), H = Math.round(spec.screen.lh * sc);
   const order = spec.tourOrder || spec.body?.parts.map((p) => p.id) || [];
   return {
+    consoleProfile:{media:spec.os.media,save:spec.os.save||"volatile",rom:!!spec.os.emu,
+      games:spec.os.games||["raket"],hand:!!spec.body?.layout||spec.build===buildHandConsole,body:spec.body},
     screen: { w: W, h: H, size: spec.screen.size, aspect: spec.screen.lw / spec.screen.lh },
     build({ scr }) { return spec.build ? spec.build(scr, spec) : buildConsole(scr, spec); },
     createOS(ctx) {

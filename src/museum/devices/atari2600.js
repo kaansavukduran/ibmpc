@@ -8,7 +8,7 @@ export default consoleDevice({
   padPort: "back", // joystick ports on the back panel
   os: {
     lw: 160, lh: 120, fs: 7, media: "cart", noMediaText: "Kartuş yok: ekran boş kalır",
-    games: ["yildiz", "raket"],
+    direct: true, games: ["yildiz", "raket"],
     look: { bg: "#10103a", fg: "#e8e8e8", a: "#e8b030", b: "#3a70e0", c: "#e04848" },
     boot: (g, W, H) => { g.fillStyle = "#000"; g.fillRect(0, 0, W, H); },
     bootMs: 400,

@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.38.0 · 2026-12-12
+- TR: Odyssey’den Xbox’a yedi konsol kesiti. Atari kartuşla başlar. Pilli kartuş, hafıza kartı ve dahili kayıt ayrıldı. Kart yokken rekor korunur ve kayıt dersi tekrar çalışır.
+- EN: Explore seven cutaways from Odyssey to Xbox. Boot the Atari from its cartridge. Separate battery-backed cartridges, memory cards and internal saves. Preserve old records while a card is absent.
+
 ## 4.37.1 · 2026-12-12
 - TR: 13 bilgisayarın kartına yakından bak. Amiga ek kartında destekler, eski dizüstülerde 2,5 inç disk, M1’de lehimli depolama, masaüstünde AGP ve PCIe ayrımı.
 - EN: Inspect 13 more computer boards. Add Amiga daughterboard spacers, 2.5-inch notebook drives, soldered M1 storage and distinct desktop AGP and PCIe slots.

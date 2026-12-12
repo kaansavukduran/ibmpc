@@ -48,7 +48,7 @@ export default consoleDevice({
   tourOrder: ["cpu", "gpu", "ram", "storage", "disc"],
   lessons: [
     { title: "Dahili disk", steps: [
-      { t: "Bir oyunda rekor yap: kayıt sabit diske yazılır, kart gerekmez.", check: (S) => S.saved, doIt: (os) => { os.play("yildiz"); os.cheat(4); os.end(); }, why: "PS2'de kayıt için kart şarttı. Xbox'ın diski kayıtları ve indirilen içerikleri konsolun içinde tutmaya başladı: bugünkü tüm konsollar böyle." },
+      { t: "Bir oyunda rekor yap: kayıt sabit diske yazılır, kart gerekmez.", check: (S) => S.saved, doIt: (os) => os.finishDemo("yildiz",4), why: "PS2'de kayıt için kart şarttı. Xbox'ın diski kayıtları ve indirilen içerikleri konsolun içinde tutmaya başladı: bugünkü tüm konsollar böyle." },
     ] },
   ],
   simNote: "Görsel simülasyon: yeşil temalı menü, yükleme ve kayıt canlandırıldı; oyunlar özgün mini oyunlardır. Microsoft/Xbox logoları ve gerçek oyunlar kullanılmadı.",

@@ -6,7 +6,7 @@ export default consoleDevice({
   tv: "crt",
   pad: "pad", padColor: 0x9a9a9a,
   os: {
-    fs: 9, media: "cart", noMediaText: "Kartuş yok: ekran yanıp söner",
+    fs: 9, media: "cart", save:"cartridge", noMediaText: "Kartuş yok: ekran yanıp söner",
     games: ["kosucu", "labirent"],
     look: { bg: "#5c94fc", sky: "#5c94fc", fg: "#fcfcfc", a: "#f83800", b: "#00a800", c: "#ac7c00" },
     boot: (g, W, H) => { g.fillStyle = "#000"; g.fillRect(0, 0, W, H); },

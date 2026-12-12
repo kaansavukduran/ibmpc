@@ -5,7 +5,7 @@ export default consoleDevice({
   build: buildHandConsole,
   screen: { lw: 160, lh: 144, scale: 4, size: [4.8, 4.3] },
   os: {
-    fs: 8, media: "cart", noMediaText: "Kartuş yok",
+    fs: 8, media: "cart", save:"cartridge", noMediaText: "Kartuş yok",
     games: ["kosucu", "labirent", "yildiz"],
     look: { bg: "#9bbc0f", sky: "#9bbc0f", fg: "#0f380f", a: "#0f380f", b: "#306230", c: "#306230", ground: "#8bac0f", road: "#306230", sound: true },
     boot: (g, W, H, p) => { g.fillStyle = "#9bbc0f"; g.fillRect(0, 0, W, H); g.fillStyle = "#0f380f"; g.font = "bold 14px Arial"; g.textAlign = "center"; g.fillText("MÜZE", W / 2, -10 + Math.min(1, p * 1.4) * H * 0.5); g.textAlign = "left"; if (p > 0.85) { g.fillStyle = "#0f380f"; } },

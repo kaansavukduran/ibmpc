@@ -55,7 +55,7 @@ export default consoleDevice({
       { t: "Bir oyun başlat ve yükleme ekranını izle: CD okunuyor.", check: (S) => S.lastLoad >= 3000, doIt: (os) => os.start("yaris"), why: "CD saniyede yaklaşık 300 KB okuyordu. Bir bölüm birkaç MB ise saniyeler sürer. Bugünkü SSD'ler bunun binlerce katı hızlı." },
     ] },
     { title: "Hafıza kartına kaydet", steps: [
-      { t: "Bir oyunda rekor yap (oyun bitince rekor hafıza kartına yazılır).", check: (S) => S.saved, doIt: (os) => { os.play("yildiz"); os.cheat(5); os.end(); } },
+      { t: "Bir oyunda rekor yap (oyun bitince rekor hafıza kartına yazılır).", check: (S) => S.saved, doIt: (os) => os.finishDemo("yildiz",5) },
       { t: "Menüye dön ve <b>Hafıza kartı</b>'nı aç: kaydın orada.", check: (S) => S.dashOpened.includes("saves"), doIt: (os) => { os.toMenu(); os.state.dashOpened.push("saves"); } },
     ] },
   ],
