@@ -1,0 +1,89 @@
+/* Fixed controls around a single reading area. Only the current instruction
+   uses columns. The model and navigation never change height when turning. */
+#learn,#main,#lesson {min-width:0;min-height:0}
+#learn {background:var(--paper-2);border-left:1px solid var(--rule-soft);display:grid}
+#main {display:flex;flex-direction:column;padding:clamp(12px,2vh,24px) 20px;gap:clamp(10px,2.4vh,30px)}
+.bench-tabs,#tabs {display:flex;align-items:stretch;gap:2px;background:var(--paper);border-radius:10px}
+.bench-tabs {padding:3px}
+#tabs {flex:1;min-width:0}
+#main>#tabs {flex:none}
+#tabs button,#useDevice {display:grid;place-items:center;flex:auto;text-decoration:none;font:500 14px/1.25 var(--sans);
+  padding:5px 6px;background:transparent;color:var(--ink-2);border:0;min-width:0;border-radius:7px}
+#useDevice {flex:none;padding-inline:10px}
+#tabs button[aria-selected=true] {color:var(--ink);background:var(--hover);box-shadow:inset 0 -2px var(--cga);font-weight:650}
+#tabs button:hover,#useDevice:hover {color:var(--ink)}
+#lesson {display:flex;flex-direction:column;gap:clamp(8px,1.65vh,20px);flex:1}
+.pick-part,.turn,#topics,#extras {display:flex;align-items:center;gap:8px}
+#choosePart {min-width:0;flex:1;font:700 clamp(20px,1.6vw,25px)/1.25 var(--sans);background:var(--paper-2);color:var(--ink);border:0;min-height:38px;text-overflow:ellipsis;cursor:pointer}
+#choosePart option {font-size:16px}
+#partIndex,#leafCount {font:14px var(--mono);color:var(--ink-2);white-space:nowrap}
+.progress {height:4px;background:var(--rule-soft);border-radius:4px}
+.progress i {display:block;height:100%;background:var(--cga);border-radius:inherit}
+#preview {position:relative;overflow:hidden;background:var(--paper-2);border-color:transparent;min-height:0;height:clamp(90px,22vh,252px);padding:0}
+#preview canvas {display:block;width:100%;height:100%;object-fit:contain}
+#preview span {position:absolute;bottom:5px;right:8px;font-size:18px;color:var(--ink-2)}
+#topics:empty,#extras:empty {display:none}
+#topics {gap:4px}
+#topics button {flex:1;min-width:0;border:0;padding:6px 4px;font-size:14px;color:var(--ink-2);background:transparent}
+#topics button[aria-pressed=true] {color:var(--ink);background:var(--sel-bg)}
+#topics button:hover,#extras button:hover {background:var(--hover)}
+#cycle {margin:0;width:100%;height:40px}
+#leaf {flex:1;min-height:0;width:100%;overflow:hidden;column-count:1;column-gap:16px;column-fill:auto;font:16px/1.55 var(--sans);overflow-wrap:anywhere}
+#leaf p {margin:0 0 12px;orphans:1;widows:1}
+#leaf .care {padding-left:10px;border-left:2px solid var(--warn-ink);font-size:.92em;color:var(--ink-2)}
+#leaf button,#leaf a {display:inline-block;margin:2px 5px 2px 0;max-width:100%;overflow-wrap:anywhere;break-inside:avoid}
+#extras {justify-content:space-between;gap:5px}
+#extras :is(button,a),#leaf a {background:transparent;border:0;padding:6px 4px;font:500 14px/1.3 var(--sans);color:var(--ink-2);text-decoration:underline;text-underline-offset:4px}
+#extras #playModel {background:var(--sel-bg);text-decoration:none;padding-inline:12px;color:var(--ink)}
+.turn {justify-content:space-between;padding-top:12px;border-top:1px solid var(--rule-soft)}
+.turn button {min-height:44px;font-weight:650}
+.turn .primary {min-width:46%}
+@media(prefers-reduced-motion:no-preference){
+  .progress i {transition:width .32s ease}
+  #preview canvas {transition:transform .35s ease}
+  #preview:hover canvas {transform:scale(1.06)}
+  .q-page button {transition:background-color .18s, border-color .18s}
+  .q-page button:active:enabled {transform:translateY(1px)}
+}
+@media(min-height:656px) and (max-height:820px){
+  #preview {height:16vh}
+  #lesson {gap:1.3vh}
+}
+@media(max-width:999px),(max-height:655px){
+  #learn {border:0;border-top:1px solid var(--rule-soft)}
+  #main {gap:6px;padding:8px 14px;width:min(100%,660px);margin-inline:auto}
+  #lesson {gap:6px}
+  #preview {display:none}
+  #choosePart {font-size:19px;min-height:34px}
+  #tabs button,#useDevice {padding:4px;font-size:14px;min-height:36px}
+  #topics button {min-height:36px;font-size:14px;padding:4px}
+  #extras :is(button,a) {min-height:30px;font-size:13px;padding:4px}
+  #leaf {font-size:16px;line-height:1.4}
+  #leaf p {margin-bottom:7px}
+  .turn {padding-top:6px}
+  .turn button {min-height:40px;padding:6px 12px}
+}
+@media(max-width:370px),(max-height:690px){
+  #main {padding:5px 9px;gap:4px}
+  #lesson {gap:4px}
+  #tabs button,#useDevice {font-size:13px;padding-inline:3px;min-height:34px}
+  #topics button {font-size:13px;min-height:32px}
+  #choosePart {font-size:17px}
+  #leaf {font-size:15px}
+  #partIndex,#leafCount {font-size:13px}
+  .turn button {font-size:13px}
+}
+.bench-demo {width:min(540px,96vw);color:var(--ink);background:var(--paper);border:1px solid var(--rule-soft);
+  border-radius:12px;padding:12px;max-height:96dvh;overflow:hidden}
+.bench-demo::backdrop {background:#0009}
+.bench-demo header,.bench-demo footer,.bench-demo .lesson-pages:not([hidden]) {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.bench-demo footer {justify-content:center}
+.bench-demo header button {white-space:nowrap}
+.demo-copy {height:min(63dvh,420px);margin:8px 0;column-count:1;column-fill:auto;column-gap:16px;overflow:hidden;overflow-wrap:anywhere}
+.demo-copy:has(.logic) {height:min(62dvh,530px)}
+.gauge summary {display:none}
+.gauge label {display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:5px;break-inside:avoid}
+.gauge input,.gauge select {width:6em;font:16px var(--mono);padding:6px;color:var(--ink);background:var(--paper-2);border:1px solid var(--rule-soft);border-radius:6px}
+.gauge output {display:block;margin-top:6px;padding:8px;background:var(--sel-bg);break-inside:avoid}
+.gauge p,.gauge h3,.gauge li {margin:4px 0 8px;orphans:1;widows:1}
+.gauge svg {width:100%;max-height:45dvh;display:block;break-inside:avoid}

@@ -3,7 +3,7 @@
 import "../../shared/theme.css";
 import "../../shared/fonts.css";
 import "./q.css";
-import "./phone.css";
+import "./bench.css";
 import { lang } from "../i18n.js";
 import { mountNav } from "../../shared/nav.ts";
 import { DEVICES, deviceUrl } from "../catalog.js";
@@ -19,10 +19,6 @@ const h1 = document.querySelector("#title");
 if (lang === "en") back.textContent = "‹ Museum";
 if (meta) { back.href = deviceUrl(meta); back.textContent = lang === "en" ? `‹ ${meta.nameEn || meta.name}` : `‹ ${meta.name}`; }
 const root = document.querySelector("#q-root");
-// the wide layout fills the screen below the header: keep its height in step with the header's
-const setTop = () => document.documentElement.style.setProperty("--qtop", `${Math.round(root.getBoundingClientRect().top + scrollY)}px`);
-setTop(); addEventListener("resize", setTop);
-
 if (!Object.hasOwn(Q_LOADERS,id)) {
   h1.textContent = lang === "en" ? "Parts and making" : "Parçalar ve yapım";
   root.innerHTML = `<p class="q-wait">${lang === "en" ? "This object's parts page is being prepared." : "Bu nesnenin parça sayfası hazırlanıyor."}</p>`;
@@ -36,7 +32,7 @@ if (!Object.hasOwn(Q_LOADERS,id)) {
     back.href = "./lab.html#gears";
     back.textContent = lang === "en" ? "‹ Workshop" : "‹ Atölye";
   }
-  if (meta && !bench && c.title===back.textContent.slice(2)) back.textContent = lang==="en" ? "‹ Lesson" : "‹ Derse dön";
+  if (meta && !bench) back.textContent = lang==="en" ? "‹ Lesson" : "‹ Derse dön";
   if (meta && !bench) c.workshop = {...c.workshop,lesson:deviceUrl(meta)};
   if (c.explore) {
     back.href = "./pc-topla.html?view=explore&part="+encodeURIComponent(c.explore);
@@ -44,7 +40,7 @@ if (!Object.hasOwn(Q_LOADERS,id)) {
   }
   if(c.explore||bench)c.workshop={...c.workshop,lesson:back.href};
   h1.textContent = c.short||c.title;
-  const narrow=matchMedia("(max-width:999px)");
+  const narrow=matchMedia("(max-width:999px),(max-height:460px)");
   const heading=document.querySelector(".q-head");
   const nav=document.querySelector(".app-nav");
   const buttons=Array.from(nav.querySelectorAll("button"));
@@ -54,12 +50,10 @@ if (!Object.hasOwn(Q_LOADERS,id)) {
     const returnToTimeline=narrow.matches && meta && !bench && !c.explore;
     back.href=returnToTimeline?"./index.html#st-"+id:original.href;
     back.textContent=returnToTimeline?(lang==="en"?"‹ Museum":"‹ Müze"):original.label;
-    setTop();
   }
   compactHeader();
   narrow.addEventListener("change",compactHeader);
   document.title = `${c.title} · ${lang === "en" ? "Computer Museum" : "Bilgisayar Müzesi"}`;
-  setTop();
   skeleton(root, UI[lang] || UI.tr);
   // Keep shareable progress in this history entry. Back still returns to the lesson.
   function onAssembly(active,part,manual) {

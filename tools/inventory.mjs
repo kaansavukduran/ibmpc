@@ -11,13 +11,25 @@ import { queued } from "../src/museum/catalog-queue.js";
 const bundle=await build({stdin:{resolveDir:process.cwd(),contents:`
   import {contentCheck} from "./tools/q-rules.mjs";
   import {Q_LOADERS} from "./src/museum/q/index.js";
+  import {lessonTopics} from "./src/museum/q/assembly.js";
   window.inventory=async id=>{
     const model=await Q_LOADERS[id]();
     return ["tr","en"].map(lang=>{
       const c=model.content(lang);
       if(!c.workshop?.intro || !c.workshop?.finish)throw Error([id,lang,"missing workshop"].join(" "));
+      const P=new Map(c.parts.map(def=>[def.id,{def}]));
+      const ORDER=[...P.keys()];
+      const electronic=c.parts.every(p=>p.make.mode==="buy");
+      const T=(tr,en)=>lang==="en"?en:tr;
       for(const p of c.parts){
         const m=p.make;
+        for(const tab of ["card","bom","build"]){
+          const topics=lessonTopics({part:p,P,ORDER,workshop:c.workshop,tab,T,electronic,note:c.note});
+          if(!topics.some(t=>t.lines.length) || topics.some(t=>t.lines.some(line=>typeof line!=="string")))
+            throw Error([id,lang,p.id,tab,"invalid lesson text"].join(" "));
+          if(tab==="build" && topics.some(t=>!t.lines.length))
+            throw Error([id,lang,p.id,"missing assembly step"].join(" "));
+        }
         if(!m?.check || !m.remedy)throw Error([id,lang,p.id,"missing observation or remedy"].join(" "));
         if(m.inspect && (!m.label || m.source?.search?.length))throw Error([id,lang,p.id,"invalid inspection part"].join(" "));
       }

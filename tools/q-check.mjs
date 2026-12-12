@@ -64,14 +64,18 @@ for (const id of ids) {
     await pg.keyboard.press("c"); await pg.waitForTimeout(800);
     await pg.screenshot({ path: `${out}/3-colour-code.png` });
     await pg.keyboard.press("c");
-    const first = await pg.$("#parts button.name");
-    if (first) { await first.click(); await pg.waitForTimeout(2200); await pg.screenshot({ path: `${out}/4-selected-card.png`, fullPage: true }); }
+    await pg.selectOption("#choosePart",{index:0});
+    await pg.waitForTimeout(2200);
+    await pg.screenshot({ path: `${out}/4-selected-card.png`, fullPage: true });
     await pg.click("#tabBom"); await pg.waitForTimeout(400);
     await pg.screenshot({ path: `${out}/5-bom.png`, fullPage: true });
     await pg.click("#tabBuild"); await pg.waitForTimeout(200);
     await pg.evaluate(() => window.__exploded.setStep(Math.floor(window.__exploded.ORDER.length / 2)));
     await pg.evaluate(() => scrollTo(0, 0)); await pg.waitForTimeout(2600);
     await pg.screenshot({ path: `${out}/6-assembly-step.png`, fullPage: true });
+    const clipped = await pg.evaluate(() => [...document.querySelectorAll("#learn,#main,#lesson,#topics,.turn")]
+      .filter(el=>el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1).map(el=>el.id||el.className));
+    if (clipped.length) errs.push("assembly overflow: "+clipped.join(", "));
     await pg.setViewportSize({ width: 390, height: 800 }); await pg.waitForTimeout(1200);
     await pg.click("#tabPart"); await pg.waitForTimeout(400);
     await pg.screenshot({ path: `${out}/7-phone.png`, fullPage: true });

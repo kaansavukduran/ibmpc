@@ -93,9 +93,9 @@ try {
   await page.waitForFunction(() => [...window.__exploded.P.values()].filter(p => p.obj.visible).length === 2);
   assert.equal(await page.evaluate(()=>window.__exploded.S.step),1);
   await page.setViewportSize({width:1280,height:860});
-  await page.click('#steps li[data-n="2"]');
+  await page.selectOption("#choosePart",order[2]);
   await page.waitForFunction(() => [...window.__exploded.P.values()].filter(p => p.obj.visible).length === 3);
-  await page.click('#steps li[data-n="1"]');
+  await page.selectOption("#choosePart",order[1]);
   await page.waitForFunction(() => [...window.__exploded.P.values()].filter(p => p.obj.visible).length === 2);
   assert.deepEqual(errors, []);
   console.log("Q deep link and assembly order");

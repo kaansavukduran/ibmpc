@@ -20,7 +20,7 @@ Müze [Terminal Kadıköy 1.39.0](https://github.com/kaansavukduran/terminalkadi
 
 İlk dokuz düzenek için kalıpları gerçek boyutta bas. Son sayfada Pascaline’in elde aktarımını iki kadranla elle canlandırabilirsin. Kesim ve delme işini bir yetişkin yapsın.
 
-Müze kartında veya dersin üstünde **Montaj**’ı seç. **Malzeme listesi** bütünü gösterir. **Yapım ve montaj** ile o parçanın ölçülerine ve bağlantısına in. Modelde parçayı ayırıp yeniden takabilirsin.
+**Montaj** ekranında parçayı üstteki listeden seç. **Hazırla** ile başla. **Yerleştir** adımında hareketi duraklatıp tekrar izleyebilir, **Kontrol** adımında bağlantıyı inceleyebilirsin. Bilgisayarda küçük parçaya tıklayarak onu tek başına büyüt. Tüm malzemeler için **Malzeme → Tüm liste** yolunu izle.
 
 - [Çömlekçi çarkı](https://kaansavukduran.github.io/ibmpc/parca.html?d=potters-wheel&montaj=1) için [PDF rehberinin 3. sayfasını](https://kaansavukduran.github.io/ibmpc/comlekci-carki-montaj.pdf) gerçek boyutta bas. Ölçek çizgisinin 50 mm olduğunu kontrol et. Kesiti açarak sabit pimin ve dönen kovanın konumunu karşılaştır. Elle dönen hafif makete ağırlık veya motor ekleme.
 - [Raspberry Pi 4](https://kaansavukduran.github.io/ibmpc/parca.html?d=rpi4&montaj=1) için hazır kart ve dış bağlantılarla ilerle. Kart üzerinde lehimli gelen parçalar modelde yapıyı anlatmak için ayrılır.
