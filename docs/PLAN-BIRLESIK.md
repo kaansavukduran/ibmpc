@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.49.0 | Uygulandı | Jacquard’dan diferansiyel analizöre kart, sayı şeridi ve analog hesap modelleri. |
 | 4.48.0 | Uygulandı | Elde, sarkaç, kademeli tambur ve müzik kutusunda hareketi parçadan parçaya izle. |
 | 4.47.0 | Uygulandı | Su Song, değirmen, El-Cezeri ve saatlerde mil, krank ve dişli hareketini ayrı izle. |
 | 4.46.0 | Uygulandı | Su saatinden yön arabasına dokuz makette parça malzemesi ve izlenecek hareket. Birleşmiş düzeneğin hareketi elle ilerletilebilir. |

@@ -74,3 +74,14 @@ Object.assign(layouts,{
  orrery:["base arm ball arm ball","Dünya kolu Güneş çevresinde ilerlerken Ay kolunu Dünya merkezinden izle. Boyutlar ölçekli değildir.","Follow the Moon arm from Earth as Earth orbits the Sun. Sizes are schematic."],
  "music-box":["base block drum arm strip","İlk pimin hangi tarak diline değdiğini izle. Karton tarak sıralamayı gösterir, gerçek ses için ayarlı tarak gerekir.","Observe which tine meets the first pin. Card shows timing. A tuned comb is needed for sound."]
 });
+
+Object.assign(layouts,{
+ jacquard:["base card strip block ribbon","Bir kartı ışığa tut. Deliklerin karşısına renkli şeritleri diz. İkinci kartı kaydırınca seçilen şeritlerin değişimini izle.","Hold one card up to the light. Match strips to holes. Slide in another card to change the selection."],
+ arithmometer:["base drum counter slider arm","Aynı değeri iki tur ekle. Aktarım tamamlanmadan taşıyıcıyı kaydırma.","Add the same value over two turns. Wait for the carry before moving the carriage."],
+ "difference-engine":["base counter counter counter arm","0, 1 ve 2 ile başla. Önce birinci farkı sonuca, sonra 2’yi birinci farka ekle. Sonuçlar 1, 4, 9 olur.","Begin at 0, 1 and 2. Add first difference to result, then 2 to first difference. Results are 1, 4, 9."],
+ "analytical-engine":["base counter counter counter block card","A ve B değerlerini kâğıda yaz. Bir komut kartı seç. İşlemi ve sonucun belleğe geri dönüşünü izle.","Write A and B on paper. Choose an instruction card. Trace the operation and return to storage."],
+ "tide-predictor":["base disk disk disk disk disk pointer","Her çarkın merkez çizgisinden yukarı ve aşağı sapmasını ayrı renklerle işaretle. Toplam gösterge işaretli sapmaların toplamını izler.","Mark positive and negative heights in different colours. The pointer follows their signed sum."],
+ odhner:["base drum counter slider arm","Pim sayısını değiştir. Tek turda sayaçtaki artışı iki ayar için karşılaştır.","Vary the pin count. Compare one-turn increments for two settings."],
+ hollerith:["base card signal counter","Bir karttaki açık delikleri say. Boncukları aynı sütunlara taşı. İkinci kartta toplanan değeri izle.","Count open holes. Move beads to those columns and accumulate a second card."],
+ "differential-analyzer":["base disk disk slider pointer","Temas tekerini diskin merkezine getir. Merkezde hız sıfıra yaklaşır. Karşı tarafa geçince yön değişir.","Move the roller to the disc centre. Speed approaches zero and reverses across the centre."]
+});
