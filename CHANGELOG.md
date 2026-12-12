@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.53.0 · 2026-12-12
+- TR: 1985–1998 sistemleri, kartuş ve kayıt yolları, üç PC kesiti.
+- EN: Teach system setup and media paths for 1985–98 and mark study-only parts.
+
 ## 4.52.0 · 2026-12-12
 - TR: ZX81, BBC Micro, PC-9801, MSX, CPC 464 ve IBM 5150 kablo haritası.
 - EN: Add five byte lessons and an interactive IBM cable map.

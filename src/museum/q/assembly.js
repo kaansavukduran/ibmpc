@@ -45,7 +45,7 @@ export function assemblyGuide({build, ordered, workshop, lang, L, esc, ol, motio
     article.innerHTML = `<h2>${esc(d.name)} <span class="tag ${m.mode}">${esc(m.label || L[m.mode])}</span></h2>
       <p>${esc(d.plain)}</p>
       ${n===0 || electronic ? `<p class="scope">${esc(scope)}</p>` : ""}
-      <div class="build-links"><button data-step="details">${m.mode==="buy" ? T("Temin ve bağlantı","Parts and fitting") : T("Yapım ve montaj","Make and fit")} ↓</button>${template}</div>
+      <div class="build-links"><button data-step="details">${m.inspect ? T("Modeldeki yeri","In the model") : m.mode==="buy" ? T("Temin ve bağlantı","Parts and fitting") : T("Yapım ve montaj","Make and fit")} ↓</button>${template}</div>
       ${section(m.label ? T("Modeldeki yeri","In the model") : m.mode==="buy" ? T("Parçayı seç","Choose the part") : T("Malzemeyi hazırla","Gather supplies"),
         line(m.qty ? esc(m.qty)+" ×" : "", names) + line("",m.why) +
         line(T("Nereden?","Where?"),m.label ? "" : src.where?.join(" · ")) + line("",src.spec) + line(T("Alternatif","Alternative"),src.alt) +

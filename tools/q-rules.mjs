@@ -18,7 +18,7 @@ export function contentCheck(PARTS) {
     if (m.mode === "buy" || m.mode === "mod") {
       if (!m.source?.names?.length) errs.push(`${at} make.source.names yok (piyasadaki adı)`);
       if (!m.source?.where?.length) errs.push(`${at} make.source.where yok (nerelerde bulunur)`);
-      if (!m.source?.search?.length) warns.push(`${at} make.source.search yok`);
+      if (!m.inspect && !m.source?.search?.length) warns.push(`${at} make.source.search yok`);
     }
     if (m.mode === "buy" && !m.why) warns.push(`${at} make.why yok (neden evde yapılamaz)`);
     for (const c of m.connects || []) if (!ids.has(c)) errs.push(`${at} connects bilinmeyen parça: ${c}`);

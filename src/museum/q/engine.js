@@ -239,9 +239,9 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
     if (mode !== "buy") how += `<div class="two"><div><h4>${L.mat}</h4>${ul(m.materials)}</div><div><h4>${L.tools}</h4>${ul(m.tools)}</div></div>`;
     if (m.steps?.length) how += `<h4 class="h4s">${L.steps}</h4>${ol(m.steps)}`;
     if (m.check) how += `<p class="chk"><b>${L.check}:</b> ${esc(m.check)}</p>`;
-    h += drawer("how", mode === "mod" ? L.howMod : mode === "buy" ? L.can : L.howDiy, how);
+    h += drawer("how", mode === "mod" ? L.howMod : m.inspect ? L.check : mode === "buy" ? L.can : L.howDiy, how);
     const s = m.source;
-    if (s) h += drawer("src", mode === "diy" ? L.srcDiy : L.srcBuy, `
+    if (s) h += drawer("src", m.inspect ? L.spec : mode === "diy" ? L.srcDiy : L.srcBuy, `
         ${s.names?.length ? `<p><b>${L.names}:</b> ${s.names.map(esc).join(" · ")}</p>` : ""}
         ${s.spec ? `<p><b>${L.spec}:</b> ${esc(s.spec)}</p>` : ""}
         ${s.search?.length ? `<p class="muted mb0">${L.search}</p><div class="chips">${s.search.map((q) => `<button class="chip" data-copy="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : ""}
@@ -275,7 +275,7 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
     S.sel = id;
     for (const [k, p] of P) p.btn.setAttribute("aria-current", k === id ? "true" : "false");
     if (!id) { if (S.step === null) card.innerHTML = startHTML(); return; }
-    P.get(id).btn.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if(S.tab!=="build") P.get(id).btn.scrollIntoView({ block: "nearest", inline: "nearest" });
     card.innerHTML = cardHTML(P.get(id).def);
     if (focus) {
       const b = boundsOf(P.get(id).obj), c = b.getCenter(new THREE.Vector3()), r = Math.max(b.getSize(new THREE.Vector3()).length(), radius * 0.7);
@@ -290,7 +290,7 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
   $("#bom").innerHTML = `<p class="muted">${L.bomT}</p>
     <div class="tw"><table><thead><tr><th>${L.part}</th><th>${L.way}</th><th>${L.qty}</th><th>${L.need}</th></tr></thead><tbody>${PARTS.map((d) => {
       const m = d.make || {}, mode = m.mode || "buy";
-      const what = m.label || (mode === "buy" ? (m.source?.names || []).join(" · ") : (m.materials || []).join(", "));
+      const what = m.inspect ? m.source.spec : m.label || (mode === "buy" ? (m.source?.names || []).join(" · ") : (m.materials || []).join(", "));
       return `<tr class="pick" data-id="${d.id}"><td>${sw(d.color, 10)} ${esc(d.name)}</td><td><span class="tag ${mode}">${esc(m.label || MODES[mode].t)}</span></td><td>${esc(m.qty || "1")}</td><td>${esc(what)}</td></tr>`;
     }).join("")}</tbody></table></div>
     ${TOOLS_ALL.length ? `<h3 class="h3t">${L.allTools}</h3><div class="chips">${TOOLS_ALL.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}`;
@@ -387,6 +387,10 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
       const id=ORDER[Number(trace.dataset.trace)];
       const active=S.sel===id?null:id;
       select(active);
+      const badge=$("#stepBadge");
+      badge.style.display=active?"block":"none";
+      badge.textContent=active?P.get(active).def.name:"";
+      if(active && $("#stage").getBoundingClientRect().top<0) $("#stage").scrollIntoView({block:"start"});
       for(const b of build.querySelectorAll("[data-trace]"))b.setAttribute("aria-pressed",String(ORDER[Number(b.dataset.trace)]===active));
       $("#explain").textContent=active?P.get(active).def.make.joins:"";
       return;

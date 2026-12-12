@@ -46,19 +46,25 @@ export function systemGuide(id,c,T){
   for(const p of c.parts){
     const m=p.make;
     const role=roles[p.id]?T(...roles[p.id]):p.plain;
-    const view=conceptual||id==="pc-hdd"||(!detailed && !["cart","card","disc","memcard"].includes(p.id));
+    const external=["cart","card","memcard"].includes(p.id) ||
+      (p.id==="disc" && !["ps1","ps2","xbox"].includes(id)) ||
+      (id==="gameboy" && p.id==="battery");
+    const view=conceptual || id.startsWith("pc-") || (!detailed && !external);
     if(view) m.label=conceptual?T("Kavram","Concept"):T("Kesit","Cutaway");
     if(!detailed){
       if(p===board)p.plain=focus;
-      const specific=m.joins.split(/Model (?:boyutu|size) [0-9. ×]+ cm /)[1];
-      m.joins=[role,specific].filter(Boolean).join(" ");
-      m.why=view?scope:T("Sürümü ve bağlantı şeklini kullanım kılavuzundan karşılaştır.","Match the revision and connector against the manual.");
+      if(roles[p.id])m.joins=role+" "+m.joins;
+      if(!view)m.why=T("Sürümü ve bağlantı şeklini kullanım kılavuzundan karşılaştır.","Match the revision and connector against the manual.");
     }
     m.source.spec=conceptual?T("Boyut ve uyumluluk tahminîdir. Satın alma için kullanma.","Speculative dimensions and fit. Do not use for purchases."):
       kit+" · "+T("Model ve revizyonu etiketten doğrula.","Verify model and revision on the label.");
-    m.check=p===board?T("Arka ve ön bağlantıları karşılaştır.","Compare front and rear connections."):detailed?role:p.plain;
+    m.check=p===board?T("Arka ve ön bağlantıları karşılaştır.","Compare front and rear connections."):p.without || role;
     m.remedy=T("Eşleşme belirsizse bağlantıyı zorlama. Modelin parça kodunu ve yön işaretini kontrol et.",
       "If the fit is uncertain, avoid force. Check the model’s part number and orientation marks.");
+    if(view){
+      m.inspect=true;
+      m.source={...m.source,where:[T("Model üzerinde incele","Inspect on the model")],search:[]};
+    }
     if(conceptual)m.source={names:[p.name],where:[T("Yalnız kavramsal çizim","Concept illustration only")],spec:m.source.spec,search:[]};
   }
   c.workshop={intro,finish:focus,trace:true};
@@ -77,4 +83,27 @@ Object.assign(paths,{
  mac128:["68000 · IWM · 400 KB","Sistem disketinden IWM üzerinden belleğe giden yolu izle. CRT gövdesi kapalı kalır.","Follow the system floppy into memory through the IWM. Keep the CRT enclosure closed."],
  amiga:["68000 · Kickstart · OCS","Amiga 1000’de önce Kickstart, ardından Workbench disketi okunur. İki yükleme aşamasını ayır.","On the Amiga 1000, Kickstart loads before Workbench. Distinguish the two reads."],
  atarist:["68000 · TOS · GLUE","Örnek kartta TOS ile adres seçimini yapan GLUE devresinin görevlerini ayır.","Distinguish TOS from GLUE address decoding on the example board."]
+});
+
+Object.assign(paths,{
+ "win1":["MS-DOS · WIN.COM", "Önce DOS’u başlat. WIN komutu grafik ortamını yükler. Yan yana açılan pencerelerin ekranı nasıl paylaştığını izle.", "Start DOS first. WIN loads the graphical environment. Observe how tiled windows share the screen."],
+ "megadrive":["68000 · VDP · Mega Drive", "Konsolun bölgesine uygun kartuşu seç. Oyun kodu ROM’dan, varsa kayıt verisi kartuşun ayrı belleğinden gelir.", "Match the cartridge region. Code comes from ROM. Saves, when supported, use separate cartridge memory."],
+ "gameboy":["DMG-01 · 4 × AA", "Güç kapalıyken kartuşun yönünü ve pil yuvasındaki kutupları kontrol et. Dört aynı tip AA kullan. Açılışta kontrastı ayarla.", "With power off, check cartridge orientation and battery polarity. Use four matching AA cells. Adjust contrast at startup."],
+ "gridpad":["80C86 · MS-DOS · 1 MB", "Kalemin temas noktası ile ekrandaki işareti karşılaştır. Sayısallaştırıcı koordinatları DOS programına iletir.", "Compare the pen tip with the on-screen mark. The digitizer sends coordinates to the DOS program."],
+ "win3":["386 · VGA · MS-DOS", "DOS’tan Windows’a geç. Program Yöneticisi’nde üst üste gelen iki pencerenin önceliğini değiştir. 386 gelişmiş modu ek belleği kullanır.", "Launch Windows from DOS. Switch between overlapping windows in Program Manager. 386 enhanced mode uses extended memory."],
+ "snes":["5A22 · PPU1 + PPU2", "Kartuş kasası ve bölgeyi eşleştir. Görüntü katmanlarını PPU’lar oluşturur. Kayıt destekli kartuşlarda oyun verisiyle kaydı ayır.", "Match cartridge shell and region. The PPUs compose layers. Distinguish game data from saves on supported cartridges."],
+ "linux":["80386 · BIOS · Linux", "Açılış ortamından çekirdeğin RAM’e yüklenişini izle. Kabukta pwd ile dizini bul ve ls ile içeriği gör.", "Trace the kernel from the boot medium into RAM. Use pwd for the current directory and ls to see its contents."],
+ "newton":["MessagePad · ARM610", "Kalem izini metne dönüşen sözcükle karşılaştır. Dokunma katmanı çizgiyi alır, işlemci el yazısını yorumlar.", "Compare a pen stroke with the recognized word. The touch layer captures the line and the processor interprets handwriting."],
+ "pentium":["P5 · Socket 4 · 60/66 MHz", "İlk Pentium’un soketini sonraki Socket 5 ile karşılaştır. Çentik, besleme ve kart desteğini birlikte doğrula. PCI kartlarını ayrı incele.", "Compare the original Pentium socket with later Socket 5. Check keying, voltage and board support together. Locate PCI separately."],
+ "simon":["Simon · PCMCIA · LCD", "Ekranda bir takvim girdisi aç. Kalem verisi dokunma katmanından gelir. Telefon işlevi ise ayrı radyo bağlantısı kullanır.", "Open a calendar entry. The touch layer carries pen input. Telephone functions use a separate radio link."],
+ "ps1":["PlayStation · CD · 128 KB", "Oyun CD’sini sürücüyle, kayıt kartını ön yuvayla eşleştir. Kaydederken kartı çıkarmadan yazmanın bitmesini bekle.", "Match the game CD to the drive and the save card to the front slot. Leave it seated until writing finishes."],
+ "saturn":["2 × SH-2 · CD-ROM · SRAM", "CD’den yüklenen oyun ile pil destekli dahili kayıt belleğini karşılaştır. Diskin çıkarılması kaydı silmez.", "Compare CD loading with battery-backed internal save memory. Ejecting the disc leaves the save intact."],
+ "win95":["Windows 95 · BIOS · PCI", "Açılışta BIOS’un diski bulmasını ve Windows’un aygıtları tanımasını sırayla izle. Ekran çözünürlüğünü uygun sürücü belirler.", "Trace BIOS disk discovery followed by Windows device detection. The display driver determines available resolutions."],
+ "palm":["PalmPilot · Graffiti · HotSync", "Kalemle yazı alanını kullan. Kayıt önce eldeki cihazda oluşur. Yuvaya oturunca seri bağlantı üzerinden PC ile eşitlenir.", "Use the Graffiti area. The record starts on the handheld. The cradle connects it to the PC for serial synchronization."],
+ "nokia9000":["9000 Communicator · GSM", "Kapağı aç ve klavyeden bir ileti oluştur. Yerel taslağın bellekte tutulmasıyla GSM üzerinden iletilmesini ayrı izle.", "Open the clamshell and compose a message. Distinguish local draft storage from GSM transmission."],
+ "n64":["VR4300 · RCP · 4 MB", "Kartuşu üst yuvayla eşleştir. Örnekte kayıt kartuşta tutulur. Controller Pak kullanan oyunlarda kayıt kumandadaki modüle gider.", "Match the game to the top slot. This example saves on cartridge. Games using a Controller Pak save to the controller module."],
+ "dreamcast":["GD-ROM · VMU", "Oyun diskini konsolla, VMU’yu kumandanın yuvasıyla eşleştir. Kayıt sırasında verinin hangi bağlantıdan geçtiğini izle.", "Match the game disc to the console and the VMU to the controller slot. Trace the save path through the controller."],
+ "pc-board-old":["AGP · PCI · ISA · IDE", "Modelde bellek çentiğini, AGP yuvasını ve IDE şeridini bul. Şeridin işaretli kenarını karttaki 1 numaralı uçla eşleştir.", "Locate the memory key, AGP slot and IDE ribbon. Align the marked ribbon edge with pin 1 on the board."],
+ "pc-power-old":["AT · ATX 20/24 · ATX12V", "Yalnız modelde kilit konumlarını ve uç sayılarını karşılaştır. AT ve ATX kablolarını birbirine dönüştürme. Güç kutusunu kapalı tut.", "Compare latches and pin counts on the model only. Keep AT and ATX leads separate and the power supply sealed."],
+ "pc-hdd":["SATA · 7 + 15", "Kapalı sürücüde kısa veri ve uzun güç soketini ayır. L biçimli anahtarların yönünü modelle karşılaştır. Kapağı açma.", "Identify the short data and longer power connectors on a sealed drive. Compare the L-shaped keys with the model. Keep the cover closed."]
 });
