@@ -87,6 +87,7 @@ export const LOADERS = {
   alto: () => import("./alto.js"),
   ibmpcxt: () => import("./ibmpcxt.js"),
   deskpro: () => import("./deskpro.js"),
+  rpi4: () => import("./rpi4.js"),
   ibmpcat: () => import("./ibmpcat.js"),
   atari2600: () => import("./atari2600.js"),
   ps1: () => import("./ps1.js"),

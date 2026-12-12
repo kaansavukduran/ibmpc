@@ -1,3 +1,4 @@
+import { service } from "./service.js";
 import "./museum.css";
 import { referenceCards } from "./catalog-queue.js";
 import { DEVICES, KINDS, deviceUrl } from "./catalog.js";
@@ -39,10 +40,11 @@ function render() {
       <article class="m-card${ready(d) ? "" : " soon"}" style="--k:${KINDS[d.kind].color}">
         <div class="m-year">${d.period?.[lang === "en" ? 1 : 0] ?? d.year}</div>
         <div class="m-body">
-          <div class="m-kind">${t(KINDS[d.kind].name)}${d.level === "emu" ? ` · <b>${t("gerçek emülasyon")}</b>` : d.level === "cpu" ? ` · <b>${t("gerçek işlemci emülasyonu")}</b>` : ""}${(d.kind==="konsol" || ["steamdeck","deckoled"].includes(d.id)) && !d.rom ? (lang==="en"?" · Simulation · No ROM support":" · Simülasyon · ROM desteği yok") : ""}${d.rom ? ` · <b>${t("gerçek emülasyon: ROM yükle")}</b>` : ""}${d.mon ? ` · <b>${t("gerçek işlemci: makine kodu")}</b>` : ""}${d.verified === false ? ` · <span class=warn>${t("doğrulanmadı")}</span>` : ""}${done[d.id] ? ` · <b>${t("✓ kursu bitti")}</b>` : ""}</div>
+          <div class="m-kind">${t(KINDS[d.kind].name)}${d.level === "emu" ? ` · <b>${t("gerçek emülasyon")}</b>` : d.level === "cpu" ? ` · <b>${t("gerçek işlemci emülasyonu")}</b>` : ""}${(d.kind==="konsol" || service(d.id,false)) && !d.rom ? (lang==="en"?" · Simulation · No ROM support":" · Simülasyon · ROM desteği yok") : ""}${d.rom ? ` · <b>${t("gerçek emülasyon: ROM yükle")}</b>` : ""}${d.mon ? ` · <b>${t("gerçek işlemci: makine kodu")}</b>` : ""}${d.verified === false ? ` · <span class=warn>${t("doğrulanmadı")}</span>` : ""}${done[d.id] ? ` · <b>${t("✓ kursu bitti")}</b>` : ""}</div>
           <h3>${(lang === "en" && d.nameEn) || d.name}</h3>
           <p>${story(d)}</p>
           <ul>${specs(d).map((s) => `<li>${s}</li>`).join("")}</ul>
+          ${service(d.id, lang==="en") ? `<p class="m-src">${service(d.id,lang==="en")}</p>` : ""}
           ${d.sources ? `<p class="m-src">${t("Kaynaklar")}: ${d.sources.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ")}</p>` : ""}
           ${ready(d) ? `<a class="m-go" href="${deviceUrl(d)}">${t("Aç ve kullan →")}</a>` : `<span class="m-soon">${t("Hazırlanıyor")}</span>`}
           ${PC_ERA[d.id] ? `<a class="m-go m-app" href="./pc-topla.html?view=eras&amp;era=${PC_ERA[d.id]}">${t("Bu dönemin PC'sini topla →")}</a>` : ""}

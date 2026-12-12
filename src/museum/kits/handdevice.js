@@ -68,6 +68,7 @@ export function slab(scr, o) {
   root.add(body);
   return {
     root, parts, screen, power: pw, body,
+    carrier:{w:W,h:H,front:fB,depth:D*.45},
     // parts come out through the open back, along the body's -z
     // (and a little upwards, so a part low in a leaning body clears the stand)
     outDir: () => ({ dir: new THREE.Vector3(0, 0, -1).applyQuaternion(body.getWorldQuaternion(new THREE.Quaternion())).add(new THREE.Vector3(0, 0.6, 0)).normalize(), dist: Math.max(6, W * 1.2) }),
@@ -143,7 +144,7 @@ export function handDevice(spec) {
       // a missing radio means calls cannot connect
       return os;
     },
-    simNote: spec.simNote,
+    simNote: spec.simNote, simNoteEn: spec.simNoteEn,
     views: spec.views,
     minDistance: spec.minDistance ?? 8,
     spotBase: spec.spotBase || [18, 4],

@@ -92,6 +92,7 @@ export const EN = {
   ps4: { story: "Load a download from a replaceable 500 GB SATA drive. The optical drive is omitted from this view.", specs: ["AMD x86 (Jaguar), 8 cores", "8 GB RAM", "Hard disk, online store"] },
   win10: { story: "The main Windows version for a long time.", specs: ["The Start menu returned", "Continuous updates", "PowerShell", "Support ended in October 2025"] },
   switch: { story: "Both a handheld and a home console.", specs: ["Nvidia Tegra X1 (ARM)", "4 GB RAM", "Detachable controllers"] },
+  rpi4: {story:"A computer on one board. Boot from microSD, write a file in the Linux shell and read it back.",specs:["BCM2711 · ARM Cortex-A72","4 GB LPDDR4","microSD · USB-C · GPIO"]},
   m1: { story: "Macs moved from Intel to Apple's own chips.", specs: ["ARM-based Apple chip", "CPU, graphics and memory in one package", "Old programs via Rosetta 2"] },
   ps5: { story: "The 2020 digital edition has no optical drive. Game and save share an 825 GB SSD. A second M.2 slot allows expansion.", specs: ["AMD Zen 2, 8 cores", "16 GB GDDR6", "Very fast NVMe SSD"] },
   win11: { story: "Windows that requires modern security hardware.", specs: ["Requires UEFI, Secure Boot and TPM 2.0", "Centered taskbar", "PowerShell 7 and Windows Terminal"] },
@@ -101,5 +102,5 @@ export const EN = {
   copilotpc: { story: "Laptops that do AI work on the device.", specs: ["NPU: an AI processor (at least 40 TOPS)", "Arm (Snapdragon X) and x86 options", "Windows 11"] },
   switch2: { story: "The Switch's successor: a bigger screen, a stronger chip, and controllers that can work like a mouse.", specs: ["Released June 5, 2025, at $449.99", "7.9 inch 1080p screen (up to 120 Hz), 4K on TV", "256 GB storage, magnetic controllers"] },
   pantherlake: { story: "Intel's first laptop processor made on the 18A process: a strong NPU for AI work.", specs: ["Core Ultra Series 3, announced at CES 2026", "Intel 18A process", "Up to 16 cores (4P + 8E + 4LP-E), NPU up to 50 TOPS"] },
-  iphone18: { story: "Apple's first foldable iPhone, the Duo, was announced together with the iPhone 18 Pro.", specs: ["Announced September 9, 2026", "A20 Pro chip (2 nm), variable aperture", "iPhone Duo: foldable, 7.6 inch inner screen, pen support"] },
+  iphone18: {story:"An illustrative 2026 phone design. Product name, release date and component layout await technical verification.",specs:["Illustrative SoC","Touch display","Camera module"]},
 };

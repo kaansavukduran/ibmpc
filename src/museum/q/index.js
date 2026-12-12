@@ -89,6 +89,7 @@ export const Q_LOADERS = {
   switch2: async () => (await import("./board-view.js")).boardView("switch2"),
   steamdeck: async () => (await import("./board-view.js")).boardView("steamdeck"),
   deckoled: async () => (await import("./board-view.js")).boardView("deckoled"),
+  ...Object.fromEntries("dynatac gridpad newton simon palm nokia9000 iphone htcdream ipad ipadpro iphone18 rpi4".split(" ").map(id=>[id,async()=> (await import("./board-view.js")).boardView(id)])),
   ibmpcat: async () => (await import("./board-view.js")).boardView("ibmpcat"),
   "pc-board-old": async () => (await import("./pc-parts.js")).pcParts("board-old"),
   "pc-power-old": async () => (await import("./pc-parts.js")).pcParts("power-old"),

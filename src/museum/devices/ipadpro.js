@@ -38,7 +38,7 @@ export default handDevice({
   },
   tour: {
     soc: { name: "Apple M1", t: "MacBook Air'deki yonganın aynısı: tablet, dizüstü kadar güçlü oldu.", like: "Dizüstü beyni." },
-    ram: { name: "Bellek: 8 veya 16 GB", t: "", like: "Geniş masa." },
+    ram: { name: "Bellek: 8 veya 16 GB", t: "M1 işlemci ile grafik aynı belleği paylaşır. Kapasite depolama seçimine bağlıdır.", like: "Geniş masa." },
     battery: { name: "Pil", t: "Gövdenin çoğunu kaplayan ince hücreler.", like: "Yakıt deposu." },
     camera: { name: "LiDAR ve kameralar", t: "LiDAR, odadaki derinliği ölçer: artırılmış gerçeklik için.", like: "Derinliği gören göz." },
   },

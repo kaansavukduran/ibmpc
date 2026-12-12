@@ -141,6 +141,7 @@ function build(scr) {
   root.add(body);
   return {
     root, parts, screen, power: pw,
+    carrier:{w:W,h:H,front:fB,depth:D*.45},
     // the cover comes off backwards and is set down beside the phone; parts then leave through the open back
     lid: (p) => { const a = Math.min(1, p * 2), q = Math.max(0, p * 2 - 1); back.position.set(q * W * 1.4, H / 2, z0 - a * D * 0.9); },
     outDir: () => ({ dir: new THREE.Vector3(0, 0.3, -1).normalize().applyQuaternion(body.getWorldQuaternion(new THREE.Quaternion())), dist: D * 1.3 }),

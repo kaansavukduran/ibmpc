@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.39.1 · 2026-12-12
+- TR: On bir telefon ve tablet kesitinde servis ve genişletme farklarını incele. Raspberry Pi 4’te microSD ile açılış, komut ve arıza alıştırmaları.
+- EN: Explore service and expansion limits on eleven phones and tablets. Boot a Raspberry Pi 4, work with microSD files and test startup faults.
+
 ## 4.39.0 · 2026-12-12
 - TR: On yeni konsol ve Steam Deck OLED. Disk, kurulum, SSD ve kontrolcü farklarını yedi duraklı medya yolunda keşfet.
 - EN: Ten new consoles and Steam Deck OLED. Follow seven stops comparing discs, installs, SSDs and controls.

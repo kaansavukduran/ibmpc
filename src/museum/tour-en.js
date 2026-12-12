@@ -1,5 +1,8 @@
 // English for the hardware tour texts (name, text, comparison, what happens when the part is out), keyed by the Turkish text.
 export const TOUR_EN = {
+  "M1 işlemci ile grafik aynı belleği paylaşır. Kapasite depolama seçimine bağlıdır.": "M1 CPU and graphics share memory. Capacity depends on the storage configuration.",
+  "Wi-Fi yerel ağa bağlanır. Hücresel modelde ek modem vardır.": "Wi-Fi connects to local networks. The cellular variant adds a modem.",
+  "Uygulamalar ve fotoğraflar dahili flaşta kalır. Kapasite satın alırken seçilir.": "Apps and photos stay in internal flash. Capacity is chosen at purchase.",
   "Elde oynarken enerji sağlar. Dok üzerinden şarj olur.":"Supplies power during handheld play. The dock recharges it.",
   "50 Wh pil":"50 Wh battery",
   "OLED sürümünde 50 Wh pil ve 90 Hz ekran bulunur. Çalışma süresi yüke bağlıdır.":"The OLED version pairs a 50 Wh pack with a 90 Hz screen. Battery life varies with load.",

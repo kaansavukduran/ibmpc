@@ -1,3 +1,4 @@
+import { service } from "./service.js";
 // Generic museum device player: loads one device module and gives it a desk, a camera, a screen,
 // power, case opening, the parts tour with removal, a coach card with lessons, and phone input.
 import "../style.css";
@@ -810,7 +811,7 @@ function run(dev) {
     $("#lesson-list").innerHTML = `<ol>${LESSONS.map((L, i) => `<li><button data-l="${i}" aria-current="${i === prog.l}"><span class="mark">${prog.done.includes(i) ? "✓" : i + 1}</span>${L.title}</button></li>`).join("")}</ol>
       ${realList()}<h3>${t("Bu cihaz")}</h3><ul class="dev-specs">${((lang === "en" && CAT_EN[meta.id]?.specs) || meta.specs).map((x) => `<li>${x}</li>`).join("")}</ul>
       ${meta.sources ? `<h3>${t("Kaynaklar")}</h3><ul class="dev-specs">${meta.sources.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join("")}</ul>` : ""}
-      <p class="dim">${simNote()}</p>`;
+      <p class="dim">${simNote()} ${service(meta.id,lang==="en")}</p>`;
     $("#lesson-list").querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", () => {
       exam = null; prog.l = Number(b.dataset.l); prog.s = 0; saveProg(); startStep(); openPanel(false); $("#guide").hidden = false;
     }));
@@ -823,7 +824,7 @@ function run(dev) {
   $("#btn-reset").addEventListener("click", () => {
     prog.l = 0; prog.s = 0; prog.done = []; saveProg(); startStep();
   });
-  $("#dev-about").innerHTML = `<p class="dim">${simNote()}</p>`;
+  $("#dev-about").innerHTML = `<p class="dim">${simNote()} ${service(meta.id,lang==="en")}</p>`;
 
   // ---------- O8: export / import this device's saves (disks, tapes, records, BIOS, part choices, progress) ----------
   const PFX = `muze-${id}-`;

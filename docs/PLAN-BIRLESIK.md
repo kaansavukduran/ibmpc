@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.39.1 | Uygulandı | X3 · 120 cihazın tümü parça görünümüne bağlı. 12 kasa, 123 tarayıcı kontrolü, TR/EN parça denetimi geçti. Pi dosyası yeniden yüklemede korundu, SD, güç, RAM kesintileri sınandı. 2026 telefonunun doğrulanmamış tanıtım iddiaları kaldırıldı. Söküm eğitim amaçlıdır. |
 | 4.39.0 | Uygulandı | X3 · 16 kart kesiti, 32 cihazda TR/EN kontrolcü, ortam yokluğu ve kayıt testi. PS4, PS5, Switch ve LCD Deck kimlikleri korundu. Kasa ve yükleme süreleri temsili, ROM desteği ayrı işaretli. Tam CI taraması ikiye ayrıldı. |
 | 4.38.1 | Uygulandı | X3 · Dokuz ek profil. 20 konsolda TR/EN giriş, güç ve kayıt deneyi geçti. PSP’de pil ve UMD kesişimi düzeltildi. Denetlenen kesitlerde hata yok. Kart konumları yaklaşık, teknik kaynaklar kontrol bekliyor. |
 | 4.38.0 | Uygulandı | X3 · İki dilde 11 konsolda giriş, medya çıkarma, kayıt ve güç döngüsü sınandı. Yedi kesitin fizik denetiminde hata yok. Özgün mini oyunların kayıtları gerçek ROM dosyasına yazılmaz. |

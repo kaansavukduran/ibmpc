@@ -76,6 +76,7 @@ jobs:
               npm run test:ibmpc
               node tools/music-box-test.mjs
               node tools/console-media.mjs
+              node tools/museum-sbc.mjs
               node tools/museum-camera.mjs
               node tools/museum-gears.mjs
               node tools/museum-builds.mjs

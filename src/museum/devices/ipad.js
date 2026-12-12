@@ -45,9 +45,9 @@ export default handDevice({
   tour: {
     soc: { name: "Apple A4", t: "Apple'ın kendi tasarladığı ilk yonga (1 GHz ARM). M1'e giden yolun başlangıcı.", like: "Beyin." },
     ram: { name: "Bellek: 256 MB", t: "A4 paketinin içinde, üst üste.", like: "Masa." },
-    storage: { name: "Flash: 16-64 GB", t: "", like: "Çekmece." },
+    storage: { name: "Flash: 16-64 GB", t: "Uygulamalar ve fotoğraflar dahili flaşta kalır. Kapasite satın alırken seçilir.", like: "Çekmece." },
     battery: { name: "Pil: iki büyük hücre", t: "Cihazın içinin çoğunu pil kaplar: 10 saat video.", like: "Büyük yakıt deposu." },
-    radio: { name: "Wi-Fi (3G'li model de vardı)", t: "", like: "Kulak." },
+    radio: { name: "Wi-Fi (3G'li model de vardı)", t: "Wi-Fi yerel ağa bağlanır. Hücresel modelde ek modem vardır.", like: "Kulak." },
   },
   tourOrder: ["soc", "ram", "storage", "battery", "radio"],
   views: { genel: { pos: [30, 36, 48], target: [0, 10, 0] }, ekran: { pos: [0, 22, 30], target: [0, 11, 2] } },
