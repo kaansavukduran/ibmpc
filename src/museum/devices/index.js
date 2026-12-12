@@ -99,6 +99,7 @@ export const LOADERS = {
   gameboy: () => import("./gameboy.js"),
   switch: () => import("./switch.js"),
   switch2: () => import("./switch2.js"),
+  deckoled: async () => ({default:(await import("./steamdeck.js")).deck(true)}),
   steamdeck: () => import("./steamdeck.js"),
 };
 export const READY = Object.keys(LOADERS);

@@ -8,7 +8,7 @@ const bundle=await build({
   stdin:{contents:`
     import {LOADERS} from "./src/museum/devices/index.js";
     import {DEVICES} from "./src/museum/catalog.js";
-    window.consoles=DEVICES.filter(d=>d.kind==="konsol").map(d=>d.id);
+    window.consoles=DEVICES.filter(d=>d.kind==="konsol"||["steamdeck","deckoled"].includes(d.id)).map(d=>d.id);
     window.getDevice=async id=>(await LOADERS[id]()).default;
   `, resolveDir:process.cwd()},
   platform:"browser",bundle:true,write:false,format:"iife",
@@ -45,6 +45,10 @@ try{
           os.frame(performance.now()+20040);
         };
         boot();play();
+        if(id==="switch"||id==="switch2"){
+          os.action("dock");check(os.state.docked&&os.state.inGame,"dock interrupted game");
+          os.action("dock");check(!os.state.docked&&os.state.inGame,"undock interrupted game");
+        }
         const gid=profile.games[0];
         check(os.state.inGame && os.state.played.includes(gid),"controller launch");
         os.cheat(7);os.end();
@@ -62,7 +66,10 @@ try{
           const part={cartridge:"cart",memcard:"memcard",internal:"storage"}[profile.save];
           removed.add(part);boot();
           check(!os.state.best[gid],"missing save medium still readable");
-          if(part!==profile.media){
+          if(profile.media==="digital"||profile.install){
+            play();os.play(gid);os.finishDemo(gid,10);
+            check(!os.state.inGame&&!os.state.saved,"launch without installation");
+          }else if(part!==profile.media){
             os.finishDemo(gid,10);
             check(os.state.saveFailed && !os.state.saved,"write to missing medium");
           }

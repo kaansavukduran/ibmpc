@@ -2,6 +2,18 @@
 // (its index in that device's lesson list) and what to notice. Progress comes from each device's own saved lesson list.
 export const PATHS = [
   {
+    id:"medya",title:"Oyunu nereden okur, nereye kaydeder?",titleEn:"Where does the game load and save?",
+    stops:[
+      ["megadrive",3,"Kartuşun içindeki oyun ve kayıt alanını karşılaştır.","Compare game and save areas in a cartridge."],
+      ["gamecube",3,"Optik diskten oyna, hafıza kartına kaydet.","Play from an optical disc and save to a memory card."],
+      ["psp",3,"UMD ile Memory Stick’in görevlerini ayır.","Distinguish the roles of UMD and Memory Stick."],
+      ["switch",3,"TV moduna geç. Kayıt ana ünitede kalır.","Dock the console. Saves stay on the main unit."],
+      ["seriesx",3,"Disk lisansı doğrular. Oyun SSD’den yüklenir.","The disc verifies the licence. Game data loads from SSD."],
+      ["seriess",3,"Optik sürücüsüz modelde kurulum ve kayıt SSD’yi paylaşır.","Without an optical drive, install and save share an SSD."],
+      ["deckoled",3,"Oyun modundan Linux masaüstüne geç.","Go from game mode to the Linux desktop."]
+    ],
+  },
+  {
     id:"mekanik", title:"Çarktan hesap makinesine", titleEn:"From wheels to calculators",
     stops:[
       ["lever",1,"İki kol arasındaki uzunluk oranı kuvveti ve yolu belirler.","The ratio between two arm lengths determines force and travel."],

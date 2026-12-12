@@ -37,7 +37,7 @@ export default consoleDevice(switchSpec({
     cpu: { name: "Nvidia'nın özel yongası", t: "Switch 1'e göre çok daha güçlü; DLSS gibi yapay zekâ destekli görüntü büyütme teknikleri destekleniyor.", like: "Büyüyen beyin.", out: "Yonga yok: açılmaz.", effect: "dead" },
     ram: { name: "12 GB RAM", t: "Bazı kaynaklar farklı rakam verdi; resmî teknik sayfayı esas al.", like: "Büyük masa." },
     storage: { name: "256 GB dahili bellek + microSD Express", t: "Daha hızlı kart standardı: eski microSD kartlar oyun için yetmiyor.", like: "Hızlı çekmece." },
-    battery: { name: "Pil", t: "", like: "Yakıt deposu.", out: "Pil yok: elde açılmaz.", effect: "dead" },
+    battery: { name: "Pil", t: "Elde oynarken enerji sağlar. Dok üzerinden şarj olur.", like: "Yakıt deposu.", out: "Pil yok: elde açılmaz.", effect: "dead" },
   },
   tourOrder: ["cpu", "ram", "storage", "battery"],
   powerHint: "Güç düğmesi üst kenarda. Ona ya da <b>Aç</b>'a bas.",

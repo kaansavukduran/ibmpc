@@ -39,7 +39,7 @@ function render() {
       <article class="m-card${ready(d) ? "" : " soon"}" style="--k:${KINDS[d.kind].color}">
         <div class="m-year">${d.period?.[lang === "en" ? 1 : 0] ?? d.year}</div>
         <div class="m-body">
-          <div class="m-kind">${t(KINDS[d.kind].name)}${d.level === "emu" ? ` · <b>${t("gerçek emülasyon")}</b>` : d.level === "cpu" ? ` · <b>${t("gerçek işlemci emülasyonu")}</b>` : ""}${d.rom ? ` · <b>${t("gerçek emülasyon: ROM yükle")}</b>` : ""}${d.mon ? ` · <b>${t("gerçek işlemci: makine kodu")}</b>` : ""}${d.verified === false ? ` · <span class=warn>${t("doğrulanmadı")}</span>` : ""}${done[d.id] ? ` · <b>${t("✓ kursu bitti")}</b>` : ""}</div>
+          <div class="m-kind">${t(KINDS[d.kind].name)}${d.level === "emu" ? ` · <b>${t("gerçek emülasyon")}</b>` : d.level === "cpu" ? ` · <b>${t("gerçek işlemci emülasyonu")}</b>` : ""}${(d.kind==="konsol" || ["steamdeck","deckoled"].includes(d.id)) && !d.rom ? (lang==="en"?" · Simulation · No ROM support":" · Simülasyon · ROM desteği yok") : ""}${d.rom ? ` · <b>${t("gerçek emülasyon: ROM yükle")}</b>` : ""}${d.mon ? ` · <b>${t("gerçek işlemci: makine kodu")}</b>` : ""}${d.verified === false ? ` · <span class=warn>${t("doğrulanmadı")}</span>` : ""}${done[d.id] ? ` · <b>${t("✓ kursu bitti")}</b>` : ""}</div>
           <h3>${(lang === "en" && d.nameEn) || d.name}</h3>
           <p>${story(d)}</p>
           <ul>${specs(d).map((s) => `<li>${s}</li>`).join("")}</ul>

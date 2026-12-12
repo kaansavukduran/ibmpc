@@ -59,7 +59,7 @@ export default consoleDevice(switchSpec({
   tour: {
 
     cpu: { name: "Nvidia Tegra X1", t: "Tablet ve TV kutuları için yapılmış ARM tabanlı yonga: aynı cihaz hem elde hem TV'de çalışabiliyor.", like: "Hem cepte hem salonda yaşayan beyin.", out: "Yonga yok: açılmaz.", effect: "dead" },
-    ram: { name: "4 GB RAM", t: "", like: "Masa." },
+    ram: { name: "4 GB RAM", t: "Oyun ve grafik aynı belleği paylaşır. Kayıt dahili depolamada kalır.", like: "Masa." },
     storage: { name: "32 GB dahili bellek + microSD", t: "Oyunlar ayrıca kartuşta (oyun kartı) da gelebiliyor.", like: "Çekmece." },
     battery: { name: "Pil", t: "Elde birkaç saat; dokta şarj olur.", like: "Yakıt deposu.", out: "Pil yok: elde açılmaz.", effect: "dead" },
   },

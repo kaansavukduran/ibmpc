@@ -62,7 +62,8 @@ export function consoleOS(ctx, cfg) {
   const held = {}, pressed = {};
   const T = (s, x, y, o = {}) => { g.font = `${o.b ? "bold " : ""}${o.size || fs}px ${o.font || font}`; g.fillStyle = o.c || look.fg || "#fff"; g.textAlign = o.a || "left"; g.textBaseline = "middle"; g.fillText(s, x, y); g.textAlign = "left"; };
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
-  const media = () => (cfg.media && cfg.media !== "digital" ? !ctx.missing(cfg.media) : true);
+  const media = () => cfg.media === "digital" ? !ctx.missing("storage") :
+    (!cfg.media || !ctx.missing(cfg.media)) && (!cfg.install || !ctx.missing("storage"));
   const items = () => [...games.map((id) => ({ id, name: GAME_INFO[id].name, game: true })), ...(cfg.dash?.apps || [])];
 
   function start(id) {
@@ -216,7 +217,7 @@ export function consoleOS(ctx, cfg) {
         if (b === "left" || b === "right" || b === "up" || b === "down") tone(1200, 0.015, { vol: 0.02 });
         if (b === "a" || b === "start") {
           const it = list[sel];
-          if (it.game) { if (cfg.media && cfg.media !== "digital" && !media()) { ctx.toast(cfg.noMediaText || "Disk takılı değil."); return true; } start(it.id); }
+          if (it.game) { if (!media()) { ctx.toast(ctx.missing("storage") ? (lang==="en"?"Storage missing":"Depolama yok") : cfg.noMediaText || "Disk takılı değil."); return true; } start(it.id); }
           else if (it.run) { if (!state.dashOpened.includes(it.id)) state.dashOpened.push(it.id); it.run(api); }
           else { pane = it; if (!state.dashOpened.includes(it.id)) state.dashOpened.push(it.id); }
           tone(990, 0.04, { vol: 0.03 });
@@ -291,6 +292,12 @@ export function controller(style = "pad", color = 0x2b2b2b) {
       const stripe=box(r,.06,.17,mat(0xf6eede,.4),x+r*.45,3.74,z,.02);
       tag(stripe,{key:b});c.add(stripe);
     }
+  } else if (style === "remote") {
+    c.add(box(14.5,1.6,3.6,m,0,.8,0,.44));
+    dpad(-5.15,0);
+    btn("Enter",0,0,0x82858d,.4);
+    btn(" ",5.45,0,0x37688a);
+    btn("x",3.8,0,0x707580);
   } else if (style === "stick") {
     c.add(box(4.6, 1.6, 4.6, m, 0, 0.8, 0, 0.3));
     const s = cyl(0.35, 3.4, mat(0x111111, 0.5), 12, 0, 3.2, 0); tag(s, { key: "ArrowUp" }); c.add(s);
@@ -347,7 +354,7 @@ export function consoleDevice(spec) {
   const W = Math.round(spec.screen.lw * sc), H = Math.round(spec.screen.lh * sc);
   const order = spec.tourOrder || spec.body?.parts.map((p) => p.id) || [];
   return {
-    consoleProfile:{media:spec.os.media,save:spec.os.save||"volatile",rom:!!spec.os.emu,
+    consoleProfile:{media:spec.os.media,install:!!spec.os.install,save:spec.os.save||"volatile",rom:!!spec.os.emu,
       games:spec.os.games||["raket"],hand:!!spec.body?.layout||spec.build===buildHandConsole,body:spec.body},
     screen: { w: W, h: H, size: spec.screen.size, aspect: spec.screen.lw / spec.screen.lh },
     build({ scr }) { return spec.build ? spec.build(scr, spec) : buildConsole(scr, spec); },

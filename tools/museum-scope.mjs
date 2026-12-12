@@ -3,7 +3,7 @@
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
-const full = ["smoke","accessibility","geometry","parts-tr","parts-en"].map(suite=>({suite,targets:""}));
+const full = ["smoke","smoke-second","accessibility","geometry","parts-tr","parts-en"].map(suite=>({suite,targets:""}));
 export function scope(before,head="HEAD") {
   const git = (...args)=>execFileSync("git",args,{encoding:"utf8",stdio:["ignore","pipe","ignore"]}).trimEnd();
   if(!before || !/^[a-f0-9]{40}$/.test(before)) return full;

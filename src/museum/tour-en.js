@@ -1,5 +1,10 @@
 // English for the hardware tour texts (name, text, comparison, what happens when the part is out), keyed by the Turkish text.
 export const TOUR_EN = {
+  "Elde oynarken enerji sağlar. Dok üzerinden şarj olur.":"Supplies power during handheld play. The dock recharges it.",
+  "50 Wh pil":"50 Wh battery",
+  "OLED sürümünde 50 Wh pil ve 90 Hz ekran bulunur. Çalışma süresi yüke bağlıdır.":"The OLED version pairs a 50 Wh pack with a 90 Hz screen. Battery life varies with load.",
+  "M.2 2230 SSD servis sırasında değiştirilebilir. microSD ile alan eklenebilir.":"The M.2 2230 SSD can be replaced during service. Expand storage with microSD.",
+  "Oyun ve grafik aynı belleği paylaşır. Kayıt dahili depolamada kalır.":"Games and graphics share RAM. Saves stay in internal storage.",
   "Bu seçenek 1994 model Socket 5 anakarta geçişi temsil eder. Socket 4 ile uyumsuzdur.": "This option represents moving to a 1994 Socket 5 board. It is incompatible with Socket 4.",
   "16 bit dış veri yolu. SX için farklı anakart gerekir.": "16-bit external bus. The SX requires a different board.",
   "Matematik işlemcisi içerir. Bu karşılaştırma anakart değişimini de kapsar.": "Includes a floating-point unit. This comparison also assumes a different board.",

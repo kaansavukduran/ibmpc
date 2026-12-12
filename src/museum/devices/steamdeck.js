@@ -5,9 +5,10 @@ import { barSplash } from "../kits/splashes.js";
 
 const LW = 640, LH = 400;
 
+export function deck(oled=false){
 const spec = {
   build: buildHandConsole,
-  screen: { lw: LW, lh: LH, scale: 2, size: [15.4, 9.6] },
+  screen: { lw: LW, lh: LH, scale: 2, size: oled?[15.9,9.94]:[15.4, 9.6] },
   os: {
     fs: 15, media: "digital", loadMs: 1400, save: "internal",
     games: ["kosucu", "yaris", "yildiz", "labirent", "raket"],
@@ -22,8 +23,8 @@ const spec = {
     bootMs: 2400,
   },
   body: {
-    w: 20, h: 11.7, d: 4.9, color: 0x1e1f22, back: 0x232428, sw: 15.4, sh: 9.6, sy: 5.85, bezel: 1.0, r: 1.2, layout: "wide", u: 0.65, gw: 4.6, lean: 0.25,
-    grips: [0x1e1f22, 0x1e1f22],
+    w: 20, h: 11.7, d: 4.9, color: 0x1e1f22, back: 0x232428, sw: oled?15.9:15.4, sh: oled?9.94:9.6, sy: 5.85, bezel: 1.0, r: 1.2, layout: "wide", u: 0.65, gw: 4.6, lean: 0.25,
+    grips: oled?[0x131415,0x131415]:[0x1e1f22, 0x1e1f22],
     parts: [
       { id: "cpu", label: "APU", x: -3, y: 7, s: 2.4 },
       { id: "ram", label: "16 GB", x: 0.8, y: 7.6, s: 1.5 },
@@ -76,6 +77,15 @@ const spec = {
   simNote: "Görsel simülasyon: oyun modu menüsü ve KDE Plasma benzeri masaüstü yeniden çizildi. Terminal, Terminal Kadıköy'ün bash motoruyla gerçekten komut çalıştırır. Valve/Steam logoları ve gerçek oyunlar kullanılmadı.",
 };
 
+if(oled){
+  spec.swaps.storage=[
+    {...spec.swaps.storage[0],name:"1 TB NVMe SSD"},
+    {...spec.swaps.storage[0],id:"nvme512"},
+    spec.swaps.storage[2]
+  ];
+  Object.assign(spec.tour.storage,{name:"1 TB NVMe SSD",t:"M.2 2230 SSD servis sırasında değiştirilebilir. microSD ile alan eklenebilir."});
+  Object.assign(spec.tour.battery,{name:"50 Wh pil",t:"OLED sürümünde 50 Wh pil ve 90 Hz ekran bulunur. Çalışma süresi yüke bağlıdır."});
+}
 let switchTo = () => {};
 const dev = consoleDevice(spec);
 dev.createOS = (ctx) => {
@@ -92,7 +102,7 @@ dev.createOS = (ctx) => {
   const cur = () => (mode === "game" ? game : desk);
   switchTo = (m) => { if (m === mode) return; if (m === "desk") { mode = "desk"; wasDesk = true; desk.boot(); } else { desk.off(); mode = "game"; game.toMenu(); } ctx.redraw?.(); };
   return {
-    get state() { return { ...game.state, ...desk.state, started: game.state.started, mode, wasDesk }; },
+    get state() { return { ...desk.state, ...game.state, started: game.state.started, mode, wasDesk }; },
     boot() { mode = "game"; game.boot(); },
     off() { game.off(); desk.off(); mode = "game"; },
     frame: (now) => cur().frame(now),
@@ -100,8 +110,10 @@ dev.createOS = (ctx) => {
     pointer: (...a) => cur().pointer(...a),
     action(a) { if (a === "steam") switchTo("game"); else cur().action?.(a); },
     switchTo: (m) => switchTo(m), desk, game,
-    play: (id) => { switchTo("game"); game.play(id); }, cheat: (n) => game.cheat(n), toMenu: () => game.toMenu(), start: (id) => game.start(id), end: () => game.end(),
+    finishDemo: (...a) => game.finishDemo(...a), play: (id) => { switchTo("game"); game.play(id); }, cheat: (n) => game.cheat(n), toMenu: () => game.toMenu(), start: (id) => game.start(id), end: () => game.end(),
     get phase() { return cur().phase; },
   };
 };
-export default dev;
+return dev;
+}
+export default deck();

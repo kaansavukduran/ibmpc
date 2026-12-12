@@ -13,6 +13,12 @@ const { BADGES } = await import("../src/museum/badges.js");
 
 const BASE = process.env.BASE || "http://localhost:4173";
 const only = process.argv.slice(2);
+// Deterministic halves in CI. An unsharded local run still covers the whole museum.
+const shard = process.env.MUSEUM_HALF;
+if(shard && (!["first","second"].includes(shard)||only.length)) throw Error("Invalid museum half or explicit device list");
+const devices = DEVICES.filter(d=>!d.page && (!only.length || only.includes(d.id)))
+  .filter((_,i)=>!shard || i%2===(shard==="first"?0:1));
+if(!devices.length || only.some(id=>!devices.some(d=>d.id===id)))throw Error("Empty or unknown device selection");
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 const fails = [];
 let pass = 0;
@@ -54,7 +60,7 @@ async function shot(page, name) {
   await page.screenshot({ path: `${process.env.SHOTS}/${name}.png` });
 }
 
-if (!only.length) {
+if (!only.length && shard!=="second") {
   for (const url of ["/index.html", "/lab.html", "/ibm-pc.html"]) {
     const { page, errs } = await open(url, "en", true);
     await page.waitForTimeout(1500);
@@ -105,7 +111,7 @@ if (!only.length) {
   }
 }
 
-for (const d of DEVICES.filter((x) => !x.page && (!only.length || only.includes(x.id)))) {
+for (const d of devices) {
   for (const lang of ["tr", "en"]) {
     const { page, errs } = await open(`/device.html?d=${d.id}`, lang, lang === "en");
     try {

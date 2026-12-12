@@ -63,11 +63,81 @@ export const systems = {
     detail:["Koruyucu kabı içindeki UMD optik disktir. Kayıt Memory Stick Duo’ya gider. Kart olmadan disk okunabilir.",
       "The UMD contains an optical disc in a shell. Saves go to a Memory Stick Duo. The disc remains readable without the card."],
     games:["yaris","labirent"]
-  }
+  },
+  xbox360: {
+    year:2005,name:"Xbox 360 Premium",ref:"Xbox_360",color:0xe0e0d7,shape:[31,8,25],
+    cpu:"Xenon",video:"Xenos",ram:"512 MB GDDR3",media:"disc",disc:"DVD",save:"internal",store:"20 GB HDD",pad:"modern",
+    detail:["Üç çekirdekli PowerPC ile ayrı grafik yongası ortak belleğe erişir. Bu Premium örneğinde kayıt çıkarılabilen sabit diske gider.",
+      "A three-core PowerPC and a separate GPU share memory. This Premium configuration saves to a removable hard drive."],
+    games:["yaris","raket"]
+  },
+  ps3: {
+    year:2006,name:"PlayStation 3 · 60 GB",ref:"PlayStation_3",color:0x171719,shape:[32,9.8,27],
+    cpu:"Cell BE",video:"RSX",ram:"256 MB XDR + 256 MB GDDR3",media:"disc",disc:"Blu-ray",save:"internal",store:"60 GB HDD",pad:"modern",
+    detail:["Cell ana belleği, RSX ise kendi görüntü belleğini kullanır. Blu-ray’den okunan oyunun kaydı değiştirilebilir SATA diske yazılır.",
+      "Cell uses main memory while RSX has its own video memory. The Blu-ray game saves to a replaceable SATA disk."],
+    games:["kosucu","yaris"]
+  },
+  wii: {
+    year:2006,name:"Wii · RVL-001",ref:"Wii",color:0xeae9e4,shape:[21.5,4.4,15.7],
+    cpu:"Broadway",video:"Hollywood",ram:"24 MB + 64 MB",media:"disc",disc:"Wii Disc",save:"internal",store:"512 MB NAND",pad:"remote",
+    detail:["Diskten okunan oyun dahili flaşa kaydeder. Örnekte kumandayı yatay tutup yön tuşlarıyla oyna. Hareket algılama modellenmedi.",
+      "Disc games save to built-in flash. Hold the remote sideways and use its D-pad here. Motion sensing is omitted."],
+    games:["raket","kosucu"]
+  },
+  n3ds: {
+    year:2011,name:"Nintendo 3DS",ref:"Nintendo_3DS",color:0x227580,shape:[14,16,2.2],hand:"dual",
+    cpu:"ARM11 + ARM9",video:"PICA200",ram:"128 MB",media:"cart",card:"3DS Game Card",save:"cartridge",power:"Li-ion",
+    detail:["Üst ekranın stereoskopik katmanı burada düz gösteriliyor. Alt dokunmatik yüzey yön verir. Örnek oyun kartı kayıt belleğini de taşır.",
+      "The stereoscopic upper panel is shown in 2D. The lower touch panel steers. This example game card also holds the save."],
+    games:["labirent","yaris"]
+  },
+  vita: {
+    year:2011,name:"PlayStation Vita · PCH-1000",ref:"PlayStation_Vita",color:0x242427,shape:[18.2,8.4,2.1],hand:"landscape",
+    cpu:"Cortex-A9",video:"SGX543MP4+",ram:"512 MB + 128 MB VRAM",media:"cart",card:"PS Vita Card",save:"memcard",store:"PS Vita Memory Card",power:"Li-ion",
+    detail:["OLED ekranlı ilk modelde oyun kartı ve bellek kartı ayrı yuvalara girer. Bu örnekte kaydı bellek kartı gerektiren bir oyun var.",
+      "The OLED launch model has separate game and memory card slots. This demo represents a title that needs a memory card to save."],
+    games:["kosucu","yaris"]
+  },
+  wiiu: {
+    year:2012,name:"Wii U Deluxe",ref:"Wii_U",color:0x202022,shape:[26.8,4.6,17.2],
+    cpu:"Espresso",video:"Latte",ram:"2 GB DDR3",media:"disc",disc:"Wii U Disc",save:"internal",store:"32 GB NAND",pad:"modern",
+    detail:["Konsol görüntüyü TV’ye ve GamePad ekranına gönderebilir. Örnekte tek TV çıkışı, sadeleştirilmiş tuşlar ve dahili depolama var.",
+      "The console can send images to a TV and the GamePad. This example uses one TV output, simplified controls and built-in storage."],
+    games:["labirent","raket"]
+  },
+  xboxone: {
+    year:2013,name:"Xbox One · 500 GB",ref:"Xbox_One",color:0x303130,shape:[33,8,27],
+    cpu:"AMD Jaguar",video:"GCN",apu:true,ram:"8 GB DDR3 + 32 MB ESRAM",media:"disc",disc:"Blu-ray",save:"internal",store:"500 GB HDD",pad:"modern",
+    detail:["CPU ile grafik aynı yongada. Oyun sabit diske kurulur. Diskli sürümde başlatırken lisans için Blu-ray gerekir. Bulut eşitlemesi modellenmedi.",
+      "CPU and graphics share a chip. The game installs to disk. The optical edition checks the Blu-ray for its licence at launch. Cloud sync is omitted."],
+    games:["yaris","labirent"]
+  },
+  ps5disc: {
+    year:2020,name:"PlayStation 5 · UHD Blu-ray",ref:"PlayStation_5",color:0xe7e7eb,shape:[39,10.4,26],
+    cpu:"AMD Zen 2",video:"RDNA 2",apu:true,ram:"16 GB GDDR6",media:"disc",disc:"UHD Blu-ray",save:"internal",store:"825 GB SSD",pad:"modern",
+    detail:["İlk diskli modelde oyun SSD’ye kurulur. Disk açılışta lisansı doğrular. Rekor dahili SSD’de kalır. Genişleme için ayrı bir M.2 yuvası vardır.",
+      "The launch disc model installs to SSD. The disc proves ownership at launch. Saves remain on the internal SSD. A separate M.2 slot allows expansion."],
+    games:["kosucu","yaris"]
+  },
+  seriesx: {
+    year:2020,name:"Xbox Series X · 1 TB",ref:"Xbox_Series_X_and_Series_S",color:0x252622,shape:[30,15,16],
+    cpu:"AMD Zen 2",video:"RDNA 2",apu:true,ram:"16 GB GDDR6",media:"disc",disc:"UHD Blu-ray",save:"internal",store:"1 TB SSD",pad:"modern",
+    detail:["Yatay gösterilen ilk Series X’te optik sürücü lisansı okur. Kurulu oyun SSD’den yüklenir. Kapasite özel bir genişleme kartıyla artırılabilir.",
+      "Shown on its side, the original Series X checks the disc licence. Installed data loads from SSD. A dedicated card can expand storage."],
+    games:["yaris","labirent"]
+  },
+  seriess: {
+    year:2020,name:"Xbox Series S · 512 GB",ref:"Xbox_Series_X_and_Series_S",color:0xe5e4e0,shape:[27.5,6.5,15.1],
+    cpu:"AMD Zen 2",video:"RDNA 2",apu:true,ram:"10 GB GDDR6",media:"digital",save:"internal",store:"512 GB SSD",pad:"modern",
+    detail:["İlk Series S’te optik sürücü yok. İndirilen oyun ve kayıt aynı SSD’de. Genişleme kartı ek alan sağlar. Çevrim içi hizmetler modellenmedi.",
+      "The launch Series S has no optical drive. Download and save share an SSD. An expansion card provides more space. Online services are omitted."],
+    games:["yaris","labirent"]
+  },
 };
 
 export function mediaName(p,en){
-  if(p.disc)return p.disc;
+  if(p.disc||p.card)return p.disc||p.card;
   if(p.media==="digital")return en?"Digital":"Dijital";
   return en?"Game cartridge":"Oyun kartuşu";
 }

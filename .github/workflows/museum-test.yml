@@ -32,7 +32,7 @@ jobs:
       matrix: ${{ fromJSON(needs.scope.outputs.matrix) }}
     # Shell parity targets fish 3.7 and GNU coreutils (Noble).
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 65
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
@@ -70,8 +70,9 @@ jobs:
               node tools/q-check.mjs "${ids[@]}"
               QLANG=en OUT=shots/q-en node tools/q-check.mjs "${ids[@]}"
               ;;
+            smoke-second) MUSEUM_HALF=second node tools/museum-test.mjs ;;
             smoke)
-              node tools/museum-test.mjs
+              MUSEUM_HALF=first node tools/museum-test.mjs
               npm run test:ibmpc
               node tools/music-box-test.mjs
               node tools/console-media.mjs
