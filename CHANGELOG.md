@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.36.0 · 2026-12-12
+- TR: 2006–2015 dönemini yıl ve amaca göre süz. 11 sokette 12 örnek yapıda BIOS, DDR2/DDR3, fan, depolama ve güç denetimi. Atölye ile PC Topla E6600 verisini paylaşır.
+- EN: Filter 12 sample builds on 11 sockets by year and workload. Check BIOS support, DDR2 or DDR3, fan, storage and power. Workshop and PC Builder share an E6600 reference.
+
 ## 4.35.1 · 2026-12-12
 - TR: Dönemler ekranında Socket 7, Slot 1 ve Socket A yapılarını topla. İki IDE sürücüsünde jumper çakışmasını düzelt, SATA yolunu izle ve önceki seçimine dön.
 - EN: Build Socket 7, Slot 1 and Socket A profiles in Eras. Resolve a shared-channel jumper conflict, trace SATA and resume a saved build.

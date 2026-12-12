@@ -14,6 +14,14 @@ try{
     for(const era of new Set(profiles.map(p=>p.era))){
       const host=page.locator("#era-"+era+" .era-bench");
       await page.goto(base+"/pc-topla.html?view=eras&era="+era+"&lang="+lang);
+      if(era==="2006"){
+        await host.locator('[data-filter="year"]').selectOption("2006");
+        await host.locator('[data-filter="role"]').selectOption("office");
+        assert.equal(await host.locator("[data-profile]").count(),1);
+        assert.equal(await host.locator("[data-profile]").getAttribute("data-profile"),"windsor");
+        await host.locator('[data-filter="year"]').selectOption("");
+        await host.locator('[data-filter="role"]').selectOption("");
+      }
       for(const p of profiles.filter(x=>x.era===era)){
         console.log(lang, p.id);
         await host.locator('[data-profile="'+p.id+'"]').click();

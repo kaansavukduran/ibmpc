@@ -1,5 +1,6 @@
 // Reference combinations for the timeline. Isolated from the priced parts
 // database and the benchmark. Named systems illustrate one configuration.
+import { legacy, type PeriodBuild } from "../data/period";
 import type { L } from "../data/schema";
 
 export const l=(tr:string,en:string):L=>({tr,en});
@@ -17,6 +18,7 @@ export interface Profile {
   year:number;
   board:string;
   cpu:string;
+  role?:PeriodBuild["role"];
   stations:Station[];
   reference:string;
   url:string;
@@ -59,6 +61,7 @@ export const profiles:Profile[]=[
       station("disk",l("VT8237 disk bağlantısı","VT8237 drive link"),"SATA 1.5 Gb/s","M.2 NVMe",
         l("Bu SATA hattı tek disk taşır. IDE master/slave ayarı gerekmez.","This SATA link carries one drive. No IDE master/slave setting is needed."),"hdd"),
       atx,start]},
+  ...legacy.map(periodProfile),
 ];
 
 export function post(p:Profile,parts:Record<string,string>) {
@@ -66,4 +69,39 @@ export function post(p:Profile,parts:Record<string,string>) {
   if(issue) return {issue,output:""};
   const output=[p.board,p.cpu,parts.ram,parts.gpu,parts.disk,parts.jumper,"POST OK"].filter(Boolean).join("\n");
   return {issue:undefined,output};
+}
+
+function periodProfile(b:PeriodBuild):Profile{
+  const intel=b.socket.startsWith("LGA"), integrated=b.socket.startsWith("FM");
+  const part=b.cpu+" · "+b.socket;
+  const power=b.watts+" W ATX · 24 + "+b.pins;
+  const family=b.chipset==="nForce 570 Ultra"?"NVIDIA nForce":intel?"Intel":"AMD";
+  return {id:b.id,era:"2006",year:b.year,board:b.chipset+" · "+b.socket,cpu:b.cpu,role:b.role,
+    reference:family+" · "+b.chipset,url:b.source,
+    stations:[
+      station("cpu",cpu,part,intel?"Athlon 64 X2 · AM2":"Core 2 Duo · LGA775",
+        l("Kartın soketi "+b.socket+". İşlemci paketinin oturması ilk koşul.",
+          "The socket is "+b.socket+". Match the processor package first.")),
+      station("bios",l("BIOS işlemci desteği","Processor support in BIOS"),
+        b.chipset+" · "+b.cpu,"BIOS · CPU ID ?",
+        l("Soket eşleşse de bu BIOS işlemciyi başlatamıyor. Destek listesinde işlemcisi olan kart sürümünü seç.",
+          "The socket fits but this BIOS cannot initialise the CPU. Select a board revision listing this processor.")),
+      station("ram",ram,b.gb+" GB "+b.ram,b.gb+" GB "+(b.ram==="DDR2"?"DDR3":"DDR2"),
+        l("DDR2 ve DDR3 masaüstü modüllerinde 240 pin bulunur. Çentik ve gerilim farklıdır.",
+          "DDR2 and DDR3 desktop DIMMs both have 240 pins. The key and voltage differ.")),
+      station("cooler",l("Soğutucu","Cooler"),b.socket+" · CPU_FAN",b.socket+" · HDD_LED",
+        l("Soğutucu bağlantısını sokete uydur. Fan hızını CPU_FAN üzerinden izle.",
+          "Match the cooler mount to the socket. Monitor fan speed on CPU_FAN.")),
+      station("disk",l("Disk ve güç","Drive and power"),b.disk+" · 7 + 15","M.2 NVMe",
+        l("SATA için 7 pin veri ve 15 pin güç bağlantısı gerekir. Bu kartta M.2 yok.",
+          "SATA uses a 7-pin data lead and 15-pin power. This board has no M.2."),"hdd"),
+      station("gpu",gpu,b.gpu+(integrated?" · APU":" · PCIe ×16"),"AGP 8×",
+        integrated?l("Bu APU’nun grafik birimi için anakart görüntü çıkışını kullan.",
+          "Use the motherboard video output for this APU."):
+          l("Kartın uzun ekran yuvası PCIe ×16. AGP kartını kabul etmez.",
+            "The long graphics slot takes PCIe ×16 cards. AGP will not fit.")),
+      station("power",l("Ana güç ve işlemci gücü","Board and CPU power"),power,b.watts+" W ATX · 24",
+        l("Ana güç tek başına yeterli değil. Bu örnek kart işlemci için "+b.pins+" pin ister.",
+          "Main power alone is insufficient. This example needs "+b.pins+" pins for CPU power."),"power-old"),
+      start]};
 }

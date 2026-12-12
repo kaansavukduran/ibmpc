@@ -113,12 +113,13 @@ export const ERAS: Era[] = [
     id: "2006", from: 2006, to: 2015, title: l("DDR2–DDR3, PCIe, SATA (Katman B)", "DDR2–DDR3, PCIe, SATA (Tier B)"),
     summary: l("Toplama adımları bugünküyle aynıdır: ATX, 24 pin, PCIe ekran kartı, SATA disk. Yalnız parçalar değişir.", "The build steps are the same as today: ATX, 24-pin, PCIe graphics, SATA drive. Only the parts change."),
     facts: [],
-    build: [l("Bu dönemin parça verisi planlı (Katman B).", "Part data for this era is planned (Tier B).")],
+    build: [l("Yıl ve kullanım amacını seç. CPU desteğini, bellek çentiğini, fanı ve güç kablolarını denetle.",
+      "Choose a year and workload. Check processor support, memory keys, fan and power leads.")],
     links: [
       { label: l("Atölye: 2006 Core 2 Duo PC'sini topla", "Workshop: build a 2006 Core 2 Duo PC"), ibmpc: "lab.html?era=2006#builder" },
-      { label: l("Müzede: Intel Core'u aç (2006)", "In the museum: open the Intel Core (2006)"), ibmpc: "device.html?d=core" },
+      { label: l("Dizüstü karşılaştırması · Core 2 Duo T7200", "Laptop comparison · Core 2 Duo T7200"), ibmpc: "device.html?d=core" },
     ],
-    where: "planned",
+    where: "app",
   },
   {
     id: "2016", from: 2016, to: 2026, title: l("Bugün (Katman A)", "Today (Tier A)"),

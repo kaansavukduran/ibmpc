@@ -25,3 +25,15 @@ describe("timeline builds",()=>{
     }
   });
 });
+
+import { legacy, conroe } from "../src/data/period";
+it("covers every build year, both LGA775 memory families and legacy sockets",()=>{
+  expect([...new Set(legacy.map(x=>x.year))]).toEqual(Array.from({length:10},(_,i)=>2006+i));
+  expect(legacy.filter(x=>x.socket==="LGA775").map(x=>x.ram)).toEqual(["DDR2","DDR3"]);
+  expect(new Set(legacy.map(x=>x.socket))).toEqual(new Set(["LGA775","LGA1156","LGA1155","LGA1150","AM2","AM2+","AM3","AM3+","FM1","FM2","FM2+"]));
+  expect(profiles.find(x=>x.id===conroe.id)?.cpu).toBe(conroe.cpu);
+  for(const b of legacy){
+    expect(b.source).toMatch(/^https:/);
+    expect(b.status).toBe("ASSUMED");
+  }
+});

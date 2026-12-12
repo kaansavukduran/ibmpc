@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.36.0 | Uygulandı | P1 · On yılın tümünde seçim ve öğretici POST. Örnek veriler ASSUMED, bağımsız ürün doğrulaması ve IPC ölçümü yok. Fiyat ve performans hesabından ayrı. Müze T7200 dizüstüsü korunur. |
 | 4.35.1 | Uygulandı | P2 · Üç kayıtlı ATX profili, beş tur dersi ve okuma bağlantıları. Uyumsuz seçim, POST, bellek onarımı ve ters söküm. Yonga setleri öğretici örnekler, üretici belgesi denetimi açık. |
 | 4.35.0 | Uygulandı | P2/X4 · 18 keşif modelinin üçünde ortak kesit. Üç fizik taramasında hata ve uyarı sıfır. ATA şeridi, yuva aralıkları, fişler ve HDD temasları düzeltildi. Plak ve kafa birlikte kalkar. ATX kaynağına tekrar erişim 403. |
 | 4.34.2 | Uygulandı | X2 · Eski seçim indisleri korunur. museum-builds TR 390 ve EN 1200 geçti. 1981 için 160 KB disket, 1993 için 340 MB IDE ve 16 MB SIMM seçeneği. Yanlış bus, ROM, disk ve ATX sonrası kurtarma sınandı. |

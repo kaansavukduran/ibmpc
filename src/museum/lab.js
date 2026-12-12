@@ -1,4 +1,5 @@
 // Workshop (sandbox): build a PC for an era with real compatibility rules, tinker with a BIOS, and compare one task across eras.
+import { conroe } from "../apps/pctopla/src/data/period.ts";
 import { mountBench } from "./gear-bench.js";
 import "./museum.css";
 import { deviceUrl, DEVICES } from "./catalog.js";
@@ -47,12 +48,12 @@ const ERAS = {
   },
   2006: {
     name: "2006 · Core 2 Duo", device: "core", form: "ATX",
-    board: { name: "LGA 775 anakart (DDR2, PCIe x16, SATA)", socket: "LGA775", ram: "DDR2", slots: ["PCIe", "PCI"], storage: ["sata", "ide"], form: "ATX" },
-    cpu: [{ n: "Core 2 Duo E6600", socket: "LGA775", w: 65 }, { n: "Athlon 64 X2 (AM2)", socket: "AM2", w: 89, why: "AMD işlemci AM2 soketi ister." }, { n: "Pentium 4 (LGA 775)", socket: "LGA775", w: 95, warn: "Soket uyar ama çok ısınır; Core 2 daha hızlı ve serin." }],
-    ram: [{ n: "2 GB DDR2-800 (çift kanal)", type: "DDR2", kb: 2097152, w: 6 }, { n: "1 GB DDR (184 pin)", type: "DDR", kb: 1048576, w: 5, why: "DDR ile DDR2'nin çentiği farklı yerde: yuvaya girmez." }, { n: "4 GB DDR3 (2007+)", type: "DDR3", kb: 4194304, w: 5, why: "DDR3 bu anakartta desteklenmiyor ve çentiği farklı." }],
-    gpu: [{ n: "PCIe GeForce 7900", slot: "PCIe", w: 85 }, { n: "AGP Radeon 9800", slot: "AGP", w: 60, why: "Bu anakartta AGP yok: PCI Express AGP'nin yerini aldı." }],
-    disk: [{ n: "250 GB SATA sabit disk", bus: "sata", w: 10 }, { n: "M.2 NVMe SSD", bus: "nvme", w: 6, why: "M.2/NVMe 2010'ların ortasında geldi." }],
-    psu: [{ n: "450 W ATX", w: 450, form: "ATX" }, { n: "200 W ATX", w: 200, form: "ATX" }],
+    board: { name: "LGA 775 anakart (DDR2, PCIe x16, SATA)", socket: conroe.socket, ram: conroe.ram, slots: ["PCIe", "PCI"], storage: ["sata", "ide"], form: "ATX" },
+    cpu: [{ n: conroe.cpu, socket: conroe.socket, w: 65 }, { n: "Athlon 64 X2 (AM2)", socket: "AM2", w: 89, why: "AMD işlemci AM2 soketi ister." }, { n: "Pentium 4 (LGA 775)", socket: "LGA775", w: 95, warn: "Soket uyar ama çok ısınır; Core 2 daha hızlı ve serin." }],
+    ram: [{ n: "2 GB DDR2-800 (çift kanal)", type: conroe.ram, kb: conroe.gb * 1048576, w: 6 }, { n: "1 GB DDR (184 pin)", type: "DDR", kb: 1048576, w: 5, why: "DDR ile DDR2'nin çentiği farklı yerde: yuvaya girmez." }, { n: "4 GB DDR3 (2007+)", type: "DDR3", kb: 4194304, w: 5, why: "DDR3 bu anakartta desteklenmiyor ve çentiği farklı." }],
+    gpu: [{ n: "PCIe "+conroe.gpu, slot: "PCIe", w: 85 }, { n: "AGP Radeon 9800", slot: "AGP", w: 60, why: "Bu anakartta AGP yok: PCI Express AGP'nin yerini aldı." }],
+    disk: [{ n: conroe.disk, bus: "sata", w: 10 }, { n: "M.2 NVMe SSD", bus: "nvme", w: 6, why: "M.2/NVMe 2010'ların ortasında geldi." }],
+    psu: [{ n: conroe.watts+" W ATX", w: conroe.watts, form: "ATX" }, { n: "200 W ATX", w: 200, form: "ATX" }],
   },
   2026: {
     name: "2026 · Güncel masaüstü", device: "win11", form: "ATX",
@@ -104,6 +105,7 @@ function renderBuilder() {
   const r = check(era, pick);
   $("#builder").innerHTML = `
     <div class="l-row">${Object.keys(ERAS).map((y) => `<button class="l-chip" data-era="${y}" aria-pressed="${y === era}">${ERAS[y].name}</button>`).join("")}</div>
+    ${era==="2006"?`<a class="m-go" href="./pc-topla.html?view=eras&amp;era=2006&amp;profile=${conroe.id}">${T("E6600 referansını PC Topla’da kur","Build the E6600 reference in PC Builder")} →</a>`:""}
     <p class="l-dim">${T("Anakart", "Motherboard")}: <b>${E.board.name}</b> · ${T("soket", "socket")} ${E.board.socket} · ${T("bellek", "memory")} ${E.board.ram} · ${T("yuvalar", "slots")} ${E.board.slots.join(", ")} · ${T("depolama", "storage")} ${E.board.storage.join(", ").toUpperCase()}</p>
     ${choiceSlots(E).map(([k, n]) => `<fieldset class="l-set"><legend>${n}</legend>${E[k].map((p, i) => `<label class="l-opt"><input type="radio" name="${k}" value="${i}" ${pick[k] === i ? "checked" : ""}/> ${p.n}${p.w ? ` <span class="l-dim">· ${p.w} W</span>` : ""}</label>`).join("")}</fieldset>`).join("")}
     <p class="l-dim">${T("Öğretici POST. Güç hesabı yaklaşık değerler ve %25 pay kullanır.","Teaching POST. Power estimates include a 25% allowance.")}</p>
