@@ -64,3 +64,13 @@ Object.assign(layouts,{
  astrarium:["base gear gear gear drum","Ortak giriş bir tur döndüğünde 36 dişli çark 2/3, 48 dişli çark 1/2 tur döner.","One input turn drives the 36-tooth wheel through 2/3 turn and the 48-tooth wheel through 1/2 turn."],
  "spring-clock":["base drum disk gear pointer cord","İpin koniye temas ettiği yarıçapı izle. Karton makette yayı elle çevirme hareketi temsil eder. Gerçek zemberek kullanma.","Observe the changing cord radius. Turn by hand to represent the spring. Use no wound spring."]
 });
+
+Object.assign(layouts,{
+ schickard:["base counter counter pointer","Birleri 9 konumuna al. Tek dişin, onlar tamburunu yalnız sıfıra geçişte ilerlettiğini izle.","Set units to 9. Watch the single tooth advance tens only at rollover."],
+ pascaline:["block strip disk shaft shaft slider drum arm gear","Önce iki kadranla çalış. Birlerde 9 üzerine bir adım ekle. Birler 0 olurken elde kolu onlar çarkını bir adım ilerletir.","Start with two dials. Advance units from 9 by one. Watch the carry lever advance tens as units return to 0."],
+ "pendulum-clock":["base shaft gear arm","Sarkacı küçük bir açıdan bırak. Sağ ve sol uçta kaçış çarkının serbest kalan dişini izle.","Release the pendulum at a small angle. Watch which tooth escapes at either end."],
+ leibniz:["base drum counter slider arm","Taşıyıcıyı bir basamak kaydır. Tambur aynı turu yaparken etki ettiği basamak değişir.","Shift the carriage one position. The same drum turn now acts on another place."],
+ geneva:["base gear gear arm disk","Sürücü piminin yuvaya girişini ve çıkışını ayrı ayrı izle. Haç, pim dışarıdayken bekler.","Track the pin entering and leaving the slot. The cross dwells between engagements."],
+ orrery:["base arm ball arm ball","Dünya kolu Güneş çevresinde ilerlerken Ay kolunu Dünya merkezinden izle. Boyutlar ölçekli değildir.","Follow the Moon arm from Earth as Earth orbits the Sun. Sizes are schematic."],
+ "music-box":["base block drum arm strip","İlk pimin hangi tarak diline değdiğini izle. Karton tarak sıralamayı gösterir, gerçek ses için ayarlı tarak gerekir.","Observe which tine meets the first pin. Card shows timing. A tuned comb is needed for sound."]
+});
