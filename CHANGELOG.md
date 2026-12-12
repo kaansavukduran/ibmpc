@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.40.1 · 2026-12-12
+- TR: Windows dosya listelerinde yeni öğe ve üst klasör zamanlarını karşılaştırırken test gününün etkisi kaldırıldı. Pages artık dağıtımın ardından HTML ve giriş modüllerini derlemeyle karşılaştırıyor.
+- EN: Make Windows parity independent of the run date for new items and parent folders. Compare live Pages HTML and entry modules with the build after deployment.
+
 ## 4.40.0 · 2026-12-12
 - TR: Hesaplamanın tarihini beş bölümde ve sekiz durakta izle. 120 cihazın parça sicilini aç, kayıtlarını koruyarak bölümler arasında ilerle.
 - EN: Follow the history of computing across eight stops in five sections. Explore the parts register for 120 devices and carry progress between sections.

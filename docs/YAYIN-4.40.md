@@ -32,6 +32,17 @@ Aşağıdaki denetimler işlevsel kapsamı bildirir. Her satırın tam sürümü
 | 4.39 | 32 cihazda kumanda, depolama, güç ve yeniden açma. 16 modern ders dizisi, 12 telefon, tablet ve SBC kasası. microSD, RAM, güç arızaları | Hareket algılama ve ekran farkları sadeleştirildi. 2026 telefon profili kavramsal. |
 | 4.40.0-rc.1 | Terminal Kadıköy 1.39.0 geçmişi, ortak motorlar, Windows karşılaştırması için iş akışı, sanal disk, ders, ilerleme, çevrimdışı kapsam ve Linux açılışı | Gerçek Windows çalışması GitHub'ın Windows işine bağlı. Terminal dışındaki sayfalar çevrimdışı kapsamda değil. |
 | 4.40.0 | Sekiz duraklı ortak yol, TR/EN parça kimlikleri, alt dizin, eski kayıt göçü, sürüm geri dönüşü | Fiziksel telefon, tarihsel kaynak karşılaştırması ve doğrudan uzak site gözlemi aşağıda izlenir. |
+| 4.40.1 | 4.40.0’da Windows testinin bulduğu sekiz tarih ve saat farkı için karşılaştırma düzeltildi. Dağıtımdan sonra yedi HTML dosyasının ve giriş modüllerinin SHA-256 değerleri üretim derlemesiyle karşılaştırılır. | Bu kontrol sunulan dosyaları doğrular. Fiziksel telefon ve ekran testi ayrıca yapılır. |
+
+### 4.40.0 denetiminin sonucu
+
+[Dağıtım](https://github.com/kaansavukduran/ibmpc/actions/runs/48911484510) başarılı oldu. [Windows karşılaştırmasında](https://github.com/kaansavukduran/ibmpc/actions/runs/48911484550) PowerShell ile yeni oluşturulan öğelerin ve cmd ile listelenen üst dizinin tarihi test gününe göre değişti. Yeni kontrol sadece bu alanlardaki değişken saati ve tarihi ayıklar. Sütun hizası, dosya adları, boyutlar ve hazır dosyaların zaman damgaları karşılaştırılır.
+
+Yerel Chromium koşusunda 119 cihazda 786 işlev kontrolü geçti. 119 cihazın geometri denetimi sorun bildirmedi. 5150 ayrı sınandı. 123 parça sayfasının Türkçe ve İngilizce koşuları toplam 246 sonuç verdi, hata bulunmadı. Erişilebilirlik örneklerinde ciddi veya kritik ihlal çıkmadı. Temiz 4.40.0 kurulumunda 1.151 birim testi geçti, 239 test ortam koşulları nedeniyle atlandı.
+
+### 4.40.1 doğrulaması
+
+Temiz kurulumda 1.152 birim testi geçti, 239 test atlandı. Tip kontrolü, 6502 için 48 ve Z80 için 38 kontrol, üretim derlemesi ve sicil doğrulaması geçti. 4.40.0 ile 4.40.1 üretim dosyaları yerelde birebir aynı çıktı. Alt dizinde 311 adres ve kayıtları koruyan 4.40.0 geri dönüş provası yeniden sınandı. Dağıtım adımı yerel sunucuda yedi sayfa ve yedi giriş betiğini doğruladı, bilerek yanlış verilen SHA-256 değerini reddetti. GitHub sonucunu aynı sürümün [Pages](https://github.com/kaansavukduran/ibmpc/actions/workflows/pages.yml) ve [Museum tests](https://github.com/kaansavukduran/ibmpc/actions/workflows/museum-test.yml) kayıtlarından izle.
 
 ## Yeniden üretme
 
@@ -47,7 +58,7 @@ Aşağıdaki denetimler işlevsel kapsamı bildirir. Her satırın tam sürümü
 |---|---|---|
 | Müze içerik sorumlusu | Kayıt başına teknik kılavuz ve koleksiyon fotoğraflarıyla revizyon, boyut, hareket, kablo ve tarih karşılaştırması | Kaynak, sayfa, örnek revizyon ve ölçü farkları sicilde kayıtlı. Bekleyen etiketi kontrol sonrası kaldırılır. |
 | Cihaz testi sorumlusu | Fiziksel iOS ve Android cihazlarda dokunma, ses, bellek ve kare hızı | Cihaz, tarayıcı, çözünürlük ve SHA ile sonuç. Yerel Chromium yazılım çizimindeki 6 ve 1 kare/sn yalnız test koşusu bilgisidir. |
-| Yayın sorumlusu | Dış ağda canlı ana sayfa, 5150, parça ve terminal bağlantılarını kontrol et | Dağıtılan SHA ile aynı içerik. Bu ortamda Pages alan adına doğrudan HTTP isteği ağ geçidinde 403 aldı. |
+| Yayın sorumlusu | Her sürümün Pages işinde canlı HTML ve betik denetimini izle. Fiziksel tarayıcıda 5150, parça ve terminal bağlantılarını aç | Dağıtılan SHA ile aynı içerik. Bu ortamda Pages alan adına doğrudan HTTP isteği ağ geçidinde 403 aldı. 4.40.1 ile GitHub dağıtım işi canlı dosyaları bağımsız olarak denetler. |
 | PC Topla sorumlusu | Geri kalan 15 keşif modeli ve gerçek kıyas verisinin kullanım izni | Parça kimliği, fizik denetimi, ölçüm yöntemi ve lisans. Mevcut tahminler ölçüm gibi sunulmamalı. |
 
 **Geri dönüş provası** aynı tarayıcı kökeninde yeni sürümden [4.39.1](https://github.com/kaansavukduran/ibmpc/tree/e063124) derlemesine ve tekrar yeni sürüme geçilerek yapıldı. Rozet, üç mekanik durak, Altair, IBM kursu, Atölye, PC Topla ve Terminal kayıtları korundu. Canlı sitede geri alma yapılmadı.

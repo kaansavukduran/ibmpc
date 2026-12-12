@@ -17,6 +17,8 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    outputs:
+      checksums: ${{ steps.digest.outputs.checksums }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -29,6 +31,18 @@ jobs:
         continue-on-error: true
       - run: npm ci
       - run: npm run build
+      - id: digest
+        name: Record HTML and module checksums
+        working-directory: dist
+        run: |
+          pages=(*.html)
+          mapfile -t entries < <(sed -n 's|.*<script type="module"[^>]*src="\./\(assets/[^"]*\.js\)".*|\1|p' *.html)
+          test "${#entries[@]}" -eq "${#pages[@]}"
+          {
+            echo 'checksums<<EOF'
+            sha256sum "${pages[@]}" "${entries[@]}"
+            echo EOF
+          } >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist
@@ -41,3 +55,25 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify live pages and modules against the build
+        timeout-minutes: 8
+        env:
+          SITE: ${{ steps.deployment.outputs.page_url }}
+          CHECKSUMS: ${{ needs.build.outputs.checksums }}
+        run: |
+          test -n "$SITE" && test -n "$CHECKSUMS" || exit 1
+          while read -r expected file; do
+            for attempt in {1..8}; do
+              if curl -fsSL --max-time 20 "${SITE%/}/$file?rev=$GITHUB_SHA" -o "$RUNNER_TEMP/live" &&
+                echo "$expected  $RUNNER_TEMP/live" | sha256sum --check --status; then
+                echo "Verified $file"
+                break
+              fi
+              if [ "$attempt" = 8 ]; then
+                echo "::error::Pages content did not match $file at $GITHUB_SHA"
+                exit 1
+              fi
+              sleep 10
+            done
+          done <<< "$CHECKSUMS"

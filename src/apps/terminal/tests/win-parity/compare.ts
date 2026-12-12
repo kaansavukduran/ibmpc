@@ -24,7 +24,20 @@ function unprefix(s: string) {
     .replace(/^\n/, '');
 }
 
-function norm(s: string, dir: string) {
+// New-Item and cmd's parent directory use the host clock, even on another day.
+// Keep the column width, the mode, the size and every seeded file's timestamp.
+function listingClock(line: string, cmd: string) {
+  if (/^New-Item\b/i.test(cmd)) {
+    return line.replace(/^([-a-z]{5,6})( +\d{1,2}\/\d{1,2}\/\d{4} +\d{1,2}:\d{2} [AP]M)(?= )/i,
+      (_, mode, stamp) => mode + ' '.repeat(stamp.length));
+  }
+  if (/^dir\b/i.test(cmd)) {
+    return line.replace(/^\d{2}\/\d{2}\/\d{4}  \d{2}:\d{2} [AP]M(?= +<DIR> +\.\.$)/, '12/09/2026  07:33 AM');
+  }
+  return line;
+}
+
+function norm(s: string, dir: string, cmd: string) {
   // older runs set $PSStyle, which 5.1 does not have: drop that error first
   const clean = stripAnsi(s).replace(/\r\n/g, '\n').replace(/The property 'OutputRendering' cannot be found[\s\S]*?PropertyNotFound\n ?\n?/g, '');
   // old runs: the removed 5.1 $PSStyle error left its blank line before the next error
@@ -34,11 +47,9 @@ function norm(s: string, dir: string) {
     .replace(new RegExp(info.computer + '(?=\\\\)', 'gi'), 'desktop-kadikoy')
     .replace(new RegExp(info.computer, 'gi'), 'DESKTOP-KADIKOY')
     .replace(new RegExp('\\b' + info.user + '\\b', 'gi'), 'kaan')
-    .split('\n').map((l) => l.trimEnd()).join('\n')
+    .split('\n').map((l) => listingClock(l.trimEnd(), cmd)).join('\n')
     .replace(/Serial Number is [0-9A-F]{4}-[0-9A-F]{4}/gi, 'Serial Number is 7A3E-1F2C')
     .replace(/Dir\(s\) +[\d,]+ bytes free/g, 'Dir(s)  N bytes free')
-    // new items get the runner's clock: show every time as the fixed stamp
-    .replace(/\b\d{1,2}:\d{2} (AM|PM)\b/g, '7:33 AM')
     .replace(/\n+$/, '');
 }
 
@@ -116,9 +127,9 @@ export async function comparePs(data: any, filter?: string) {
       skipped.push(`${r.shell} ${r.cmd} (${known[2]})`);
       continue;
     }
-    const real = norm((r.out ?? '') + (r.err ?? ''), r.dir);
+    const real = norm((r.out ?? '') + (r.err ?? ''), r.dir, r.cmd);
     // -NonInteractive hides suggestions and mandatory-parameter prompts
-    const mine = norm(await sim(r.shell, r.cmd), '\u0000')
+    const mine = norm(await sim(r.shell, r.cmd), '\u0000', r.cmd)
       .replace(/\n*Suggestion \[3,General\][\s\S]*?\n\.\\\S+/, '')
       .replace(/^\ncmdlet \S+ at command pipeline position 1\nSupply values for the following parameters:\n/, '');
     if (real === mine) same++;
