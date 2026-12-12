@@ -5,7 +5,7 @@ import { barSplash } from "../kits/splashes.js";
 
 export default pcDevice({
   form: "laptop",
-  pc: { color: 0x9aa0a8, rough: 0.5, metal: 0.4, cpu: "Pentium III-M", w: 29, d: 23, h: 3, pen: true, lidAngle: 0.15 },
+  pc: { disk25:true, color: 0x9aa0a8, rough: 0.5, metal: 0.4, cpu: "Pentium III-M", w: 29, d: 23, h: 3, pen: true, lidAngle: 0.15 },
   screen: { lw: 800, lh: 600, scale: 1.25, size: [26.6, 20], aspect: 4 / 3 },
   swaps: {
     "ram": [

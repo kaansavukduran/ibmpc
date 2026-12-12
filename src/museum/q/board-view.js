@@ -39,6 +39,13 @@ export async function boardView(id){
     const board=built.parts.cpu.parent;
     board.removeFromParent();
     board.position.set(0,0,0);board.quaternion.identity();
+    const notebook=!!built.parts.ssd && built.parts.battery?.parent===board;
+    if(notebook){
+      const bottom=new Box3().setFromObject(board,true).min.y;
+      // Thin section of the base underneath the mounting rails.
+      const size=new Box3().setFromObject(board,true).getSize(new Vector3());
+      board.add(box(size.x+2,bottom,size.z+2,iron,0,bottom/2));
+    }
     bakePins(board);
     const stops=dev.tour.filter(st=>built.parts[st.part]?.parent===board);
     const ids=stops.map(st=>st.part);
@@ -55,7 +62,8 @@ export async function boardView(id){
     }
     const frame=new Group();frame.add(board);
     const name=T("Taşıyıcı kart","Carrier board");
-    const note=T("Oynatıcıdaki kartın eğitim kesiti. Kasa ve çevre birimleri hariç. Ölçü ve kütleler yaklaşık. Lehimli parçalar da inceleme için ayrılır.",
+    const note=(notebook?T("Dizüstü kesitinde taban ve destekler dahildir. NPU ve birleşik bellek işlevsel olarak ayrı gösterilir. ",
+      "Includes notebook base and supports. NPU and unified memory are separated for illustration. "):"")+T("Oynatıcıdaki kartın eğitim kesiti. Kasa ve çevre birimleri hariç. Ölçü ve kütleler yaklaşık. Lehimli parçalar da inceleme için ayrılır.",
       "Teaching cutaway of the player’s board. Case and peripherals excluded. Dimensions and masses are estimates. Soldered parts separate for study.");
     const base={id:"board",name,plain:note,group:title,order:0,stage:4,explode:[0,0,0],mass:id==="altair"?2:.42,color:0x337354,
       build:()=>frame,make:{mode:"buy",joins:T("Yataklar kasaya sabitlenir. Yönü bağlantı kenarından bul.","Mounts to the chassis. Orient by the connector edge."),
@@ -75,7 +83,7 @@ export async function boardView(id){
       const locationText=key==="psu"?T("Güç kaynağı kapalı bir modüldür. İçini açma.","Keep the power supply sealed."):location;
       const market=title+" · "+item;
       parts.push({id:key,name:item,plain:translate(st.t),group:title,without:translate(st.out),order:fromBoard?parts.length:ids.length+parts.length,
-        build:()=>obj,stage:fromBoard?2:0,explode:[0,(fromBoard?4:12)+parts.length*.8,0],
+        build:()=>obj,stage:notebook&&key==="cpu"?0:fromBoard?2:0,explode:[0,notebook&&key==="cpu"?15:(fromBoard?4:12)+parts.length*.8,0],
         mass:key==="psu"?1.1:key==="bus" ? .12:!fromBoard ? .16:.035,
         color:["cpu","sid","ula","vic"].includes(key)?0x363433:fromBoard?0x997847:0x267a60,
         make:{mode:"buy",joins:[locationText,T("Model boyutu ","Model size ")+dimensions,...links.map(link=>link[en?3:2])].join(" "),

@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.37.1 · 2026-12-12
+- TR: 13 bilgisayarın kartına yakından bak. Amiga ek kartında destekler, eski dizüstülerde 2,5 inç disk, M1’de lehimli depolama, masaüstünde AGP ve PCIe ayrımı.
+- EN: Inspect 13 more computer boards. Add Amiga daughterboard spacers, 2.5-inch notebook drives, soldered M1 storage and distinct desktop AGP and PCIe slots.
+
 ## 4.37.0 · 2026-12-12
 - TR: Mini-ITX ve ATX referanslarını gerçek montaj rehberinde kur. EPS arızasını gider, POST’u tekrarla ve sök. Eski dönem rozeti korunur. Yeni rozet uyumlu elle montaj ve POST gerektirir.
 - EN: Assemble Mini-ITX and ATX presets in the guided builder. Disconnect and restore EPS, retry POST and disassemble. The new badge requires manual assembly and a compatible POST. Workshop progress is preserved.

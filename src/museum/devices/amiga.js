@@ -34,6 +34,9 @@ function build(scr) {
   for (let i = 0; i < 16; i++) { const c = dip(16, "41256"); c.rotation.y = Math.PI / 2; c.position.set(-7 + (i % 8) * 1.6, 0, Math.floor(i / 8) * 2.6); ram.add(c); }
   put("ram", ram, -6, 5);
   put("wom", group(box(10, 0.15, 5, M.pcb, 0, 1.6, 0, 0.02), (() => { const r = group(); for (let i = 0; i < 6; i++) { const c = dip(16, "WCS"); c.position.set(-4.5 + i * 1.8, 1.7, 0); c.rotation.y = Math.PI / 2; r.add(c); } return r; })()), 5, 9);
+  // Spacers under the writable control store daughterboard.
+  for(const dx of [-4.2,4.2]) for(const dz of [-1.8,1.8])
+    parts.wom.add(box(.34,1.525,.34,M.slot,dx,.7625,dz));
   base.add(b);
   const fd = group(box(10, 3, 14, mat(0x888888, 0.4, 0.6), 0, 1.5, 0, 0.2));
   fd.position.set(15.1, 1.16, 8.5); // on the board, beside the daughterboard, behind its front slot

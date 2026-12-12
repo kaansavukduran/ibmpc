@@ -163,7 +163,10 @@ export function pcBoard(era, parts, { cpu = "CPU", ram = "RAM", gpu = "VGA", w =
       b.add(box(8.4, 1, .7, M.slot, -2.3, .66, z, .05),
         box(4.2, 1, .7, M.slot, 4.4, .66, z, .05));
     } else {
-      b.add(box(era === "p5" ? 8.6 : 13, 1, .7, mat(0xeeeeee, .5), 0, .66, z, .05));
+      const modern=era==="modern", agp=era==="p4" && i===1;
+      const length=modern?(i%2?8.9:2.5):agp?8.2:8.6;
+      const color=modern?0x292929:agp?0x774326:0xeeeeee;
+      b.add(box(length,1,.7,mat(color,.5),modern&&i%2===0?-3.2:0,.66,z,.05));
     }
   }
   put("gpu", gcard, 0, 5.4);
@@ -354,9 +357,24 @@ export function buildLaptop(scr, o = {}) {
   const put = (name, obj, x, z) => { obj.position.set(x, Hb * 0.5 + 0.16, z); tag(obj, { part: name }); parts[name] = obj; inside.add(obj); };
   put("cpu", group(squareChip(3.2, o.cpu || "SoC", mat(0x2a2a2a, 0.35), 0.3), (() => { const p = box(8, 0.3, 2, mat(0xb87333, 0.3, 0.8), 3.5, 0.5, 0, 0.05); return p; })()), -W * 0.2, -D * 0.2);
   put("ram", group(o.soldered ? squareChip(2.2, "LPDDR", M.chip, 0.25) : box(6.8, 0.25, 3, M.pcb, 0, 0.15, 0, 0.02)), -W * 0.02, -D * 0.12);
-  put("ssd", group(box(8, 0.25, 2.2, mat(0x1b1b1b, 0.5), 0, 0.15, 0, 0.05)), 0, -D * 0.32); // clear of the SoC and its heat pipe
-  put("battery", group(box(W * 0.7, 0.7, D * 0.36, mat(0x2a2a30, 0.6), 0, 0.35, 0, 0.2)), 0, D * 0.22);
-  if (!o.fanless) { const f = group(cyl(2.4, 0.6, mat(0x111111, 0.6), 24, 0, 0.3, 0)); put("fan", f, W * 0.3, -D * 0.25); }
+  // Preserve the "ssd" tour/save key even for pre-flash notebook drives.
+  if(o.disk25) {
+    const disk=group(box(7,.95,10,mat(0x9aa0a4,.45,.62),0,.475,0,.1),
+      box(5.2,.02,6.4,mat(0xe5e2d9,.65),0,.96,-.55),
+      box(4.6,.26,.25,M.slot,0,.3,5.08));
+    put("ssd",disk,W*.318,D*.083);
+  } else if(o.mac && o.soldered) {
+    put("ssd",group(...[-1,1].map(sign=>box(1.6,.21,1.5,M.chip,sign*1.1,.105,0))),0,-D*.32);
+  } else put("ssd",group(box(8,.25,2.2,mat(0x1b1b1b,.5),0,.125,0,.05)),0,-D*.32);
+  put("battery",group(box(W*(o.disk25 ? .62 : .7),.7,D*.36,mat(0x2a2a30,.6),0,.35,0,.2)),o.disk25?-W*.13:0,D*.22);
+  if(!o.fanless)put("fan",group(cyl(2.4,.6,mat(0x111111,.6),24,0,.3,0)),W*.3,-D*(o.disk25 ? .33 : .25));
+  // Rails belonging to the lower chassis support the battery, drive and fan.
+  const mounts=group();
+  mounts.position.y=Hb*.5;
+  mounts.add(box(W*.55,.16,D*.26,M.slot,o.disk25?-W*.13:0,.08,D*.235));
+  if(!o.fanless)mounts.add(box(4.4,.16,4.4,M.slot,W*.3,.08,-D*(o.disk25 ? .33 : .25)));
+  if(o.disk25)for(const dx of [-2.9,2.9])mounts.add(box(.48,.16,9.4,M.slot,W*.318+dx,.08,D*.083));
+  inside.add(mounts);
   if (o.npu) put("npu", group(squareChip(1.6, "NPU", M.chip, 0.2)), -W * 0.2, -D * 0.02); // in front of the SoC, clear of the memory
   base.add(inside);
   // deck: keyboard + touchpad + lid
