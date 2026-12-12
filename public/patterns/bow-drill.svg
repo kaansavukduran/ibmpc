@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" font-family="sans-serif">
+ <title>Dönüş maketi / Spindle model</title><rect width="210" height="297" fill="white"/>
+ <text x="14" y="17" font-weight="bold" font-size="5.5">Dönüş maketi / Spindle model</text>
+ <g fill="none" stroke="#23201c" stroke-width=".25">
+ <text x="14" y="26" font-size="3.8" stroke="none" fill="#153f42">A4 · 100% · mm · Gerçek boyut / Actual size</text>
+ <path d="M145 21h50m-50 -2v4m50 -4v4" /><text x="149" y="28" font-size="3.8" stroke="none" fill="#153f42">Ölç / Check 50 mm</text>
+ <rect x="20" y="38" width="160" height="90"/><path stroke="#167779" d="M98 83h4m-2 -2v4"/><text x="26" y="48" font-size="3.8" stroke="none" fill="#153f42">2 × Taban / Base   160 × 90</text><circle cx="36" cy="161" r="16"/><path stroke="#167779" d="M34 161h4m-2 -2v4"/><text x="20" y="184" font-size="3.8" stroke="none" fill="#153f42">Ped / Pad</text><circle cx="83" cy="161" r="12"/><circle cx="83" cy="161" r="5.5"/><circle cx="115" cy="161" r="12"/><circle cx="115" cy="161" r="5.5"/><circle cx="147" cy="161" r="12"/><text x="71" y="184" font-size="3.8" stroke="none" fill="#153f42">Üst yatak / Top bearing   2 + 1</text><path d="M20 200 Q70 260 120 200 L120 210 Q70 270 20 210Z" /><path stroke="#167779" d="M21 206h4m-2 -2v4"/><path stroke="#167779" d="M115 206h4m-2 -2v4"/><text x="23" y="245" font-size="3.8" stroke="none" fill="#153f42">Karton tutamak / Card handle</text><rect x="147" y="197" width="10" height="60"/><text x="162" y="225" font-size="3.8" stroke="none" fill="#153f42">Mil / Dowel</text><text x="162" y="233" font-size="3.8" stroke="none" fill="#153f42">Ø10 × 60</text>
+ <path d="M14 263H196" /><text x="14" y="271" font-size="3.8" stroke="none" fill="#153f42">+ Merkez / Centre     ·     Kesik çizgi / Dashed line = Katlama veya hizalama / Fold or align</text>
+ <text x="14" y="279" font-size="3.8" stroke="none" fill="#153f42">Kalıbı kartona aktar. Kesimi yetişkin yapsın. / Trace on card. An adult should cut the parts.</text>
+ <text x="14" y="286" font-size="3.8" stroke="none" fill="#153f42">Bilgisayar Müzesi  /  bow-drill</text>
+ </g></svg>

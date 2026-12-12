@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.44.6 · 2026-12-12
+- TR: Kaldıraç, eğik düzlem ve dönüş maketi için A4 kesim kalıpları ve ölçek işaretleri.
+- EN: Generate true-size bilingual A4 cutting patterns.
+
 ## 4.44.5 · 2026-12-12
 - TR: Montaj ekseninde fare, parmak ve klavyeyle yerleştirme. Modelin dışına dokunarak kamerayı döndür.
 - EN: Constrain part drags to their fit axis and keep orbit independent.

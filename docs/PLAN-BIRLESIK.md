@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.44.6 | Uygulandı | Kaldıraç, eğik düzlem ve dönüş maketi için A4 kesim kalıpları ve ölçek işaretleri. |
 | 4.44.5 | Uygulandı | Montaj ekseninde fare, parmak ve klavyeyle yerleştirme. Modelin dışına dokunarak kamerayı döndür. |
 | 4.44.4 | Uygulandı | Çarkta kendi ölçülerinle pim ve kovan boşluklarını hesapla. |
 | 4.44.3 | Uygulandı | Yay matkabında karton dönüş maketi, küt mil ve ip sarımını göster. |
