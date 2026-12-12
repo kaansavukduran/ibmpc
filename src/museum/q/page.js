@@ -35,6 +35,7 @@ if (!Object.hasOwn(Q_LOADERS,id)) {
     back.href = "./lab.html#gears";
     back.textContent = lang === "en" ? "‹ Workshop" : "‹ Atölye";
   }
+  if (meta && !bench && c.title===back.textContent.slice(2)) back.textContent = lang==="en" ? "‹ Lesson" : "‹ Derse dön";
   if (c.explore) {
     back.href = "./pc-topla.html?view=explore&part="+encodeURIComponent(c.explore);
     back.textContent = lang === "en" ? "‹ PC Builder" : "‹ PC Topla";
@@ -43,7 +44,8 @@ if (!Object.hasOwn(Q_LOADERS,id)) {
   document.title = `${c.title} · ${lang === "en" ? "Computer Museum" : "Bilgisayar Müzesi"}`;
   setTop();
   skeleton(root, UI[lang] || UI.tr);
-  const model = mountQ({ note: c.note, parts: c.parts, motions: c.motions || [], lang, title: c.short || c.title });
+  const model = mountQ({ workshop: c.workshop, note: c.note, parts: c.parts, motions: c.motions || [], lang, title: c.short || c.title });
   const part = new URLSearchParams(location.search).get("part");
-  if (model.P.has(part)) model.select(part, true);
+  if (params.get("montaj") === "1") model.showTab("build", Math.max(0, model.ORDER.indexOf(part)));
+  else if (model.P.has(part)) model.select(part, true);
 }

@@ -3,6 +3,7 @@
 // in two languages. The DOM ids and window.__exploded are the ones the skill's check (audit.js + content rules) expects.
 // Content: { title, parts: [{ id, name, group, color, explode, stage, mass, plain, like, without, detail, make, order?, build }],
 //            motions: [{ name, duration, apply(t, ctx) }] }. Units cm, y up, the object stands on y = 0.
+import { assemblyGuide } from "./assembly.js";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -22,11 +23,10 @@ export const UI = {
     pick: "Bir parça seç", pickT: "Modele tıkla ya da listeden bir ad seç. Kart; parçanın ne işe yaradığını, nasıl yapıldığını ya da nereden alınacağını gösterir.",
     bomT: "Satıra dokun: parçanın kartı açılır. \"Ne gerekir\" sütunu: hazır alınacak parçada piyasa adı, yapılacak parçada ana malzeme.",
     part: "Parça", way: "Yol", need: "Ne gerekir", allTools: "Bütün iş için araçlar",
-    buildT: "Montaj sırası. Bir adıma dokun: modelde o adıma kadar takılan parçalar kalır, son takılan parça öne çıkar.",
     prevStep: "Önceki adım", nextStep: "Sonraki adım", whole: "Bütün model", stepOf: (i, n) => `Adım ${i} / ${n}`, badge: (i, n, s) => `Montaj ${i}/${n}: ${s}`,
     explode: "Parçalara ayır", explodeAria: "Parçalara ayırma miktarı", btnExplode: "Ayır", btnColor: "Renk kodu", btnLabels: "Etiketler",
     btnIsolate: "Sadece seçili", btnMotion: "Hareket", btnReset: "Sıfırla", toCard: "Açıklamaya in",
-    tabPart: "Parça", tabBom: "Malzeme listesi", tabBuild: "Montaj sırası", parts: "Parçalar", view: "Görünüm",
+    tabPart: "Parça", tabBom: "Malzeme listesi", tabBuild: "Montaj", parts: "Parçalar", view: "Görünüm",
     hint: "Sürükle: döndür · Parçaya dokun: tanı",
     canvas: "Döndürülebilir 3B model. Parçaları aşağıdaki listeden de seçebilirsin.",
     more: "Diğer araçlar", partN: (i, n) => `Parça ${i} / ${n}`, back: "‹ Geri", fwd: "İleri ›", done: "Bitti: bütün model",
@@ -46,11 +46,10 @@ export const UI = {
     pick: "Pick a part", pickT: "Click the model or pick a name from the list. The card shows what the part does and how to make it or where to get it.",
     bomT: "Tap a row to open the part's card. \"What you need\": the market name for a part you buy, the main material for a part you make.",
     part: "Part", way: "Way", need: "What you need", allTools: "Tools for the whole job",
-    buildT: "Assembly order. Tap a step: the model keeps the parts fitted up to that step and the last one stands out.",
     prevStep: "Previous step", nextStep: "Next step", whole: "Whole model", stepOf: (i, n) => `Step ${i} / ${n}`, badge: (i, n, s) => `Assembly ${i}/${n}: ${s}`,
     explode: "Take apart", explodeAria: "How far apart", btnExplode: "Explode", btnColor: "Colour code", btnLabels: "Labels",
     btnIsolate: "Selected only", btnMotion: "Motion", btnReset: "Reset", toCard: "Go to the card",
-    tabPart: "Part", tabBom: "Bill of materials", tabBuild: "Assembly order", parts: "Parts", view: "View",
+    tabPart: "Part", tabBom: "Bill of materials", tabBuild: "Assembly", parts: "Parts", view: "View",
     hint: "Drag: rotate · Tap a part: learn it",
     canvas: "A 3D model you can rotate. You can also pick the parts from the list below.",
     more: "More tools", partN: (i, n) => `Part ${i} / ${n}`, back: "‹ Back", fwd: "Next ›", done: "Done: whole model",
@@ -70,6 +69,7 @@ export function skeleton(el, L) {
   <canvas id="c" aria-label="${esc(L.canvas)}" tabindex="0"></canvas>
   <p class="q-hint">${esc(L.hint)}</p>
   <div id="stepBadge"></div>
+  <button id="fitPart" hidden></button>
   <button id="toCard">${esc(L.toCard)}</button>
   <div id="bar" role="toolbar" aria-label="${esc(L.view)}">
     <button id="btnExplode" aria-pressed="false" title="E">${esc(L.btnExplode)}</button>
@@ -105,7 +105,7 @@ export function skeleton(el, L) {
 <div id="tip" hidden></div>`;
 }
 
-export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", background = null, title = "", note = "" }) {
+export function mountQ({ workshop, parts: PARTS, motions: MOTIONS = [], lang = "tr", background = null, title = "", note = "" }) {
   const L = UI[lang] || UI.tr;
   const MODES = { diy: { t: L.diy, long: L.diyL }, mod: { t: L.mod, long: L.modL }, buy: { t: L.buy, long: L.buyL } };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -192,14 +192,17 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
   // ---------- part list ----------
   const counts = { diy: 0, mod: 0, buy: 0 };
   for (const d of PARTS) counts[d.make?.mode] = (counts[d.make?.mode] || 0) + 1;
-  $("#summary").textContent = L.summary(PARTS.length, counts);
+  const included = PARTS.filter(d=>d.make.label).length;
+  $("#summary").textContent = included
+    ? (lang==="en" ? `${included} groups come with the board.` : `${included} parça grubu kartla birlikte gelir.`)
+    : L.summary(PARTS.length, counts);
   const list = $("#parts");
   let lastGroup = null;
   for (const def of PARTS) {
     if (def.group !== lastGroup) { lastGroup = def.group; const g = document.createElement("li"); g.className = "grp"; g.textContent = def.group; list.append(g); }
     const mode = def.make?.mode || "buy";
     const li = document.createElement("li");
-    li.innerHTML = `<input type="checkbox" checked aria-label="${esc(L.visible(def.name))}"><span class="sw" style="background:${def.color}"></span><button class="name"><span class="num">${PARTS.indexOf(def) + 1}</span><span class="nm">${esc(def.name)}</span><span class="tag ${mode}">${MODES[mode].t}</span></button>`;
+    li.innerHTML = `<input type="checkbox" checked aria-label="${esc(L.visible(def.name))}"><span class="sw" style="background:${def.color}"></span><button class="name"><span class="num">${PARTS.indexOf(def) + 1}</span><span class="nm">${esc(def.name)}</span><span class="tag ${mode}">${esc(def.make.label || MODES[mode].t)}</span></button>`;
     li.querySelector("input").addEventListener("change", (e) => { P.get(def.id).vis = e.target.checked; });
     const b = li.querySelector("button.name");
     b.addEventListener("click", () => { showTab("card"); select(def.id, true); });
@@ -225,15 +228,16 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
     let h = `<div class="nav"><button data-nav="-1" ${i === 0 ? "disabled" : ""}>${L.back}</button>
       <span class="prog">${L.partN(i + 1, PARTS.length)}<span class="pbar"><i style="width:${((i + 1) / PARTS.length) * 100}%"></i></span></span>
       <button class="primary" data-nav="1">${i === PARTS.length - 1 ? L.done : L.fwd}</button></div>
-    <h2>${sw(d.color)}${esc(d.name)}<span class="tag ${mode}">${MODES[mode].t}</span></h2>
+    <h2>${sw(d.color)}${esc(d.name)}<span class="tag ${mode}">${esc(m.label || MODES[mode].t)}</span></h2>
     <p class="lead">${esc(d.plain)}</p>${d.like ? `<p class="like">${L.like}: ${esc(d.like)}</p>` : ""}
+    <button data-assemble="${esc(d.id)}">${lang==="en" ? "Show in assembly" : "Montajda göster"} →</button>
     <div class="drawers">`;
-    let how = `<p><b>${MODES[mode].t}.</b> ${esc(m.why || MODES[mode].long)}</p>
+    let how = `<p><b>${esc(m.label || MODES[mode].t)}.</b> ${esc(m.why || MODES[mode].long)}</p>
       <div class="meta">${m.difficulty ? `<span>${L.diff}: ${m.difficulty}/5</span>` : ""}${m.time ? `<span>${L.time}: ${esc(m.time)}</span>` : ""}${m.qty ? `<span>${L.qty}: ${esc(m.qty)}</span>` : ""}</div>`;
     if (m.safety) how += `<div class="safety"><b>${L.safety}:</b> ${esc(m.safety)}</div>`;
-    if (mode !== "buy" || m.steps?.length) how += `<div class="two"><div><h4>${L.mat}</h4>${ul(m.materials)}</div><div><h4>${L.tools}</h4>${ul(m.tools)}</div></div>
-        ${m.steps?.length ? `<h4 class="h4s">${L.steps}</h4>${ol(m.steps)}` : ""}
-        ${m.check ? `<p class="chk"><b>${L.check}:</b> ${esc(m.check)}</p>` : ""}`;
+    if (mode !== "buy") how += `<div class="two"><div><h4>${L.mat}</h4>${ul(m.materials)}</div><div><h4>${L.tools}</h4>${ul(m.tools)}</div></div>`;
+    if (m.steps?.length) how += `<h4 class="h4s">${L.steps}</h4>${ol(m.steps)}`;
+    if (m.check) how += `<p class="chk"><b>${L.check}:</b> ${esc(m.check)}</p>`;
     h += drawer("how", mode === "mod" ? L.howMod : mode === "buy" ? L.can : L.howDiy, how);
     const s = m.source;
     if (s) h += drawer("src", mode === "diy" ? L.srcDiy : L.srcBuy, `
@@ -256,6 +260,7 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
   card.addEventListener("toggle", (e) => { const k = e.target.dataset?.k; if (k) e.target.open ? openSec.add(k) : openSec.delete(k); }, true);
   card.addEventListener("click", async (e) => {
     const t = e.target.closest("button"); if (!t) return;
+    if (t.dataset.assemble) return showTab("build", stepIndex.get(t.dataset.assemble));
     if (t.dataset.nav === "first") select(PARTS[0].id, true);
     else if (t.dataset.nav) {
       const i = PARTS.findIndex((d) => d.id === S.sel) + +t.dataset.nav;
@@ -284,51 +289,109 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
   $("#bom").innerHTML = `<p class="muted">${L.bomT}</p>
     <div class="tw"><table><thead><tr><th>${L.part}</th><th>${L.way}</th><th>${L.qty}</th><th>${L.need}</th></tr></thead><tbody>${PARTS.map((d) => {
       const m = d.make || {}, mode = m.mode || "buy";
-      const what = mode === "buy" ? (m.source?.names || []).join(" · ") : (m.materials || []).slice(0, 3).join(", ");
-      return `<tr class="pick" data-id="${d.id}"><td>${sw(d.color, 10)} ${esc(d.name)}</td><td><span class="tag ${mode}">${MODES[mode].t}</span></td><td>${esc(m.qty || "1")}</td><td>${esc(what)}</td></tr>`;
+      const what = m.label || (mode === "buy" ? (m.source?.names || []).join(" · ") : (m.materials || []).join(", "));
+      return `<tr class="pick" data-id="${d.id}"><td>${sw(d.color, 10)} ${esc(d.name)}</td><td><span class="tag ${mode}">${esc(m.label || MODES[mode].t)}</span></td><td>${esc(m.qty || "1")}</td><td>${esc(what)}</td></tr>`;
     }).join("")}</tbody></table></div>
     ${TOOLS_ALL.length ? `<h3 class="h3t">${L.allTools}</h3><div class="chips">${TOOLS_ALL.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}`;
   $("#bom").addEventListener("click", (e) => { const r = e.target.closest("tr[data-id]"); if (r) { showTab("card"); select(r.dataset.id, true); } });
 
-  // ---------- assembly order ----------
-  $("#build").innerHTML = `<p class="muted">${L.buildT}</p>
-    <div class="stepnav"><button data-step="prev">${L.prevStep}</button><button data-step="next">${L.nextStep}</button><button data-step="all">${L.whole}</button><span id="stepTxt" class="muted"></span></div>
-    <ol id="steps">${ORDER.map((id, n) => { const d = P.get(id).def;
-      return `<li data-n="${n}" tabindex="0"><b>${n + 1}.</b>${esc(d.name)} <span class="tag ${d.make?.mode || "buy"}">${MODES[d.make?.mode || "buy"].t}</span><div class="j">${esc(d.make?.joins || "")}</div></li>`; }).join("")}</ol>`;
+  // ---------- guided assembly ----------
   const stepIndex = new Map(ORDER.map((id, n) => [id, n]));
+  const build = $("#build");
+  const guide = assemblyGuide({build, ordered:ORDER.map(id=>P.get(id).def), workshop, lang, L, esc, ol,
+    motion: !reduced && MOTIONS.length ? (MOTIONS[0].name || L.btnMotion) : ""});
+  if (guide.template) $("#bom").insertAdjacentHTML("afterbegin",guide.template);
+  const fit = $("#fitPart");
+  const section = workshop?.section;
+  if (section) {
+    const toggleSection = document.createElement("button");
+    toggleSection.id = "sectionToggle";
+    const diagram = document.createElement("div");
+    diagram.id = "sectionView";
+    diagram.innerHTML = section;
+    fit.before(diagram,toggleSection);
+    const showSection = open => {
+      diagram.hidden = !open;
+      toggleSection.setAttribute("aria-pressed",String(open));
+      toggleSection.textContent = open ? (lang==="en" ? "3D model" : "3B model") : (lang==="en" ? "Cross section" : "Kesit");
+    };
+    showSection(false);
+    toggleSection.onclick = () => showSection(diagram.hidden);
+  }
+  let lastStep = 0, offset = 0, lifted = false;
+  function toggleFit(out) {
+    lifted = out;
+    fit.textContent = out ? (lang==="en" ? "Fit part" : "Yerine tak") : (lang==="en" ? "Lift part" : "Parçayı ayır");
+  }
+  fit.onclick = () => toggleFit(!lifted);
   function setStep(n) {
-    if (n !== null) stopMotion();
-    const entering = S.step === null && n !== null;
+    const entering = S.step === null;
+    stopMotion();
+    if (section && !$("#sectionView").hidden) $("#sectionToggle").click();
     S.step = n;
-    $("#build").querySelectorAll("#steps li").forEach((li) => li.setAttribute("aria-current", +li.dataset.n === n ? "true" : "false"));
     const badge = $("#stepBadge");
-    if (n === null) { badge.style.display = "none"; $("#stepTxt").textContent = ""; return; }
-    const d = P.get(ORDER[n]).def;
+    fit.hidden = true;
+    if (n === null) {
+      badge.style.display = "none";
+      if (S.tab==="build") { guide.render(null); select(null); }
+      return;
+    }
+    lastStep = n;
+    guide.render(n);
+    const part = P.get(ORDER[n]), d = part.def;
     badge.style.display = "block"; badge.textContent = L.badge(n + 1, ORDER.length, d.name);
-    $("#stepTxt").textContent = L.stepOf(n + 1, ORDER.length);
-    S.explodeGoal = 0; slider.value = 0; $("#btnExplode").setAttribute("aria-pressed", false);
-    S.sel = d.id; for (const [k, p] of P) p.btn.setAttribute("aria-current", k === d.id ? "true" : "false");
+    S.explode = S.explodeGoal = 0; slider.value = 0; $("#btnExplode").setAttribute("aria-pressed", false);
+    S.sel = d.id;
+    for (const [k, p] of P) p.btn.setAttribute("aria-current", k === d.id ? "true" : "false");
     card.innerHTML = cardHTML(d);
+    fit.hidden = !part.dir.lengthSq();
+    toggleFit(false);
+    offset = reduced ? 0 : 1;
     if (entering) overview(false);
   }
-  $("#build").addEventListener("click", (e) => {
-    const b = e.target.closest("button[data-step]"), li = e.target.closest("#steps li");
-    if (b) {
-      const k = b.dataset.step;
-      if (k === "all") { setStep(null); select(null); overview(false); return; }
-      const n = S.step === null ? (k === "next" ? 0 : ORDER.length - 1) : Math.min(Math.max(S.step + (k === "next" ? 1 : -1), 0), ORDER.length - 1);
-      setStep(n);
-    } else if (li) setStep(+li.dataset.n);
+  function goStep(n) {
+    setStep(n);
+    $("#learn").scrollTop = 0;
+    if ($("#stage").getBoundingClientRect().top < 0) $("#stage").scrollIntoView({block:"start"});
+  }
+  function advance(dir) {
+    const n = S.step === null ? ORDER.length-1 : S.step+dir;
+    if (n>=0) goStep(n===ORDER.length ? null : n);
+  }
+  build.addEventListener("click", e => {
+    const li = e.target.closest("#steps li");
+    if (li) return goStep(+li.dataset.n);
+    const b = e.target.closest("button[data-step]");
+    if (!b) return;
+    switch (b.dataset.step) {
+      case "details": $("#instruction section").scrollIntoView({block:"start"}); break;
+      case "prev": advance(-1); break;
+      case "next": advance(1); break;
+      case "restart": goStep(0); break;
+      case "play":
+        if (section && !$("#sectionView").hidden) $("#sectionToggle").click();
+        $("#btnMotion").click();
+        b.setAttribute("aria-pressed",String(S.playing));
+        if ($("#stage").getBoundingClientRect().top<0) $("#stage").scrollIntoView({block:"start"});
+        break;
+    }
   });
-  $("#build").addEventListener("keydown", (e) => { const li = e.target.closest?.("#steps li"); if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); setStep(+li.dataset.n); } });
 
   // ---------- tabs ----------
-  function showTab(name) {
+  function showTab(name, n = lastStep) {
+    const leavingBuild = S.tab==="build" && name!=="build";
     S.tab = name;
     for (const [tab, pane] of [["tabPart", "card"], ["tabBom", "bom"], ["tabBuild", "build"]]) {
       $("#" + tab).setAttribute("aria-selected", pane === name); $("#" + pane).hidden = pane !== name;
     }
-    if (name !== "build" && S.step !== null) setStep(null);
+    $("#q-root").classList.toggle("building",name==="build");
+    resize();
+    if (name==="build") goStep(n);
+    else if (leavingBuild) {
+      setStep(null);
+      overview(false);
+    }
+    updateToCard();
   }
   $("#tabPart").addEventListener("click", () => showTab("card"));
   $("#tabBom").addEventListener("click", () => showTab("bom"));
@@ -336,7 +399,7 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
 
   let cardVisible = false;
   new IntersectionObserver((es) => { cardVisible = es[0].isIntersecting; updateToCard(); }, { threshold: 0.05 }).observe($("#main"));
-  function updateToCard() { $("#toCard").style.display = S.sel && !cardVisible ? "block" : "none"; }
+  function updateToCard() { $("#toCard").style.display = S.tab==="card" && S.sel && !cardVisible ? "block" : "none"; }
   $("#toCard").addEventListener("click", () => $("#main").scrollIntoView({ behavior: reduced ? "auto" : "smooth" }));
 
   // ---------- picking: a drag over 6 px rotates, a shorter one clicks ----------
@@ -356,14 +419,15 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
   canvas.addEventListener("pointerdown", (e) => { downAt = [e.clientX, e.clientY]; camGoal = null; });
   canvas.addEventListener("pointerup", (e) => {
     if (!downAt || Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]) > 6) return;
-    const id = pick(e); if (id && S.tab !== "build") showTab("card"); select(id, !!id); if (!id) updateToCard();
+    if (S.tab==="build") return;
+    const id = pick(e); if (id) showTab("card"); select(id, !!id); if (!id) updateToCard();
   });
   const tip = $("#tip");
   canvas.addEventListener("pointermove", (e) => {
     if (e.buttons) { tip.hidden = true; return; }
     const id = pick(e); S.hover = id;
     canvas.style.cursor = id ? "pointer" : "grab";
-    if (id) { tip.hidden = false; tip.textContent = `${P.get(id).def.name} · ${MODES[P.get(id).def.make?.mode || "buy"].t}`; tip.style.left = e.clientX + 14 + "px"; tip.style.top = e.clientY + 12 + "px"; }
+    if (id) { tip.hidden = false; tip.textContent = `${P.get(id).def.name} · ${P.get(id).def.make.label || MODES[P.get(id).def.make.mode].t}`; tip.style.left = e.clientX + 14 + "px"; tip.style.top = e.clientY + 12 + "px"; }
     else tip.hidden = true;
   });
   canvas.addEventListener("pointerleave", () => { tip.hidden = true; S.hover = null; });
@@ -392,7 +456,7 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
     const b = $("#btnMotion"); b.hidden = false; b.textContent = MOTIONS[0].name || L.btnMotion;
     b.addEventListener("click", () => {
       if (S.playing) return stopMotion();
-      setStep(null);
+      if (S.step!==null) setStep(null);
       S.explodeGoal = 0;
       slider.value = 0;
       $("#btnExplode").setAttribute("aria-pressed", false);
@@ -405,6 +469,12 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
   addEventListener("keydown", (e) => {
     if (e.target.closest?.("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey) return;
     const k = e.key.toLowerCase();
+    if (S.tab==="build") {
+      if (k==="escape") showTab("card");
+      if (k==="arrowright" && S.step!==null) advance(1);
+      if (k==="arrowleft") advance(-1);
+      return;
+    }
     if (k === "escape") { setStep(null); select(null); updateToCard(); }
     else if (k === "e") $("#btnExplode").click();
     else if (k === "c") $("#btnColor").click();
@@ -446,11 +516,19 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
     controls.update();
     if (S.motion && S.playing && S.explode < 0.001 && !reduced) { S.mt = (S.mt + dt / (S.motion.duration || 4)) % 1; S.motion.apply(S.mt, ctx); }
     applyExplode(S.explode);
+    if (S.step!==null) {
+      // Move the active joint or a model-specific subassembly, never the camera.
+      offset = reduced ? Number(lifted) : THREE.MathUtils.clamp(offset + (lifted ? 1 : -1)*dt/0.95,0,1);
+      const active = P.get(ORDER[S.step]);
+      const travel = Math.min(1, radius * 0.39 / (active.dir.length() || 1));
+      if (!workshop?.place?.(active.def.id, ease(offset), P))
+        active.obj.position.addScaledVector(active.dir, travel*ease(offset));
+    }
     const shown = [];
     const r = canvas.getBoundingClientRect();
     for (const [id, p] of P) {
       const built = S.step === null || stepIndex.get(id) <= S.step;
-      const fadeGoal = !p.vis || !built ? 0 : S.step !== null ? (S.sel === id ? 1 : 0.55) : S.sel && S.sel !== id ? (S.isolate ? 0 : 0.28) : 1;
+      const fadeGoal = !built || (S.tab!=="build" && !p.vis) ? 0 : S.step !== null ? (S.sel === id ? 1 : 0.78) : S.sel && S.sel !== id ? (S.isolate ? 0 : 0.28) : 1;
       p.fade = follow(p.fade, fadeGoal, 8 * rate, dt);
       p.obj.visible = p.fade > 0.02;
       const hot = S.hover === id || S.sel === id;
@@ -462,7 +540,7 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
         HL.set(p.def.color).multiplyScalar(hot ? (S.hover === id ? 0.3 : 0.16) : 0);
         if (mt.emissive && !mt.userData.glow) mt.emissive.copy(HL);
       }
-      const show = S.labels && p.obj.visible && p.fade > 0.5 && (S.explode > 0.35 || S.sel === id || S.hover === id);
+      const show = S.tab!=="build" && S.labels && p.obj.visible && p.fade > 0.5 && (S.explode > 0.35 || S.sel === id || S.hover === id);
       if (show) {
         const b = boundsOf(p.obj); tmp.set((b.min.x + b.max.x) / 2, b.max.y, (b.min.z + b.max.z) / 2).project(camera);
         const vis = tmp.z < 1 && Math.abs(tmp.x) < 1.05 && Math.abs(tmp.y) < 1.05;

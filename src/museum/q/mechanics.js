@@ -47,6 +47,7 @@ export function gear(teeth, module, y, phase = 0, color = brass) {
 export function replica(lang, joins, connects, stock, steps, check) {
   const en = lang === "en";
   return { mode: "diy", joins, connects, materials: [stock], steps, check,
+    source: { where: [en ? "Stationery and model shops for the classroom replica" : "Maket malzemeleri için kırtasiye ve hobi mağazaları"] },
     tools: [en ? "Ruler and pencil" : "Cetvel ve kalem", en ? "Cutting mat and craft knife" : "Kesim altlığı ve maket bıçağı"],
     safety: en ? "An adult should cut the parts on a mat." : "Kesim işini bir yetişkin altlık üzerinde yapsın." };
 }

@@ -1,3 +1,4 @@
+import { piWorkshop } from "./pi-workshop.js";
 import { service } from "../service.js";
 // An isolated board view built from a fresh copy of the player's real model.
 // Keep each part in board-local coordinates, including its rotation and scale.
@@ -115,6 +116,7 @@ export async function boardView(id){
           why:T("Özgün parçanın bağlantıları ve sürümü kartla eşleşmelidir.","Original part connections and revision must match the board."),
           source:{names:[market],where:[T("Dönem parçası satıcıları","Vintage parts suppliers")],search:[market]}}});
     }
-    return {title,parts,note};
+    const workshop = id==="rpi4" ? piWorkshop(parts,T) : undefined;
+    return {title,parts,note,workshop};
   }};
 }

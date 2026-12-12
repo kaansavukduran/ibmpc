@@ -50,6 +50,11 @@ export function mountDesk(id, { state, mechanical, openTour, closeTour } = {}) {
     const screen = tab(en?"Screen":"Ekran");
     screen.onclick=()=>{ dismiss(); closePanel(); closeParts(); use.click(); };
   } else if (extra) tabs.append(extra);
+  const extraTab = tabs.lastElementChild;
+  const assemble = document.createElement("a");
+  assemble.href = "./parca.html?d=" + encodeURIComponent(id) + "&montaj=1";
+  assemble.textContent = en ? "Assembly" : "Montaj";
+  tabs.insertBefore(assemble, extra ? extraTab : null);
   if (badge) $(".menu").prepend(badge);
   home.innerHTML = `<b>PC</b> ${en?"Computer Museum":"Bilgisayar Müzesi"}`;
   brand.replaceChildren(home);
@@ -92,7 +97,7 @@ export function mountDesk(id, { state, mechanical, openTour, closeTour } = {}) {
   document.addEventListener("click",e=>{if(!more.contains(e.target))more.open=false;});
   const updateMode = () => {
     const active = document.body.classList.contains("tour") && parts ? parts :
-      (extra?.getAttribute("aria-pressed")==="true" ? tabs.lastElementChild : lesson);
+      (extra?.getAttribute("aria-pressed")==="true" ? extraTab : lesson);
     for(const b of tabs.children) b.setAttribute("aria-current",String(b===active));
   };
   const modeObserver = new MutationObserver(updateMode);

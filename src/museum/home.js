@@ -62,7 +62,8 @@ const card = d => {
       <h3>${label(d)}</h3>
       <p>${story(d)}</p>
       <div class="m-actions"><a class="m-go" href="${deviceUrl(d)}">${L("Dersi aç","Open guide")} →</a>
-      <a href="./parca.html?d=${d.id}">${L("Parçaları incele","Explore parts")}</a></div>
+      <a href="./parca.html?d=${d.id}">${L("Parçalar","Parts")}</a>
+      <a href="./parca.html?d=${d.id}&amp;montaj=1">${L("Montaj","Assembly")}</a></div>
       ${walkthroughLinks(d.id,en)}
       <details class="m-info"><summary>${L("Nasıl çalışır?","How it works")}</summary>
         ${kind?`<p>${kind}</p>`:""}

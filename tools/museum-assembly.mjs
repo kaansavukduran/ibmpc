@@ -1,0 +1,86 @@
+// Exercise the public navigation and the real fitting gesture on a phone.
+import { chromium } from "playwright";
+import assert from "node:assert/strict";
+const base=process.env.BASE||"http://localhost:4173";
+const browser=await chromium.launch({args:["--enable-unsafe-swiftshader"]});
+try {
+  for (const [width,height,lang] of [[390,844,"tr"],[320,660,"en"]]) {
+    const page=await browser.newPage({viewport:{width,height},hasTouch:true,isMobile:true,locale:lang,
+      reducedMotion: lang==="en"?"reduce":"no-preference"});
+    const errors=[];
+    page.on("pageerror",e=>errors.push(e.message));
+    await page.addInitScript(()=>sessionStorage.setItem("muze-dilnot","1"));
+    const shot=async name=>{ if(process.env.SHOTS) await page.screenshot({path:process.env.SHOTS+"/"+width+"-"+name+".png"}); };
+    const checkWidth=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    const next=page.locator('.stepnav [data-step="next"]');
+    await page.goto(base+"/device.html?d=potters-wheel&lang="+lang);
+    await page.waitForSelector(".desk-tabs a");
+    await checkWidth();
+    await shot("lesson");
+    await page.locator(".desk-tabs a").tap();
+    await page.waitForSelector("#instruction h2");
+    assert.equal(new URL(page.url()).searchParams.get("montaj"),"1");
+    assert.equal(await page.locator("#tabBuild").getAttribute("aria-selected"),"true");
+    assert.equal(await page.locator("#tabBuild").textContent(),lang==="tr"?"Montaj":"Assembly");
+    const file=await page.locator("#instruction .pattern").getAttribute("href");
+    const template=await page.request.get(new URL(file,page.url()).href);
+    assert.equal(template.status(),200);
+    assert.ok(template.headers()["content-type"].includes(lang==="tr"?"application/pdf":"image/svg+xml"));
+    for (const [i,id] of ["base","rim","shaft","plate","clay"].entries()) {
+      await page.waitForFunction(id=>{
+        const {S,P,ORDER}=window.__exploded;
+        return S.sel===id && [...P.values()].filter(p=>p.obj.visible).length===ORDER.indexOf(id)+1;
+      },id);
+      await checkWidth();
+      assert.ok(await page.locator("#instruction ol li").count()>=2);
+      assert.equal(await page.locator("#instruction .pattern").count(),1);
+      if (!i) {
+        await shot("start");
+        await page.locator('[data-step="details"]').tap();
+        await shot("instructions");
+        await page.evaluate(()=>window.scrollTo(0,0));
+        await page.locator("#tabBom").tap();
+        assert.equal(await page.locator("#bom tr.pick").count(),5);
+        await page.locator("#tabBuild").tap();
+      }
+      if (id==="shaft") {
+        await page.locator("#sectionToggle").tap();
+        assert.ok(await page.locator("#sectionView svg").isVisible());
+        await shot("section");
+        await page.locator("#sectionToggle").tap();
+        await page.locator("#fitPart").tap();
+        await page.waitForFunction(()=>window.__exploded.P.get("shaft").obj.position.y>4);
+        await shot("sleeve");
+        await page.locator("#fitPart").tap();
+        await page.waitForFunction(()=>window.__exploded.P.get("shaft").obj.position.y===0);
+        await page.locator("#tabPart").tap();
+        await page.locator("[data-assemble]").tap();
+        assert.equal(await page.evaluate(()=>window.__exploded.S.sel),id);
+      }
+      await next.tap();
+    }
+    assert.equal(await page.evaluate(()=>window.__exploded.S.step),null);
+    if (lang==="tr") {
+      await page.locator('[data-step="play"]').tap();
+      await page.waitForFunction(()=>window.__exploded.S.playing && window.__exploded.S.mt>0);
+      await shot("finish");
+    }
+    await page.locator('[data-step="restart"]').tap();
+    assert.equal(await page.evaluate(()=>window.__exploded.S.step),0);
+    await page.goto(base+"/parca.html?d=ibmpc&montaj=1&part=cpu&lang="+lang);
+    await page.waitForSelector("#instruction .buy");
+    assert.match(await page.locator("#instruction").innerText(),/8088 DIP-40/);
+    await checkWidth();
+    await page.goto(base+"/parca.html?d=rpi4&montaj=1&part=ram&lang="+lang);
+    await page.waitForSelector("#instruction .buy");
+    assert.equal(await page.locator("#instruction .buy").textContent(),lang==="tr"?"Kartla gelir":"On board");
+    assert.equal(await page.evaluate(()=>window.__exploded.ORDER.at(-1)),"supply");
+    await page.locator("#steps li").last().tap();
+    assert.match(await page.locator("#instruction").innerText(),/3 A/);
+    await checkWidth();
+    await shot("pi");
+    assert.deepEqual(errors,[]);
+    console.log(width,lang,"potters-wheel + ibmpc + rpi4 OK");
+    await page.close();
+  }
+} finally { await browser.close(); }

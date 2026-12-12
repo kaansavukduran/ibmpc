@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.43.0 | Uygulandı | Montaj rehberi · tools/museum-assembly.mjs · Çömlekçi çarkı ve Raspberry Pi 4 · public/potters-wheel.svg |
 | 4.42.0 | Uygulandı | Terminal Kadıköy düzeni, ayrı model alanı, canlı ölçümler, büyütme ve kronolojik geçiş. tools/museum-touch.mjs, tools/release-check.mjs ve tools/music-box-test.mjs. |
 | 4.41.0 | Uygulandı | Kronolojik gezinme, dokuz uygulamalı rehber, dokunarak mesafe seçimi ve sökme turu. tools/museum-touch.mjs, tools/release-check.mjs, tools/terminal-check.mjs. |
 | 4.40.3 | Uygulandı | B5 · 4.40.2 İngilizce parça denetimi 65 dakika sınırına takıldı. Altı grup iki dilde 246 denetimi kapsıyor. Fizik ve yedi görüntü kontrolü korunuyor. Kamera ve PNG için yerelde altı turda 12 örnek geçti. |
