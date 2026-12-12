@@ -26,6 +26,7 @@ jobs:
           BEFORE: ${{ github.event.before }}
         run: echo "matrix=$(node tools/museum-scope.mjs)" >> "$GITHUB_OUTPUT"
   museum:
+    name: museum (${{ matrix.suite }}) ${{ matrix.shard }}
     needs: scope
     strategy:
       fail-fast: false
@@ -98,8 +99,11 @@ jobs:
               node src/apps/pctopla/e2e/run.cjs
               ;;
             geometry) node tools/museum-3d-audit.mjs ;;
-            parts-tr) node tools/q-check.mjs --all ;;
-            parts-en) QLANG=en OUT=shots/q-en node tools/q-check.mjs --all ;;
+            parts-tr|parts-en)
+              read -ra ids <<< "$TARGETS"
+              test "${#ids[@]}" -gt 0
+              QLANG="${SUITE#parts-}" OUT="shots/$SUITE" node tools/q-check.mjs "${ids[@]}"
+              ;;
             *) exit 1 ;;
           esac
 

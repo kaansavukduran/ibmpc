@@ -8,6 +8,7 @@ const base=process.env.BASE || "http://localhost:4173";
 try {
   for (const [id,lang,width] of [["lever","tr",390],["apple2","en",1200]]) {
     const page=await browser.newPage({viewport:{width,height:844},reducedMotion:"reduce"});
+    page.setDefaultTimeout(60000);
     const errors=[];
     page.on("pageerror",e=>errors.push(e.message));
     await page.goto(base+"/device.html?d="+id+"&lang="+lang);
@@ -36,10 +37,18 @@ try {
     await page.keyboard.press("Escape");
     assert.equal(await page.getAttribute("#btn-orbit","aria-pressed"),"false");
     await page.keyboard.press("ArrowRight");
-    assert.equal(await angle(),b);
+    // OrbitControls converts between spherical and Cartesian coordinates on
+    // each frame. Round-off must not count as an extra 10 degree key step.
+    assert.ok(Math.abs(await angle()-b)<1e-9,"ArrowRight moved the camera after Escape");
     assert.ok(!before.equals(await png()),"Camera change must change the PNG");
     assert.deepEqual(errors,[]);
     await page.close();
     console.log(id,lang,width,"camera, escape, reduced motion and PNG passed");
   }
+} catch (error) {
+  if (process.env.GITHUB_ACTIONS) {
+    const reason=String(error.stack||error).split("\n").slice(0,8).join(" ").replaceAll("%","%25");
+    console.error("::error title=Camera::"+reason);
+  }
+  throw error;
 } finally { await browser.close(); }

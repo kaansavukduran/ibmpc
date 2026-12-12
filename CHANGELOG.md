@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.40.3 · 2026-12-12
+- TR: Parça denetimlerini dil başına 41 model içeren üç gruba ayırdık. Her sayfanın tam bir kez sınandığını kontrol ediyoruz. Kamera testi hata ayrıntılarını bildiriyor.
+- EN: Split the parts audit into three groups of 41 models per language. Test exact coverage and report camera failures in Actions.
+
 ## 4.40.2 · 2026-12-12
 - TR: Terminal dersinin çevrimdışı yeniden açılışında Vary: Origin kullanan sunucuların önbellek eşleşmesi düzeltildi. PC Topla BIOS denetimi yavaş çizimde POST sonucunu daha uzun bekliyor.
 - EN: Restore offline Terminal lessons on hosts serving Vary: Origin. Allow slow software renderers more time for PC Builder POST checks.

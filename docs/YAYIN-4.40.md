@@ -34,6 +34,7 @@ Aşağıdaki denetimler işlevsel kapsamı bildirir. Her satırın tam sürümü
 | 4.40.0 | Sekiz duraklı ortak yol, TR/EN parça kimlikleri, alt dizin, eski kayıt göçü, sürüm geri dönüşü | Fiziksel telefon, tarihsel kaynak karşılaştırması ve doğrudan uzak site gözlemi aşağıda izlenir. |
 | 4.40.1 | 4.40.0’da Windows testinin bulduğu sekiz tarih ve saat farkı için karşılaştırma düzeltildi. Dağıtımdan sonra yedi HTML dosyasının ve giriş modüllerinin SHA-256 değerleri üretim derlemesiyle karşılaştırılır. | Bu kontrol sunulan dosyaları doğrular. Fiziksel telefon ve ekran testi ayrıca yapılır. |
 | 4.40.2 | Vite önizlemesinde çevrimdışı ders, komşu önbellek ve v86. PC Topla BIOS açılışında yavaş çizim için 45 saniye bekleme. | Terminalin önceden indirilmiş dosyaları gerekir. İlk ziyaret internet gerektirir. |
+| 4.40.3 | 123 parça sayfasının her biri TR ve EN için birer kez seçilir. Dil başına üç ayrı iş çalışır. | Kamera kontrolü, hatayı GitHub kaydına ekler. Yerel tarama fiziksel telefonun yerini tutmaz. |
 
 ### 4.40.0 denetiminin sonucu
 
@@ -52,6 +53,14 @@ Temiz kurulumda 1.152 birim testi geçti, 239 test atlandı. Tip kontrolü, 6502
 Üretim derlemesinde `npx vite preview --port 4173 --strictPort` ve ayrı bir kabukta `node tools/terminal-check.mjs` ile kontrol et. Hata düzeltmeden önce yerelde 390 pikselde tekrarlandı. Düzeltmeyle ders çevrimdışı açıldı ve 1280 pikselde v86 Linux başladı. Canlı dosya denetimine `tk-sw.js` ile `tk-manifest.webmanifest` de eklendi.
 
 4.40.2 temiz derlemesinde 1.152 test geçti, 239 test atlandı. 6502 ve Z80 kontrolleri, sicil, tip denetimi, 311 adres ve PC Topla’nın 13 senaryosu geçti. BIOS açılışı ve ayar kaydı bu 13 senaryoya dahil. Yazılım çizimiyle iki ayrıntı ayarında da 6 kare/sn ölçüldü. 4.40.0 ile üretilen dosyalar karşılaştırıldığında yalnız servis çalışanı değişti.
+
+### 4.40.3 doğrulaması
+
+[4.40.2 dağıtımında](https://github.com/kaansavukduran/ibmpc/actions/runs/48918486435) 16 dosya eşleşti. [İlk test çalışmasında](https://github.com/kaansavukduran/ibmpc/actions/runs/48918486429/attempts/1) Windows, erişilebilirlik, geometri, Türkçe parça sayfaları ve çevrimdışı ders geçti. İngilizce parça işi 65 dakika sınırında durdu. Kamera komutu ayrıntı vermeden hata bildirdi. Aynı kodla 390 piksel Türkçe ve 1200 piksel İngilizce örnekleri yerelde altı tur boyunca geçti. İlk kamera hatasının nedeni kesinleşmedi.
+
+`node tools/museum-scope.mjs` ile üretilen tam listede her dil için üçer grup var. `tests/museum/scope.test.ts` bunların parça diziniyle birebir örtüştüğünü sınar. Görüntü ve fizik kontrolleri aynı kalır. Kamera testi artık hatanın ayrıntısını GitHub kaydına yazar. Esc sonrasındaki açı farkı için kayan nokta toleransı bir milyarda bir radyan, klavye adımı 10 derecedir.
+
+4.40.3 temiz kurulumunda 1.154 test geçti ve 239 test atlandı. Tip, 6502, Z80, sicil, kamera ve PNG denetimleri geçti. Altı grubun her biri 41 parça sayfası aldı. 4.40.2 ve 4.40.3 üretim dosyaları birebir eşleşti.
 
 ## Yeniden üretme
 

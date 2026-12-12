@@ -2,8 +2,20 @@
 // Updates, removals, shared code, multiple commits and uncertain diffs run all suites.
 import { execFileSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
+import { Q_LOADERS } from "../src/museum/q/index.js";
 
-const full = ["smoke","smoke-second","accessibility","geometry","parts-tr","parts-en"].map(suite=>({suite,targets:""}));
+// Give each worker a mix of eras. Each model still gets both languages,
+// the full physics audit and seven screenshots per language.
+const ids = Object.keys(Q_LOADERS);
+const groups = 3;
+const full = ["smoke","smoke-second","accessibility","geometry"].map(suite=>({suite,targets:""}));
+for (const suite of ["parts-tr","parts-en"]) {
+  for (let group=0; group<groups; group++) {
+    const targets = ids.filter((_, i)=>i%groups===group).join(" ");
+    full.push({suite, shard:(group+1)+"/"+groups, targets});
+  }
+}
+
 export function scope(before,head="HEAD") {
   const git = (...args)=>execFileSync("git",args,{encoding:"utf8",stdio:["ignore","pipe","ignore"]}).trimEnd();
   if(!before || !/^[a-f0-9]{40}$/.test(before)) return full;

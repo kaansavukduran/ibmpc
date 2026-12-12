@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.40.3 | Uygulandı | B5 · 4.40.2 İngilizce parça denetimi 65 dakika sınırına takıldı. Altı grup iki dilde 246 denetimi kapsıyor. Fizik ve yedi görüntü kontrolü korunuyor. Kamera ve PNG için yerelde altı turda 12 örnek geçti. |
 | 4.40.2 | Uygulandı | B2/B5 · 4.40.1 Windows karşılaştırması ve canlı dosya kontrolü geçti. Vite önizlemesinde çevrimdışı betik hatası yeniden üretildi. Düzeltmeyle 390 px çevrimdışı ders, v86, dört pencere ve komşu önbellek sınandı. |
 | 4.40.1 | Uygulandı | B2/B5 · 4.40.0 Windows karşılaştırmasında sekiz saat ve tarih farkı çıktı. Yeni test gün ve saat değişimini kabul ediyor, örnek dosyada tarih ve sütun sapmasını reddediyor. Pages iş akışına SHA-256 ile canlı içerik denetimi eklendi. |
 | 4.40.0 | Uygulandı | F1/E9/B5 · 311 iç adres, 123 görünümde 710 parça kaydı, eski kayıttan göç ve 4.39.1 geri dönüş provası geçti. [Kabul ve açık doğrulamalar](YAYIN-4.40.md). |
