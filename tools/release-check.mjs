@@ -48,7 +48,7 @@ try{
     await p.waitForSelector("#st-pascaline",{state:"attached"});
     assert.equal(await p.locator(".m-card").count(),DEVICES.length);
     assert.equal(await p.locator(".p-st").count(),39);
-    assert.equal(await p.locator(".m-route li.ok").count(),8);
+    assert.equal(await p.locator(".m-practice").count(),9);
     assert.equal(await p.locator(".app-nav a").count(),5);
     const links=await p.locator("a[href]").evaluateAll(nodes=>nodes.map(a=>a.href));
     for(const s of links){
@@ -62,9 +62,9 @@ try{
       routes.add(u.href);
     }
     for(const d of DEVICES)assert.ok(links.includes(url(deviceUrl(d))),d.id);
-    await p.locator(".m-route summary").focus();
+    await p.locator("#st-altair .m-practice summary").focus();
     await p.keyboard.press("Enter");
-    assert.ok(await p.locator(".m-route[open]").count());
+    assert.ok(await p.locator("#st-altair .m-practice[open]").count());
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),lang+" "+width);
     const saved=await p.evaluate(()=>JSON.parse(localStorage.getItem("muze-ilerleme")));
     assert.equal(saved.badges.dos,legacy["muze-rozet"].dos);
@@ -80,7 +80,7 @@ try{
       assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem("muze-ilerleme"))),saved);
       await p.goto(home.href);
       await p.waitForSelector("#st-pascaline",{state:"attached"});
-      assert.equal(await p.locator(".m-route li.ok").count(),8);
+      assert.equal(await p.locator(".m-practice").count(),9);
       assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage.getItem("muze-ilerleme"))),saved);
       console.log("Simulated same-origin rollback and upgrade preserved progress");
     }

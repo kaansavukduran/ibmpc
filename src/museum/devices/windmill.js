@@ -14,7 +14,7 @@ export default mechanism({
   views:{genel:{pos:[14,12,23],target:[0,5,0]},ic:{pos:[18,12,-12],target:[0,4,0]}},
   first:{text:T("Öndeki kanatları çeyrek tur döndür.","Give the front sails a quarter turn."),target:"act:turn",value:1,check:s=>s.turns>0},
   lessons:[{title:T("Kanattan taşa","From sail to stone"),steps:[
-    {text:T("Araçlar → Mekanizma içinde ½ tur seç. Taş milini kontrol et.","Choose ½ turn in Tools → Mechanism. Check the stone shaft."),value:2,check:s=>s.vertical===2},
+    {text:T("½ tur seç. Taş milini kontrol et.","Choose ½ turn. Check the stone shaft."),value:2,check:s=>s.vertical===2},
     {text:T("Kanat milini 1 tura getir. Küçük çark kaç tur döndü?","Set the sail shaft to 1 turn. How many turns did the small wheel make?"),value:4,check:s=>s.vertical===4},
   ],recap:T("Yatay milde 48 diş, düşey milde 12 pim var. Taş mili dört kat hızlı döner.","48 horizontal teeth drive 12 vertical pegs. The stone shaft turns four times as fast.")}],
 });

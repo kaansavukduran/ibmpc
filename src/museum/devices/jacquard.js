@@ -16,7 +16,7 @@ const dev = mechanism({
   first:{text:T("İğne sırasını bir kart ilerlet. Yeşil karelerin kaydığı yöne bak.","Advance the needle bar by one card. Notice which way the green squares shift."),target:"act:turn",value:1,check:s=>s.turns>0},
   lessons:[
     { title:T("Delikten dokumaya","From hole to weave"),steps:[
-      {text:T("Araçlar → Mekanizma içinde 1'i seç. İlk iki iğnenin indiğini gör.","Select 1 in Tools → Mechanism. Watch the first two needles drop."),value:0,check:s=>s.position===0 && s.row==="11001100"},
+      {text:T("1'i seç. İlk iki iğnenin indiğini gör.","Select 1. Watch the first two needles drop."),value:0,check:s=>s.position===0 && s.row==="11001100"},
       {text:T("2'yi seç. Delikler bir sütun sağa kayar.","Select 2. The holes shift one column right."),value:1,check:s=>s.position===1 && s.row==="01100110"},
     ]},
     { title:T("Dimi desenini tekrarla","Repeat the twill"),steps:[

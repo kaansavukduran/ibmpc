@@ -1,3 +1,4 @@
+import { partView, tourViewport } from "./museum/tour-camera.js";
 import "./style.css";
 import * as THREE from "three";
 import { onTheme, cssVar, themeButton } from "./shared/theme.ts";
@@ -10,6 +11,7 @@ import { PART_INFO as INFO_TR } from "./lessons.js";
 import { initTutor } from "./tutor.js";
 import { hardware, extraParts } from "./tour.js";
 import { lang, setLang } from "./shared/lang.ts";
+import { mountSteps } from "./museum/chronology.js";
 import { localizeDesk } from "./desk-en.js";
 import { installKeyboard, installLiveInput } from "./input.js";
 import { MODIFIER_SC } from "./keyboard-layout.js";
@@ -17,6 +19,7 @@ import { MODIFIER_SC } from "./keyboard-layout.js";
 const $ = (s) => document.querySelector(s);
 const en = lang === "en";
 const { TOUR, REMOVABLE } = hardware(lang);
+mountSteps("ibmpc");
 const PART_INFO = en ? localizeDesk(TOUR) : { ...INFO_TR };
 for (const [id, labels] of Object.entries(extraParts)) {
   PART_INFO[id] ??= [labels[+en], labels[2 + +en]];
@@ -374,7 +377,7 @@ function setCase(open) {
   state.caseOpen = open;
   $("#btn-inside").textContent = open ? (en ? "Close case" : "Kasayı kapat") : (en ? "Open case" : "İçini aç");
   $("#btn-inside").setAttribute("aria-pressed", open);
-  if (!open && tourOn) { tourOn = false; document.body.classList.remove("tour"); $("#tour").hidden = true; markerName = tutor.stepNow()?.target || null; }
+  if (!open && tourOn) { endTour(false); }
   goView(open ? "ic" : "genel");
 }
 
@@ -506,6 +509,7 @@ function setPartOut(name, out) {
     removed.set(name, r);
   }
   r.out = out;
+  if (tourOn && TOUR[tourI].part===name) frameTourPart();
   toast(out ? `${TOUR.find((x) => x.part === name)?.name || name}${en ? " removed" : " söküldü"}` : (en ? "Refitted" : "Yerine takıldı"));
   // Disconnect the bundles before their endpoints leave the case.
   partObject("ribbon").visible = !partOut("fdc") && !partOut("driveA");
@@ -514,6 +518,12 @@ function setPartOut(name, out) {
 function updateParts(dt, rate) {
   for (const [id, r] of removed) {
     r.t = follow(r.t, r.out ? 1 : 0, 1.8 * rate, dt);
+    if (!r.out && r.t<0.001) {
+      r.obj.position.copy(r.home);
+      removed.delete(id);
+      if (tourOn && TOUR[tourI].part===id) frameTourPart();
+      continue;
+    }
     if (id === "driveA") {
       // Clear the front rails before travelling to the desk.
       const slide = Math.min(1, r.t / 0.4);
@@ -677,13 +687,26 @@ function renderTour() {
   $("#tour [data-part-in]")?.addEventListener("click", () => { setPartOut(st.part, false); renderTour(); });
   $("#tour-putback")?.addEventListener("click", () => $("#btn-putback").click());
 }
+function frameTourPart() {
+  const name = TOUR[tourI].part;
+  const obj = partObject(name);
+  if (!obj || !tourOn) return;
+  const r = removed.get(name);
+  const lift = new THREE.Vector3(0,22,name==="driveA"?24:0);
+  const path = r && (r.out || r.t>0) ? [r.home,r.desk,r.home.clone().add(lift),r.desk.clone().add(lift)] : [];
+  tourViewport(camera,canvas,true);
+  camGoal=partView(camera,obj,path,new THREE.Vector3(14,44,36),controls.minDistance);
+  controls.maxDistance=Math.max(260,camGoal.pos.distanceTo(camGoal.target)+1);
+}
+new ResizeObserver(()=>{ if (tourOn) tourViewport(camera,canvas,true); }).observe($("#tour"));
 function tourGo(i) {
   tourI = Math.max(0, Math.min(TOUR.length - 1, i));
   state.partsSeen.add(TOUR[tourI].part);
   state.clicked.add(TOUR[tourI].part);
   renderTour();
   hideInfo();
-  setTarget("part:" + TOUR[tourI].part, true);
+  setTarget("part:" + TOUR[tourI].part);
+  frameTourPart();
 }
 function startTour() {
   if (useMode) enterUse(false);
@@ -691,13 +714,12 @@ function startTour() {
   document.body.classList.add("tour");
   $("#tour").hidden = false;
   if (!state.caseOpen) setCase(true);
-  tourI = 0;
-  renderTour();
-  // let the cover come off before the camera moves in
-  setTimeout(() => { if (tourOn) tourGo(tourI); }, 1300);
+  tourGo(0);
 }
 function endTour(close) {
   tourOn = false;
+  tourViewport(camera,canvas,false);
+  controls.maxDistance=260;
   document.body.classList.remove("tour");
   $("#tour").hidden = true;
   markerName = tutor.stepNow()?.target || null;
@@ -750,7 +772,11 @@ function frame() {
     camera.position.z = follow(camera.position.z, camGoal.pos.z, 4 * r, dt);
     controls.target.lerp(camGoal.target, 1 - Math.exp(-4 * r * dt));
     // done when close, or after a moment (the orbit limits may keep it from the exact spot)
-    if (camera.position.distanceTo(camGoal.pos) < 0.3 || nowT - camGoal.t0 > 2200) camGoal = null;
+    if ((camera.position.distanceTo(camGoal.pos)<0.03 && controls.target.distanceTo(camGoal.target)<0.03) || nowT-camGoal.t0>2200) {
+      camera.position.copy(camGoal.pos);
+      controls.target.copy(camGoal.target);
+      camGoal=null;
+    }
   }
   controls.update();
 

@@ -9,7 +9,7 @@ const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 const { DEVICES } = await import("../src/museum/catalog.js");
 const { PATHS } = await import("../src/museum/paths.js");
-const { BADGES } = await import("../src/museum/badges.js");
+const { walkthroughs } = await import("../src/museum/walkthroughs.js");
 
 const BASE = process.env.BASE || "http://localhost:4173";
 const only = process.argv.slice(2);
@@ -73,8 +73,12 @@ if (!only.length && shard!=="second") {
   const { page, errs } = await open("/index.html");
   await page.waitForSelector(".m-card");
   check(await page.$$eval(".m-card", (c) => c.length) === DEVICES.length, `home: ${DEVICES.length} device cards`);
-  check(await page.$$eval(".m-path", (c) => c.length) === PATHS.length+1, `home: ${PATHS.length} concept paths`);
-  check(await page.$$eval(".m-badge", (c) => c.length) === BADGES.length, `home: ${BADGES.length} badges`);
+  check(await page.locator(".m-practice").count() === walkthroughs.length, "home: guided lessons");
+  check(await page.locator('.m-badge, [href*="sinav="]').count() === 0, "home: no closed-book mode");
+  const stops = await page.locator(".m-card").evaluateAll(cards => cards.map(c=>c.id));
+  check(DEVICES.every((d,i)=>stops[i]==="st-"+d.id && (!i || d.year>=DEVICES[i-1].year)), "home: chronological sequence");
+  const years = await page.locator("#timeline [data-year]").evaluateAll(rows => rows.map(r=>Number(r.dataset.year)));
+  check(years.every((year,i)=>!i||year>=years[i-1]), "home: research notes in the appropriate year");
   await page.locator("#st-pascaline").waitFor({ state: "attached" });
   check(await page.locator(".p-st").count() === 39, "home: 39 mechanical stations");
   await page.goto(BASE + "/index.html#st-pascaline");
@@ -82,10 +86,10 @@ if (!only.length && shard!=="second") {
   await pascaline.waitFor({ state: "visible" });
   check(await pascaline.locator('a[href="device.html?d=pascaline"]').count() === 1, "home: Pascaline station links to the device");
   check(await pascaline.locator('a[href="./parca.html?d=pascaline"]').count() === 1, "home: Pascaline station links to the Q model");
-  await page.locator("#pre-era").selectOption("1");
-  check(!(await pascaline.isVisible()), "home: the mechanical era filter hides Pascaline outside its era");
-  await page.locator("#pre-era").selectOption("4");
-  check(await pascaline.isVisible(), "home: the mechanical era filter shows Pascaline in its era");
+  await page.locator("#filter").selectOption("konsol");
+  check(!(await pascaline.isVisible()), "home: the type filter hides Pascaline for consoles");
+  await page.locator("#filter").selectOption("mekanik");
+  check(await pascaline.isVisible(), "home: the type filter shows Pascaline for mechanisms");
   check(!errs.length, `home: page errors ${errs.join(" | ")}`);
   await page.close();
   for (const lang of ["tr", "en"]) {
@@ -140,7 +144,7 @@ for (const d of devices) {
 // concept-path stops and badge exams must point at real lessons
 const lessonOk = (d, l) => DEVICES.some((x) => x.id === d) && (lessonCount[d] === undefined || l < lessonCount[d]);
 for (const p of PATHS) for (const [d, l] of p.stops) check(lessonOk(d, l), `path ${p.id}: ${d} has no lesson ${l}`);
-for (const b of BADGES) if (b.d) check(lessonOk(b.d, b.l), `badge ${b.id}: ${b.d} has no lesson ${b.l}`);
+for (const [id,key,lesson] of walkthroughs) if (typeof lesson==="number") check(lessonOk(id,lesson), `guide ${key}: ${id} has no lesson ${lesson}`);
 
 await browser.close();
 console.log(`\n${pass} checks passed, ${fails.length} failed`);

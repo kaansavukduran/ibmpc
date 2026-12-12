@@ -21,6 +21,7 @@ try{
     page.on("requestfailed",r=>console.error(r.url(),r.failure()?.errorText));
     await page.goto(base+"/terminal.html?lesson=linux:m1.l1&lang="+lang);
     await page.waitForFunction(()=>window.__tk?.runner?.lesson.id==="m1.l1");
+    assert.ok(await page.evaluate(()=>window.__tk.runner.lesson.steps.every(s=>s.kind!=="quiz")));
     const info=await page.evaluate(async()=>{
       const reg=await navigator.serviceWorker.ready;
       return {lang:document.documentElement.lang,progress:JSON.parse(localStorage.getItem("muze-ilerleme")).done.terminal,

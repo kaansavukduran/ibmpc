@@ -17,7 +17,7 @@ const dev = mechanism({
   first:{text:T("Soldaki M2 çarkına dokun. Bir saat ilerle.","Tap the leftmost M2 wheel to advance one hour."),target:"act:turn",value:1,check:s=>s.turns>0},
   lessons:[
     { title:T("Beş hareketi topla","Add five motions"),steps:[
-      {text:T("Araçlar → Mekanizma ile 0 saati seç. Bütün pimler üstteyken toplamı oku.","Select 0 h in Tools → Mechanism. Read the sum with all pins at the top."),value:0,check:s=>s.position===0 && Math.abs(s.level-2.35)<1e-8},
+      {text:T("0 saati seç. Bütün pimler üstteyken toplamı oku.","Select 0 h. Read the sum with all pins at the top."),value:0,check:s=>s.position===0 && Math.abs(s.level-2.35)<1e-8},
       {text:T("6 saati seç. Gösterge sıfırın altına iner.","Select 6 h. The pointer drops below zero."),value:6,check:s=>s.position===6 && s.level<0},
       {text:T("24 saati seç. Başlangıç seviyesi neden geri gelmedi?","Select 24 h. Why has the initial height not returned?"),value:24,check:s=>s.position===24,
         why:T("M2 bir turu 12,4206 saatte tamamlar. S2 aynı turu 12 saatte bitirir.","One M2 period takes 12.4206 hours. An S2 period takes 12 hours.")},

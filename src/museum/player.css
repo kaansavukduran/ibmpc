@@ -91,3 +91,12 @@ body:not(.on) .typebar { display: none; }
 .t-route { display: grid; gap: 4px; margin-block: 8px; font-size: 13px; }
 .t-route button { text-align: left; white-space: normal; min-height: 38px; line-height: 1.4; }
 .t-name:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+.g-choices { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+.g-choices button { flex: 1 0 auto; min-width: 44px; min-height: 44px; padding: 6px; font: 600 14px var(--sans); }
+.g-choices button[aria-pressed=true] { background: var(--cga); color: var(--ink); border: 2px solid var(--ink); }
+@media(max-width: 640px) {
+  #devpanel { top: var(--bar-b, 120px); max-height: 40dvh; z-index: 8; }
+  #devpanel .cw-ctl button, #devpanel .x { min-height: 44px; min-width: 44px; }
+  .guide:has(.g-choices) { max-height: 42dvh; overflow-y: auto; padding: 10px; }
+}

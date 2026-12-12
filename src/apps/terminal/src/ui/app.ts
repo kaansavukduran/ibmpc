@@ -1,4 +1,3 @@
-import { enroll, grade, dueItems, order, hardCount, DAY, HARD_WAIT, INTERVALS, type ReviewItem } from '../lessons/review';
 import { t, tx, setLang, lang, Key } from '../i18n';
 import { TermSession } from '../term/session';
 import { waitFonts } from './fonts';
@@ -12,7 +11,7 @@ import type { Lesson, Module } from '../lessons/types';
 import { LessonRunner, md, fill } from '../lessons/engine';
 import { explainError, familyOf } from '../lessons/errhelp';
 import { explainLine, explainPwsh, explainCmd, explainNu, type Part } from '../lessons/explain';
-import { note, entries, asText, deck, isRight, type Card } from '../lessons/notebook';
+import { note, entries, asText } from '../lessons/notebook';
 import { Settings, Track, save, clearAll, loadFs, saveFs, dropFs, exportBackup, importBackup } from './store';
 import { onboarding } from './onboarding';
 import { h } from './dom';
@@ -109,7 +108,6 @@ export class App {
   private labRo: ResizeObserver | null = null;
   private labState: { s: LabState | 'idle'; info?: string } = { s: 'idle' };
   private labHost = h('div', { class: 'lab-host', hidden: true });
-  /** the open review: its questions, the current one, the picked option, the right answers */
   /** the error explainer: one box that each panel view shows below its text */
   private helpBox = h('div', { class: 'errhelp', role: 'status', 'aria-live': 'polite', hidden: true });
   /** the panel view the shown help belongs to; another view hides it */
@@ -117,7 +115,6 @@ export class App {
 
   private panelKey(): string {
     if (this.s.mode === 'sandbox') return 'sandbox';
-    if (this.rev) return `rev:${this.rev.i}`;
     return this.runner ? `${this.runner.lesson.id}:${this.runner.stepIdx}` : '';
   }
 
@@ -174,17 +171,6 @@ export class App {
     return this.helpBox;
   }
 
-  private rev: {
-    items: ReviewItem[];
-    i: number;
-    /** the picked option of a question */
-    pick: number | null;
-    /** the result of the current item, once known */
-    result: 'right' | 'wrong' | null;
-    right: number;
-    /** a task item changed the terminal: the lesson starts again at the end */
-    touched: boolean;
-  } | null = null;
   /** the sticky Ctrl button of the key bar */
   private ctrlKey: HTMLElement | null = null;
   /** the look of a text console while one is on the screen */
@@ -645,7 +631,6 @@ export class App {
   }
 
   private startSandbox() {
-    this.rev = null;
     this.session.restart(this.sandboxFs());
     this.session.sh.onExec.push(this.sandboxHook);
     this.renderPanel();
@@ -668,20 +653,27 @@ export class App {
     return i >= 0 && i < all.length - 1 ? all[i + 1] : null;
   }
 
+  // Keep lesson IDs and step positions stable across museum and standalone saves.
+  private guidedLesson(lesson: Lesson): Lesson {
+    return { ...lesson, challenge: false, steps: lesson.steps.map(step => {
+      if (step.kind !== 'quiz') return step;
+      const note = (l: 'tr' | 'en') => [step.text[l], step.options[step.answer][l], step.explain[l]].join('\n\n');
+      return { kind: 'explain', text: { tr: note('tr'), en: note('en') } };
+    }) };
+  }
+
   openLesson(id: string) {
     const found = this.findLesson(id) ?? this.findLesson(this.modules[0].lessons[0].id)!;
     this.runner?.dispose();
-    this.rev = null;
     this.s.current[this.track] = found.lesson.id;
     this.persist();
     this.runner = new LessonRunner(
-      found.lesson,
+      this.guidedLesson(found.lesson),
       this.session,
       this.vars,
       () => this.renderPanel(),
       () => {
         this.s.done[`${this.track}:${found.lesson.id}`] = true;
-        enroll(this.s.review, this.track, found.lesson, Date.now() + DAY, this.runner?.struggled, Date.now() + HARD_WAIT);
         this.persist();
       },
     );
@@ -774,11 +766,9 @@ export class App {
       );
       return;
     }
-    if (this.rev) return this.renderReview();
     const r = this.runner;
     if (!r) return;
     const found = this.findLesson(r.lesson.id)!;
-    const due = this.dueReview().length;
     const total = this.modules.reduce((n, m) => n + m.lessons.length, 0);
     const doneCount = this.modules.reduce((n, m) => n + m.lessons.filter((l) => this.s.done[`${this.track}:${l.id}`]).length, 0);
     const head = h(
@@ -797,14 +787,6 @@ export class App {
         h('div', { class: 'prog-bar' }, h('i', { style: `width:${r.finished ? 100 : (r.stepIdx / r.lesson.steps.length) * 100}%` })),
         h('span', {}, r.finished ? t('done') : `${t('step')} ${r.stepIdx + 1}${t('of')}${r.lesson.steps.length}`),
       ),
-      due
-        ? h(
-            'div',
-            { class: 'rev-note' },
-            h('span', {}, t('reviewDue').replace('{n}', String(due))),
-            h('button', { class: 'btn small', type: 'button', onclick: () => this.startReview() }, t('reviewStart')),
-          )
-        : null,
     );
 
     if (r.finished) {
@@ -817,7 +799,6 @@ export class App {
           h('div', { class: 'big-ok' }, '✓'),
           h('p', {}, t('lessonDone')),
           h('p', { class: 'p-note' }, `${doneCount} / ${total} ${t('completedCount')}`),
-          hardCount(r.lesson, r.struggled) ? h('p', { class: 'p-note hard-note' }, t('hardNote').replace('{n}', String(hardCount(r.lesson, r.struggled)))) : null,
           nid ? null : h('p', {}, t('courseDone')),
         ),
         h(
@@ -843,8 +824,7 @@ export class App {
       parts.push(h('p', { class: 'lbl' }, t('pressKey')), kbd(fill(s.label, this.vars)));
     }
     if (s.kind === 'task') {
-      parts.push(h('p', { class: 'lbl task' }, t(r.lesson.challenge ? 'challengeTask' : 'task')));
-      if (r.triesLeft > 0) parts.push(h('p', { class: 'chal-note' }, t('challengeNote').replace('{n}', String(r.triesLeft))));
+      parts.push(h('p', { class: 'lbl task' }, t('task')));
       for (let i = 0; i < r.hintIdx; i++) parts.push(h('div', { class: 'hint md', html: md(r.text(s.hints[i])) }));
       if (r.showSolution) {
         parts.push(
@@ -853,28 +833,6 @@ export class App {
           h('button', { class: 'btn ghost', type: 'button', onclick: () => this.ready() && r.runSolution() }, t('runIt')),
         );
       }
-    }
-    if (s.kind === 'quiz') {
-      parts.push(
-        h(
-          'div',
-          { class: 'quiz' },
-          ...s.options.map((o, i) =>
-            h(
-              'button',
-              {
-                type: 'button',
-                class: `opt${r.quizPick === i ? (i === s.answer ? ' right' : ' wrongpick') : ''}${r.stepDone && i === s.answer ? ' right' : ''}`,
-                disabled: r.stepDone,
-                onclick: () => r.pick(i),
-              },
-              h('span', { class: 'opt-l' }, String.fromCharCode(65 + i)),
-              h('span', { class: 'md', html: md(r.text(o)) }),
-            ),
-          ),
-        ),
-      );
-      if (r.stepDone) parts.push(h('div', { class: 'explain md', html: md(r.text(s.explain)) }));
     }
     if (r.feedback) {
       const fb = r.feedback;
@@ -886,8 +844,7 @@ export class App {
     if (s.kind === 'type' && !r.stepDone) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => this.ready() && r.playDemo() }, t('showMe')));
     if (s.kind === 'task' && !r.stepDone && r.triesLeft === 0) {
       if (r.hintIdx < s.hints.length) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.hint() }, t('hint')));
-      // practice lesson: the solution only after all hints
-      if (!r.showSolution && (!r.lesson.challenge || r.hintIdx >= s.hints.length)) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.solution() }, t('solution')));
+      if (!r.showSolution) actions.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.solution() }, t('solution')));
     }
     actions.push(h('span', { class: 'spacer' }));
     actions.push(h('button', { class: `btn primary${r.stepDone ? '' : ' off'}`, type: 'button', 'aria-disabled': r.stepDone ? null : 'true', onclick: (e: Event) => (r.stepDone ? r.next() : this.nudge(s.kind, e.currentTarget as HTMLElement)) }, t('next')));
@@ -908,185 +865,6 @@ export class App {
   /** a lesson or module title: some titles have {{linux|mac}} variants */
   private title(x: { tr: string; en: string }) {
     return fill(tx(x), this.vars);
-  }
-
-  // ---------------------------------------------------------------- spaced review
-  /** the due questions of this path; lessons finished before v1.19 join the review now */
-  private dueReview(): ReviewItem[] {
-    const now = Date.now();
-    let added = 0;
-    for (const m of this.modules) for (const l of m.lessons) if (this.s.done[`${this.track}:${l.id}`]) added += enroll(this.s.review, this.track, l, now);
-    if (added) this.persist();
-    return dueItems(this.s.review, this.track, this.modules, now);
-  }
-
-  startReview() {
-    const items = this.dueReview();
-    if (!items.length) return;
-    this.rev = { items, i: 0, pick: null, result: null, right: 0, touched: false };
-    this.closeOverlays();
-    this.enterItem();
-  }
-
-  /** the item is answered: the result moves its card to the next box or to the first one */
-  private gradeItem(right: boolean) {
-    const rv = this.rev!;
-    if (rv.result) return;
-    rv.result = right ? 'right' : 'wrong';
-    if (right) rv.right++;
-    grade(this.s.review, rv.items[rv.i].key, right, Date.now());
-    this.persist();
-  }
-
-  /** show the current item; a task starts in a new terminal with the start state of its lesson */
-  private enterItem() {
-    const rv = this.rev!;
-    const it = rv.items[rv.i];
-    if (it?.kind === 'task') {
-      rv.touched = true;
-      this.runner?.dispose();
-      const one = { ...it.lesson, steps: [it.step] };
-      const runner = new LessonRunner(
-        one,
-        this.session,
-        this.vars,
-        () => this.renderPanel(),
-        () => this.gradeItem(!runner.showSolution),
-      );
-      this.runner = runner;
-      runner.begin();
-      this.session.focus();
-      return;
-    }
-    this.renderPanel();
-    (this.els.panel.querySelector('.p-body .opt, .p-actions .btn.primary') as HTMLElement | null)?.focus();
-  }
-
-  private nextItem() {
-    const rv = this.rev!;
-    // a task can be left before it is solved: that counts as not known
-    if (!rv.result && rv.items[rv.i]?.kind === 'task') this.gradeItem(false);
-    rv.i++;
-    rv.pick = null;
-    rv.result = null;
-    if (rv.i < rv.items.length) this.enterItem();
-    else {
-      this.renderPanel();
-      (this.els.panel.querySelector('.p-actions .btn.primary') as HTMLElement | null)?.focus();
-    }
-  }
-
-  private endReview() {
-    const rv = this.rev;
-    if (rv && !rv.result && rv.items[rv.i]?.kind === 'task' && rv.i < rv.items.length) this.gradeItem(false);
-    this.rev = null;
-    if (rv?.touched) {
-      // the terminal holds the task's files: start the current lesson again
-      this.openLesson(this.s.current[this.track] ?? this.modules[0].lessons[0].id);
-      return;
-    }
-    this.renderPanel();
-    this.session.focus();
-  }
-
-  private renderReview() {
-    const rv = this.rev!;
-    const { panel } = this.els;
-    const fillT = (x: { tr: string; en: string }) => fill(tx(x), this.vars);
-    const n = rv.items.length;
-    const head = h(
-      'div',
-      { class: 'p-head' },
-      h('h2', {}, t('review')),
-      h(
-        'div',
-        { class: 'prog' },
-        h('div', { class: 'prog-bar' }, h('i', { style: `width:${(Math.min(rv.i + (rv.result ? 1 : 0), n) / n) * 100}%` })),
-        h('span', {}, rv.i >= n ? t('done') : `${rv.i + 1}${t('of')}${n}`),
-      ),
-    );
-    if (rv.i >= n) {
-      panel.replaceChildren(
-        head,
-        h('div', { class: 'p-body done-box' }, h('div', { class: 'big-ok' }, '✓'), h('p', {}, t('reviewEnd').replace('{r}', String(rv.right)).replace('{n}', String(n)))),
-        h('div', { class: 'p-actions' }, h('span', { class: 'spacer' }), h('button', { class: 'btn primary', type: 'button', onclick: () => this.endReview() }, t('reviewBack'))),
-      );
-      return;
-    }
-    const it = rv.items[rv.i];
-    const card = this.s.review[it.key];
-    const days = String(INTERVALS[card?.b ?? 0]);
-    const parts: (Node | null)[] = [];
-    if (rv.i === 0 && !rv.result) parts.push(h('p', {}, t('reviewIntro')));
-    parts.push(h('p', { class: 'rev-from' }, `${t('reviewFrom')} ${this.title(it.lesson.title)}`));
-    const extra: (Node | null)[] = [];
-    if (it.kind === 'quiz') {
-      const st = it.step;
-      parts.push(
-        h('div', { class: 'md', html: md(fillT(st.text)) }),
-        h(
-          'div',
-          { class: 'quiz' },
-          ...order(it.key, st.options.length).map((oi, pos) =>
-            h(
-              'button',
-              {
-                type: 'button',
-                class: `opt${rv.pick === oi ? (oi === st.answer ? ' right' : ' wrongpick') : ''}${rv.pick !== null && oi === st.answer ? ' right' : ''}`,
-                disabled: rv.pick !== null,
-                onclick: () => {
-                  rv.pick = oi;
-                  this.gradeItem(oi === st.answer);
-                  this.renderPanel();
-                  (this.els.panel.querySelector('.p-actions .btn.primary') as HTMLElement | null)?.focus();
-                },
-              },
-              h('span', { class: 'opt-l' }, String.fromCharCode(65 + pos)),
-              h('span', { class: 'md', html: md(fillT(st.options[oi])) }),
-            ),
-          ),
-        ),
-      );
-      if (rv.result)
-        parts.push(
-          h('div', { class: `fb ${rv.result === 'right' ? 'ok' : 'err'}`, role: 'status' }, rv.result === 'right' ? t('reviewRight').replace('{n}', days) : t('reviewWrong')),
-          h('div', { class: 'explain md', html: md(fillT(st.explain)) }),
-        );
-    } else {
-      const st = it.step;
-      const r = this.runner;
-      parts.push(h('p', { class: 'lbl task' }, t('task')), h('div', { class: 'md', html: md(fillT(st.text)) }), h('p', { class: 'rev-from' }, t('reviewTaskNote')));
-      for (let i = 0; i < (r?.hintIdx ?? 0); i++) parts.push(h('div', { class: 'hint md', html: md(fillT(st.hints[i])) }));
-      if (r?.showSolution)
-        parts.push(
-          h('p', { class: 'lbl' }, t('solutionLabel')),
-          h('pre', { class: 'cmd' }, fill(st.solution, this.vars)),
-          rv.result ? null : h('button', { class: 'btn ghost', type: 'button', onclick: () => this.ready() && r.runSolution() }, t('runIt')),
-        );
-      if (rv.result)
-        parts.push(h('div', { class: `fb ${rv.result === 'right' ? 'ok' : 'err'}`, role: 'status' }, rv.result === 'right' ? t('reviewRight').replace('{n}', days) : t('reviewTaskWrong')));
-      else if (r?.feedback) parts.push(h('div', { class: `fb ${r.feedback.kind}`, role: 'status' }, t(r.feedback.text as Key)));
-      if (!rv.result && r) {
-        if (r.hintIdx < st.hints.length) extra.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.hint() }, t('hint')));
-        if (!r.showSolution) extra.push(h('button', { class: 'btn ghost', type: 'button', onclick: () => r.solution() }, t('solution')));
-      }
-    }
-    panel.replaceChildren(
-      head,
-      h('div', { class: `p-body step-${it.kind}` }, ...parts, it.kind === 'task' ? this.help() : null),
-      h(
-        'div',
-        { class: 'p-actions' },
-        h('button', { class: 'btn ghost', type: 'button', onclick: () => this.endReview() }, t('reviewBack')),
-        ...extra,
-        h('span', { class: 'spacer' }),
-        h(
-          'button',
-          { class: `btn primary${it.kind === 'quiz' && !rv.result ? ' off' : ''}`, type: 'button', 'aria-disabled': it.kind === 'quiz' && !rv.result ? 'true' : null, onclick: (e: Event) => (it.kind === 'quiz' && !rv.result ? this.nudge('quiz', e.currentTarget as HTMLElement) : this.nextItem()) },
-          it.kind === 'task' && !rv.result ? t('reviewSkip') : t('next'),
-        ),
-      ),
-    );
   }
 
   // ---------------------------------------------------------------- overlays
@@ -1173,6 +951,15 @@ export class App {
     }, t('nbCopy'));
     this.modal(
       t('notebook'),
+      ...this.modules.flatMap(mod => {
+        const notes = mod.lessons.flatMap(lesson => {
+          if (!this.s.done[`${tr}:${lesson.id}`]) return [];
+          const guided = this.guidedLesson(lesson);
+          return guided.steps.flatMap((step,i) => lesson.steps[i].kind === 'quiz' && step.kind === 'explain'
+            ? [h('div', { class: 'md', html: md(this.title(step.text)) })] : []);
+        });
+        return notes.length ? [h('details', {}, h('summary', {}, this.title(mod.title)), ...notes)] : [];
+      }),
       h('p', {}, t('nbIntro')),
       list.length
         ? h('div', {},
@@ -1182,61 +969,10 @@ export class App {
               h('dd', {}, h('div', { class: 'md', html: md(meaning(name, e.ex)) }), h('pre', {}, h('code', {}, e.ex))),
             ])),
             h('div', { class: 'p-actions' },
-              list.length >= 3 ? h('button', { class: 'btn small', type: 'button', onclick: () => this.selfTest(deck(this.s.notebook ?? {}, tr, meaning), fam !== 'posix' && fam !== 'nu') }, t('nbTest')) : null,
               copy, h('button', { class: 'btn ghost small', type: 'button', onclick: () => window.print() }, t('nbPrint'))),
-            list.length < 3 ? h('p', { class: 'p-note' }, t('nbTestNeed')) : null,
           )
         : h('p', { class: 'p-note' }, t('nbEmpty')),
     );
-  }
-
-  /** retrieval practice: the meaning is given, the learner types the command */
-  private selfTest(cards: Card[], caseless: boolean) {
-    const body = h('div', { class: 'nbq' });
-    this.modal(t('nbTest'), h('p', { class: 'p-note' }, t('nbTestIntro')), body);
-    let i = 0;
-    let score = 0;
-    const show = () => {
-      if (i >= cards.length) {
-        body.replaceChildren(
-          h('p', { class: 'nbq-score', role: 'status' }, t('nbTestScore').replace('{n}', String(score)).replace('{m}', String(cards.length))),
-          h('div', { class: 'p-actions' },
-            h('button', { class: 'btn small', type: 'button', onclick: () => this.notebook() }, t('nbBack'))),
-        );
-        return;
-      }
-      const c = cards[i];
-      let tries = 0;
-      const input = h('input', { class: 'nbq-in', type: 'text', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', 'aria-label': t('nbTestAnswer') }) as HTMLInputElement;
-      const msg = h('p', { class: 'nbq-msg', role: 'status' });
-      const next = h('button', { class: 'btn small', type: 'button', hidden: true, onclick: () => { i++; show(); } }, i + 1 < cards.length ? t('next') : t('nbTestEnd'));
-      const reveal = (ok: boolean, first = ok) => {
-        if (ok && first) score++;
-        input.disabled = true;
-        check.hidden = give.hidden = true;
-        next.hidden = false;
-        msg.replaceChildren(h('strong', {}, ok ? t('nbRight') : t('nbAnswerIs')), ' ', h('code', {}, c.name), h('pre', {}, h('code', {}, c.ex)));
-        next.focus();
-      };
-      const check = h('button', { class: 'btn small', type: 'submit' }, t('nbCheck'));
-      const give = h('button', { class: 'btn ghost small', type: 'button', onclick: () => reveal(false) }, t('nbShow'));
-      const form = h('form', { onsubmit: (e: Event) => {
-        e.preventDefault();
-        if (!input.value.trim()) return;
-        if (isRight(input.value, c.name, caseless)) return reveal(true, tries === 0);
-        tries++;
-        msg.textContent = tries === 1 ? t('nbWrong1') : t('nbWrong2').replace('{c}', c.name[0]).replace('{n}', String(c.name.length));
-        input.select();
-      } }, input, h('div', { class: 'p-actions' }, check, give, next));
-      body.replaceChildren(
-        h('p', { class: 'p-note' }, t('nbTestOf').replace('{n}', String(i + 1)).replace('{m}', String(cards.length))),
-        h('div', { class: 'md nbq-clue', html: md(c.clue) }),
-        form,
-        msg,
-      );
-      input.focus();
-    };
-    show();
   }
 
   private settings() {

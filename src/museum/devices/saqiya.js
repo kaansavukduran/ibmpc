@@ -14,7 +14,7 @@ export default mechanism({
   views:{genel:{pos:[18,15,23],target:[0,4,0]},ic:{pos:[18,13,-7],target:[0,4,0]}},
   first:{text:T("Arkada yatay duran taç çarkı çevir. Öndeki kovaları izle.","Turn the horizontal crown wheel at the back. Watch the buckets in front."),target:"act:turn",value:1,check:s=>s.turns>0},
   lessons:[{title:T("Kovaları say","Count the buckets"),steps:[
-    {text:T("Araçlar → Mekanizma ile ½ tur seç. Kovalar tam tur attı mı?","Select ½ turn in Tools → Mechanism. Have the buckets made one full turn?"),value:2,check:s=>s.horizontal===1},
+    {text:T("½ tur seç. Kovalar tam tur attı mı?","Select ½ turn. Have the buckets made one full turn?"),value:2,check:s=>s.horizontal===1},
     {text:T("1 tur seç. İki turda sekiz kovadan kaçı üstten geçer?","Select 1 turn. Count the passes of eight buckets in two revolutions."),value:4,check:s=>s.horizontal===2},
   ],recap:T("Düşey mil bir turda 32 pim ilerletir. Yatay mil iki tur ve 16 kova geçişi yapar.","The vertical shaft advances 32 pegs per turn. The horizontal shaft turns twice for 16 bucket passes.")}],
 });

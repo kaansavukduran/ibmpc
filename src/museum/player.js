@@ -1,3 +1,5 @@
+import { walkthroughs } from "./walkthroughs.js";
+import { partView, tourViewport } from "./tour-camera.js";
 import { service } from "./service.js";
 // Generic museum device player: loads one device module and gives it a desk, a camera, a screen,
 // power, case opening, the parts tour with removal, a coach card with lessons, and phone input.
@@ -16,7 +18,7 @@ import { EN as CAT_EN } from "./catalog-en.js";
 import { LESSONS_EN } from "./lessons-en.js";
 import { TOUR_EN } from "./tour-en.js";
 import { screenEn, installScreenEn } from "./screen-en.js";
-import { BADGES, earnBadge } from "./badges.js";
+import { mountSteps } from "./chronology.js";
 import { realChecklist } from "./real.js";
 import { markDone } from "../shared/progress.ts";
 import { Q_LOADERS } from "./q/index.js";
@@ -35,6 +37,7 @@ async function start() {
     $("#dev-name").textContent = meta ? meta.name : "Bilinmeyen cihaz";
     return;
   }
+  mountSteps(id);
   if (lang === "en" && meta.nameEn) meta.name = meta.nameEn;
   document.title = `${meta.name} · ${t("Bilgisayar Müzesi")}`;
   $("#dev-name").textContent = meta.name;
@@ -168,19 +171,23 @@ function run(dev) {
     const target = new THREE.Vector3(...v.target);
     const pos = new THREE.Vector3(...v.pos);
     const aspect = canvas.clientWidth / canvas.clientHeight;
-    if (aspect < 1) pos.sub(target).multiplyScalar(Math.min(1.9, 1 / aspect ** 0.7)).add(target);
+    if (aspect < 1) {
+      pos.sub(target).multiplyScalar(Math.min(1.9, 1 / aspect ** 0.7));
+      if (dev.mechanical && name==="genel") {
+        const half = Math.atan(Math.tan(THREE.MathUtils.degToRad(camera.fov/2))*aspect);
+        pos.setLength(Math.max(pos.length(),(sz.length()/2+target.distanceTo(c0))*1.08/Math.sin(half)));
+      }
+      pos.add(target);
+    }
     camGoal = { pos, target, t0: performance.now() };
   }
-  function focusObj(obj, dist = 2.6) {
-    const b = new THREE.Box3().setFromObject(obj);
-    let c, s;
-    if (b.isEmpty()) { c = obj.getWorldPosition(new THREE.Vector3()); s = 6; }
-    else { c = b.getCenter(new THREE.Vector3()); s = Math.max(b.getSize(new THREE.Vector3()).length(), 6); }
-    const dir = P.tourOn ? new THREE.Vector3(...(dev.tourDir || [0.2, 1, 0.65])).normalize() : camera.position.clone().sub(controls.target).normalize();
-    if (dir.y < 0.45) { dir.y = 0.45; dir.normalize(); }
-    let d = s * dist;
-    if (canvas.clientWidth < canvas.clientHeight) d *= 1.5;
-    camGoal = { pos: c.clone().addScaledVector(dir, d), target: c, t0: performance.now() };
+  function focusPart(name) {
+    if (!P.tourOn || tourStops[tourI]?.part !== name || !parts[name]) return;
+    const r = removed.get(name);
+    const path = r && (r.out || r.p>0) ? [r.home, r.spot, r.home.clone().add(r.lift), r.spot.clone().add(r.lift)] : [];
+    const dir = new THREE.Vector3(...(dev.tourDir || [0.2, 1, 0.65]));
+    camGoal = partView(camera,parts[name],path,dir,controls.minDistance);
+    controls.maxDistance = Math.max(260,camGoal.pos.distanceTo(camGoal.target)+1);
   }
   document.querySelector("#views").addEventListener("click", (e) => {
     const b = e.target.closest("[data-view]"); if (b) goView(b.dataset.view);
@@ -237,15 +244,23 @@ function run(dev) {
   $("#btn-power").addEventListener("click", () => setPower(!P.on));
 
   // ---------- case / tour ----------
+  const tourLabel = lang === "en" ? "Explore parts" : "Parçaları incele";
+  const exitLabel = lang === "en" ? "End tour" : "Turu bitir";
+  if (dev.mechanical) $("#btn-inside").textContent = tourLabel;
   function setCase(open) {
     if (open && P.on && !dev.runsOpen) { toast(t("Önce cihazı kapat.")); return false; }
     P.caseOpen = open;
     $("#btn-inside").setAttribute("aria-pressed", open);
-    $("#btn-inside").textContent = open ? t("Kapağı kapat") : t("İçini aç");
+    $("#btn-inside").textContent = dev.mechanical ? (open ? exitLabel : tourLabel) : open ? t("Kapağı kapat") : t("İçini aç");
     if (!open) endTour();
     return true;
   }
   let tourI = 0;
+  const adjustTour = () => {
+    if (P.tourOn) tourViewport(camera,canvas,true);
+  };
+  const tourLayout = new ResizeObserver(adjustTour);
+  for (const el of [$("#tour"),bar,canvas]) tourLayout.observe(el);
   function renderTour() {
     const st = tourStops[tourI];
     if (!st) return;
@@ -254,24 +269,25 @@ function run(dev) {
     $("#tour").innerHTML = `
       <div class="g-head"><span class="g-tag">${t("Donanım turu")} · ${tourI + 1} / ${tourStops.length}</span><span class="g-title"></span><button class="g-list" id="tour-x" aria-label="${t("Turu kapat")}">×</button></div>
       <div class="g-steps">${tourStops.map((_, i) => `<i class="${i < tourI ? "d" : i === tourI ? "n" : ""}"></i>`).join("")}</div>
-      ${cur() && !exam ? `<p class="t-lesson">📘 ${cur().t}</p>` : ""}
+      ${cur() ? `<p class="t-lesson">📘 ${cur().t}</p>` : ""}
       <div class="t-name">${st.name}</div>
       <div class="g-text">${st.t}</div>
       ${links.length ? `<div class="t-route"><b>${lang==="en"?"Follow the signal":"Sinyali izle"}</b>
         ${links.map(({index,label})=>`<button type="button" data-route="${index}">${label}</button>`).join("")}</div>` : ""}
       ${st.like ? `<p class="t-like">💡 ${st.like}</p>` : ""}
       ${st.out ? `<div class="t-swap">${out
-        ? `<p>🧩 ${t("Masada duruyor.")} ${st.out} ${t("İstersen kapağı kapatıp cihazı açmayı dene.")}</p><button class="big" data-in>${t("Yerine tak")}</button>`
+        ? `<p>🧩 ${t("Masada duruyor.")} ${st.out}${dev.mechanical ? "" : " " + t("İstersen kapağı kapatıp cihazı açmayı dene.")}</p><button class="big" data-in>${t("Yerine tak")}</button>`
         : `<button class="big" data-out ${P.on ? "disabled" : ""}>${t("🔧 Sök")}</button>${P.on ? `<span class="dim">${t("Önce cihazı kapat.")}</span>` : ""}`}</div>` : ""}
       ${st.swap?.length > 1 ? (() => { const curId = swapOf(st.part), co = st.swap.find((o) => o.id === curId) || st.swap[0]; return `<div class="t-alt">
         <p>🔁 ${t("Başka uyumlu parçayla değiştir")}${P.on ? ` <span class="dim">(${t("Önce cihazı kapat.")})</span>` : ""}</p>
         <div class="t-alt-row">${st.swap.map((o, i) => `<button data-alt="${o.id}" aria-pressed="${o.id === co.id}" ${P.on ? "disabled" : ""}>${o.name}${i === 0 ? ` <span class="dim">· ${t("fabrika")}</span>` : ""}</button>`).join("")}</div>
         ${co.t ? `<p class="dim">${co.t}</p>` : ""}</div>`; })() : ""}
-      ${[...removed.values()].some((r) => r.out) ? `<button class="link" id="tour-putback">${t("Sökülen tüm parçaları geri tak")}</button>` : ""}
+      ${[...removed.values()].filter((r) => r.out).length > Number(out) ? `<button class="link" id="tour-putback">${t("Sökülen tüm parçaları geri tak")}</button>` : ""}
       <div class="tools-row">
         <button data-go="-1" ${tourI === 0 ? "disabled" : ""}>${t("← Önceki")}</button>
         ${tourI < tourStops.length - 1 ? `<button class="big primary-next" data-go="1">${t("Sonraki parça →")}</button>` : `<button class="big primary-next" id="tour-end">${t("Turu bitir ✓")}</button>`}
       </div>`;
+    adjustTour();
     $("#tour").querySelectorAll("[data-route]").forEach(b=>b.addEventListener("click",()=>{
       tourGo(Number(b.dataset.route));
       const name=$("#tour .t-name");
@@ -279,8 +295,9 @@ function run(dev) {
       name.focus();
     }));
     $("#tour").querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => tourGo(tourI + Number(b.dataset.go))));
-    $("#tour-end")?.addEventListener("click", () => endTour());
-    $("#tour-x").addEventListener("click", () => endTour());
+    const finish = () => dev.mechanical ? setCase(false) : endTour();
+    $("#tour-end")?.addEventListener("click", finish);
+    $("#tour-x").addEventListener("click", finish);
     $("#tour [data-out]")?.addEventListener("click", () => { setPartOut(st.part, true); renderTour(); });
     $("#tour [data-in]")?.addEventListener("click", () => { setPartOut(st.part, false); renderTour(); });
     $("#tour-putback")?.addEventListener("click", putBackAll);
@@ -305,8 +322,7 @@ function run(dev) {
     const st = tourStops[tourI];
     P.seen.add(st.part);
     renderTour();
-    const o = parts[st.part];
-    if (o) focusObj(o, st.dist || 2.4);
+    focusPart(st.part);
   }
   function startTour() {
     if (!tourStops.length) return;
@@ -322,7 +338,9 @@ function run(dev) {
     P.tourOn = false;
     document.body.classList.remove("tour");
     $("#tour").hidden = true;
-    goView(VIEWS.ic ? "ic" : "genel");
+    tourViewport(camera,canvas,false);
+    controls.maxDistance=260;
+    goView(!dev.mechanical && VIEWS.ic ? "ic" : "genel");
   }
   $("#btn-inside").addEventListener("click", () => {
     if (P.caseOpen) { setCase(false); goView("genel"); }
@@ -331,27 +349,28 @@ function run(dev) {
   if (!tourStops.length) $("#btn-inside").hidden = true;
 
   // ---------- removing parts ----------
-  let spotN = 0;
   function setPartOut(name, out) {
     if (P.on) { toast(t("Önce cihazı kapat.")); return; }
     const o = parts[name];
     if (!o) return;
     let r = removed.get(name);
     if (!r) {
+      if (!out) return;
       const wp = o.getWorldPosition(new THREE.Vector3());
-      const sb = dev.spotBase || [bb.max.x + 14, c0.z + 18];
-      const spotW = new THREE.Vector3(sb[0] + (spotN % 3) * 12, wp.y - (new THREE.Box3().setFromObject(o).min.y) + 0.2, sb[1] + Math.floor(spotN / 3) * 12);
-      spotN++;
+      const sb = dev.spotBase || [bb.max.x + Math.min(14,R/2), c0.z + Math.min(18,R/3)];
+      const slot = Math.max(0,tourStops.filter(st=>st.out).findIndex(st=>st.part===name));
+      const spotW = new THREE.Vector3(sb[0] + (slot % 3) * 12, wp.y - (new THREE.Box3().setFromObject(o).min.y) + 0.2, sb[1] + Math.floor(slot / 3) * 12);
       const parent = o.parent;
       // sökme yönü: parça gerçekte nereden çıkıyorsa (telefonda arkadan, kartta yuvadan dışarı); yoksa yukarı
-      const out = built.outDir?.(name) || { dir: new THREE.Vector3(0, 1, 0), dist: 22 };
-      const liftW = wp.clone().addScaledVector(out.dir, out.dist);
+      const travel = built.outDir?.(name) || { dir: new THREE.Vector3(0, 1, 0), dist: Math.min(R*0.4,22) };
+      const liftW = wp.clone().addScaledVector(travel.dir, travel.dist);
       r = { p: 0, home: o.position.clone(), spot: parent.worldToLocal(spotW.clone()), lift: parent.worldToLocal(liftW).sub(o.position.clone()) };
       removed.set(name, r);
     }
     r.out = out;
+    r.demo = false;
     if (out) P.removedEver = true;
-    if (P.tourOn) setTimeout(() => focusObj(o, 2.4), 50);
+    focusPart(name);
   }
   function putBackAll() {
     if (P.on) { toast(t("Önce cihazı kapat.")); return; }
@@ -361,8 +380,12 @@ function run(dev) {
   $("#btn-putback").addEventListener("click", putBackAll);
   function updateParts(dt) {
     for (const [n, r] of removed) {
+      if (r.demo && r.p===1) {
+        r.demo -= dt;
+        if (r.demo<=0) { setPartOut(n,false); if(P.tourOn) renderTour(); }
+      }
       const goal = r.out ? 1 : 0;
-      if (r.p === goal) continue;
+      if (!goal && !r.p) { removed.delete(n); focusPart(n); continue; }
       r.p = reduceMotion.matches ? goal : r.p + Math.sign(goal - r.p) * Math.min(Math.abs(goal - r.p), dt * 0.9);
       const o = parts[n];
       // 0..0.3 lift, 0.3..0.7 move, 0.7..1 lower
@@ -370,6 +393,10 @@ function run(dev) {
       const up = Math.min(1, p / 0.3) - Math.max(0, (p - 0.7) / 0.3);
       const mv = Math.min(1, Math.max(0, (p - 0.3) / 0.4));
       o.position.lerpVectors(r.home, r.spot, mv).addScaledVector(r.lift, up);
+      if (r.p===0) {
+        removed.delete(n);
+        focusPart(n);
+      }
     }
   }
 
@@ -559,7 +586,7 @@ function run(dev) {
   {
     const tools = document.querySelector(".tools"), more = tools.querySelector("details.more"), menu = more.querySelector(".menu");
     const row = document.createElement("div"); row.className = "menu-row menu-main";
-    for (const el of [...tools.children]) if (el !== more) row.append(el);
+    for (const el of [...tools.children]) if (el !== more && !(dev.mechanical && el.id === "btn-panel")) row.append(el);
     menu.prepend(row);
     more.querySelector("summary").textContent = t("Araçlar ▾");
     menu.querySelector("#views")?.after(themeButton(lang === "en"));
@@ -606,13 +633,13 @@ function run(dev) {
     const powerOff = { t: t("Önce cihazı kapat."), target: "power", check: (S) => !S.on, doIt: () => setPower(false) };
     LESSONS.push({ title: "İçini tanı", steps: [
       powerOff,
-      { t: "<b>İçini aç</b>'a bas. Donanım turu başlar.", check: (S) => S.tourOn || S.caseOpen, doIt: () => startTour(), offOk: true },
+      { t: dev.mechanical ? (lang === "en" ? "Tap <b>Explore parts</b> to see how the mechanism fits together." : "Mekanizmayı yakından görmek için <b>Parçaları incele</b> düğmesine dokun.") : "<b>İçini aç</b>'a bas. Donanım turu başlar.", check: (S) => S.tourOn || S.caseOpen, doIt: () => startTour(), offOk: true },
       { t: `Turda <b>Sonraki parça</b> ile en az ${need} parçayı tanı.`, check: (S) => S.seen.size >= need, offOk: true,
         doIt: () => { if (!P.tourOn) startTour(); for (let i = 0; i < need; i++) tourGo(i); } },
-      ...(canRemove ? [{ t: "Bir parçayı <b>Sök</b>, sonra <b>Yerine tak</b>. İstersen eksikken cihazı açıp ne olduğunu gör.", check: (S) => S.removedEver && S.removedCount === 0, offOk: true,
+      ...(canRemove ? [{ t: dev.mechanical ? (lang === "en" ? "Remove a part and refit it." : "Parçayı <b>Sök</b>, ardından <b>Yerine tak</b>.") : "Bir parçayı <b>Sök</b>, sonra <b>Yerine tak</b>. İstersen eksikken cihazı açıp ne olduğunu gör.", check: (S) => S.removedEver && S.removedCount === 0, offOk: true,
         // önce kapat ve önceki derslerden eksik kalan parçaları da yerine tak; yoksa sayaç sıfıra inmez
-        doIt: () => { if (P.on) setPower(false); for (const [n, r] of removed) if (r.out) setPartOut(n, false); const st = tourStops.find((x) => x.out && parts[x.part]); if (!st) return; setPartOut(st.part, true); setTimeout(() => setPartOut(st.part, false), 600); } }] : []),
-      { t: "Bitince kapağı kapat: <b>Kapağı kapat</b>.", check: (S) => !S.caseOpen, doIt: () => { endTour(); setCase(false); goView("genel"); }, offOk: true },
+        doIt: () => { if (P.on) setPower(false); for (const [n, r] of removed) if (r.out) setPartOut(n, false); const st = tourStops.find((x) => x.out && parts[x.part]); if (!st) return; if (!P.tourOn) startTour(); tourGo(tourStops.indexOf(st)); setPartOut(st.part, true); removed.get(st.part).demo=0.6; renderTour(); } }] : []),
+      { t: dev.mechanical ? (lang === "en" ? "Tap <b>End tour</b> to return to the mechanism." : "Mekanizmaya dönmek için <b>Turu bitir</b> düğmesine dokun.") : "Bitince kapağı kapat: <b>Kapağı kapat</b>.", check: (S) => !S.caseOpen, doIt: () => { endTour(); setCase(false); goView("genel"); }, offOk: true },
     ] });
   }
   if (swapStops.length) {
@@ -649,10 +676,17 @@ function run(dev) {
   const wantRaw = new URLSearchParams(location.search).get("ders");
   const want = wantRaw === null || wantRaw === "" ? NaN : Number(wantRaw);
   if (Number.isInteger(want) && want >= 0 && want < LESSONS.length && want !== prog.l) { prog.l = want; prog.s = 0; }
-  // mastery badge exam (?sinav=badgeId): the lesson restarts and the card shows only the goal, no help
-  let exam = BADGES.find((b) => b.d === id && b.id === new URLSearchParams(location.search).get("sinav") && b.l < LESSONS.length) || null;
-  if (exam) { prog.l = exam.l; prog.s = 0; }
-  const inExam = () => exam && prog.l === exam.l;
+  // Old bookmarks now open the corresponding guided lesson, with help available.
+  const url = new URL(location.href);
+  if (url.searchParams.has("sinav")) {
+    const lesson = walkthroughs.find(([device,key])=>device===id && key===url.searchParams.get("sinav"))?.[2];
+    url.searchParams.delete("sinav");
+    if (wantRaw===null && Number.isInteger(lesson) && lesson<LESSONS.length) {
+      url.searchParams.set("ders",String(lesson));
+      if (prog.l!==lesson) { prog.l=lesson; prog.s=0; }
+    }
+    history.replaceState(null,"",url);
+  }
   function S() {
     return { ...os.state, on: P.on, booted: P.booted, caseOpen: P.caseOpen, tourOn: P.tourOn, sharp: P.sharp, seen: P.seen,
       removedEver: P.removedEver, removedCount: [...removed.values()].filter((r) => r.out).length, flags: P.flags,
@@ -693,30 +727,18 @@ function run(dev) {
         <div class="g-text g-done">✓ ${t("Kursu bitirdin:")} ${meta.name}!</div>
         ${realList()}
         <div class="tools-row"><a class="big primary-next m-btn" href="./index.html">${t("Müzeye dön →")}</a><button class="g-hide">${t("Kartı gizle")}</button></div>`;
+      const next = $(".desk-steps a:last-child");
+      if (next) {
+        const link = el.querySelector("a.primary-next");
+        link.href = next.href;
+        link.textContent = next.textContent;
+      }
       bindGuide(); return;
     }
     const s = L.steps[prog.s];
-    if (!s && inExam()) {
-      earnBadge(exam.id);
-      el.innerHTML = `<div class="g-head"><span class="g-tag">${t("Sınav")}</span><span class="g-title">${lang === "en" ? exam.titleEn : exam.title}</span></div>
-        <div class="g-text g-done">🏅 ${t("Rozeti kazandın! Yardım almadan yaptın.")}</div>
-        <div class="tools-row"><a class="big primary-next m-btn" href="./index.html#rozetler">${t("Rozetlerim →")}</a><button data-exit>${t("Derslere dön")}</button></div>`;
-      bindGuide(); return;
-    }
-    if (inExam()) {
-      el.innerHTML = `<div class="g-head"><span class="g-tag g-exam">${t("Sınav")}</span><span class="g-title">${lang === "en" ? exam.titleEn : exam.title}</span><button class="g-list g-hide" title="${t("Kartı gizle")}">–</button></div>
-      <div class="g-steps">${L.steps.map((_, i) => `<i class="${i < prog.s ? "d" : i === prog.s ? "n" : ""}"></i>`).join("")}</div>
-      <div class="g-text">${lang === "en" ? exam.goalEn : exam.goal}</div>
-      <p class="g-why">${t("Kapalı kitap: adımlar, açıklamalar ve 'Benim yerime yap' gizli. Noktalar ilerledikçe doğru yoldasın.")}</p>
-      <div class="tools-row">
-        ${s.doIt && exam.allowDo?.includes(prog.s) ? `<button data-do>${t("⚡ Benim yerime yap")}</button>` : ""}
-        <button data-exit>${t("Sınavdan çık")}</button>
-      </div>`;
-      bindGuide(); return;
-    }
     if (!s) {
       el.innerHTML = `<div class="g-head"><span class="g-tag">${t("Ders")} ${prog.l + 1} / ${LESSONS.length}</span><span class="g-title">${L.title}</span><button class="g-list" data-panel>☰</button></div>
-        ${skipped.has(prog.l) ? `<div class="g-text">${t("Ders sonu")}</div><p class="g-why">${t("Atladığın adım var; bu ders bitmiş sayılmadı. İstersen baştan al.")}</p>`
+        ${skipped.has(prog.l) ? `<div class="g-text">${t("Ders sonu")}</div><p class="g-why">${lang === "en" ? "You can revisit any step." : "Dilediğinde bu adımlara geri dönebilirsin."}</p>`
           : `<div class="g-text g-done">✓ ${t("Bu dersi bitirdin!")}</div>${L.recap ? `<p class="g-why">${L.recap}</p>` : ""}`}
         <div class="tools-row"><button class="big primary-next" data-next>${t("Sonraki ders →")}</button>${skipped.has(prog.l) ? `<button data-redo>${t("Dersi baştan al")}</button>` : ""}</div>`;
       bindGuide(); return;
@@ -725,6 +747,7 @@ function run(dev) {
     el.innerHTML = `<div class="g-head"><span class="g-tag">${t("Ders")} ${prog.l + 1} / ${LESSONS.length}</span><span class="g-title">${L.title}</span><button class="g-list" data-panel title="${t("Ders listesi")}">☰</button><button class="g-list g-hide" title="${t("Kartı gizle")}">–</button></div>
       <div class="g-steps">${L.steps.map((_, i) => `<i class="${i < prog.s ? "d" : i === prog.s ? "n" : ""}"></i>`).join("")}</div>
       <div class="g-text">${s.t}</div>
+      ${s.choices ? `<div class="g-choices">${s.choices.map(([text],i)=>`<button data-choice="${i}">${text}</button>`).join("")}</div>` : ""}
       ${tb && !tb.hidden ? `<div class="tools-row g-act"><button class="big primary-next" data-tool="${tool}">${tb.textContent}</button></div>` : ""}
       ${s.why ? `<details class="g-why"><summary>${t("Neden?")}</summary><p>${s.why}</p></details>` : ""}
       ${s.type || s.doIt ? `<div class="g-help">${s.type ? `<button class="link" data-type>${t("⌨ Benim yerime yaz")}</button>` : ""}${s.doIt ? `<button class="link" data-do>${t("⚡ Benim yerime yap")}</button>` : ""}</div>` : ""}
@@ -746,6 +769,14 @@ function run(dev) {
     el.querySelector("[data-panel]")?.addEventListener("click", () => openPanel(true));
     el.querySelector("[data-next]")?.addEventListener("click", () => { skipped.delete(prog.l); prog.l++; prog.s = 0; saveProg(); startStep(); });
     el.querySelector("[data-ack]")?.addEventListener("click", () => { acked = true; hold = false; tick(); });
+    el.querySelectorAll("[data-choice]").forEach(button => {
+      button.onclick = () => {
+        hold=false;
+        const change=cur().choices[Number(button.dataset.choice)][1];
+        os.set(change(os.state.position));
+        tick();
+      };
+    });
     el.querySelector("[data-tool]")?.addEventListener("click", (e) => { hold = false; $("#btn-" + e.currentTarget.dataset.tool)?.click(); });
     el.querySelector("[data-back]")?.addEventListener("click", () => {
       if (prog.s > 0) prog.s--; else if (prog.l > 0) { prog.l--; prog.s = 0; }
@@ -753,7 +784,6 @@ function run(dev) {
     });
     el.querySelector("[data-skip]")?.addEventListener("click", () => { skipped.add(prog.l); hold = false; prog.s++; saveProg(); startStep(); });
     el.querySelector("[data-redo]")?.addEventListener("click", () => { skipped.delete(prog.l); prog.s = 0; saveProg(); startStep(); });
-    el.querySelector("[data-exit]")?.addEventListener("click", () => { exam = null; history.replaceState(null, "", `?d=${id}`); prog.s = Math.min(prog.s, LESSONS[prog.l]?.steps.length ?? 0); renderGuide(); });
     el.querySelector("[data-type]")?.addEventListener("click", () => { hold = false; typeText(cur().type); });
     el.querySelector("[data-do]")?.addEventListener("click", () => { hold = false; const s = cur(); if (!dev.mechanical && (!P.on || !P.booted) && !s.offOk) toast(t("Önce cihazı aç.")); else s.doIt(os); });
     el.querySelectorAll(".g-hide").forEach((b) => b.addEventListener("click", () => { el.hidden = true; showGuideBtn(true); }));
@@ -779,6 +809,7 @@ function run(dev) {
   // the step's own button: power, sharp screen, case/tour or the side panel, worked out from the step (property names survive minifying)
   function toolFor(s) {
     if (s.tool) return s.tool;
+    if (dev.mechanical && dev.panel && !s.choices && !P.tourOn && !P.caseOpen && prog.l < 1+(dev.lessons?.length || 0)) return "panel";
     if (s.target === "power") return "power";
     if (s.target === "screen") return "use";
     const src = String(s.check);
@@ -793,8 +824,13 @@ function run(dev) {
   function tick() {
     const tb = $("#guide [data-tool]"); if (tb) tb.textContent = $("#btn-" + tb.dataset.tool)?.textContent ?? tb.textContent;
     const s = cur();
+    if (s?.choices) for (const b of $("#guide").querySelectorAll("[data-choice]")) {
+      const change = s.choices[Number(b.dataset.choice)][1];
+      const active = change(os.state.position) === os.state.position;
+      if (b.getAttribute("aria-pressed")!==String(active)) b.setAttribute("aria-pressed",String(active));
+    }
     if (!s || hold) return;
-    const ok = s.check ? s.check(S(), os) : acked || inExam();
+    const ok = s.check ? s.check(S(), os) : acked;
     if (ok && (acked || !s.ack || s.check)) {
       prog.s++;
       if (prog.s >= LESSONS[prog.l].steps.length) { if (!prog.done.includes(prog.l) && !skipped.has(prog.l)) prog.done.push(prog.l); }
@@ -813,7 +849,7 @@ function run(dev) {
       ${meta.sources ? `<h3>${t("Kaynaklar")}</h3><ul class="dev-specs">${meta.sources.map(([n, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${n}</a></li>`).join("")}</ul>` : ""}
       <p class="dim">${simNote()} ${service(meta.id,lang==="en")}</p>`;
     $("#lesson-list").querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", () => {
-      exam = null; prog.l = Number(b.dataset.l); prog.s = 0; saveProg(); startStep(); openPanel(false); $("#guide").hidden = false;
+      prog.l = Number(b.dataset.l); prog.s = 0; saveProg(); startStep(); openPanel(false); $("#guide").hidden = false;
     }));
   }
   $("#btn-lessons").addEventListener("click", () => {
@@ -909,8 +945,8 @@ function run(dev) {
       P.lidP = reduceMotion.matches ? goal : P.lidP + Math.sign(goal - P.lidP) * Math.min(Math.abs(goal - P.lidP), dt * 1.6);
       built.lid?.(P.lidP);
     }
-    updateParts(dt);
     built.tick?.(dt, now, P);
+    updateParts(dt);
     for (const c of cables) c.update();
     // device screen
     const live = screenLive();
@@ -921,9 +957,10 @@ function run(dev) {
     built.screen?.setOn(live);
     if (W && !live) { g.fillStyle = "#000"; g.fillRect(0, 0, W, H); }
     if (camGoal) {
-      camera.position.lerp(camGoal.pos, reduceMotion.matches ? 1 : 0.12);
-      controls.target.lerp(camGoal.target, reduceMotion.matches ? 1 : 0.12);
-      if (camera.position.distanceTo(camGoal.pos) < 0.3 || now - camGoal.t0 > 2200) camGoal = null;
+      const progress = reduceMotion.matches || now-camGoal.t0>1100 ? 1 : 1-Math.exp(-8*dt);
+      camera.position.lerp(camGoal.pos, progress);
+      controls.target.lerp(camGoal.target, progress);
+      if (progress===1) camGoal=null;
     }
     controls.update();
     if (P.sharp && now - last3d < 250) return;

@@ -15,7 +15,7 @@ export default mechanism({
   first:{ text:T("Krank diskini döndür. Pirinç renkli biyeli izle.","Turn the crank disc and follow the brass rod."),target:"act:turn",value:15,check:s=>s.turns>0 },
   lessons:[
     { title:T("Dönüşten düz harekete","From rotation to sliding"),steps:[
-      { text:T("Araçlar → Mekanizma içinde 180° seç. Piston sol uca gelir.","In Tools → Mechanism select 180°. The piston reaches its left limit."),value:180,check:s=>s.position===180 && s.travel===0 },
+      { text:T("180° seç. Piston sol uca gelir.","Select 180°. The piston reaches its left limit."),value:180,check:s=>s.position===180 && s.travel===0 },
       { text:T("360° seç. Piston sağ uca kaç santimetre gitti?","Choose 360°. How far did the piston move to the right?"),value:360,check:s=>s.position===360 && s.travel===4,
         why:T("Mil ile pim arasındaki 2 cm, yarım turda iki kez kat edilir.","The 2 cm crank radius gives a 4 cm stroke over half a turn.") },
     ] },

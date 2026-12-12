@@ -38,8 +38,8 @@ export function downloadsPractice(id: string, o: PracticeOpts): Lesson {
       {
         kind: 'explain',
         text: t(
-          `Bu bir **uygulama** dersi. Yeni komut yok. ${o.shell} içinde, önceki derslerdeki komutlarla gerçek bir işi kendin yaparsın.\n\nKomutları sen seçersin. Doğru olan, sonuçtur: hangi yoldan gidersen git, sonuç doğruysa görev tamamlanır. İpucu düğmesi 3 denemeden sonra açılır. Önce kendin dene: hatırlamaya çalışmak, öğrendiğini kalıcı yapar.`,
-          `This is a **practice** lesson. There is no new command. In ${o.shell}, you do a real job yourself with the commands of the earlier lessons.\n\nYou choose the commands. The result is what counts: if the result is correct, the task is complete, whatever way you use. The hint button opens after 3 tries. Try first yourself: the effort to remember makes what you learned stay.`,
+          `Bu bir **uygulama** dersi. Yeni komut yok. ${o.shell} içinde, önceki derslerdeki komutlarla gerçek bir işi kendin yaparsın.\n\nKomutları sen seçersin. Doğru olan, sonuçtur: hangi yoldan gidersen git, sonuç doğruysa görev tamamlanır. İpucunu ve örnek çözümü istediğin an açabilirsin.`,
+          `This is a **practice** lesson. There is no new command. In ${o.shell}, you do a real job yourself with the commands of the earlier lessons.\n\nYou choose the commands. The result is what counts: if the result is correct, the task is complete, whatever way you use. Hints and worked examples are always available.`,
         ),
       },
       { kind: 'type', cmd: 'ls ~/indirilenler', text: t('Önce bak: `indirilenler` klasöründe resimler, belgeler ve gereksiz bir dosya karışık duruyor.', 'Look first: in the `indirilenler` folder, pictures, documents and a file you do not need are mixed.') },
@@ -150,8 +150,8 @@ export function logsPractice(id: string, k: LogKit): Lesson {
       {
         kind: 'explain',
         text: t(
-          `Bu bir **uygulama** dersi. Bir sunucunun kayıt (log) dosyalarında hataları bul. ${k.shell} içinde ${k.tools.tr} kullanırsın.\n\nKomutları sen seçersin. Sonuç doğruysa görev tamamlanır. İpucu düğmesi 3 denemeden sonra açılır.`,
-          `This is a **practice** lesson. Find the errors in the log files of a server. In ${k.shell} you use ${k.tools.en}.\n\nYou choose the commands. If the result is correct, the task is complete. The hint button opens after 3 tries.`,
+          `Bu bir **uygulama** dersi. Bir sunucunun kayıt (log) dosyalarında hataları bul. ${k.shell} içinde ${k.tools.tr} kullanırsın.\n\nKomutları sen seçersin. Sonuç doğruysa görev tamamlanır. İpucunu ve örnek çözümü istediğin an açabilirsin.`,
+          `This is a **practice** lesson. Find the errors in the log files of a server. In ${k.shell} you use ${k.tools.en}.\n\nYou choose the commands. If the result is correct, the task is complete. Hints and worked examples are always available.`,
         ),
       },
       task(

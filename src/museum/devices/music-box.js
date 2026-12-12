@@ -34,7 +34,7 @@ export default mechanism({
   first:{text:T("Sağdaki kolu çevir. İlk pimin hizasındaki tarak dişine bak.","Turn the handle on the right. Watch the tine aligned with the first pin."),target:"act:turn",value:1,check:s=>s.position===1},
   lessons:[
     { title:T("Pimden notaya","From pin to pitch"),steps:[
-      {text:T("Araçlar → Mekanizma içinde 2'yi seç. Ortadaki diş Mi sesini verir.","Select 2 in Tools → Mechanism. The middle tine sounds E."),value:2,check:s=>s.index===2 && s.position===2},
+      {text:T("2'yi seç. Ortadaki diş Mi sesini verir.","Select 2. The middle tine sounds E."),value:2,check:s=>s.index===2 && s.position===2},
       {text:T("4'ü seç. Sağdaki dişin 440 Hz sesini dinle.","Select 4. Listen for the rightmost tine at 440 Hz."),value:4,check:s=>s.index===4},
     ]},
     { title:T("Sessiz adım","Silent step"),steps:[

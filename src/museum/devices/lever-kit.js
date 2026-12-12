@@ -18,8 +18,8 @@ export function leverKit(model,bucket) {
     controls:[0,1,2,3,4].map(n=>[n*3+"°",()=>n]),
     first:{text:bucket?T("Kovaya dokun. Karşı ağırlığı izle.","Tap the bucket. Watch the counterweight."):T("Uzun ucun tutamağına bas.","Press the handle at the long end."),target:"act:turn",value:1,check:s=>s.turns>0},
     lessons:[{title:T("Kuvvet ve yol","Force and distance"),steps:[
-      {text:T("Araçlar → Mekanizma içinde 6° seç. İki ucun aldığı yolu karşılaştır.","Select 6° in Tools → Mechanism. Compare the distances travelled."),value:2,check:s=>s.position===2 && Math.abs(s.drop/s.rise-k)<1e-8},
-      {text:T("12° seç. Uzun uç kaç kat fazla yol aldı?","Select 12°. How many times farther did the long end travel?"),value:4,check:s=>s.position===4 && s.ratio===k,
+      {text:T("6° seç. İki ucun aldığı yolu karşılaştır.","Select 6°. Compare the distances travelled."),value:2,check:s=>s.position===2 && Math.abs(s.drop/s.rise-k)<1e-8},
+      {text:T("12° seç. İki ucun hareket oranı değişmez.","Select 12°. The ratio between the two distances stays the same."),value:4,check:s=>s.position===4 && s.ratio===k,
         why:bucket?T("Kova iki kat yol alır. Kaldırmak için kısa kolda iki kat kuvvet gerekir.","The bucket moves twice as far. Lifting it requires twice the force on the short arm."):
           T("Uzun uç üç kat yol alır. Kısa uçtaki kuvvet üç kat büyür.","The long end moves three times as far. The force at the short end triples.")},
     ]}],

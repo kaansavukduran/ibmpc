@@ -15,7 +15,7 @@ export default mechanism({
   views:{genel:{pos:[9,12,24],target:[0,4,0]},ic:{pos:[0,5,21],target:[0,4,0]}},
   first:{text:T("Kolu yarım tur döndür ve sarmalı izle.","Turn the handle half a revolution and follow the flight."),target:"act:turn",value:1,check:s=>s.turns>0},
   lessons:[{title:T("Suyun yükselişi","Lifting water"),steps:[
-    {text:T("Araçlar → Mekanizma içinde 1 turu seç. Suyun mil boyunca ilerlemesini oku.","Select 1 turn in Tools → Mechanism. Read how far the water travels along the shaft."),value:2,check:s=>s.travel===2.4},
+    {text:T("1 turu seç. Suyun mil boyunca ilerlemesini oku.","Select 1 turn. Read how far the water travels along the shaft."),value:2,check:s=>s.travel===2.4},
     {text:T("4 turu seç. Dört adım sonra su cebinin yükseldiği mesafeyi bul.","Select 4 turns. Read the rise of the water pocket after four pitches."),value:8,check:s=>s.rise===2.4},
   ],recap:T("Eksen boyunca 9,6 cm yolun dörtte biri düşeyde kazanılır.","One quarter of the 9.6 cm of travel along the shaft becomes vertical rise.")}],
 });

@@ -509,8 +509,8 @@ export const CURRICULUM: Module[] = [
         setup: (fs, home) => files(fs, home, { 'indirilenler/tatil.jpg': 'jpg', 'indirilenler/deniz.jpg': 'jpg', 'indirilenler/fatura.pdf': 'pdf', 'indirilenler/ozgecmis.pdf': 'pdf', 'indirilenler/kurulum.tmp': 'tmp', 'indirilenler/notlar.txt': 'Toplantı: Cuma 10:00\nKonu: bütçe\n' }),
         steps: [
           ex(
-            'Bu bir **uygulama** dersi. Yeni komut yok. Önceki derslerdeki komutlarla gerçek bir işi kendin yaparsın.\n\nKomutları sen seçersin. Doğru olan, sonuçtur: hangi yoldan gidersen git, sonuç doğruysa görev tamamlanır. İpucu düğmesi 3 denemeden sonra açılır. Önce kendin dene: hatırlamaya çalışmak, öğrendiğini kalıcı yapar.',
-            'This is a **practice** lesson. There is no new command. You do a real job yourself with the commands of the earlier lessons.\n\nYou choose the commands. The result is what counts: if the result is correct, the task is complete, whatever way you use. The hint button opens after 3 tries. Try first yourself: the effort to remember makes what you learned stay.',
+            'Bu bir **uygulama** dersi. Yeni komut yok. Önceki derslerdeki komutlarla gerçek bir işi kendin yaparsın.\n\nKomutları sen seçersin. Doğru olan, sonuçtur: hangi yoldan gidersen git, sonuç doğruysa görev tamamlanır. İpucunu ve örnek çözümü istediğin an açabilirsin.',
+            'This is a **practice** lesson. There is no new command. You do a real job yourself with the commands of the earlier lessons.\n\nYou choose the commands. The result is what counts: if the result is correct, the task is complete, whatever way you use. Hints and worked examples are always available.',
           ),
           ty('ls indirilenler', 'Önce bak: `indirilenler` klasöründe resimler, belgeler ve gereksiz bir dosya karışık duruyor.', 'Look first: in the `indirilenler` folder, pictures, documents and a file you do not need are mixed.'),
           task(
@@ -868,8 +868,8 @@ export const CURRICULUM: Module[] = [
         cwd: 'kayitlar',
         steps: [
           ex(
-            'Bu bir **uygulama** dersi. Bir sunucunun kayıt (log) dosyalarında hataları bul. `grep`, yönlendirme (`>`), boru (`|`) ve joker (`*`) kullanırsın.\n\nKomutları sen seçersin. İpucu düğmesi 3 denemeden sonra açılır.',
-            'This is a **practice** lesson. Find the errors in the log files of a server. You use `grep`, redirection (`>`), the pipe (`|`) and wildcards (`*`).\n\nYou choose the commands. The hint button opens after 3 tries.',
+            'Bu bir **uygulama** dersi. Bir sunucunun kayıt (log) dosyalarında hataları bul. `grep`, yönlendirme (`>`), boru (`|`) ve joker (`*`) kullanırsın.\n\nKomutları sen seçersin. İpucunu ve örnek çözümü istediğin an açabilirsin.',
+            'This is a **practice** lesson. Find the errors in the log files of a server. You use `grep`, redirection (`>`), the pipe (`|`) and wildcards (`*`).\n\nYou choose the commands. Hints and worked examples are always available.',
           ),
           ty('ls', 'Bu klasörde iki kayıt dosyası ve bir not var.', 'This folder has two log files and a note.'),
           task(

@@ -74,7 +74,7 @@ export class CourseView {
         })
         .join("");
       this.el.innerHTML = `${head}<div class="course-in"><h2>${pick(l("Kurs", "Course"))} <span class="tag">${this.done.size} / ${LESSONS.length}</span></h2>
-        <p class="note">${pick(l("Her ders: hedef, adımlar, gerçekte nasıl olduğu ve 3B izleme. ▶ düğmesi dersi sahnede oynatır: kamera parçaya gider, parça takılır veya çalışır. Sınav yok. Açtığın dersler ✓ ile işaretlenir.", "Each lesson: goal, steps, how it is in real life and a 3D watch. The ▶ button plays the lesson in the scene: the camera goes to the part, the part is fitted or works. No test. Lessons you open get a ✓."))}</p>${chapters}</div>`;
+        <p class="note">${pick(l("Her ders: hedef, adımlar, gerçekte nasıl olduğu ve 3B izleme. ▶ düğmesi dersi sahnede oynatır: kamera parçaya gider, parça takılır veya çalışır. Açtığın dersler ✓ ile işaretlenir.", "Each lesson: goal, steps, how it is in real life and a 3D watch. The ▶ button plays the lesson in the scene: the camera goes to the part, the part is fitted or works. Lessons you open get a ✓."))}</p>${chapters}</div>`;
       return;
     }
     const ls = LESSONS[this.open]!;

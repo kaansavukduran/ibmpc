@@ -22,7 +22,7 @@ export function forModel(id) {
     first:{text:T("Kolu bir tur çevir. Etkin dişleri say.","Turn the crank once. Count the active teeth."),value:1,target:"act:turn",check:s=>s.revolutions>0},
     lessons:[
       {title:T("Tekrarlı toplama","Repeated addition"),steps:[
-        {text:T("Araçlar → Mekanizma içinde 3 tur seç. Birler hanesinin katkısını bul.","Select 3 turns in Tools → Mechanism. Read the contribution from the units."),value:3,check:s=>s.total===3*k && !s.shift},
+        {text:T("3 tur seç. Birler hanesinin katkısını bul.","Select 3 turns. Read the contribution from the units."),value:3,check:s=>s.total===3*k && !s.shift},
         {text:T("Adım ile taşıyıcıyı sola kaydır. Toplam henüz değişmez.","Choose Step to shift the carriage left. The total stays put."),value:4,check:s=>s.shift===1 && s.total===3*k},
       ]},
       {title:k+" × 23",steps:[

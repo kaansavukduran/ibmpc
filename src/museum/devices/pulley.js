@@ -13,7 +13,7 @@ export default mechanism({
   },
   views:{genel:{pos:[12,12,22],target:[0,6,0]},ic:{pos:[0,7,22],target:[0,6,0]}},
   controls:[["−1 cm",n=>n-1],["+1 cm",n=>n+1],...[0,4,8].map(n=>[n+" cm",()=>n])],
-  first:{text:T("Sağ ip kolunu seç veya Araçlar → Mekanizma ile 1 cm çek.","Select a right run or pull 1 cm in Tools → Mechanism."),target:"act:turn",value:1,check:s=>s.turns>0},
+  first:{text:T("Sağ ip kolunu seç veya 1 cm çek.","Select a right run or pull 1 cm."),target:"act:turn",value:1,check:s=>s.turns>0},
   lessons:[{title:T("Yükü paylaş","Share the load"),steps:[
     {text:T("Mekanizma panelinde 4 cm seç. Alt bloğun yükselmesini ölç.","Choose 4 cm on the Mechanism panel. Measure the rise of the lower block."),value:4,check:s=>s.rise===1 && s.effort===75},
     {text:T("8 cm seç. Yük 2 cm yükseldiğinde yapılan işi oku.","Select 8 cm. Read the work done when the load rises 2 cm."),value:8,check:s=>s.rise===2},

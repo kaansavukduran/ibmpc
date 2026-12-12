@@ -1,6 +1,6 @@
 # Bilgisayar Müzesi
 
-[Müzeyi aç](https://kaansavukduran.github.io/ibmpc/) · [Cihazlar ve parçalar](docs/ENVANTER.md) · [4.40 yayın defteri](docs/YAYIN-4.40.md)
+[Müzeyi aç](https://kaansavukduran.github.io/ibmpc/) · [Cihazlar ve parçalar](docs/ENVANTER.md) · [4.41 yayın defteri](docs/YAYIN-4.41.md)
 
 Mekanik hesap makinelerinden ev bilgisayarlarına, konsollara ve güncel PC montajına uzanan 120 cihazlık kronoloji. Atölye, PC Topla ve Terminal Kadıköy aynı gezinme ve ilerleme kaydını paylaşır.
 
@@ -13,7 +13,7 @@ EDIT/EDLIN ile dosya düzenle, BASIC ile program yaz, disket biçimlendir, toplu
 **Kurs:** 7 bölüm, 32 ders, sıfırdan "gerçek bir IBM PC'nin başına oturunca kullanabilecek" seviyeye.
 Her ders adım adım ilerler: adımlar ekrandaki sonucu ve yazdığın komutu görünce kendiliğinden tamamlanır,
 3D işaretçi nereye tıklayacağını gösterir, hata yazarsan koç ekrandaki hata mesajını açıklar.
-Her derste "Gerçek 5150'de" notu, sonunda bir hatırlama sorusu, her bölüm sonunda cevabı seçince açılan sorular var.
+Derslerde gerçek 5150’ye ilişkin notlar, kısa özetler ve açıklamalı bölüm notları var.
 **Komut sözlüğü** her komutu bir örnekle dener.
 
 **Kullan modu:** ekrana yaklaşır, panel kapanır, o anki adım altta tek satır kalır. **Net ekran** emülatör görüntüsünü

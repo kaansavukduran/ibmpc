@@ -9,7 +9,7 @@ export function mechanism({ model, input, output, min, max, increment, controls,
   const state = { position: 0, turns: 0, ...read(0) };
   const fault = q.parts.find(p => p.id === output).without;
   const move = n => ({
-    t: n.text, check: n.check, why: n.why, target: n.target, offOk: true,
+    choices: controls, t: n.text, check: n.check, why: n.why, target: n.target, offOk: true,
     doIt: os => os.set(n.value),
   });
   return {

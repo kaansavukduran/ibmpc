@@ -16,7 +16,7 @@ export default mechanism({
   first:{text:T("Sağdaki kolu çevir. Soldaki sütuna ortadaki sayı eklenir.","Turn the crank on the right. The middle number is added to the left column."),target:"act:turn",value:1,check:s=>s.turns>0},
   lessons:[
     {title:T("Kareleri toplayarak bul","Build squares by addition"),steps:[
-      {text:T("Araçlar → Mekanizma ile x = 3 seç. Birinci farkı oku.","Select x = 3 in Tools → Mechanism. Read the first difference."),value:3,check:s=>s.value===9 && s.first===7},
+      {text:T("x = 3 seç. Birinci farkı oku.","Select x = 3. Read the first difference."),value:3,check:s=>s.value===9 && s.first===7},
       {text:T("+1 ile bir tur çevir. 9 + 7 sonucunu bul.","Choose +1 to turn once. Read the result of 9 + 7."),value:4,check:s=>s.value===16 && s.first===9,
         why:T("Önceki 7 sonuca eklenirken yeni fark 7 + 2 olur.","The previous 7 is added to the result while the new difference becomes 7 + 2.")},
     ]},

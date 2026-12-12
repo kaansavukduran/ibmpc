@@ -258,3 +258,26 @@ body.sharp #v86 canvas { display: block; width: min(86vw, calc((100dvh - 250px) 
 body.nosignal #v86 canvas { visibility: hidden; }
 a.home { color: var(--ink-2); text-decoration: none; font-weight: 500; margin-right: 8px; }
 a.home:hover { color: var(--ink); text-decoration: underline; }
+
+/* Timeline controls stay outside the simulated keyboard and the lesson panel. */
+.desk-steps { display: flex; align-items: center; gap: 10px; font: 13px var(--sans); min-width: 0; }
+.desk-steps a { padding: 6px 0; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.desk-steps a:last-child { font-weight: 600; }
+.desk-steps > * { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.desk-steps a:first-child { flex: none; }
+@media (max-width: 620px) {
+  .brand:has(.desk-steps) { flex-wrap: wrap; row-gap: 0; }
+  .desk-steps { width: 100%; font-size: 12px; }
+  .desk-steps a:last-child { margin-left: auto; }
+  .desk-steps span { max-width: 25%; }
+}
+#tour { max-height: 43dvh; overflow-y: auto; overscroll-behavior: contain; }
+@media(max-width:620px) {
+  #guide { max-height: 48dvh; overflow-y: auto; overscroll-behavior: contain; }
+  #tour { padding: 10px; }
+  #tour button { min-height: 40px; }
+  #tour .t-name { font-size: 17px; }
+  #tour .t-lesson { font-size: 12px; padding: 5px; margin: 5px 0; }
+}
+.chapter-notes { padding: 10px 0; font-size: 14px; }
+.chapter-notes summary { cursor: pointer; font-weight: 600; }

@@ -1,17 +1,15 @@
-import { museumRoute } from "./museum-route.js";
+import { walkthroughLinks } from "./walkthroughs.js";
+import { mechanism, bindStories } from "./pre-view.js";
+import { label, dateLabel, lastStop } from "./chronology.js";
+import { loadProgress } from "../shared/progress.ts";
 import { service } from "./service.js";
 import "./museum.css";
-import { referenceCards } from "./catalog-queue.js";
+import { queued, referenceCards } from "./catalog-queue.js";
 import { DEVICES, KINDS, deviceUrl } from "./catalog.js";
-import { READY } from "./devices/index.js";
 import { EN } from "./catalog-en.js";
 import { t, lang, applyStatic } from "./i18n.js";
 import { mountNav } from "../shared/nav.ts";
-import { PATHS, doneLessons } from "./paths.js";
-import { BADGES, earnedBadges, earnBadge, labBuilt, ibmQuiz } from "./badges.js";
-import { onProgress } from "../shared/progress.ts";
-
-
+import { PATHS } from "./paths.js";
 mountNav("museum");
 applyStatic();
 if (lang === "en") { document.title = t("Bilgisayar Müzesi"); document.querySelector(".dilnot").hidden = false; }
@@ -22,114 +20,114 @@ const story = (d) => (lang === "en" && EN[d.id]?.story) || d.story;
 const specs = (d) => (lang === "en" && EN[d.id]?.specs) || d.specs;
 
 const $ = (s) => document.querySelector(s);
-const done = JSON.parse(localStorage.getItem("muze-bitti") || "{}");
-let filter = "hepsi";
+const en = lang === "en";
+const L = (tr, english) => en ? english : tr;
+const eras = [
+  [-Infinity, "oncesi", "İlk aletler ve antik makineler", "Early tools and ancient machines"],
+  [1000,"saat","Saatler ve hareket aktarımı","Clocks and mechanical motion"],
+  [1600,"hesap","Mekanik hesap makineleri","Mechanical calculators"],
+  [1800,"kart","Delikli kartlar ve otomasyon","Punched cards and automation"],
+  [1890,"cag","Veri işleme ve ilk bilgisayarlar","Data processing and early computers"],
+  [1970,"mikro","Mikroişlemciler ve ev bilgisayarları","Microprocessors and home computing"],
+  [1980,"topla","Kişisel bilgisayarlar ve konsollar","Personal computers and consoles"],
+  [1990,"doksan","Grafik arayüzler ve taşınabilir cihazlar","Graphical interfaces and portable devices"],
+  [2000,"mobil","Mobil çağ ve çok çekirdekli işlemciler","Mobile devices and multicore CPUs"],
+  [2010,"yeni","Tabletler ve hibrit sistemler","Tablets and hybrid systems"],
+  [2020,"bugun","Günümüzün cihazları","Current devices"]
+];
+const stop = d => "st-"+d.id;
+const number = new Map(DEVICES.map((d,i)=>[d.id,i+1]));
+const topics = new Map();
+for (const path of PATHS) for (const [id,lesson,tr,english] of path.stops) {
+  if (!topics.has(id)) topics.set(id,new Map());
+  topics.get(id).set(lesson,L(tr,english));
+}
+const links = {
+  ibmpc: ["./lab.html?era=1981#builder","1981 PC'sini topla","Build a 1981 PC"],
+  linux: ["./terminal.html?lesson=linux:m1.l1","Terminalde dosyalara bak","Explore files in Terminal"],
+  "first-gears": ["./lab.html#gears","Dişli atölyesi","Gear workshop"],
+};
+const card = d => {
+  const n = number.get(d.id);
+  const lessons = topics.get(d.id);
+  const extra = links[d.id];
+  const info = service(d.id,en);
+  const kind = d.rom ? t("gerçek emülasyon: ROM yükle") : d.level==="emu" ? t("gerçek emülasyon") :
+    d.level==="cpu" ? t("gerçek işlemci emülasyonu") : d.mon ? t("gerçek işlemci: makine kodu") :
+    (d.kind==="konsol" || info) ? L("Simülasyon · ROM desteği yok","Simulation · No ROM support") : "";
+  return `<article id="${stop(d)}" class="m-card" data-year="${d.year}" style="--k:${KINDS[d.kind].color}">
+    <div class="m-year" aria-hidden="true">${String(n).padStart(2,"0")}</div>
+    <div class="m-body">
+      <div class="m-kind"><strong>${dateLabel(d)}</strong> · ${t(KINDS[d.kind].name)}${d.verified===false?` · <span class="warn">${t("doğrulanmadı")}</span>`:""}</div>
+      <h3>${label(d)}</h3>
+      <p>${story(d)}</p>
+      <div class="m-actions"><a class="m-go" href="${deviceUrl(d)}">${L("Dersi aç","Open guide")} →</a>
+      <a href="./parca.html?d=${d.id}">${L("Parçaları incele","Explore parts")}</a></div>
+      ${walkthroughLinks(d.id,en)}
+      <details class="m-info"><summary>${L("Nasıl çalışır?","How it works")}</summary>
+        ${kind?`<p>${kind}</p>`:""}
+        <ul>${specs(d).map(s=>`<li>${s}</li>`).join("")}</ul>
+        ${info?`<p class="m-src">${info}</p>`:""}
+        ${lessons?[...lessons].map(([i,desc])=>`<p><a href="device.html?d=${d.id}&amp;ders=${i}">${desc}</a></p>`).join(""):""}
+        ${extra?`<p><a href="${extra[0]}">${extra[en?2:1]} →</a></p>`:""}
+        ${PC_ERA[d.id]?`<p><a href="./pc-topla.html?view=eras&amp;era=${PC_ERA[d.id]}">${t("Bu dönemin PC'sini topla →")}</a></p>`:""}
+        ${mechanism(d.id)}
+        ${d.sources?`<p class="m-src">${t("Kaynaklar")} · ${d.sources.map(([name,url])=>`<a href="${url}" target="_blank" rel="noopener">${name}</a>`).join(" · ")}</p>`:""}
+      </details>
+    </div></article>`;
+};
 
-function ready(d) { return d.page || READY.includes(d.id); }
-
+$("#intro").textContent=L("Kaldıraçtan günümüze her buluşu sırayla aç. Nasıl çalıştığını gör, sonra bir sonraki cihaza geç.",
+  "Start with the lever. See how each invention works, then move on to the next device.");
+$("#era-label").textContent=L("Döneme git","Jump to era");
+$("#kind-label").textContent=L("Cihaz türü","Device type");
+$("#filter").innerHTML = [["hepsi",t("Hepsi")], ...Object.entries(KINDS).filter(([k])=>DEVICES.some(d=>d.kind===k)).map(([k,v])=>[k,t(v.name)])]
+  .map(([k,n])=>`<option value="${k}">${n}</option>`).join("");
+function start() {
+  const last = lastStop();
+  $(".m-start").innerHTML = `<a class="m-go" href="${deviceUrl(last||DEVICES[0])}">${last?L("Devam et","Continue"):L("Baştan başla","Start here")} · ${label(last||DEVICES[0])} →</a>`+
+    (last && last!==DEVICES[0]?`<a href="${deviceUrl(DEVICES[0])}">${L("Baştan başla","Start over")}</a>`:"");
+}
 function render() {
-  const list = DEVICES.filter((d) => filter === "hepsi" || d.kind === filter);
-  const decades = new Map();
-  for (const d of list) {
-    const k = d.year <= -3500 ? (lang === "en" ? "Prehistory" : "Tarih öncesi") : d.year < 500 ? (lang === "en" ? "Antiquity" : "Antik Çağ") : Math.floor(d.year / 10) * 10;
-    if (!decades.has(k)) decades.set(k, []);
-    decades.get(k).push(d);
+  const filter=$("#filter").value;
+  const list=DEVICES.filter(d=>filter==="hepsi"||d.kind===filter);
+  const options=[`<option value="">${L("Dönem seç","Select an era")}</option>`];
+  $("#timeline").innerHTML=eras.map(([from,id,tr,english],i)=>{
+    const to=eras[i+1]?.[0]??Infinity;
+    const devices=list.filter(d=>d.year>=from&&d.year<to);
+    if(!devices.length)return "";
+    const title=L(tr,english);
+    const range=i===0?L("Tarih öncesi – MS 235","Prehistory – 235 CE"):from+"–"+(to===Infinity?DEVICES.at(-1).year:to-1);
+    options.push(`<option value="${id}">${range} · ${title}</option>`);
+    const years = new Set([...devices, ...queued.filter(d=>d.year>=from&&d.year<to)].map(d=>d.year));
+    const entries = [...years].sort((a,b)=>a-b).map(year=>
+      devices.filter(d=>d.year===year).map(card).join("") + referenceCards(year,filter,lang,true));
+    return `<section class="m-dec" id="${id}"><h2 tabindex="-1">${range} · ${title}</h2>${entries.join("")}</section>`;
+  }).join("");
+  $("#jump").innerHTML=options.join("");
+}
+function reveal(){
+  const hash=location.hash.slice(1);
+  if(!hash)return;
+  const target=hash==="rozetler"?"st-altair":hash==="paths"?"timeline":hash;
+  if(!document.getElementById(target)&&$("#filter").value!=="hepsi"){
+    $("#filter").value="hepsi";
+    render();
   }
-  $("#timeline").innerHTML = [...decades].map(([dec, items]) => `
-    <section class="m-dec"><h2>${dec}${typeof dec === "string" ? "" : t("'ler")}</h2>
-      ${items.map((d) => `
-      <article class="m-card${ready(d) ? "" : " soon"}" style="--k:${KINDS[d.kind].color}">
-        <div class="m-year">${d.period?.[lang === "en" ? 1 : 0] ?? d.year}</div>
-        <div class="m-body">
-          <div class="m-kind">${t(KINDS[d.kind].name)}${d.level === "emu" ? ` · <b>${t("gerçek emülasyon")}</b>` : d.level === "cpu" ? ` · <b>${t("gerçek işlemci emülasyonu")}</b>` : ""}${(d.kind==="konsol" || service(d.id,false)) && !d.rom ? (lang==="en"?" · Simulation · No ROM support":" · Simülasyon · ROM desteği yok") : ""}${d.rom ? ` · <b>${t("gerçek emülasyon: ROM yükle")}</b>` : ""}${d.mon ? ` · <b>${t("gerçek işlemci: makine kodu")}</b>` : ""}${d.verified === false ? ` · <span class=warn>${t("doğrulanmadı")}</span>` : ""}${done[d.id] ? ` · <b>${t("✓ kursu bitti")}</b>` : ""}</div>
-          <h3>${(lang === "en" && d.nameEn) || d.name}</h3>
-          <p>${story(d)}</p>
-          <ul>${specs(d).map((s) => `<li>${s}</li>`).join("")}</ul>
-          ${service(d.id, lang==="en") ? `<p class="m-src">${service(d.id,lang==="en")}</p>` : ""}
-          ${d.sources ? `<p class="m-src">${t("Kaynaklar")}: ${d.sources.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(" · ")}</p>` : ""}
-          ${ready(d) ? `<a class="m-go" href="${deviceUrl(d)}">${t("Aç ve kullan →")}</a>` : `<span class="m-soon">${t("Hazırlanıyor")}</span>`}
-          ${PC_ERA[d.id] ? `<a class="m-go m-app" href="./pc-topla.html?view=eras&amp;era=${PC_ERA[d.id]}">${t("Bu dönemin PC'sini topla →")}</a>` : ""}
-        </div>
-      </article>`).join("")}
-    ${referenceCards(dec,filter,lang)}</section>`).join("");
+  if(hash==="rozetler") document.querySelector("#st-altair .m-practice").open=true;
+  document.getElementById(target)?.scrollIntoView();
 }
-
-$("#filter").innerHTML = [["hepsi", t("Hepsi")], ...Object.entries(KINDS).filter(([k]) => DEVICES.some((d) => d.kind === k)).map(([k, v]) => [k, t(v.name)])]
-  .map(([k, n]) => `<button data-k="${k}" aria-pressed="${k === filter}">${n}</button>`).join("");
-$("#filter").addEventListener("click", (e) => {
-  const b = e.target.closest("button"); if (!b) return;
-  filter = b.dataset.k;
-  document.querySelectorAll("#filter button").forEach((x) => x.setAttribute("aria-pressed", x === b));
-  render();
-});
+$("#filter").onchange=()=>{ history.replaceState(null,"",location.pathname+location.search); render(); };
+$("#jump").onchange=e=>{
+  if(!e.target.value)return;
+  location.hash=e.target.value;
+  document.getElementById(e.target.value).querySelector("h2").focus();
+  e.target.value="";
+};
+loadProgress();
+bindStories($("#timeline"));
+start();
 render();
-
-// Concept paths: one idea followed across devices; each stop opens the device straight at that lesson.
-function renderPaths() {
-  const byId = Object.fromEntries(DEVICES.map((d) => [d.id, d]));
-  $("#paths").innerHTML = `<h2 id="paths-h">${t("Kavram yolları")}</h2><p class="m-pnote">${t("Bir fikri cihazdan cihaza izle. Her durak o cihazı doğrudan ilgili derste açar.")}</p>` +
-    museumRoute(lang==="en")+PATHS.map((p) => {
-      const ok = p.stops.map(([d, l]) => doneLessons(d).includes(l));
-      const n = ok.filter(Boolean).length;
-      return `<details class="m-path"${n === p.stops.length ? " data-done" : ""}><summary><span>${lang === "en" ? p.titleEn : p.title}</span><span class="m-pcount">${n} / ${p.stops.length}</span></summary>
-        <ol>${p.stops.map(([d, l, tr, en], i) => { const dev = byId[d];
-          return `<li${ok[i] ? " class=ok" : ""}><a href="./device.html?d=${d}&ders=${l}"><b>${ok[i] ? "✓ " : ""}${(lang === "en" && dev?.nameEn) || dev?.name || d}</b> <span>${dev?.period?.[lang === "en" ? 1 : 0] ?? dev?.year ?? ""}</span></a><p>${lang === "en" ? en : tr}</p></li>`; }).join("")}</ol></details>`;
-    }).join("");
-}
-renderPaths();
-
-// Mastery badges: closed-book exams on device lessons, plus the workshop PC build.
-async function renderBadges() {
-  const byId = Object.fromEntries(DEVICES.map((d) => [d.id, d]));
-  const built = labBuilt();
-  for (const b of BADGES) if (b.lab && built >= b.lab) earnBadge(b.id);
-  const [quizOk, quizAll] = await ibmQuiz().catch(() => [0, 0]);
-  if (quizAll && quizOk === quizAll) earnBadge("ibmpc");
-  const got = earnedBadges();
-  $("#rozetler").innerHTML = `<h2 id="rozet-h">${t("Ustalık rozetleri")} <span class="m-pcount">${BADGES.filter((b) => got[b.id]).length} / ${BADGES.length}</span></h2><p class="m-pnote">${t("Her rozet kapalı kitap bir sınav: yalnız hedef yazar, yardım yok.")}</p>
-    <div class="m-badges">${BADGES.map((b) => { const dev = byId[b.d];
-      // app badges (terminal, PC builder, gears) are earned inside the app; they say where in where / whereEn
-      if (b.app) return `<div class="m-badge${got[b.id] ? " got" : ""}"><span class="m-medal" aria-hidden="true">${got[b.id] ? "🏅" : "○"}</span><div><b>${lang === "en" ? b.titleEn : b.title}</b>
-        <small>${lang === "en" ? b.whereEn : b.where}${got[b.id] ? ` · ✓ ${t("kazanıldı")} ${got[b.id]}` : ""}</small><p>${lang === "en" ? b.goalEn : b.goal}</p>
-        <a href="${b.href}">${t("Uygulamaya git →")}</a></div></div>`;
-      const where = b.lab ? `${t("Atölye")} · ${Math.min(built, b.lab)} / ${b.lab} ${t("dönem")}` : b.quiz ? `IBM PC 5150 · ${quizOk} / ${quizAll} ${t("bölüm")}` : `${(lang === "en" && dev?.nameEn) || dev?.name}`;
-      const href = b.lab ? "./lab.html" : b.quiz ? "./ibm-pc.html" : `./device.html?d=${b.d}&sinav=${b.id}`;
-      return `<div class="m-badge${got[b.id] ? " got" : ""}"><span class="m-medal" aria-hidden="true">${got[b.id] ? "🏅" : "○"}</span><div><b>${lang === "en" ? b.titleEn : b.title}</b>
-        <small>${where}${got[b.id] ? ` · ✓ ${t("kazanıldı")} ${got[b.id]}` : ""}</small><p>${lang === "en" ? b.goalEn : b.goal}</p>
-        <a href="${href}">${b.lab ? t("Atölyeye git →") : b.quiz ? t("IBM PC kursuna git →") : t("Sınava gir →")}</a></div></div>`; }).join("")}</div>`;
-}
-renderBadges();
-// a badge earned in another tab (an app page) shows up here without a reload
-onProgress(() => {
-  renderBadges();
-  const route=$("#paths .m-route");
-  if(!route)return;
-  const next=document.createElement("template");
-  next.innerHTML=museumRoute(lang==="en");
-  const updated=next.content.firstElementChild;
-  route.querySelector(".m-pcount").textContent=updated.querySelector(".m-pcount").textContent;
-  route.toggleAttribute("data-done",updated.hasAttribute("data-done"));
-  const rows=updated.querySelectorAll("li");
-  route.querySelectorAll("li").forEach((row,i)=>{
-    row.classList.toggle("ok",rows[i].classList.contains("ok"));
-    row.querySelector("b").textContent=rows[i].querySelector("b").textContent;
-  });
-});
-
-// Wings 1 and 3 load their data in a separate chunk, so the home page entry does not grow (PLAN-BIRLESIK B5.4).
-renderWings();
-async function renderWings() {
-  const [{ renderPre }, { ERAS: BUILD_ERAS }] = await Promise.all([import("./pre-view.js"), import("../apps/pctopla/src/eras/eras.ts")]);
-  const L = (o) => o[lang === "en" ? "en" : "tr"];
-  // Wing 1: before computers, the 39 GearsGears stations as catalogue cards (PLAN-BIRLESIK E1).
-  const pre = renderPre($("#oncesi"));
-
-  // Wing 3: build it yourself (PC Topla eras, one source: src/apps/pctopla/src/eras/eras.ts).
-  $("#topla").innerHTML = `<h2 id="topla-h">${t("PC'yi kendin topla")}</h2>
-    <p class="m-pnote">${t("Müzede kullandığın PC'lerin içini kendin kur: parçayı seç, 3B'de tak, BIOS'u ayarla, çalıştır.")}</p>
-    <ul class="m-eras">${BUILD_ERAS.map((e) => `<li class="m-era"><h3>${L(e.title)}</h3><span class="m-span">${e.from}–${e.to}</span>
-        <p>${L(e.summary)}</p><p><a href="./pc-topla.html?view=eras&amp;era=${e.id}">${t("Bu dönemi aç →")}</a></p></li>`).join("")}</ul>
-    <p class="m-bridge">${t("Öncesi")}: <a href="#cag">${t("Bilgisayar çağı")} ↑</a> · <a href="./lab.html">${t("Atölye: 1981 ve 1993 PC'sini topla")}</a></p>`;
-  await pre;
-  if (location.hash && !location.hash.startsWith("#st-")) document.getElementById(location.hash.slice(1))?.scrollIntoView();
-}
+reveal();
+window.addEventListener("hashchange",reveal);
+window.addEventListener("pageshow",start);

@@ -18,7 +18,7 @@ export function gearKit(model,mill) {
     controls:[["−¼",n=>n-1],["+¼",n=>n+1],["0",()=>0],["½",()=>2],["1",()=>4],["2",()=>8]],
     first:{text:T("Soldaki sürücüyü çeyrek tur döndür.","Turn the driver on the left one quarter turn."),value:1,target:"act:turn",check:s=>s.turns>0},
     lessons:[{title:mill?T("Taşı hızlandır","Speed up the stone"):T("Yönü koru","Keep the direction"),steps:[
-      {text:T("Araçlar → Mekanizma içinde 1'i seç. Sağdaki çarkın yönünü kontrol et.","Choose 1 in Tools → Mechanism. Check the right wheel’s direction."),value:4,check:s=>s.out===(mill?-5:3)},
+      {text:T("1'i seç. Sağdaki çarkın yönünü kontrol et.","Choose 1. Check the right wheel’s direction."),value:4,check:s=>s.out===(mill?-5:3)},
       {text:T("2'yi seç. Giriş iki tur olunca çıkışın kaç tur olduğunu oku.","Choose 2. Find how many output turns follow two input turns."),value:8,check:s=>s.out===(mill?-10:6)},
     ],recap:mill?T("60 diş, 12 dişli çarkı beş tur ters yönde döndürür.","60 teeth drive a 12-tooth pinion five turns in reverse."):
       T("İki kavrama yönü iki kez tersine çevirir. 36/20 × 20/12 = 3.","Two meshes reverse rotation twice. 36/20 × 20/12 = 3.")}],

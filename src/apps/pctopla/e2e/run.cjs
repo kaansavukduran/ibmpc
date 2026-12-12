@@ -81,10 +81,8 @@ async function runGuide(p, startSel) {
     const p=await openPage({viewport:{width:960,height:750}},"en",id);
     const report=await p.evaluate(()=>window.__buildReport());
     assert(report.post && !report.issues.length,JSON.stringify(report));
-    const badge=()=>p.evaluate(()=>JSON.parse(localStorage.getItem("muze-ilerleme")||"{}").badges?.["pc-post"]);
-    assert(!await badge(),"preset alone earned the badge");
+    assert(!await p.evaluate(k=>JSON.parse(localStorage.getItem("muze-ilerleme")||"{}").done?.pctopla?.["reference-"+k],id),"preset alone marked as built");
     const n=await runGuide(p,"#g-start");
-    assert(await badge(),"no assembly badge: "+await p.innerText("#guide"));
     const matched=await p.evaluate(k=>JSON.parse(localStorage.getItem("muze-ilerleme")).done.pctopla["reference-"+k],id);
     assert(matched,"preset mismatch");
     await p.click("#g-eps");

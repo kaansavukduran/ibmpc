@@ -11,19 +11,14 @@
 <body class="museum">
   <header class="m-head">
     <h1 data-t>Bilgisayar Müzesi</h1>
-    <p data-t>Kaldıraçtan bugünün PC'sine. Bir cihaz seç: aç, kullan, içini aç, parçalarını sök.</p>
-    <div class="m-filter" id="filter" role="toolbar" aria-label="Türe göre süz"></div>
-    <a class="m-go m-atelier" href="./lab.html" data-t>Atölye: PC topla, BIOS kurcala, zaman yolculuğu →</a>
+    <p id="intro"></p>
+    <div class="m-start"></div>
+    <div class="m-pickers">
+      <label><span id="era-label"></span><select id="jump"></select></label>
+      <label><span id="kind-label"></span><select id="filter"></select></label>
+    </div>
   </header>
-  <section id="paths" class="m-paths" aria-labelledby="paths-h"></section>
-  <section id="rozetler" class="m-paths" aria-labelledby="rozet-h"></section>
-  <section id="oncesi" class="m-wing" aria-labelledby="oncesi-h"></section>
-  <section id="cag" class="m-wing" aria-labelledby="cag-h">
-    <h2 id="cag-h" data-t>Bilgisayar çağı</h2>
-    <p class="m-pnote" data-t>1890’daki delikli kart tabülatöründen bugünün bilgisayarlarına ve konsollarına uzanan cihazları incele.</p>
-  </section>
   <main id="timeline" class="m-timeline"></main>
-  <section id="topla" class="m-wing" aria-labelledby="topla-h"></section>
   <footer class="m-foot">
     <p data-th="foot1"><b>Gerçek emülasyon</b>: içinde gerçek yazılım çalışır. <b>Görsel simülasyon</b>: görüntü ve davranış aslının aynısı, ama gerçek kod çalışmaz.</p>
     <p data-th="foot2">Kaynak kodu MIT lisanslı. Markalar sahiplerine aittir; bu site onlarla bağlantılı değildir.</p>

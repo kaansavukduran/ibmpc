@@ -1,5 +1,5 @@
 import { references, canCertify } from "./data/reference";
-import { earnBadge, markDone, earnedBadges, isDone } from "../../../shared/progress";
+import { markDone, isDone } from "../../../shared/progress";
 import "./style.css";
 import { t, getLang, setLang, pick, type Key } from "./i18n";
 import { FORM_FACTORS, FF_ORDER } from "./data/formfactors";
@@ -521,9 +521,8 @@ function onResult(r: ClickResult) {
       installedParts.some(i=>i.part==="poweron") && powered && canCertify(build(),biosFlash.updated)) {
     const matched=references.find(ref=>Object.entries(ref.choices).every(([k,v])=>state[k as keyof typeof state]===v));
     markDone("pctopla",matched?"reference-"+matched.id:"custom-post");
-    earnBadge("pc-post");
-    gmsg={kind:"ok",text:pick({tr:"Montaj ve POST tamam. Bir PC toplayabilirim rozetini kazandın.",
-      en:"Assembly and POST complete. You earned the I can build a PC badge."})};
+    gmsg={kind:"ok",text:pick({tr:"Montaj ve POST tamam.",
+      en:"Assembly and POST complete."})};
   }
   refreshHighlight();
   renderGuide();
@@ -538,7 +537,7 @@ function renderGuide() {
     const near = pickedExplore && gmsg ? `<button id="g-near" type="button">${t("explore.near")}</button>` : "";
     const count=references.filter(ref=>isDone("pctopla","reference-"+ref.id)).length;
     el.innerHTML = `<p class="note">${P("Montaj ve POST", "Assembly and POST")} · ${count}/${references.length}
-      ${earnedBadges()["pc-post"] ? "✓" : ""}</p>
+      </p>
       <div class="row">${references.map(ref=>`<a class="btnlink" href="./pc-topla.html?build=${ref.id}">${ref.name}</a>`).join("")}</div>
       <button id="g-start" type="button" class="primary">${t("guide.start")}</button><p class="note">${t("guide.hint")}</p>
       <div class="row"><button id="g-free" type="button">${P("Serbest topla", "Free build")}</button></div>
@@ -874,7 +873,11 @@ function glide(objs: (import("three").Object3D | null | undefined)[], minY: numb
   const box = caseMod.worldBox(objs);
   if (!box) return;
   const c = box.center;
-  const dist = Math.min(130, Math.max(40, box.radius * 2.6));
+  // On a portrait canvas the horizontal angle limits how much of the assembly fits.
+  const camera = stage.camera;
+  const halfAngle = Math.atan(Math.tan(camera.getEffectiveFOV() * Math.PI / 360) * Math.min(1, camera.aspect));
+  const dist = Math.max(40, box.radius * 1.05 / Math.sin(halfAngle));
+  stage.controls.maxDistance = Math.max(160, dist * 1.1);
   const dir = (heading ?? stage.camera.position.clone().sub(stage.controls.target)).clone().normalize();
   if (dir.y < minY) {
     const h = Math.hypot(dir.x, dir.z) || 1;

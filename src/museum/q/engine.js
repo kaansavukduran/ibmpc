@@ -379,8 +379,8 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
   const slider = $("#explode");
   const toggle = (btn, key) => { S[key] = !S[key]; btn.setAttribute("aria-pressed", S[key]); };
   slider.addEventListener("input", () => { stopMotion(); S.explodeGoal = +slider.value; $("#btnExplode").setAttribute("aria-pressed", S.explodeGoal > 0.5); });
-  $("#btnExplode").addEventListener("click", () => { stopMotion(); S.explodeGoal = S.explodeGoal > 0.5 ? 0 : 1; slider.value = S.explodeGoal; $("#btnExplode").setAttribute("aria-pressed", S.explodeGoal > 0.5); if (!S.sel) overview(S.explodeGoal > 0.5); });
-  slider.addEventListener("change", () => { if (!S.sel) overview(S.explodeGoal > 0.5); });
+  $("#btnExplode").addEventListener("click", () => { stopMotion(); S.explodeGoal = S.explodeGoal > 0.5 ? 0 : 1; slider.value = S.explodeGoal; $("#btnExplode").setAttribute("aria-pressed", S.explodeGoal > 0.5); overview(S.explodeGoal > 0); });
+  slider.addEventListener("change", () => { overview(S.explodeGoal > 0); });
   $("#btnMore").addEventListener("click", (e) => {
     const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
     e.currentTarget.setAttribute("aria-expanded", open); $("#barMore").hidden = !open; $("#learn").classList.toggle("adv", open);
@@ -437,7 +437,11 @@ export function mountQ({ parts: PARTS, motions: MOTIONS = [], lang = "tr", backg
     if (camGoal) {
       camera.position.lerp(camGoal.pos, 1 - Math.exp(-4 * rate * dt));
       controls.target.lerp(camGoal.target, 1 - Math.exp(-4 * rate * dt));
-      if (camera.position.distanceTo(camGoal.pos) < 0.2 || now - camGoal.t0 > 2200) camGoal = null;
+      if (now - camGoal.t0 > 1500 || (camera.position.distanceTo(camGoal.pos)<0.02 && controls.target.distanceTo(camGoal.target)<0.02)) {
+        camera.position.copy(camGoal.pos);
+        controls.target.copy(camGoal.target);
+        camGoal=null;
+      }
     }
     controls.update();
     if (S.motion && S.playing && S.explode < 0.001 && !reduced) { S.mt = (S.mt + dt / (S.motion.duration || 4)) % 1; S.motion.apply(S.mt, ctx); }

@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.41.0 · 2026-12-12
+- TR: 120 cihazı 11 dönemde sırayla gez, son cihazdan devam et. Dokuz konuyu ilgili cihazda rehberle öğren. IBM PC ve Terminal bölümleri açıklama ve örneklerle ilerler. Eğik düzlemde uzaklığı doğrudan ders kartından seç. Sökme ve takma boyunca kamera parçayı kadrajda tutar.
+- EN: Explore 120 devices in 11 periods and resume at the last device. Nine guided topics now sit with the relevant devices. IBM PC and Terminal show explanations and examples. Select travel directly on the incline lesson card. The camera frames the part through removal and refitting.
+
 ## 4.40.3 · 2026-12-12
 - TR: Parça denetimlerini dil başına 41 model içeren üç gruba ayırdık. Her sayfanın tam bir kez sınandığını kontrol ediyoruz. Kamera testi hata ayrıntılarını bildiriyor.
 - EN: Split the parts audit into three groups of 41 models per language. Test exact coverage and report camera failures in Actions.

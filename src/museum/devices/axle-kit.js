@@ -16,7 +16,7 @@ export function axleKit(model,winch) {
     controls:[["−¼",n=>n-1],["+¼",n=>n+1],["0",()=>0],["½",()=>2],["1",()=>4],["2",()=>8]],
     first:{text:winch?T("Kolu çeyrek tur döndür.","Turn the handle one quarter turn."):T("Sağ tekeri çeyrek tur döndür.","Give the right wheel a quarter turn."),target:"act:turn",value:1,check:s=>s.turns>0},
     lessons:[{title:winch?T("İpi sar","Wind the rope"):T("Turdan yola","From turns to travel"),steps:[
-      {text:T("Araçlar → Mekanizma içinde 1'i seç. Çevre ile milin aldığı yolları karşılaştır.","Choose 1 in Tools → Mechanism. Compare travel at the rim and shaft."),value:4,check:s=>s.position===4 && Math.abs(s.rim-8*Math.PI)<1e-8},
+      {text:T("1'i seç. Çevre ile milin aldığı yolları karşılaştır.","Choose 1. Compare travel at the rim and shaft."),value:4,check:s=>s.position===4 && Math.abs(s.rim-8*Math.PI)<1e-8},
       {text:winch?T("2 turu seç. 1 cm yarıçaplı tambur kaç cm ip sarar?","Choose 2 turns. How much line winds onto the 1 cm drum?"):T("2 turu seç. Yolun iki katına çıktığını doğrula.","Choose 2 turns. Check that the distance doubles."),value:8,check:s=>s.position===8 && Math.abs(s.drum-4*Math.PI)<1e-8},
     ],recap:winch?T("Kol, tamburdan dört kat fazla yol alır. İdeal kuvvet kazancı dörttür.","The handle travels four times as far as the drum surface. Ideal mechanical advantage is four."):
       T("Çevre 2πr'dir. 4 cm yarıçaplı teker iki turda yaklaşık 50,27 cm ilerler.","Circumference is 2πr. A 4 cm radius wheel travels about 50.27 cm in two turns.")}],

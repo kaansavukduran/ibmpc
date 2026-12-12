@@ -20,7 +20,7 @@ export default mechanism({
   first: { text:T("Gövdeyi çevir. Kırmızı okun yönüne dikkat et.","Turn the body. Watch the red arrow."), target:"act:turn", value:15, check:s=>s.turns>0 },
   lessons: [
     { title:T("Yönü koru","Hold a bearing"), steps:[
-      { text:T("Araçlar → Mekanizma ile +90° seç. Sol teker ilerlerken ok gövdeye göre geri döner.","Choose +90° in Tools → Mechanism. The left wheel advances as the pointer turns back relative to the body."),
+      { text:T("+90° seç. Sol teker ilerlerken ok gövdeye göre geri döner.","Choose +90°. The left wheel advances as the pointer turns back relative to the body."),
         value:90,check:s=>s.position===90 && s.world===0 },
       { text:T("−90° seç. Bu kez sağ teker ilerler. Ok yine ilk yönünü gösterir.","Choose −90°. Now the right wheel advances. The arrow still faces its original direction."),
         value:-90,check:s=>s.position===-90 && s.world===0 },

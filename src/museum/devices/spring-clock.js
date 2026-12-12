@@ -17,7 +17,7 @@ export default mechanism({
   first:{text:T("Tambura dokun. Sağ çarkın bir diş ilerlediğine dikkat et.","Tap the barrel. Watch the right wheel advance a tooth."),target:"act:turn",value:1,check:s=>s.turns>0},
   lessons:[
     {title:T("Enerji ve kaçış","Energy and release"),steps:[
-      {text:T("Araçlar → Mekanizma içinde 12'yi seç. Kalan enerjiye bak.","Choose 12 in Tools → Mechanism. Check the stored energy."),value:12,check:s=>s.energy===0.5},
+      {text:T("12'yi seç. Kalan enerjiye bak.","Choose 12. Check the stored energy."),value:12,check:s=>s.energy===0.5},
       {text:T("23'ü seç. Son vuruş için ne kadar enerji kaldı?","Choose 23. How much energy remains for the last beat?"),value:23,check:s=>s.position===23},
       {text:T("+1 ile son dişi ilerlet.","Use +1 to advance the last tooth."),value:24,check:s=>s.energy===0},
     ]},

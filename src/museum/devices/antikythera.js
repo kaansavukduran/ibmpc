@@ -24,7 +24,7 @@ export default mechanism({
     target: "act:turn", value: 1, check: s => s.turns > 0 },
   lessons: [
     { title: T("Meton döngüsü", "Metonic cycle"), steps: [
-      { text: T("Araçlar → Mekanizma altında Başlangıç düğmesine bas.", "In Tools → Mechanism press Epoch."), value: 0, check: s => s.position === 0 },
+      { text: T("Mekanizma altında Başlangıç düğmesine bas.", "In Mechanism press Epoch."), value: 0, check: s => s.position === 0 },
       { text: T("19 yılı seç. Meton ilk hücreye dönerken Saros 13'e gelir.", "Select 19 years. Meton returns to cell 1 and Saros reaches cell 13."),
         value: 235, check: s => s.position === 235 && s.metonic === 0 && s.saros === 12,
         why: T("Dişli oranı 254/19. Ay 254 tur atarken Güneş 19 tur ilerler. Fark 235 aydır.", "The ratio is 254/19. Subtract 19 solar turns from 254 lunar turns to get 235 months.") },

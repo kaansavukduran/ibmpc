@@ -17,7 +17,7 @@ export default mechanism({
   first:{text:T("Diske dokun. Tekerin merkezden uzaklığını izle.","Tap the disc. Watch the wheel’s distance from the centre."),target:"act:turn",value:1,check:s=>s.turns>0},
   lessons:[
     {title:T("Negatif geri besleme","Negative feedback"),steps:[
-      {text:T("Araçlar → Mekanizma içinde x = 0 seç. Başlangıç yarıçapını oku.","Choose x = 0 in Tools → Mechanism. Read the initial radius."),value:0,check:s=>s.radius===2.6},
+      {text:T("x = 0 seç. Başlangıç yarıçapını oku.","Choose x = 0. Read the initial radius."),value:0,check:s=>s.radius===2.6},
       {text:T("x = 1 seç. Teker merkeze yaklaşırken y yaklaşık 0,368 olur.","Choose x = 1. As the wheel approaches the centre, y falls to about 0.368."),value:10,check:s=>s.position===10 && Math.abs(s.y-Math.exp(-1))<0.001},
     ]},
     {title:T("Sayısal hatayı ölç","Measure numerical error"),steps:[
