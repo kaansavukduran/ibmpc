@@ -38,3 +38,26 @@ function lever(c,T,bucket=false) {
     ["Uzun ucu 15 mm indir. Kısa uç yaklaşık 5 mm yükselir. Mesafeleri perçinden itibaren ölç.","Lower the long end 15 mm. The short end rises about 5 mm. Measure each arm from the pivot."]);
 }
 recipes.lever=lever;
+
+recipes.wedge=(c,T)=>{
+  const [base,wedge,ramp,sled,load]=c.parts;
+  stock(base,T,["160 × 80 × 4 mm mukavva","160 × 80 × 4 mm board"],
+    ["İki katı aynı boyda kes, toplam 8 mm olsun.","Cut two matching layers for 8 mm total thickness."],
+    ["Tabla eğilirse iki düz kitap arasında kurut.","Dry the base between flat books if it warps."],{qty:2,extra:[glue],alt:card});
+  stock(wedge,T,["30 × 116,19 mm dik kenarlı karton üçgen","Card triangle with 30 and 116.19 mm legs"],
+    ["Eğik kenar 120 mm. İki yan duvarın dış yüzleri arasında 54 mm bırak.","Slope length 120 mm. Space the outer faces of the two side walls 54 mm apart."],
+    ["Rampa sallanıyorsa üçgenlerin tabanlarını üst üste getirip eşitle.","If the track rocks, stack the triangles and trim the bases to match."],
+    {qty:2,extra:[glue],join:["Üçgenleri merkez çizgisinin iki yanına paralel ve dik yapıştır. Yüksek uçları aynı hizaya getir.","Glue both triangles upright, parallel on either side of the centreline. Align the high ends."]});
+  stock(ramp,T,["120 × 50 × 3 mm sert karton","120 × 50 × 3 mm stiff card"],
+    ["Ölçeği eğim boyunca 0–120 mm işaretle. Yatay izdüşümü ölçme.","Mark 0–120 mm along the slope. Measure on the track itself."],
+    ["Yol çökerse ortaya üçüncü bir destek ekle.","If it sags, add a third support in the middle."],
+    {join:["İki yan duvarın iç yüzüne taşan karton şeritleri katla. Rampayı şeritlere ortalayarak yapıştır.","Fold card strips into inward ledges on both side walls. Centre and glue the ramp to these ledges."]});
+  stock(sled,T,["20 × 28 × 3 mm kaygan yüzlü karton","20 × 28 × 3 mm smooth card"],
+    ["20 mm’lik kenar hareket yönünde olsun. Bir kenarına gösterge çiz.","Put the 20 mm side along the motion. Mark an index on one edge."],
+    ["Sürtünüyorsa altına tek kat düz bant yapıştır.","Cover the underside with smooth tape if it drags."],
+    {alt:["Düz ambalaj kartonu","Smooth packaging card"],join:["Alçak taraftaki kenarı sıfır çizgisine koy. Kızağı rampaya yapıştırma.","Align the downhill edge with zero. Keep the sled free."]});
+  stock(load,T,["16 mm kâğıt küp","16 mm paper cube"],["İçi boş, hafif bir küp kullan.","Use a hollow lightweight cube."],
+    ["Küp yana kayarsa tabanını yeniden ortalayıp bantla.","Re-centre and tape the cube if it slips sideways."],
+    {join:["Küpü kızağın ortasına bantla. Kızağın alt kenarını 40 mm çizgisine kadar it.","Tape the cube to the sled centre. Push the lower edge to the 40 mm line."]});
+  pattern(c,T,"wedge",["Aynı köşenin yüksekliğini önce sıfırda, sonra 40 mm’de ölç. Fark 10 mm olmalı.","Measure the same corner at zero and 40 mm. Its height should increase by 10 mm."]);
+};
