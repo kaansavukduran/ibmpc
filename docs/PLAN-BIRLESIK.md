@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.56.1 | Uygulandı | Dokunarak ilerletilen 11 şema, paylaşılabilir kesitler ve canlı A4 kalıp doğrulaması. |
 | 4.56.0 | Uygulandı | 129 cihaz, 132 montaj sayfası ve 755 parça grubu için iki dilde içerik denetimi, ayrı malzeme listesi ve on sayfa A4 kalıp. |
 | 4.55.0 | Uygulandı | 2010–2026 sistemleri, Raspberry Pi bağlantı desteği ve kavram modeli sınırları. |
 | 4.54.0 | Uygulandı | 2000–2008 için 16 sistemde uyumluluk ve bağlantı rehberi, parçaya göre sorun giderme. |

@@ -1,3 +1,4 @@
+import { addSection } from "./sections.js";
 import { systemGuide } from "./paths.js";
 import { logicLab } from "./logic.js";
 import { replicaGuide } from "./replicas.js";
@@ -13,5 +14,9 @@ export function prepare(id,c,lang) {
   else replicaGuide(id,c,T);
   if (["hollerith","z3","colossus","eniac","baby","edsac","pdp8","i4004"].includes(id)) c.workshop.gauge=logicLab;
   systemGuide(id,c,T);
+  addSection(id,c,T);
+  if(c.workshop && c.parts.some(p=>p.make.mode!=="buy")){
+    c.workshop.intro+=T(" Bu maket fiziksel olarak denenmedi."," This model has not been physically tested.");
+  }
   return c;
 }

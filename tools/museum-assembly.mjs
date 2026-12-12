@@ -97,7 +97,7 @@ try {
     await checkWidth();
     await page.locator("#tabBom").tap();
     assert.equal(await page.locator("#bom table").count(),1);
-    assert.doesNotMatch(await page.locator("#bom").textContent(),/Hazır al|Buy|piyasa/);
+    assert.doesNotMatch(await page.locator("#bom").textContent(),/Hazır al|Alırken|Buy|buying|piyasa/);
     await page.goto(base+"/parca.html?d=kim1&montaj=all&lang="+lang);
     const lesson=page.locator('#instruction a[href*="kim1"]');
     await lesson.waitFor();

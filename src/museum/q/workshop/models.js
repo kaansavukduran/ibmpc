@@ -138,11 +138,7 @@ recipes.pulley=(c,T)=>{
   stock(load,T,["Boş kâğıt kutu","Empty paper box"],["Yalnız boş kutu kullan.","Use an empty box only."],
     ["Kutu eğikse alt milin ortasına taşı.","Centre the box on the lower block if tilted."]);
   c.workshop={template:"./patterns/pulley.svg",intro:T("Dört ip kolu aynı ipin parçaları. Sayısal yük yalnız simülasyon içindir.","Four runs share one thread. The numerical load is simulated only."),
-    finish:T("İpi yavaşça 8 cm çek. Alt blok yaklaşık 2 cm yükselir.","Pull 8 cm slowly. The lower block rises about 2 cm."),
-    section:`<svg viewBox="0 0 320 190" role="img" aria-label="${T("İp yolu","Cord path")}"><path d="M25 20H290" stroke="currentColor" stroke-width="4"/>
-      ${[75,125,175,225].map((x,i)=>`<circle cx="${x}" cy="${i%2?55:134}" r="22" fill="#b5773e"/>`).join("")}
-      <path d="M50 20V134a25 25 0 0 0 50 0V55a25 25 0 0 1 50 0V134a25 25 0 0 0 50 0V55a25 25 0 0 1 50 0V140m-7 -9l7 9 7 -9" stroke="#289e99" stroke-width="4" fill="none"/>
-      <g fill="currentColor" font-size="13"><text x="60" y="105">1</text><text x="110" y="105">2</text><text x="160" y="105">3</text><text x="210" y="105">4</text><text x="260" y="140">8 cm</text><text x="50" y="182">${T("Açılmış ip yolu","Unfolded path")} · ↑ 2 cm</text></g></svg>`};
+    finish:T("İpi yavaşça 8 cm çek. Alt blok yaklaşık 2 cm yükselir.","Pull 8 cm slowly. The lower block rises about 2 cm.")};
 };
 recipes["first-gears"]=(c,T)=>{
   for(const [i,p] of c.parts.entries()){

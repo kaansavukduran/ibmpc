@@ -106,7 +106,7 @@ export function skeleton(el, L) {
 <div id="tip" hidden></div>`;
 }
 
-export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = [], lang = "tr", background = null, title = "", note = "" }) {
+export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions: MOTIONS = [], lang = "tr", background = null, title = "", note = "" }) {
   const L = UI[lang] || UI.tr;
   const MODES = { diy: { t: L.diy, long: L.diyL }, mod: { t: L.mod, long: L.modL }, buy: { t: L.buy, long: L.buyL } };
   const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -193,6 +193,8 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
   // ---------- part list ----------
   const studyOnly=d=>d.make.inspect || (d.make.mode==="buy" && d.make.label);
   const supplies=PARTS.filter(d=>!studyOnly(d)), study=PARTS.filter(studyOnly);
+  const studyHeading=lang==="en"?"Model notes":"Model bilgisi";
+  if(!supplies.length)$("#tabBom").textContent=lang==="en"?"Components":"Bileşenler";
   const counts = { diy: 0, mod: 0, buy: 0 };
   for (const d of PARTS) counts[d.make?.mode] = (counts[d.make?.mode] || 0) + 1;
   const included = PARTS.filter(d=>d.make.label=== (lang==="en"?"On board":"Kartla gelir")).length;
@@ -244,10 +246,10 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
     if (m.check) how += `<p class="chk"><b>${L.check}:</b> ${esc(m.check)}</p>`;
     h += drawer("how", mode === "mod" ? L.howMod : m.inspect ? L.check : mode === "buy" ? L.can : L.howDiy, how);
     const s = m.source;
-    if (s) h += drawer("src", m.inspect ? L.spec : mode === "diy" ? L.srcDiy : L.srcBuy, `
-        ${s.names?.length ? `<p><b>${L.names}:</b> ${s.names.map(esc).join(" · ")}</p>` : ""}
-        ${s.spec ? `<p><b>${L.spec}:</b> ${esc(s.spec)}</p>` : ""}
-        ${s.search?.length ? `<p class="muted mb0">${L.search}</p><div class="chips">${s.search.map((q) => `<button class="chip" data-copy="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : ""}
+    if (s) h += drawer("src", studyOnly(d) ? studyHeading : mode === "diy" ? L.srcDiy : L.srcBuy, `
+        ${s.names?.length ? `<p><b>${studyOnly(d)?L.part:L.names}:</b> ${s.names.map(esc).join(" · ")}</p>` : ""}
+        ${s.spec ? `<p><b>${studyOnly(d)?studyHeading:L.spec}:</b> ${esc(s.spec)}</p>` : ""}
+        ${!studyOnly(d) && s.search?.length ? `<p class="muted mb0">${L.search}</p><div class="chips">${s.search.map((q) => `<button class="chip" data-copy="${esc(q)}">${esc(q)}</button>`).join("")}</div>` : ""}
         ${s.where?.length ? `<p class="mb2"><b>${L.where}:</b></p>${ul(s.where)}` : ""}
         ${s.alt ? `<p class="mt8"><b>${L.alt}:</b> ${esc(s.alt)}</p>` : ""}
         ${s.links?.length ? `<p class="mt8">${s.links.map((l) => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.t)}</a>`).join(" · ")}</p>` : ""}`);
@@ -291,7 +293,7 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
   // ---------- bill of materials ----------
   const TOOLS_ALL = [...new Set(PARTS.flatMap((d) => d.make?.tools || []))];
   const makeTable=(parts,study)=>`<div class="tw"><table><thead><tr><th>${L.part}</th><th>${L.way}</th>
-    ${study?"":`<th>${L.qty}</th>`}<th>${study?L.spec:L.need}</th></tr></thead><tbody>${parts.map(d=>{
+    ${study?"":`<th>${L.qty}</th>`}<th>${study?studyHeading:L.need}</th></tr></thead><tbody>${parts.map(d=>{
       const m=d.make, mode=m.mode;
       const what=study ? (m.source?.spec || m.joins) : mode==="buy" ? m.source.names.join(" · ") : m.materials.join(", ");
       return `<tr class="pick" data-id="${d.id}"><td>${sw(d.color,10)} ${esc(d.name)}</td>
@@ -308,7 +310,8 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
   const build = $("#build");
   const guide = assemblyGuide({build, ordered:ORDER.map(id=>P.get(id).def), workshop, lang, L, esc, ol,
     scrub:MOTIONS.length>0, motion: !reduced && MOTIONS.length ? (MOTIONS[0].name || L.btnMotion) : ""});
-  if (guide.template) $("#bom").insertAdjacentHTML("afterbegin",guide.template);
+  if (guide.template) $("#bom").insertAdjacentHTML("afterbegin",guide.template+
+    `<br><a class="pattern" href="./ibmpc-kaliplar.pdf" target="_blank" rel="noopener">${lang==="en"?"All ten A4 sheets · PDF":"10 A4 kalıbın tümü · PDF"}</a>`);
   const fit = $("#fitPart");
   const section = workshop?.section;
   if (section) {
@@ -317,9 +320,11 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
     const diagram = document.createElement("div");
     diagram.id = "sectionView";
     diagram.innerHTML = section;
+    workshop.setupSection?.(diagram);
     fit.before(diagram,toggleSection);
     const showSection = open => {
       diagram.hidden = !open;
+      onSection?.(open);
       fit.inert = open;
       hand.show(!open && !fit.hidden);
       canvas.inert = open;

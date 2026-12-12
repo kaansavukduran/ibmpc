@@ -54,9 +54,18 @@ if (!Object.hasOwn(Q_LOADERS,id)) {
     else url.searchParams.delete("part");
     if (url.href !== location.href) history.replaceState(history.state,"",url);
   }
-  const model = mountQ({ onAssembly, workshop: c.workshop, note: c.note, parts: c.parts, motions: c.motions || [], lang, title: c.short || c.title });
+  function onSection(open) {
+    const url = new URL(location.href);
+    if(open) url.searchParams.set("kesit","1");
+    else url.searchParams.delete("kesit");
+    if(url.href!==location.href)history.replaceState(history.state,"",url);
+  }
+  const model = mountQ({ onSection, onAssembly, workshop: c.workshop, note: c.note, parts: c.parts, motions: c.motions || [], lang, title: c.short || c.title });
   const part = params.get("part");
   if (params.get("montaj") === "all") model.showTab("build",null);
   else if (params.get("montaj") === "1") model.showTab("build", Math.max(0, model.ORDER.indexOf(part)));
   else if (model.P.has(part)) model.select(part, true);
+  if (params.get("kesit")==="1" && ["1","all"].includes(params.get("montaj"))) {
+    root.querySelector("#sectionToggle")?.click();
+  }
 }

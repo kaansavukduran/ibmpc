@@ -81,6 +81,7 @@ jobs:
               node tools/museum-touch.mjs
               node tools/museum-assembly.mjs
               node tools/fit-touch.mjs
+              node tools/museum-sections.mjs
               MUSEUM_HALF=second node tools/museum-test.mjs
               ;;
             smoke)

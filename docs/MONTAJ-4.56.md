@@ -10,6 +10,14 @@ Müzede 129 cihaz var. PC Topla’nın üç inceleme sayfasıyla birlikte 132 mo
 4. [Palangada](https://kaansavukduran.github.io/ibmpc/parca.html?d=pulley&montaj=1) tek ipi dört makaradan geçir. Yalnız boş kâğıt kutu kullan. İpi 8 cm çekince ideal düzende kutu 2 cm yükselir.
 5. [Pascaline](https://kaansavukduran.github.io/ibmpc/parca.html?d=pascaline&montaj=1) için son sayfadaki iki kadranı 09’a getir. Birler kadranını bir çizgi ilerlet. Onlar kadranını bu makette elle ilerletirsin. Makinenin kolu bu işi nasıl yapıyor, 3B model üzerinde izle.
 
+## Parmağınla ilerlet
+
+[Hareketli eğik düzlem](https://kaansavukduran.github.io/ibmpc/parca.html?d=wedge&montaj=1&kesit=1) açılınca çubuğu 4 cm’ye getir. Şema, montajdaki parçayı yerleştirme hareketinden bağımsız çalışır. **3B model** ile montaja dön. Seçtiğin kesiti paylaşmak için adresi kopyalayabilirsin.
+
+- [Palanganın ip yolu](https://kaansavukduran.github.io/ibmpc/parca.html?d=pulley&montaj=1&kesit=1) dört ip kolunu ayrı renk ve numaralarla gösterir.
+- [Pascaline](https://kaansavukduran.github.io/ibmpc/parca.html?d=pascaline&montaj=1&kesit=1) ve [Curta](https://kaansavukduran.github.io/ibmpc/parca.html?d=curta&montaj=1&kesit=1) şemalarında 09’dan 10’a geçişi üç aşamada inceleyebilirsin. Çizimler elde işlemini açıklar. İki makinenin iç mekanizması farklıdır.
+- [IBM 5150’de dört kablo yolu](https://kaansavukduran.github.io/ibmpc/parca.html?d=ibmpc&montaj=1&kesit=1) ve [Raspberry Pi 4’te altı bağlantı adımı](https://kaansavukduran.github.io/ibmpc/parca.html?d=rpi4&montaj=1&kesit=1) arasında sürgüyle ilerle.
+
 ## Parça mı alacağım, modeli mi inceleyeceğim?
 
 - 4.44–4.49 döneminde masaüstü düzenekleri, dişli aktarımı, saat, kart ve sayaç çalışmaları yer alır. Kâğıt modeller hareketin bir bölümünü gösterir. Kalıp dosyası ilk dokuz düzenek ve elde aktarımı içindir.

@@ -1,4 +1,3 @@
-import { cableMap } from "./ibm.js";
 // External kit and a concrete observation for each reference configuration.
 // Internal parts remain a teaching cutaway. The model is not a service guide.
 export const paths={
@@ -85,7 +84,6 @@ export function systemGuide(id,c,T){
     if(conceptual)m.source={names:[p.name],where:[T("Yalnız kavramsal çizim","Concept illustration only")],spec:m.source.spec,search:[]};
   }
   c.workshop={intro,finish:focus,trace:true};
-  if(id==="ibmpc"){c.workshop.section=cableMap(T);c.workshop.sectionName=T("Kablo yolu","Cable map");}
 }
 
 Object.assign(paths,{

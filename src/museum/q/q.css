@@ -204,3 +204,6 @@ tr.pick { cursor: pointer; } tr.pick:hover { background: var(--paper-2); }
 .logic svg { width:100%; display:block; }
 .logic select { color:var(--ink); background:var(--paper); font:inherit; padding:8px; border-radius:6px; }
 .logic li { margin-block:8px; }
+#sectionView:has(#sectionRange) { padding-bottom:78px; }
+#sectionView output { position:absolute; bottom:55px; inset-inline:4px; text-align:center; font:600 14px/1.35 var(--sans); }
+#sectionRange { position:absolute; inset: auto 14px 8px 125px; height:42px; width:calc(100% - 139px); margin:0; accent-color:var(--cga); touch-action:pan-y; }

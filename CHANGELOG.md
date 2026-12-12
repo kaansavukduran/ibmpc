@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.56.1 · 2026-12-12
+- TR: Dokunarak ilerletilen 11 şema, paylaşılabilir kesitler ve canlı A4 kalıp doğrulaması.
+- EN: Add eleven touch-controlled diagrams, shareable section views and live template verification.
+
 ## 4.56.0 · 2026-12-12
 - TR: 129 cihaz, 132 montaj sayfası ve 755 parça grubu için iki dilde içerik denetimi, ayrı malzeme listesi ve on sayfa A4 kalıp.
 - EN: Check all 755 part records in both languages, separate study groups from supplies and publish ten A4 sheets.
