@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.59.1 · 2026-12-12
+- TR: Küçük ekranlarda Windows kurulumu ve pencere başlığı ekrana sığar. Cihazın çalışma notları ve kaynakları sayfa düğmeleriyle okunur.
+- EN: Fit Windows setup and title bars on small screens, paginate reference notes and verify all 129 cards in portrait and landscape.
+
 ## 4.59.0 · 2026-12-12
 - TR: Zaman çizgisinde 129 modelin görseli, tek cihaz ve yıl sırasıyla gezinme. Telefon dersinde sayfaları değiştirirken sahne ve ölçüm tuşları yerinde kalır.
 - EN: Show one illustrated stop at a time, browse 129 models in chronological order and keep lesson controls fixed while reading.

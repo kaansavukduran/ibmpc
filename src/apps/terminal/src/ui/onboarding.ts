@@ -80,9 +80,12 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
             card(t('osMac'), 'MacBook, iMac, Mac mini', computer === 'macos', () => pick('macos')),
             card(t('osWin'), 'Windows 10, 11', computer === 'windows', () => pick('windows')),
             card('BSD', 'FreeBSD, OpenBSD', computer === 'bsd', () => pick('bsd')),
-            card(t('osUnknown'), t('osUnknownD'), computer === 'unknown', () => pick('unknown')),
+            card(t('osUnknown'), matchMedia('(max-width:900px)').matches
+              ? (lang()==='tr'?'Ubuntu ile başla':'Start with Ubuntu') : t('osUnknownD'), computer === 'unknown', () => pick('unknown')),
           ),
-          computer === 'windows' ? h('p', { class: 'ob-warn' }, t('winNote')) : null,
+          computer === 'windows' ? h('p', { class: 'ob-warn' }, matchMedia('(max-width:900px)').matches
+            ? (lang()==='tr' ? 'Windows’ta Linux komutlarını öğrenmek için WSL seçebilirsin.' : 'Choose WSL to learn Linux commands on Windows.')
+            : t('winNote')) : null,
           nav(true, () => ((step = 2), render())),
         ];
       } else if (step === 2) {
@@ -210,6 +213,7 @@ export function onboarding(root: HTMLElement, prev: Settings | null): Promise<Pi
       }
       // every step has a level-one heading: the first shows it, the others keep it for screen readers
       const h1 = step === 0 ? null : h('h1', { class: 'sr-only' }, 'Terminal Kadıköy');
+      box.dataset.step=String(step);
       box.replaceChildren(...[h1, dots, ...body].filter(Boolean) as Node[]);
     };
     render();

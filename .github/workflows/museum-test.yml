@@ -78,6 +78,7 @@ jobs:
               python3 -m http.server 4491 --bind 127.0.0.1 --directory "$RUNNER_TEMP/site" >/dev/null 2>&1 &
               curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:4491/ibmpc/ >/dev/null
               BASE=http://127.0.0.1:4491/ibmpc node tools/release-check.mjs
+              node tools/timeline-mobile.mjs
               node tools/museum-touch.mjs
               node tools/museum-assembly.mjs
               node tools/fit-touch.mjs

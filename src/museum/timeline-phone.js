@@ -1,3 +1,4 @@
+import { turnPages } from "./reading.js";
 // Use the actual catalogue entries, including their links and open state.
 export function phoneTimeline(en){
   const media=matchMedia("(max-width:900px)");
@@ -23,8 +24,39 @@ export function phoneTimeline(en){
     picture.src="./models/"+current.id.slice(3)+".webp";
     current.querySelector(".m-actions").before(picture);
   }
-  let cards=[],current,expanded=false;
+  let cards=[],current,expanded=false,closeNotes;
+  timeline.addEventListener("toggle",event=>{
+    const notes=event.target;
+    if(!notes.matches(".m-body>details"))return;
+    if(!notes.open || expanded || !media.matches){
+      if(notes===current?.querySelector(".note-open"))closeNotes?.();
+      return;
+    }
+    closeNotes?.();
+    const copy=document.createElement("div");
+    const footer=document.createElement("div");
+    copy.className="info-copy";
+    footer.className="info-tools";
+    const close=document.createElement("button");
+    close.textContent=en?"Close":"Kapat";
+    close.onclick=()=>{notes.open=false;notes.querySelector("summary").focus();};
+    footer.append(close);
+    copy.append(...[...notes.children].slice(1));
+    notes.append(copy,footer);
+    notes.classList.add("note-open");
+    const detach=turnPages(notes,copy,footer,en);
+    closeNotes=()=>{
+      detach();
+      notes.classList.remove("note-open");
+      notes.append(...copy.children);
+      copy.remove();
+      footer.remove();
+      notes.open=false;
+      closeNotes=null;
+    };
+  },true);
   function show(target){
+    closeNotes?.();
     current?.classList.remove("current-stop");
     current=target?.matches(".m-card")?target:target?.querySelector(".m-card")||cards[0];
     if(!current)return;
@@ -42,6 +74,7 @@ export function phoneTimeline(en){
   next.onclick=()=>select(cards[picker.selectedIndex+1]);
   picker.onchange=()=>select(cards[picker.selectedIndex]);
   function mode(){
+    closeNotes?.();
     document.body.classList.toggle("one-stop",media.matches && !expanded);
     list.textContent=expanded?(en?"One device":"Tek cihaz"):(en?"Full list":"Tüm liste");
     draw();

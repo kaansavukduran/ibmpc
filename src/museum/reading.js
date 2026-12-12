@@ -11,13 +11,6 @@ export function phoneReading(panel,en) {
     if(header && phone.matches){
       const copy=document.createElement("div");
       copy.className="lesson-copy";
-      const pages=document.createElement("span");
-      pages.className="lesson-pages";
-      pages.innerHTML='<button type="button">‹</button><span aria-live="polite"></span><button type="button">›</button>';
-      const [prev,count,next]=pages.children;
-      prev.ariaLabel=en?"Previous page":"Önceki sayfa";
-      next.ariaLabel=en?"Next page":"Sonraki sayfa";
-      header.append(pages);
       const undo=[];
       function move(node,to){
         if(!node)return;
@@ -37,48 +30,65 @@ export function phoneReading(panel,en) {
       const swap=panel.querySelector(".t-swap");
       if(swap) {
         move(swap.querySelector("p"),copy);
+        move(swap.querySelector(".dim"),copy);
         move(swap,panel.querySelector(".tools-row:last-child"));
       }
       header.after(copy);
-      let page=0;
-      function layout(){
-        if(!copy.clientWidth)return;
-        const stride=copy.clientWidth+16;
-        const total=Math.max(1,Math.round((copy.scrollWidth+16)/stride));
-        page=Math.min(Math.max(0,page),total-1);
-        pages.hidden=total===1;
-        count.textContent=(page+1)+"/"+total;
-        prev.disabled=!page;
-        next.disabled=page===total-1;
-        copy.scrollLeft=page*stride;
-      }
-      prev.onclick=()=>{page--;layout();};
-      next.onclick=()=>{page++;layout();};
-      copy.addEventListener("focusin",e=>{
-        const shift=e.target.getBoundingClientRect().left-copy.getBoundingClientRect().left;
-        page=Math.floor((copy.scrollLeft+shift+2)/(copy.clientWidth+16));
-        layout();
-      });
-      const resize=new ResizeObserver(layout);
-      resize.observe(copy);
-      const changes=new MutationObserver(()=>{
-        page=0;
-        layout();
-        panel.scrollTop=0;
-      });
-      changes.observe(copy,{attributes:true,attributeFilter:["open","hidden"],subtree:true});
+      const detach=turnPages(panel,copy,header,en);
       dispose=()=>{
-        resize.disconnect();
-        changes.disconnect();
+        detach();
         for(const reverse of undo.reverse())reverse();
-        copy.remove(); pages.remove();
+        copy.remove();
         dispose=null;
       };
-      layout();
+
     }
     observer.observe(panel,{childList:true});
   }
   const observer=new MutationObserver(prepare);
   prepare();
   phone.addEventListener("change",prepare);
+}
+
+export function turnPages(panel,copy,header,en){
+  const pages=document.createElement("span");
+  pages.className="lesson-pages";
+  pages.innerHTML='<button type="button">‹</button><span aria-live="polite"></span><button type="button">›</button>';
+  const [prev,count,next]=pages.children;
+  prev.ariaLabel=en?"Previous page":"Önceki sayfa";
+  next.ariaLabel=en?"Next page":"Sonraki sayfa";
+  header.append(pages);
+  let page=0;
+  function layout(){
+    if(!copy.clientWidth)return;
+    const stride=copy.clientWidth+16;
+    const total=Math.max(1,Math.round((copy.scrollWidth+16)/stride));
+    page=Math.min(Math.max(0,page),total-1);
+    pages.hidden=total===1;
+    count.textContent=(page+1)+"/"+total;
+    prev.disabled=!page;
+    next.disabled=page===total-1;
+    copy.scrollLeft=page*stride;
+  }
+  prev.onclick=()=>{page--;layout();};
+  next.onclick=()=>{page++;layout();};
+  copy.addEventListener("focusin",e=>{
+    const shift=e.target.getBoundingClientRect().left-copy.getBoundingClientRect().left;
+    page=Math.floor((copy.scrollLeft+shift+2)/(copy.clientWidth+16));
+    layout();
+  });
+  const resize=new ResizeObserver(layout);
+  resize.observe(copy);
+  layout();
+  const changes=new MutationObserver(()=>{
+    page=0;
+    layout();
+    panel.scrollTop=0;
+  });
+  changes.observe(copy,{childList:true,attributes:true,attributeFilter:["open","hidden"],subtree:true});
+  return ()=>{
+    resize.disconnect();
+    changes.disconnect();
+    pages.remove();
+  };
 }

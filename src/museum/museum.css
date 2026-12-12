@@ -265,3 +265,12 @@ body.museum { counter-reset: wing; }
   .one-stop .m-timeline {grid-area:2/2/4/3}
   .one-stop .m-start a+a {display:none}
 }
+.one-stop .m-body>details.note-open {overflow:hidden;inset:4dvh 10px;padding:12px}
+.note-open .info-copy {height:calc(92dvh - 144px);overflow:hidden;column-count:1;column-gap:16px;column-fill:auto;orphans:1;widows:1}
+.info-copy :is(.p-tab,tbody,tr,th,td) {display:block;width:100%;padding:3px 0}
+.info-copy .p-tab th {width:100%}
+.info-tools,.info-tools .lesson-pages:not([hidden]) {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.info-tools {margin-top:10px}
+.info-tools button {min-height:40px;min-width:40px;color:var(--ink);font:15px var(--sans);background:var(--hover);border:1px solid var(--rule-soft);border-radius:8px}
+.info-tools .lesson-pages button {font-size:22px}
+.info-tools button:disabled {opacity:.45}

@@ -104,3 +104,26 @@ pre.cmd {border-left-color:var(--acc)}
   .extra-keys {display:block;max-width:32%;padding:4px}
   .ob-wrap .ob-preview {white-space:pre-wrap;overflow-wrap:anywhere}
 }
+
+@media(max-width:900px) {
+  .chrome-wt .wt-tab {min-width:0;flex:1;gap:5px;padding-inline:6px}
+  .chrome-wt .win-title {min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .chrome-wt :is(.wt-new,.wt-drop) {width:20px}
+  .ob-wrap .ob[data-step="1"] .ob-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ob-wrap .ob[data-step="1"] .ob-card:last-child {grid-column:1/-1}
+  .ob-wrap .ob[data-step="1"] .ob-note {display:none}
+  .ob-wrap .ob-warn {margin:8px 0 0;padding:6px 8px;font-size:13px}
+  .ob-wrap .ob:has(details[open]) .ob-grid {display:none}
+  .ob-wrap details[open] p {margin:6px 0;font-size:14px}
+}
+@media(max-width:900px) and (max-height:520px) {
+  .ob-wrap {padding:4px}
+  .ob-wrap .ob {padding:8px;width:min(100%,670px)}
+  .ob-wrap .ob h2 {margin:4px 0;font-size:16px}
+  .ob-wrap .ob-dots {display:none}
+  .ob-wrap .ob-card {padding:6px}
+  .ob-wrap .ob[data-step="1"] .ob-grid,.ob-wrap .ob[data-step="3"] .ob-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+  .ob-wrap .ob[data-step="1"] .ob-card:last-child {grid-column:auto}
+  .ob-wrap .ob-nav {margin-top:5px}
+  .ob-wrap .ob-info,.ob-wrap .sel {margin:4px 0;padding:5px}
+}
