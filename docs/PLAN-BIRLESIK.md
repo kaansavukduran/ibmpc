@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.55.0 | Uygulandı | 2010–2026 sistemleri, Raspberry Pi bağlantı desteği ve kavram modeli sınırları. |
 | 4.54.0 | Uygulandı | 2000–2008 için 16 sistemde uyumluluk ve bağlantı rehberi, parçaya göre sorun giderme. |
 | 4.53.0 | Uygulandı | 1985–1998 sistemleri, kartuş ve kayıt yolları, üç PC kesiti. |
 | 4.52.0 | Uygulandı | ZX81, BBC Micro, PC-9801, MSX, CPC 464 ve IBM 5150 kablo haritası. |

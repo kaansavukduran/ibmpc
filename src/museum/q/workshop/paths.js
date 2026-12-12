@@ -77,6 +77,11 @@ export function systemGuide(id,c,T){
       m.inspect=true;
       m.source={...m.source,where:[T("Model üzerinde incele","Inspect on the model")],search:[]};
     }
+    if(conceptual){
+      m.remedy=T("Yalnız modeldeki veri yolunu izle.","Follow the illustrated data path only.");
+      m.joins=role;
+      m.why=focus;
+    }
     if(conceptual)m.source={names:[p.name],where:[T("Yalnız kavramsal çizim","Concept illustration only")],spec:m.source.spec,search:[]};
   }
   c.workshop={intro,finish:focus,trace:true};
@@ -137,4 +142,28 @@ Object.assign(paths,{
  "wii":["Wii Disc · NAND · Sensor Bar", "Oyun diskini okuyucuyla eşleştir. Kumandanın işaretleme özelliği için sensör çubuğunu ekranın üstüne veya altına hizala. Kaydı dahili bellekte bul.", "Match the disc to the reader. Align the sensor bar above or below the display for pointing. Locate the save in internal memory."],
  "iphone":["iPhone 2007 · 30-pin", "Alt kenardaki 30 uçlu bağlantıyı bul. Şarj ve veri aynı soketi kullanır. Dokunma katmanı giriş alır, LCD görüntüyü gösterir.", "Find the 30-pin connector on the bottom edge. It carries charging and data. The touch layer senses input and the LCD displays output."],
  "htcdream":["HTC Dream · Android · microSD", "Klavyeyi açınca ekranın yönünü izle. Fotoğrafların tutulduğu microSD ile aboneliği tanımlayan SIM’in görevlerini ayır.", "Slide out the keyboard and observe display orientation. Distinguish the microSD for photos from the SIM identifying the subscription."]
+});
+
+Object.assign(paths,{
+ "ipad":["iPad 2010 · A4 · 30-pin", "Şarj kablosunu geniş 30 uçlu soketle eşleştir. Dokunma algılayıcısından A4’e, oradan LCD’ye uzanan yolu izle.", "Match the charging cable to the wide 30-pin port. Follow touch input to the A4 and back to the LCD."],
+ "n3ds":["Nintendo 3DS · Game Card · SD", "Oyun kartını ve SD yuvasını ayır. Bu örnekte kayıt oyun kartına gider. Kalemi alt ekranda kullan, üst ekranda derinlik etkisini izle.", "Distinguish the game card from the SD slot. This example saves to the game card. Use the stylus below and observe depth on the upper screen."],
+ "vita":["PCH-1000 · PS Vita Card", "Oyun kartıyla Vita hafıza kartının biçimini karşılaştır. Bu modelin kayıt yuvasına doğrudan microSD takılmaz.", "Compare game and Vita memory card shapes. This model does not take a bare microSD in its save slot."],
+ "wiiu":["Wii U · 32 GB · GamePad", "Diski ana birim okur. GamePad ayrı görüntü alır ve dokunma verisini geri gönderir. Bu örnekte kayıt ana birimdedir.", "The console reads the disc. The GamePad receives video and returns touch input. This example saves to the console."],
+ "ps4":["PS4 · HDMI · 2.5″ SATA", "HDMI çıkışını ekranla eşleştir. Kurulum verisi ve kayıt dahili diskte ayrı tutulur. Sürücü değişimi için model kodunu doğrula ve kaydı yedekle.", "Match HDMI to the display. Installs and saves are separate on the internal drive. Check the model code and back up saves before drive replacement."],
+ "xboxone":["Xbox One · Blu-ray · 500 GB", "TV kablosunu HDMI OUT ile eşleştir. IN girişi başka kaynaktan görüntü alır. Oyun diskinin kurulumdan sonra da lisans için gerekli olduğunu izle.", "Match the display to HDMI OUT. IN receives another source. Observe why a disc game still needs the disc for licensing after installation."],
+ "win10":["Windows 10 · x64", "Önyükleme aygıtını ve sistem diskini ayır. Açılıştan sonra PowerShell’de Get-Location ile çalışma dizinini gör.", "Identify the boot device and system drive. After startup run Get-Location in PowerShell to see the working directory."],
+ "switch":["HAC-001 · USB-C · HDMI", "Adaptörü ve HDMI kablosunu yuvaya bağla, konsolu oturt. Görüntü TV’ye geçer. Kayıt ana birimde kalır. Switch Lite bu çıkışı desteklemez.", "Connect power and HDMI to the dock and seat the console. Video moves to the TV while saves stay on the console. Switch Lite lacks this output."],
+ "m1":["Apple M1 · ARM64", "CPU ve GPU’nun aynı bellek havuzunu kullandığını izle. Bellek kapasitesi cihaz seçilirken belirlenir. Masaüstü DIMM yuvası yoktur.", "Trace CPU and GPU access to a shared memory pool. Capacity is selected with the device. There is no desktop DIMM slot."],
+ "ps5":["PS5 Digital · HDMI · SSD", "Ekranı HDMI çıkışına bağla ve dijital oyunun dahili SSD’ye kurulmasını izle. Dahili depolama ile ek M.2 yuvasını ayır.", "Connect HDMI and trace a digital install to internal storage. Distinguish built-in storage from the expansion M.2 slot."],
+ "ps5disc":["PS5 · UHD Blu-ray · 825 GB", "Oyun diskini okuyucuyla eşleştir. Kurulum SSD’ye gider. Diskli oyunu yeniden başlatırken lisans doğrulaması için diski tak.", "Match the game disc to the reader. Installation goes to the SSD. Reinsert the disc for the licence check on launch."],
+ "seriesx":["Xbox Series X · UHD Blu-ray · 1 TB", "Diskli oyunu SSD’ye kur. Optik ortam lisansı taşır. Depolama genişletme kartının ayrı arka yuvasını bul.", "Install a disc title to SSD. The disc supplies the licence. Locate the separate rear storage expansion slot."],
+ "seriess":["Xbox Series S · 512 GB", "Optik sürücü bulunmaz. Hesaptaki oyunu SSD’ye indir. Kurulumun ve kaydın aynı depolama alanını nasıl paylaştığını izle.", "This console has no optical drive. Download a title from the account and trace how installs and saves share storage."],
+ "win11":["Windows 11 · UEFI · TPM 2.0", "İşlemci desteğini, TPM 2.0’ı ve Güvenli Önyükleme desteğini kurulumdan önce doğrula. TPM kart üzerinde veya işlemci yazılımında bulunabilir.", "Check CPU support, TPM 2.0 and Secure Boot capability before setup. TPM may be discrete or firmware-based."],
+ "ipadpro":["iPad Pro 2021 · M1 · Thunderbolt", "USB-C biçimli bağlantıda şarj ve görüntü kablolarını ayır. Harici ekran için görüntü aktarımını destekleyen kablo seç.", "Distinguish charging and display cables with USB-C plugs. Use a video-capable lead for an external display."],
+ "steamdeck":["Steam Deck LCD · SteamOS", "Oyun modundan Linux masaüstüne geç. microSD ile dahili depolamanın farklı bağlama noktalarını incele. Kartı çıkarmadan önce ayır.", "Switch from game mode to the Linux desktop. Inspect the separate mount points for microSD and internal storage. Unmount before removal."],
+ "deckoled":["Steam Deck OLED · 1 TB NVMe", "Oyun kitaplığının dahili SSD’de mi microSD’de mi olduğunu incele. Masaüstüne geçiş kayıt dosyasının konumunu kendiliğinden değiştirmez.", "Locate the library on the internal SSD or microSD. Switching to desktop mode does not move the save file."],
+ "copilotpc":["Copilot+ PC · NPU ≥ 40 TOPS", "Örnek işlemin CPU’dan NPU’ya aktarılışını izle. Yazılım desteğini ve NPU kapasitesini ayrı kontrol et. TOPS toplam sistem hızı değildir.", "Trace a sample task from CPU to NPU. Check application support and NPU throughput separately. TOPS does not measure overall speed."],
+ "switch2":["Switch 2 · microSD Express", "Depolama için microSD Express işaretini ara. Eski microSD kartı oyun depolaması için kullanma. TV bağlantısında Switch 2 yuvasını seç.", "Look for microSD Express for storage. A standard microSD cannot store games here. Use the Switch 2 dock for TV output."],
+ "pantherlake":["Core Ultra Series 3 · SoC", "İşlemci, grafik ve NPU gruplarını modelde sırayla bul. Aynı ailede grafik birimi değişebilir. Tam model numarasını karşılaştır.", "Locate CPU, graphics and NPU in turn. Graphics configurations vary within the family. Compare exact model numbers."],
+ "iphone18":["Kavram modeli / Concept model", "Bu temsili telefonda kameradan işlemciye, oradan ekrana giden veriyi izle. Gösterilen parçalar, ölçüler ve yerleşim ürün özelliği değildir.", "Trace camera data through the processor to the display. This conceptual layout, its parts and dimensions are illustrative only."]
 });

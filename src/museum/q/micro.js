@@ -25,9 +25,9 @@ export function microModel(id){
     const i=parts.length;
     parts.push({id:key,name,plain,group:title,build,color:colour,mass:i?.03:.35,stage:i?0:1,order:i,explode:[0,i?3+i:0,0],
       without:name+T(" ayrıldı. Veri yolu kesildi."," removed. The data path is incomplete."),
-      make:{mode:"buy",qty:1,label:i?T("Modelde göster","On the model"):T("Eğitim kartı","Teaching board"),
+      make:{mode:"buy",inspect:true,qty:1,label:i?T("Modelde göster","On the model"):T("Eğitim kartı","Teaching board"),
         why:note,joins,connects:links,
-        source:{names:[title+" · "+name],search:[title+" "+name],where:[T("Dönem bilgisayarı koleksiyonları","Vintage computer collections")]},
+        source:{names:[title+" · "+name],spec:plain,search:[],where:[T("Öğretim kartında","On the teaching board")]},
         check:plain,remedy:T("Modelde sinyali izlemek için eksik grubu geri tak.","Refit the missing group to trace the signal in the model.")}});
   }
   add("board",title,T("Sekiz paralel iz, bir baytın bitlerini temsil eder.","Eight parallel tracks represent the bits of one byte."),

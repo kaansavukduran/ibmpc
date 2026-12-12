@@ -32,12 +32,21 @@ export function piWorkshop(parts,T) {
       T("Bağlantıları gözden geçir. Ekran açıkken en son adaptörü USB-C girişine ve ardından prize tak. Kart kendiliğinden açılır.","Check the connections. With the display on, connect power last, first to USB-C and then to the wall. The board starts automatically."),
       T("Ekranda ilk kurulum veya masaüstü görünür. Görüntü yoksa önce ekranın girişini kontrol et.","Look for initial setup or the desktop. If blank, check the selected display input first.")]
   };
+  const hints={
+    board:T("Kart eğiliyorsa ayakların aynı yükseklikte ve deliklerle hizalı olduğunu doğrula.","If the board flexes, check standoff height and alignment."),
+    sd:T("Açılış başlamazsa gücü kes. Kartın oturuşunu ve yazma doğrulamasını kontrol et.","If boot fails, power down. Check seating and image verification."),
+    supply:T("Düşük gerilim uyarısında gücü kesip Pi 4 uyumlu adaptör kullan.","If a low-voltage warning appears, shut down and use a Pi 4 compatible supply."),
+    hdmi:T("Görüntü yoksa giriş seçimini ve açılıştan önce HDMI0 bağlantısını kontrol et.","If blank, confirm the input and connect HDMI0 before powering up."),
+    usb:T("Giriş yoksa diğer USB yuvasında tek bir aygıtı dene.","If input fails, try one device in a different USB port."),
+    lan:T("Bağlantı yoksa iki uçtaki tırnakları ve yönlendiricinin LAN ışığını kontrol et.","If offline, check both latches and the router LAN indicator.")
+  };
   for(const part of parts) {
     const [item,spec,joins,check]=entries[part.id];
     part.order=Object.keys(entries).indexOf(part.id);
     const included=T("Kartla gelir","On board");
     Object.assign(part.make,{
-      joins,check,
+      joins,check:check || part.plain,
+      remedy:hints[part.id] || T("Kartla birlikte gelir. Sökmeden modelde bağlantı noktasını izle.","Supplied on the board. Trace the connection on the model and leave the part in place."),
       label:item ? undefined : included,
       source:{names:[item||board],where:[item ? where : included],search:[item||board],spec},
       why:item ? T("Modelde bağlantı yerini görüyorsun.","The model shows the connection point.") :

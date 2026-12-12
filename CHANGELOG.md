@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.55.0 · 2026-12-12
+- TR: 2010–2026 sistemleri, Raspberry Pi bağlantı desteği ve kavram modeli sınırları.
+- EN: Trace modern systems, add Pi setup remedies and isolate conceptual parts.
+
 ## 4.54.0 · 2026-12-12
 - TR: 2000–2008 için 16 sistemde uyumluluk ve bağlantı rehberi, parçaya göre sorun giderme.
 - EN: Describe media and interface compatibility on 16 systems and add component-specific guidance.
