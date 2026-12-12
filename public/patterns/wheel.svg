@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" font-family="sans-serif">
+ <title>Tekerlek ve dingil / Wheel and axle</title><rect width="210" height="297" fill="white"/>
+ <text x="14" y="17" font-weight="bold" font-size="5.5">Tekerlek ve dingil / Wheel and axle</text>
+ <g fill="none" stroke="#23201c" stroke-width=".25">
+ <text x="14" y="26" font-size="3.8" stroke="none" fill="#153f42">A4 · 100% · mm · Gerçek boyut / Actual size</text>
+ <path d="M145 21h50m-50 -2v4m50 -4v4" /><text x="149" y="28" font-size="3.8" stroke="none" fill="#153f42">Ölç / Check 50 mm</text>
+ <rect x="20" y="38" width="160" height="100"/><path stroke="#167779" d="M58 88h4m-2 -2v4"/><path stroke="#167779" d="M138 88h4m-2 -2v4"/><text x="25" y="47" font-size="3.8" stroke="none" fill="#153f42">Taban / Base   160 × 100</text><circle cx="55" cy="188" r="40"/><path stroke="#167779" d="M53 188h4m-2 -2v4"/><circle cx="150" cy="188" r="40"/><path stroke="#167779" d="M148 188h4m-2 -2v4"/><path d="M18 240h100m-100 -3v6m100 -6v6" /><text x="20" y="252" font-size="3.8" stroke="none" fill="#153f42">Mil / Axle   100</text><text x="135" y="252" font-size="3.8" stroke="none" fill="#153f42">Dikme / Post   47</text>
+ <path d="M14 263H196" /><text x="14" y="271" font-size="3.8" stroke="none" fill="#153f42">+ Merkez / Centre     ·     Kesik çizgi / Dashed line = Katlama veya hizalama / Fold or align</text>
+ <text x="14" y="279" font-size="3.8" stroke="none" fill="#153f42">Kalıbı kartona aktar. Kesimi yetişkin yapsın. / Trace on card. An adult should cut the parts.</text>
+ <text x="14" y="286" font-size="3.8" stroke="none" fill="#153f42">Bilgisayar Müzesi  /  wheel</text>
+ </g></svg>

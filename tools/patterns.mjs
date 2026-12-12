@@ -43,3 +43,22 @@ page("bow-drill","Dönüş maketi / Spindle model",
  label(71,184,"Üst yatak / Top bearing   2 + 1")+
  line("M20 200 Q70 260 120 200 L120 210 Q70 270 20 210Z")+mark(23,206)+mark(117,206)+
  label(23,245,"Karton tutamak / Card handle")+rect(147,197,10,60)+label(162,225,"Mil / Dowel")+label(162,233,"Ø10 × 60"));
+for(const winch of [false,true]){
+ page(winch?"windlass":"wheel",winch?"Bocurgat / Windlass":"Tekerlek ve dingil / Wheel and axle",
+ rect(20,38,160,100)+mark(60,88)+mark(140,88)+label(25,47,"Taban / Base   160 × 100")+
+ [55,150].map((x,i)=>winch&&i?rect(125,180,50,10)+mark(130,185)+mark(170,185):circle(x,188,winch?16.5:40)+mark(x,188)).join("")+
+ line("M18 240h100m-100 -3v6m100 -6v6")+label(20,252,"Mil / Axle   100")+label(135,252,"Dikme / Post   47"));
+}
+function teeth(x,y,n){
+ const points=[];
+ for(let i=0;i<n;i++)for(const [u,delta] of [[-.5,-2.24],[-.12,1.72],[.12,1.72],[.5,-2.24]]){
+  const a=(i+u)*2*Math.PI/n;
+  points.push([(x+(n+delta)*Math.cos(a)).toFixed(3),(y+(n+delta)*Math.sin(a)).toFixed(3)]);
+ }
+ return line("M"+points.join("L")+"Z")+mark(x,y)+label(x-3,y+8,n);
+}
+page("first-gears","Dişli dizisi / Gear train",
+ rect(20,38,160,100)+[68,124,156].map(x=>mark(x,88)+label(x-5,99,x-20)).join("")+
+ label(25,46,"Mil merkezleri / Axle centres   48 · 104 · 136")+
+ teeth(59,196,36)+teeth(128,196,20)+teeth(175,196,12)+
+ label(15,249,"Ders profili / Teaching profile   ·   36 → 20 → 12"));
