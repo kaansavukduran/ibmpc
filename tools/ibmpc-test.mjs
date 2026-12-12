@@ -88,6 +88,13 @@ try {
     assert.ok(order.includes(a) && order.indexOf(a) < order.indexOf(b));
   }
   await page.click("#tabBuild");
+  assert.equal(await page.locator("#choosePart").inputValue(),"cpu");
+  await page.selectOption("#choosePart",order[1]);
+  await page.waitForFunction(() => [...window.__exploded.P.values()].filter(p => p.obj.visible).length === 2);
+  assert.equal(await page.evaluate(()=>window.__exploded.S.step),1);
+  await page.setViewportSize({width:1280,height:860});
+  await page.click('#steps li[data-n="2"]');
+  await page.waitForFunction(() => [...window.__exploded.P.values()].filter(p => p.obj.visible).length === 3);
   await page.click('#steps li[data-n="1"]');
   await page.waitForFunction(() => [...window.__exploded.P.values()].filter(p => p.obj.visible).length === 2);
   assert.deepEqual(errors, []);

@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.59.2 · 2026-12-12
+- TR: IBM 5150 montajında mobil parça seçimini ve masaüstü adım listesini ayrı ayrı doğrula. Çark ve 5150 görsellerini canlı yayın doğrulamasına ekle.
+- EN: Verify IBM 5150 assembly on both phone and desktop and validate the deployed wheel and PC pictures.
+
 ## 4.59.1 · 2026-12-12
 - TR: Küçük ekranlarda Windows kurulumu ve pencere başlığı ekrana sığar. Cihazın çalışma notları ve kaynakları sayfa düğmeleriyle okunur.
 - EN: Fit Windows setup and title bars on small screens, paginate reference notes and verify all 129 cards in portrait and landscape.

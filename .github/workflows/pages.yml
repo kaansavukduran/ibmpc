@@ -40,7 +40,7 @@ jobs:
           test "${#entries[@]}" -eq "${#pages[@]}"
           {
             echo 'checksums<<EOF'
-            sha256sum "${pages[@]}" "${entries[@]}" tk-sw.js tk-manifest.webmanifest comlekci-carki-montaj.pdf potters-wheel.svg ibmpc-kaliplar.pdf patterns/*.svg
+            sha256sum "${pages[@]}" "${entries[@]}" tk-sw.js tk-manifest.webmanifest comlekci-carki-montaj.pdf potters-wheel.svg ibmpc-kaliplar.pdf patterns/*.svg models/potters-wheel.webp models/ibmpc.webp
             echo EOF
           } >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v3
