@@ -1,0 +1,71 @@
+#phoneDeck,#partTools {display:none}
+#phoneCycle {min-width:0;flex:1;accent-color:var(--cga)}
+#useDevice {display:flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);font:600 14px var(--sans);padding:0 12px}
+#selfBuild {position:absolute;top:10px;right:10px;z-index:1;min-height:38px;font-size:14px}
+#q-root:not(.building) #selfBuild,#stage:has(#sectionView:not([hidden])) #selfBuild {display:none}
+#q-root.building #stepBadge {max-width:calc(100% - 150px)}
+@media(max-width:999px) {
+  body.q-page {height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden;padding-bottom:env(safe-area-inset-bottom)}
+  .q-page .app-nav {display:none}
+  .q-page .q-head {display:flex;flex-wrap:nowrap;align-items:center;gap:8px;padding:6px 12px;min-height:46px;background:var(--paper-2);border-color:var(--rule-soft)}
+  .q-page #title {font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+  .q-head .q-back {text-decoration:none;white-space:nowrap}
+  .q-head .q-back span {display:none}
+  .q-head button {font-size:13px;min-height:32px}
+  #q-root {min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr) minmax(285px,47dvh);grid-template-columns:100%}
+  #q-root #stage,#q-root.building #stage {min-height:0;height:100%;border-color:var(--rule-soft)}
+  #q-root #learn {display:block;width:100%;min-width:0;min-height:0;background:var(--paper-2)}
+  #q-root #main {display:flex;flex-direction:column;max-width:680px;margin:auto;height:100%;padding:8px 12px;gap:6px}
+  #q-root :is(#bar,#partsCol,#stepBadge,#labels,#toCard,.q-hint,.pane,#manualFit small) {display:none!important}
+  #q-root #tabs {order:-1;flex:1;min-width:0;margin:0;background:var(--paper);padding:3px;gap:2px}
+  #q-root #tabs>* {padding:4px;flex:auto;font-size:14px;min-height:38px;border-radius:7px;border:0}
+  #q-root #tabs button[aria-selected=false] {color:var(--ink-2)}
+  #q-root #tabs button[aria-selected=true] {background:var(--hover);box-shadow:inset 0 -2px var(--cga);color:var(--ink);font-weight:650}
+  #q-root #manualFit {margin:0}
+  #manualFit label {color:var(--ink-2)}
+  #q-root #phoneDeck {display:flex;min-width:0;overflow:hidden;min-height:0;flex:1;flex-direction:column;gap:7px}
+  #phoneDeck .pick-part,#phoneDeck .turn,#topics,#partTools:not([hidden]) {display:flex;align-items:center;gap:6px}
+  #partTools {position:absolute;bottom:10px;left:12px;right:12px;justify-content:space-between}
+  #phoneDeck select {min-width:0;flex:1;font:650 18px/1.25 var(--sans);background:var(--paper-2);color:var(--ink);border:0;min-height:36px;text-overflow:ellipsis}
+  #partIndex,#leafCount {font:13px var(--mono);color:var(--ink-2)}
+  #topics {gap:4px}
+  #topics :is(button,a) {min-width:0;overflow-wrap:anywhere}
+  #topics :is(button,a) {font:500 13px var(--sans);padding:5px 8px;border:0;min-height:35px;display:grid;place-items:center;background:var(--hover);text-decoration:none;border-radius:7px;color:var(--ink)}
+  #topics [aria-pressed=true] {background:var(--cga);font-weight:650}
+  #topics #assembleSelected,#topics #tryModel {margin-left:auto}
+  #leaf {flex:1;width:100%;min-width:0;min-height:0;overflow:hidden;column-count:1;column-gap:16px;column-fill:auto;font:16px/1.45 var(--sans);overflow-wrap:anywhere}
+  #leaf p {margin:0 0 8px;orphans:1;widows:1}
+  #phoneDeck .turn {justify-content:space-between;padding-top:6px;border-top:1px solid var(--rule-soft)}
+  #phoneDeck .turn button,#partTools button {min-height:41px;padding:6px 12px;font:600 14px var(--sans)}
+  #phoneDeck .turn .primary {min-width:40%}
+  #q-root #sectionToggle,#q-root #fitPart,#partTools button,#selfBuild {box-shadow:0 2px 8px #0002;border-color:var(--rule-soft)}
+  .bench-demo {color:var(--ink);background:var(--paper);border:1px solid var(--rule-soft);border-radius:12px;padding:12px;width:min(520px,96vw);max-height:96dvh}
+  .bench-demo::backdrop {background:#0009}
+  .bench-demo>button {float:right}
+  .bench-demo summary {pointer-events:none;list-style:none}
+  .bench-demo .gauge {border:0;padding:0}
+  .bench-demo .gauge output {clear:both}
+}
+@media(max-width:380px),(max-height:690px){
+  #q-root #main {padding:5px 9px;gap:3px}
+  #q-root #phoneDeck {gap:4px}
+  #phoneDeck select {font-size:16px}
+  #topics :is(button,a) {font-size:12.5px;padding:4px 5px}
+  #leaf {font-size:15px;line-height:1.4}
+  #q-root #manualFit input {height:32px}
+}
+@media(max-width:999px) and (orientation:landscape) and (max-height:600px) {
+  #q-root {grid-template-columns:45% minmax(0,1fr);grid-template-rows:100%}
+  .q-page .q-head {min-height:36px;padding:2px 10px}
+  #q-root #main {padding:2px 8px}
+  #q-root #tabs>* {min-height:32px}
+}
+.bench-tabs {display:flex;align-items:stretch;gap:3px;margin-bottom:12px}
+.bench-tabs #tabs {margin-bottom:0;flex:1}
+.bench-tabs #useDevice {padding:0 6px}
+@media(max-width:999px) {
+  #q-root .bench-tabs {order:-1;margin:0;background:var(--paper);border-radius:9px}
+  .bench-tabs #useDevice {font-size:13px}
+  .q-head #title {min-width:0}
+}
+@media(max-width:360px){#q-root #tabs>* {font-size:13px;padding-inline:3px}}

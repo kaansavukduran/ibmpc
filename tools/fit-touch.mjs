@@ -29,8 +29,8 @@ try {
   assert.deepEqual(await p.evaluate(()=>window.__exploded.camera.position.toArray()),cam);
   assert.ok(await p.evaluate(()=>window.__exploded.controls.enabled));
   await p.goto(base+"/parca.html?d=potters-wheel&montaj=1&lang=tr");
-  await p.locator(".gauge summary").tap();
-  await p.locator(".gauge input[name=bore]").fill("3,7");
-  assert.match(await p.locator(".gauge output").innerText(),/sıkışır/);
+  await p.locator("#tryModel").tap();
+  await p.locator("dialog .gauge input[name=bore]").fill("3,7");
+  assert.match(await p.locator("dialog .gauge output").innerText(),/sıkışır/);
   console.log("Manual touch fit, stable camera and measured clearance OK");
 } finally {await browser.close();}

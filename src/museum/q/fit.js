@@ -9,7 +9,7 @@ export function manualFit({canvas, camera, controls, pick, current, boundsOf, re
   panel.innerHTML=`<label><span>${en?"Apart":"Ayrı"}</span><input type="range" min="0" max="100" value="100"
     aria-label="${en?"Slide part into place":"Parçayı yerine sürükle"}"><span>${en?"Fitted":"Takılı"}</span></label>
     <small>${en?"Drag the part or slider. Drag empty space to rotate.":"Parçayı veya sürgüyü kaydır. Boş alanda modeli döndür."}</small>`;
-  document.querySelector("#tabs").before(panel);
+  document.querySelector(".bench-tabs, #tabs").before(panel);
   const slider=panel.querySelector("input");
   let drag=null;
   const set=value=>write(Math.max(0,Math.min(1,value)));

@@ -290,10 +290,7 @@ export class App {
     const change = async (p:Profile) => {
       system.disabled=terminal.disabled=true;
       try {
-        const url=new URL(location.href);
-        url.searchParams.delete('lesson');
-        url.searchParams.delete('profile');
-        history.replaceState(history.state,'',url);
+        this.clearLink();
         if(p.os!==this.os || p.unix!==this.profile.unix || p.ps!==this.profile.ps){
           await this.switchOs(p.os,p.id);
         }else{
@@ -966,6 +963,13 @@ export class App {
     );
   }
 
+  private clearLink() {
+    const url=new URL(location.href);
+    url.searchParams.delete('lesson');
+    url.searchParams.delete('profile');
+    history.replaceState(history.state,'',url);
+  }
+
   private settings() {
     this.modal(
       t('settings'),
@@ -986,6 +990,7 @@ export class App {
               this.runner?.dispose();
               this.session.dispose();
               const r = await onboarding(this.root, this.s);
+              this.clearLink();
               Object.assign(this.s, { lang: r.lang, os: r.os, level: r.level, user: r.user });
               this.s.profile = r.profile ?? defaultProfile(r.os);
               const tr = trackOf(r.os, this.s.profile);

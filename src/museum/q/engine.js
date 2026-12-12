@@ -1,3 +1,4 @@
+import {phoneBench} from "./phone.js";
 import { manualFit } from "./fit.js";
 // exploded-3d-q engine for the museum (PLAN-BIRLESIK section 0). It is the ENGINE part of the skill's starter
 // (.claude/skills/exploded-3d-q/assets/starter.html) moved into a module, in the museum's look (paper, ink, one cyan),
@@ -276,13 +277,23 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
     else if (t.dataset.go) select(t.dataset.go, true);
     else if (t.dataset.copy) { try { await navigator.clipboard.writeText(t.dataset.copy); t.textContent = L.copied; setTimeout(() => (t.textContent = t.dataset.copy), 1200); } catch { /* clipboard blocked: the text stays visible */ } }
   });
+  let phone;
+  function focusPart(id){
+    applyExplode(0);
+    const b=boundsOf(P.get(id).obj), c=b.getCenter(new THREE.Vector3());
+    const r=Math.max(b.getSize(new THREE.Vector3()).length()/2,radius*.065);
+    const dir=camera.position.clone().sub(controls.target).normalize();
+    camGoal={pos:c.clone().addScaledVector(dir,fitDist(r)*1.18),target:c,t0:performance.now()};
+  }
   function select(id, focus = false) {
     S.sel = id;
     for (const [k, p] of P) p.btn.setAttribute("aria-current", k === id ? "true" : "false");
+    phone?.render();
     if (!id) { if (S.step === null) card.innerHTML = startHTML(); return; }
     if(S.tab!=="build") P.get(id).btn.scrollIntoView({ block: "nearest", inline: "nearest" });
     card.innerHTML = cardHTML(P.get(id).def);
-    if (focus) {
+    if (focus && S.isolate) focusPart(id);
+    else if (focus) {
       const b = boundsOf(P.get(id).obj), c = b.getCenter(new THREE.Vector3()), r = Math.max(b.getSize(new THREE.Vector3()).length(), radius * 0.7);
       const dir = camera.position.clone().sub(controls.target).normalize();
       camGoal = { pos: c.clone().addScaledVector(dir, fitDist(r * 0.5) * 1.3), target: c, t0: performance.now() };
@@ -313,6 +324,30 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
   if (guide.template) $("#bom").insertAdjacentHTML("afterbegin",guide.template+
     `<br><a class="pattern" href="./ibmpc-kaliplar.pdf" target="_blank" rel="noopener">${lang==="en"?"All ten A4 sheets · PDF":"10 A4 kalıbın tümü · PDF"}</a>`);
   const fit = $("#fitPart");
+  const practice=document.createElement("button");
+  practice.id="selfBuild";
+  fit.before(practice);
+  let handsOn=false;
+  function practiceLabel(){
+    practice.setAttribute("aria-pressed",String(handsOn));
+    practice.textContent=handsOn?(lang==="en"?"Show me":"Rehbere dön"):(lang==="en"?"Build it":"Kendin kur");
+  }
+  practiceLabel();
+  practice.onclick=()=>{
+    handsOn=!handsOn;
+    practiceLabel();
+    goStep(S.step??0);
+  };
+  if(workshop?.lesson){
+    const use=document.createElement("a");
+    use.id="useDevice";use.href=workshop.lesson;
+    use.textContent=lang==="en"?"Use →":"Kullanım →";
+    $("#tabs").after(use);
+    const row=document.createElement("div");
+    row.className="bench-tabs";
+    use.before(row);
+    row.append($("#tabs"),use);
+  }
   const section = workshop?.section;
   if (section) {
     const toggleSection = document.createElement("button");
@@ -339,6 +374,7 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
   let lastStep = 0, offset = 0, lifted = false;
   function toggleFit(out) {
     lifted = out;
+    phone?.placement(handsOn && out);
     fit.textContent = out ? (lang==="en" ? "Fit part" : "Yerine tak") : (lang==="en" ? "Lift part" : "Parçayı ayır");
   }
   let manual=false;
@@ -353,10 +389,12 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
     stopMotion();
     if (section && !$("#sectionView").hidden) $("#sectionToggle").click();
     S.step = n;
+    practice.hidden=n===null;
     const badge = $("#stepBadge");
     fit.hidden = true;
     manual=false;hand.show(false);
     if (n === null) {
+      phone?.placement(false);
       badge.style.display = "none";
       if (S.tab==="build") { guide.render(null); select(null); }
       return;
@@ -369,15 +407,16 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
     S.sel = d.id;
     for (const [k, p] of P) p.btn.setAttribute("aria-current", k === d.id ? "true" : "false");
     card.innerHTML = cardHTML(d);
-    fit.hidden = !part.dir.lengthSq();
+    fit.hidden = !part.dir.lengthSq() && !handsOn;
     hand.show(!fit.hidden);
-    toggleFit(false);
-    offset = reduced ? 0 : 1;
+    toggleFit(handsOn);
+    offset = handsOn || !reduced ? 1 : 0;
+    phone?.render();
     if (entering) overview(false);
   }
   function goStep(n) {
     setStep(n);
-    onAssembly?.(true, ORDER[n]);
+    onAssembly?.(true, ORDER[n],handsOn);
     $("#learn").scrollTop = 0;
     if ($("#stage").getBoundingClientRect().top < 0) $("#stage").scrollIntoView({block:"start"});
   }
@@ -434,17 +473,24 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
     }
     $("#q-root").classList.toggle("building",name==="build");
     resize();
-    if (name==="build") goStep(n);
+    if (name==="build") {
+      S.isolate=false;
+      $("#btnIsolate").setAttribute("aria-pressed","false");
+      goStep(n);
+    }
     else if (leavingBuild) {
       onAssembly?.(false, name==="card" ? S.sel : null);
       setStep(null);
       overview(false);
     }
+    if(name!=="build")phone?.sync();
     updateToCard();
   }
-  $("#tabPart").addEventListener("click", () => showTab("card"));
+  $("#tabPart").addEventListener("click", () => {if(S.tab!=="card")showTab("card");});
   $("#tabBom").addEventListener("click", () => showTab("bom"));
-  $("#tabBuild").addEventListener("click", () => showTab("build"));
+  $("#tabBuild").addEventListener("click", () => {
+    if(S.tab!=="build")showTab("build",S.sel?stepIndex.get(S.sel):lastStep);
+  });
 
   let cardVisible = false;
   new IntersectionObserver((es) => { cardVisible = es[0].isIntersecting; updateToCard(); }, { threshold: 0.05 }).observe($("#main"));
@@ -562,11 +608,12 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
         camGoal=null;
       }
     }
+    controls.minDistance=radius*(S.isolate ? .05 : .4);
     controls.update();
     if (S.motion && S.playing && S.explode < 0.001 && !reduced) { S.mt = (S.mt + dt / (S.motion.duration || 4)) % 1; S.motion.apply(S.mt, ctx); }
     if(S.playing && S.tab==="build"){
       const cycle=$("#cycle");
-      if(cycle){cycle.value=String(Math.round(100*S.mt));cycle.nextElementSibling.value=cycle.value+"%";}
+      if(cycle){cycle.value=String(Math.round(100*S.mt));cycle.nextElementSibling.value=cycle.value+"%";const range=$("#phoneCycle");if(range)range.value=cycle.value;}
     }
     applyExplode(S.explode);
     if (S.step!==null) {
@@ -575,7 +622,8 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
       hand.sync(offset);
       const active = P.get(ORDER[S.step]);
       const travel = Math.min(1, radius * 0.39 / (active.dir.length() || 1));
-      if (!workshop?.place?.(active.def.id, ease(offset), P))
+      if (handsOn && !active.dir.lengthSq())active.obj.position.y+=radius*.35*ease(offset);
+      else if (!workshop?.place?.(active.def.id, ease(offset), P))
         active.obj.position.addScaledVector(active.dir, travel*ease(offset));
     }
     const shown = [];
@@ -612,6 +660,8 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
     }
     renderer.render(scene, camera);
   }
+  phone=phoneBench({S,P,ORDER,lang,workshop,select,showTab,overview,stopMotion,focusPart});
+  phone.sync();
   requestAnimationFrame(frame);
   const api = { S, P, PARTS, ORDER, select, setStep, showTab, camera, controls, root, base, ctx, applyExplode, MOTIONS, THREE };
   window.__exploded = api; // test and audit hook (the skill's check reads this)
