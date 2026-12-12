@@ -191,11 +191,14 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
   }
 
   // ---------- part list ----------
+  const studyOnly=d=>d.make.inspect || (d.make.mode==="buy" && d.make.label);
+  const supplies=PARTS.filter(d=>!studyOnly(d)), study=PARTS.filter(studyOnly);
   const counts = { diy: 0, mod: 0, buy: 0 };
   for (const d of PARTS) counts[d.make?.mode] = (counts[d.make?.mode] || 0) + 1;
   const included = PARTS.filter(d=>d.make.label=== (lang==="en"?"On board":"Kartla gelir")).length;
   $("#summary").textContent = included
     ? (lang==="en" ? `${included} groups come with the board.` : `${included} parça grubu kartla birlikte gelir.`)
+    : study.length ? (lang==="en" ? `${study.length} groups for inspection · ${supplies.length} external items` : `${study.length} inceleme grubu · ${supplies.length} harici parça`)
     : L.summary(PARTS.length, counts);
   const list = $("#parts");
   let lastGroup = null;
@@ -287,13 +290,17 @@ export function mountQ({ workshop, onAssembly, parts: PARTS, motions: MOTIONS = 
 
   // ---------- bill of materials ----------
   const TOOLS_ALL = [...new Set(PARTS.flatMap((d) => d.make?.tools || []))];
-  $("#bom").innerHTML = `<p class="muted">${L.bomT}</p>
-    <div class="tw"><table><thead><tr><th>${L.part}</th><th>${L.way}</th><th>${L.qty}</th><th>${L.need}</th></tr></thead><tbody>${PARTS.map((d) => {
-      const m = d.make || {}, mode = m.mode || "buy";
-      const what = m.inspect ? m.source.spec : m.label || (mode === "buy" ? (m.source?.names || []).join(" · ") : (m.materials || []).join(", "));
-      return `<tr class="pick" data-id="${d.id}"><td>${sw(d.color, 10)} ${esc(d.name)}</td><td><span class="tag ${mode}">${esc(m.label || MODES[mode].t)}</span></td><td>${esc(m.qty || "1")}</td><td>${esc(what)}</td></tr>`;
-    }).join("")}</tbody></table></div>
-    ${TOOLS_ALL.length ? `<h3 class="h3t">${L.allTools}</h3><div class="chips">${TOOLS_ALL.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}`;
+  const makeTable=(parts,study)=>`<div class="tw"><table><thead><tr><th>${L.part}</th><th>${L.way}</th>
+    ${study?"":`<th>${L.qty}</th>`}<th>${study?L.spec:L.need}</th></tr></thead><tbody>${parts.map(d=>{
+      const m=d.make, mode=m.mode;
+      const what=study ? (m.source?.spec || m.joins) : mode==="buy" ? m.source.names.join(" · ") : m.materials.join(", ");
+      return `<tr class="pick" data-id="${d.id}"><td>${sw(d.color,10)} ${esc(d.name)}</td>
+        <td><span class="tag ${mode}">${esc(m.label || MODES[mode].t)}</span></td>
+        ${study?"":`<td>${esc(m.qty || "1")}</td>`}<td>${esc(what)}</td></tr>`;
+    }).join("")}</tbody></table></div>`;
+  $("#bom").innerHTML = (supplies.length ? `<p class="muted">${L.bomT}</p>${makeTable(supplies,false)}` : "") +
+    (study.length ? `<h3 class="h3t">${lang==="en"?"On the model · no separate purchase":"Modelde incele · ayrıca alınmaz"}</h3>${makeTable(study,true)}` : "") +
+    `    ${TOOLS_ALL.length ? `<h3 class="h3t">${L.allTools}</h3><div class="chips">${TOOLS_ALL.map((t) => `<span class="chip">${esc(t)}</span>`).join("")}</div>` : ""}`;
   $("#bom").addEventListener("click", (e) => { const r = e.target.closest("tr[data-id]"); if (r) { showTab("card"); select(r.dataset.id, true); } });
 
   // ---------- guided assembly ----------

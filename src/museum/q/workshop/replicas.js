@@ -33,8 +33,8 @@ export function replicaGuide(id,c,T){
    const item=T(a,b);
    const rotary=["gear","disk","arm","shaft","drum","blades"].includes(k);
    if(!m.source?.names?.length){
-     m.materials=[item];
-     m.source={names:[item],where:[shop],search:[item],spec:T(s,t),alt:rotary?
+     if(id!=="antikythera" && !(id==="hero-cart" && m.materials.length>1))m.materials=[item];
+     m.source={names:m.materials,where:[shop],search:m.materials,spec:T(s,t),alt:rotary?
        T("Hareketi önce kâğıt şablonda perçinle prova et.","Try the motion with a paper pattern and split pin first."):
        T("Kuru ve düz ambalaj kartonu da kullanılabilir.","Dry flat packaging card can also be used.")};
      m.tools=[...new Set([...m.tools,T("Gönye","Square"),...(rotary?[T("Pergel ve delgeç","Compass and punch")]:[])])];
@@ -43,6 +43,7 @@ export function replicaGuide(id,c,T){
  });
  c.workshop={intro:T("Masaüstü eğitim maketi. Hareketi göstermek için parçaları önce kâğıtta prova et. Gerçek boyut ve yükleri uygulama.",
    "Tabletop teaching model. Dry-fit the paper parts to study the motion. Use model dimensions and no real load."),finish:T(tr,en)};
+ if(id==="pascaline")c.workshop.template="./patterns/carry.svg";
 }
 Object.assign(layouts,{
  ctesibius:["base ribbon slider gear pointer","Su seviyesini mavi şeritle yükselt. Kremayerin dişleri pinyonu ve ibreyi sürükler.","Raise the blue level strip. The rack drives the pinion and hand."],

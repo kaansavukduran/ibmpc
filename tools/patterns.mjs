@@ -62,3 +62,27 @@ page("first-gears","Dişli dizisi / Gear train",
  label(25,46,"Mil merkezleri / Axle centres   48 · 104 · 136")+
  teeth(59,196,36)+teeth(128,196,20)+teeth(175,196,12)+
  label(15,249,"Ders profili / Teaching profile   ·   36 → 20 → 12"));
+const rowOfDiscs=(y,r)=>[33,81,129,177].map(x=>circle(x,y,r)+mark(x,y)).join("");
+page("pulley","Palanga / Block and tackle",
+ rect(17,38,100,70)+label(22,48,"Taban / Base   100 × 70")+
+ rect(131,38,14,100)+rect(154,38,14,100)+rect(177,38,14,100)+
+ label(125,146,"2 dikme + kiriş / Posts + beam")+
+ label(17,118,"4 × Ø25   ·   İç disk / Core")+
+ label(17,127,"8 × Ø30   ·   Yanak / Cheek")+
+ label(17,136,"Mil için del. / Pierce to fit the axle.")+
+ rowOfDiscs(165,12.5)+rowOfDiscs(199,15)+rowOfDiscs(233,15)+
+ label(17,257,"Ø30 + Ø25 + Ø30   ·   Dış yüzleri yapıştır. / Glue the cheeks to the core."));
+function dial(cx){
+ return circle(cx,171,31)+mark(cx,171)+Array.from({length:10},(_,n)=>{
+   const angle=-n*36;
+   return `<g transform="rotate(${angle} ${cx} 171)">${line("M"+cx+" 140v4")}${label(cx-1,150,n)}</g>`;
+ }).join("");
+}
+page("carry","Pascaline  ·  İki basamaklı elde maketi / Two-digit carry model",
+ rect(23,38,164,90)+[67,143].map(x=>mark(x,85)+line("M"+(x-3)+" 47h6l-3 5z")).join("")+
+ label(58,96,"Onlar / Tens")+label(130,96,"Birler / Units")+dial(67)+dial(143)+
+ label(18,216,"Kadranları kartona aktar. Her merkezi bir kâğıt perçiniyle tabana tuttur.")+
+ label(18,223,"09 ile başla. Sağ kadranı saat yönünde bir çizgi çevir. 9’dan 0’a geçerken solu bir çizgi ilerlet.")+
+ label(18,230,"Sonuç 10. Elde aktarımını burada elle yapıyorsun. Asıl makinede bu işi bir kol yapar.")+
+ label(18,240,"Mount each card dial on the base with a split pin. Start at 09. Turn the right dial one tick clockwise.")+
+ label(18,247,"As 9 rolls to 0, advance the left dial one tick. Read 10. A lever performs this carry in the machine."));

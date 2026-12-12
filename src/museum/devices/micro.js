@@ -29,7 +29,7 @@ export function forMicro(id) {
        if(!ctx.on)return ctx.toast(T("Önce kartı aç.","Switch on the board first."));
        if(q.parts.slice(1).some(p=>ctx.missing(p.id)))return ctx.toast(T("Önce karttaki parçaları yerine tak.","Refit the groups first."));
        if(n===1||state.stored===null)state.stored=sample;
-       if(n===3)state.stored=sample^1;
+       if(n===3)state.stored^=1;
        state.position=n;
        state.result=n===1?"RAM":readByte(mode,state.stored);
        q.display(state.stored);

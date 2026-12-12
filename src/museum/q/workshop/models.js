@@ -137,7 +137,7 @@ recipes.pulley=(c,T)=>{
   last.make.steps=[T("İlk üst makaradan çıkan ipi izle.","Trace the thread leaving upper wheel 1."),T("Kolları çaprazlama.","Keep the runs uncrossed."),last.make.joins];
   stock(load,T,["Boş kâğıt kutu","Empty paper box"],["Yalnız boş kutu kullan.","Use an empty box only."],
     ["Kutu eğikse alt milin ortasına taşı.","Centre the box on the lower block if tilted."]);
-  c.workshop={intro:T("Dört ip kolu aynı ipin parçaları. Sayısal yük yalnız simülasyon içindir.","Four runs share one thread. The numerical load is simulated only."),
+  c.workshop={template:"./patterns/pulley.svg",intro:T("Dört ip kolu aynı ipin parçaları. Sayısal yük yalnız simülasyon içindir.","Four runs share one thread. The numerical load is simulated only."),
     finish:T("İpi yavaşça 8 cm çek. Alt blok yaklaşık 2 cm yükselir.","Pull 8 cm slowly. The lower block rises about 2 cm."),
     section:`<svg viewBox="0 0 320 190" role="img" aria-label="${T("İp yolu","Cord path")}"><path d="M25 20H290" stroke="currentColor" stroke-width="4"/>
       ${[75,125,175,225].map((x,i)=>`<circle cx="${x}" cy="${i%2?55:134}" r="22" fill="#b5773e"/>`).join("")}

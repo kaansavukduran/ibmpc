@@ -76,6 +76,9 @@ try {
     await page.waitForSelector("#instruction .buy");
     assert.match(await page.locator("#instruction").innerText(),/8088 DIP-40/);
     await checkWidth();
+    await page.locator("#sectionToggle").tap();
+    assert.match(await page.locator("#sectionView").textContent(),/FDC/);
+    await page.locator("#sectionToggle").tap();
     await page.goto(base+"/parca.html?d=rpi4&montaj=1&part=ram&lang="+lang);
     await page.waitForSelector("#instruction .buy");
     assert.equal(await page.locator("#instruction .buy").textContent(),lang==="tr"?"Kartla gelir":"On board");
@@ -84,8 +87,24 @@ try {
     assert.match(await page.locator("#instruction").innerText(),/3 A/);
     await checkWidth();
     await shot("pi");
+    await page.locator("#tabBom").tap();
+    assert.equal(await page.locator("#bom table").count(),2);
+    assert.equal(await page.locator("#bom table").first().locator("tr[data-id=ram]").count(),0);
+    await page.goto(base+"/parca.html?d=iphone18&montaj=all&lang="+lang);
+    await page.locator("[data-trace]").nth(1).tap();
+    await page.waitForSelector("#stepBadge");
+    assert.ok(await page.locator("#explain").textContent());
+    await checkWidth();
+    await page.locator("#tabBom").tap();
+    assert.equal(await page.locator("#bom table").count(),1);
+    assert.doesNotMatch(await page.locator("#bom").textContent(),/Hazır al|Buy|piyasa/);
+    await page.goto(base+"/parca.html?d=kim1&montaj=all&lang="+lang);
+    const lesson=page.locator('#instruction a[href*="kim1"]');
+    await lesson.waitFor();
+    await lesson.tap();
+    await page.waitForURL(/device.html.*kim1/);
     assert.deepEqual(errors,[]);
-    console.log(width,lang,"potters-wheel + ibmpc + rpi4 OK");
+    console.log(width,lang,"potters-wheel + ibmpc + rpi4 + iphone18 + kim1 OK");
     await page.close();
   }
 } finally { await browser.close(); }

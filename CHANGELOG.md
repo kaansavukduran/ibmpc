@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.56.0 · 2026-12-12
+- TR: 129 cihaz, 132 montaj sayfası ve 755 parça grubu için iki dilde içerik denetimi, ayrı malzeme listesi ve on sayfa A4 kalıp.
+- EN: Check all 755 part records in both languages, separate study groups from supplies and publish ten A4 sheets.
+
 ## 4.55.0 · 2026-12-12
 - TR: 2010–2026 sistemleri, Raspberry Pi bağlantı desteği ve kavram modeli sınırları.
 - EN: Trace modern systems, add Pi setup remedies and isolate conceptual parts.
