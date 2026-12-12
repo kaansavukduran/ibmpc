@@ -80,6 +80,7 @@ jobs:
               BASE=http://127.0.0.1:4491/ibmpc node tools/release-check.mjs
               node tools/museum-touch.mjs
               node tools/museum-assembly.mjs
+              node tools/fit-touch.mjs
               MUSEUM_HALF=second node tools/museum-test.mjs
               ;;
             smoke)
