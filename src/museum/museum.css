@@ -274,3 +274,33 @@ body.museum { counter-reset: wing; }
 .info-tools button {min-height:40px;min-width:40px;color:var(--ink);font:15px var(--sans);background:var(--hover);border:1px solid var(--rule-soft);border-radius:8px}
 .info-tools .lesson-pages button {font-size:22px}
 .info-tools button:disabled {opacity:.45}
+
+.museum .m-pickers {grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;align-items:end}
+.find-use,.use-finder button,.use-finder input {
+  border:1px solid var(--rule-soft);background:var(--hover);border-radius:8px;
+  font:14px var(--sans);color:var(--ink);min-height:40px;padding:7px 12px;
+}
+.find-use {display:flex;align-items:center;gap:5px}
+.use-finder {width:min(calc(100vw - 24px),460px);max-height:94dvh;box-sizing:border-box;padding:14px 18px;
+  background:var(--paper-2);color:var(--ink);border:1px solid var(--rule-soft);border-radius:12px}
+.use-finder::backdrop {background:#0009}
+.use-finder :is(header,footer) {display:flex;align-items:center;justify-content:space-between}
+.use-finder h2 {margin:0;font:700 19px var(--sans)}
+.use-finder input {width:100%;margin:10px 0 4px;font-size:16px}
+.use-finder button {font-size:20px;min-width:42px}
+.use-finder button:disabled {opacity:.4}
+.use-finder footer {margin-top:10px;font:14px var(--sans)}
+.use-results a {position:relative;display:block;padding:8px 28px 8px 4px;text-decoration:none;border-bottom:1px solid var(--rule-soft)}
+.use-results a:is(:hover,:focus-visible) {background:var(--hover)}
+.use-results a::after {content:"→";position:absolute;right:5px;top:15px;color:var(--ink)}
+.use-results :is(strong,span) {display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.use-results strong {font:650 15px/1.5 var(--sans);color:var(--ink)}
+.use-results span {font:13px/1.5 var(--sans);color:var(--ink-2)}
+@media(max-width:680px) {
+  .museum .m-pickers {grid-template-columns:minmax(0,1fr) minmax(0,.84fr) auto;gap:5px}
+  .find-use {padding-inline:7px}
+}
+@media(max-width:900px) and (orientation:landscape) and (max-height:600px) {
+  .one-stop .m-pickers {grid-template-columns:minmax(0,1fr) auto}
+  .one-stop .m-pickers label:first-child {grid-column:1/-1}
+}

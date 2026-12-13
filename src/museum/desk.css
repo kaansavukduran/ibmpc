@@ -255,3 +255,34 @@ body.sharp .study #v86 canvas { width:100%; height:100%; max-height:100%; object
   .study .live-reading:not([hidden]) {width:min(32%,124px)}
   .study:has(.live-reading:not([hidden])) #status {padding-left:min(calc(32% + 10px),134px);min-height:35px}
 }
+
+/* The original grid item retains its size and the next/previous device links. */
+.study #guide[inert] {visibility:hidden}
+.study #guide .uses-open {font:600 13px/1.2 var(--sans);padding:6px 10px;min-height:34px;flex:none}
+.study #uses:not([hidden]) {
+  grid-area:lesson;min-height:0;z-index:2;display:flex;flex-direction:column;gap:12px;
+  background:var(--paper-2);padding:14px 18px;overflow:auto;
+}
+.study .uses-head {display:flex;align-items:center;gap:5px}
+.study .uses-head button {font-size:14px;min-height:38px;flex:1}
+.study .uses-head button:last-child {flex:none;min-width:38px;padding:2px;font-size:21px;background:none}
+.uses-copy h2 {font:700 18px/1.25 var(--sans);margin:0 0 4px}
+.uses-copy p {margin:0;font:15px/1.45 var(--sans)}
+.uses-sketch {display:flex;flex-direction:column;align-items:center;gap:2px;min-height:0;flex:1;max-height:126px;touch-action:none;cursor:ew-resize}
+.uses-sketch canvas {min-height:0;flex:1;object-fit:contain;width:100%;border-radius:8px;background:#152e30}
+.uses-sketch input {width:100%;margin:0;min-height:26px;accent-color:var(--cga);cursor:ew-resize}
+.study .uses-sketch button {font-size:14px;padding:5px 14px}
+.study .try-example {min-height:42px}
+@media(max-width:900px),(max-height:560px) {
+  .study #uses:not([hidden]) {padding:7px 14px;gap:6px}
+  .study .uses-head button {padding:5px 6px;min-height:34px}
+  .uses-copy h2 {font-size:16px;margin-bottom:2px}
+  .uses-copy p {font-size:14px;line-height:1.32}
+  .study #guide:has(.lesson-pages:not([hidden])) .uses-open {font-size:12px;padding:4px}
+}
+@media(max-height:685px) {
+  .study #uses:not([hidden]) {padding:4px 10px;gap:4px}
+  .uses-copy h2 {font-size:15px}
+  .uses-copy p {font-size:13px;line-height:1.28}
+  .uses-sketch input {min-height:22px}
+}

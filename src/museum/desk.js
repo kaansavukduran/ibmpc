@@ -4,6 +4,7 @@ import { DEVICES, KINDS } from "./catalog.js";
 import { dateLabel, label } from "./chronology.js";
 import { lang, t } from "./i18n.js";
 import "./desk.css";
+import { applications } from "./live/applications.js";
 import { phoneReading } from "./reading.js";
 
 const en = lang === "en";
@@ -136,4 +137,5 @@ export function mountDesk(id, { state, mechanical, openTour, closeTour } = {}) {
     new MutationObserver(refresh).observe(status,{childList:true});
     refresh();
   }
+  return applications(id,en,mechanical,guide);
 }

@@ -1,3 +1,4 @@
+import { findUse } from "./find-use.js";
 import { purpose } from "./purpose.js";
 import { phoneTimeline } from "./timeline-phone.js";
 import { walkthroughLinks } from "./walkthroughs.js";
@@ -24,6 +25,7 @@ const specs = (d) => (lang === "en" && EN[d.id]?.specs) || d.specs;
 const $ = (s) => document.querySelector(s);
 const en = lang === "en";
 const sequence=phoneTimeline(en);
+findUse(en);
 const L = (tr, english) => en ? english : tr;
 const eras = [
   [-Infinity, "oncesi", "İlk aletler ve antik makineler", "Early tools and ancient machines"],

@@ -452,6 +452,7 @@ setInterval(() => {
     }
     return;
   }
+  if($("#guide").inert)return;
   tutor.tick(lines);
   const ready = lines.some((l) => /^[A-Z]>/.test(l));
   if (ready && !wasReady) tutor.stepNow && onStep(tutor.stepNow());
@@ -737,7 +738,8 @@ function endTour(close) {
 }
 $("#btn-inside").addEventListener("click", () => (tourOn ? endTour(true) : startTour()));
 
-if (!localStorage.getItem("ibmpc-hosgeldin")) {
+const fromExample=["bugun","eskiden"].includes(new URLSearchParams(location.search).get("ornek"));
+if (!fromExample && !localStorage.getItem("ibmpc-hosgeldin")) {
   $("#welcome").showModal();
   $("#welcome").addEventListener("close", () => localStorage.setItem("ibmpc-hosgeldin", "1"));
 }

@@ -894,7 +894,7 @@ function run(dev) {
   const skipped = new Set(); // lessons with a skipped step: they end without counting as finished
   let hold = false; // after Back, a step that is already met waits for the learner instead of jumping ahead
   function tick() {
-    if(free?.session.active)return;
+    if(free?.session.active||$("#guide").inert)return;
     const tb = $("#guide [data-tool]"); if (tb) tb.textContent = $("#btn-" + tb.dataset.tool)?.textContent ?? tb.textContent;
     const s = cur();
     if (s?.choices) for (const b of $("#guide").querySelectorAll("[data-choice]")) {
@@ -1059,9 +1059,9 @@ function run(dev) {
   }
   requestAnimationFrame(frame);
 
-  mountDesk(id, { state:os.state, mechanical:dev.mechanical, openTour:startTour, closeTour:()=>setCase(false) });
+  const applications=mountDesk(id, { state:os.state, mechanical:dev.mechanical, openTour:startTour, closeTour:()=>setCase(false) });
   const free=dev.mechanical?null:electronics({meta,en:lang==="en",scene,os,P,setPower,setSharp,dev});
-  const bench=dev.mechanical?liveBench({id,built,scene,canvas,camera,pick,os,P,en:lang==="en",setStatus,
+  const bench=dev.mechanical?liveBench({applications,id,built,scene,canvas,camera,pick,os,P,en:lang==="en",setStatus,
     missing:()=>[...removed.values()].some(item=>item.out)}):null;
   studyButton=studyToggle(study,lang==="en");
   resize();

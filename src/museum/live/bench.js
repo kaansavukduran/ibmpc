@@ -1,3 +1,4 @@
+import { sketch } from "./scenes.js";
 import { outputs, readout } from "./outputs.js";
 import { Group, Vector3, MathUtils } from "three";
 import { shaduf, waterClock } from "./water.js";
@@ -34,7 +35,7 @@ const clamp=MathUtils.clamp;
 
 // The lesson, the panel and the live bench all use the same three-dimensional
 // joints. Only the extra scenery lives outside the parts and picking tree.
-export function liveBench({id,built,scene,canvas,camera,pick,os,P,en,setStatus,missing}){
+export function liveBench({applications,id,built,scene,canvas,camera,pick,os,P,en,setStatus,missing}){
   const T=(a,b)=>en?b:a;
   const parts=built.studyParts || built.parts;
   const rig=new Group();
@@ -100,6 +101,16 @@ export function liveBench({id,built,scene,canvas,camera,pick,os,P,en,setStatus,m
     else seek(0);
     time=leg=previous=0;
   }
+  applications?.connect({
+    render:sketch,min:id==="antikythera"?0:min,max:end,
+    seek(value){
+      if(!available())return;
+      run(false);
+      paused=false;
+      seek(value);
+    },
+    add:pascal?()=>{if(available()){run(false);os.dial(0);}}:null,
+  });
   reset.onclick=rewind;
   play.onclick=()=>{
     if(!available())return;
@@ -243,6 +254,7 @@ export function liveBench({id,built,scene,canvas,camera,pick,os,P,en,setStatus,m
       const active=available();
       if(bar.hidden===active)bar.hidden=hint.hidden=!active;
       rig.visible=active;
+      applications?.available(active);
       instrument?.show(active);
       if(!active){
         lastStatus="";
@@ -271,6 +283,7 @@ export function liveBench({id,built,scene,canvas,camera,pick,os,P,en,setStatus,m
       if(!rig.visible)return;
       const n=drive?.current??os.state.value;
       instrument?.update(n);
+      applications?.frame(n,os.state);
       const rate=n>previous?(running||drag?.held?speed:1):0;
       const text=effects?.update(n,paused?0:dt,rate)??(pascal?String(n).padStart(6,"0"):os.state.summary);
       if(lastStatus!==text||previous!==n){
