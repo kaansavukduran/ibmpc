@@ -55,11 +55,13 @@ export function liveBench({id,built,scene,canvas,camera,pick,os,P,en,setStatus,m
   if(clock||tower){
     const rate=button("1×",T("Akış hızı","Flow rate"));
     bar.classList.add("flow-control");
-    rate.onclick=()=>{
-      speed=speed===1?2:speed===2?.5:1;
-      rate.textContent=speed+"×";
+    function setRate(value){
+      speed=value;
+      rate.textContent=speed.toLocaleString(en?"en":"tr")+"×";
       rate.setAttribute("aria-label",rate.title+" "+rate.textContent);
-    };
+    }
+    setRate(1);
+    rate.onclick=()=>setRate(speed===1 ? 2 : speed===2 ? .5 : 1);
   }
   stage.append(hint,bar);
   function run(on){
@@ -219,7 +221,7 @@ export function liveBench({id,built,scene,canvas,camera,pick,os,P,en,setStatus,m
   return {
     before(dt){
       const active=available();
-      if(bar.hidden!==!active)bar.hidden=hint.hidden=!active;
+      if(bar.hidden===active)bar.hidden=hint.hidden=!active;
       rig.visible=active;
       if(!active){
         lastStatus="";

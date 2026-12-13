@@ -47,9 +47,12 @@ try {
     await page.waitForTimeout(900);
   }
   await open("ctesibius");
+  const rate=page.locator(".live-controls button:last-child");
+  assert.equal(await rate.getAttribute("aria-label"),"Akış hızı 1×");
   await play.tap();
   await page.waitForFunction(()=>window.__dev.built.drive.current>.6);
-  await page.locator(".live-controls button:last-child").tap();
+  await rate.tap();
+  assert.equal(await rate.getAttribute("aria-label"),"Akış hızı 2×");
   await play.tap();
   const paused=await status.innerText();
   await page.waitForTimeout(450);

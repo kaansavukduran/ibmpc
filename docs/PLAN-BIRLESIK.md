@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.62.1 | Uygulandı | Ktesibios ve Su Song saatlerinde görünür hız değeri ile ekran okuyucu etiketi aynı. İlk değer ve hız değişimi tools/museum-live.mjs ile denetlenir. |
 | 4.62.0 | Uygulandı | 39 mekanik modelde doğrudan hareket, 90 elektronik cihazda serbest kullanım. tools/museum-live.mjs iki su aktarımını, saat ibresi ile şamandıra ilişkisini ve kızak sürüklemeyi dokunma olaylarıyla doğrular. |
 | 4.61.0 | Uygulandı | 129 cihazda iki dilli ilk tanıtım. Şadufun beş parçası ve sabit ileri düğmesi için masaüstü ve telefon kontrolü. |
 | 4.60.0 | Uygulandı | Parçalar ve montaj bilgisayarda ve telefonda tek ekrana sığar. Parçayı önizle, takılışını duraklatıp sürdür ve uzun anlatımları adım adım oku. |
