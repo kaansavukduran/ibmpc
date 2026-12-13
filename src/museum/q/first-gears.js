@@ -22,7 +22,7 @@ export function content(lang,mill=false,custom=null) {
   const width=custom?2+custom.reduce((s,z)=>s+z*mod,0):16;
   const h=mill?3.35:1.05;
   const diameter=custom?Math.max(...custom)*mod:mill?10:8;
-  add("base",T("Mil yatağı","Bearing plate"),T("İki mil arasındaki uzaklık, bölüm dairesi yarıçaplarının toplamıdır.","Centre spacing equals the sum of the two pitch radii."),
+  add("base",T("Mil yatağı","Bearing plate"),T("Tabla milleri doğru aralıkta tutar. Böylece dişler birbirine takılmadan kavraşır.","The plate holds the shafts at the right spacing so the teeth mesh without binding."),
     0.58,wood,[0,0,0],4,ids,
     [T("Tabla ölçüleri ","Plate dimensions ")+width.toFixed(1)+" × "+(diameter+2).toFixed(1)+" cm.",
       T("Soldan mil konumları ","Shaft positions from left ")+wheels.map(w=>(width/2+w.x).toFixed(2)).join(" · ")+" cm.",
@@ -75,7 +75,7 @@ export function content(lang,mill=false,custom=null) {
       T("Su çarkı bir turda taşı beş tur döndürür.","One wheel turn gives five stone turns."),
       ()=>{ const g=group(cylinder(2,0.6,iron,0,h+0.94),box(1.8,0.06,0.15,brass,0.9,h+1.27)); g.position.x=wheels[1].x; return g; });
   } else {
-    add("handle",T("Çevirme kolu","Handle"),T("Milin dönüşünü saymak için uçtaki tutamağı izle.","Follow the grip to count turns of the shaft."),
+    add("handle",T("Çevirme kolu","Handle"),T("Elinle çevirdiğin bu kol ilk dişliyi döndürür. Tutamak her turda başlangıç noktasına döner.","Turning the handle drives the first gear. The grip returns to its starting point once per turn."),
       0.05,iron,[0,10,0],0,["driver"],
       [T("2 cm kol kes.","Cut a 2 cm arm."),T("Uca bir tutamak ekle.","Add a grip to the tip."),T("Sürücüye sabitle.","Attach to the driver.")],
       T("Kol ve sürücü birlikte döner.","The arm and driver should turn together."),

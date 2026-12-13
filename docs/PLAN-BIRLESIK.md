@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.61.0 | Uygulandı | 129 cihazda iki dilli ilk tanıtım. Şadufun beş parçası ve sabit ileri düğmesi için masaüstü ve telefon kontrolü. |
 | 4.60.0 | Uygulandı | Parçalar ve montaj bilgisayarda ve telefonda tek ekrana sığar. Parçayı önizle, takılışını duraklatıp sürdür ve uzun anlatımları adım adım oku. |
 | 4.59.3 | Uygulandı | Telefonda dişli takımından atölyeye dön. Donanım turunda bağlantıyı izlerken odak yeni parçanın adında kalır. |
 | 4.59.2 | Uygulandı | IBM 5150 montajında mobil parça seçimini ve masaüstü adım listesini ayrı ayrı doğrula. Çark ve 5150 görsellerini canlı yayın doğrulamasına ekle. |

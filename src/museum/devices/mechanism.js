@@ -16,10 +16,11 @@ export function mechanism({ model, input, output, min, max, increment, controls,
     mechanical: true, runsOpen: true, deskW: 120, deskD: 80, minDistance: 8, views,
     simNote: q.note, simNoteEn: q.note,
     build() {
-      const root = new THREE.Group(), parts = {};
+      const root = new THREE.Group(), parts = {}, studyParts = {};
       for (const p of q.parts) {
         const obj = p.build();
         root.add(obj);
+        studyParts[p.id]=obj;
         tag(obj, p.id === input ? { act: "turn" } : { part: p.id });
         if (p.id !== "base") parts[p.id] = obj;
       }
@@ -32,7 +33,7 @@ export function mechanism({ model, input, output, min, max, increment, controls,
         pose(q, current);
       };
       tick(0);
-      return { root, parts, tick, outFirst: q.outFirst, outDir: q.outDir };
+      return { root, studyParts, parts, tick, outFirst: q.outFirst, outDir: q.outDir };
     },
     createOS(ctx) {
       function set(value) {
@@ -64,8 +65,8 @@ export function mechanism({ model, input, output, min, max, increment, controls,
         if (out.textContent !== state.report) out.textContent = state.report;
       },
     },
-    tour: q.parts.filter(p => p.id !== "base").map(p => ({
-      part: p.id, name: p.name, t: p.plain, like: p.detail, out: p.id === output ? p.without : null,
+    tour: q.parts.map(p => ({
+      part: p.id, direction:p.explode, name: p.name, t: p.plain, like: p.detail, out: p.id === output ? p.without : null,
     })),
     firstSteps: [move(first)],
     lessons: lessons.map(l => ({ title: l.title, steps: l.steps.map(move), recap: l.recap })),

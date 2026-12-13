@@ -199,3 +199,32 @@ body.sharp .study #v86 canvas { width:100%; height:100%; max-height:100%; object
   .study .bar,.study .desk-steps {padding-block:3px}
   .study .desk-tabs :is(button,a) {font-size:12px;flex:auto}
 }
+
+/* The same button occupies the same corner for an instruction, recap and handoff. */
+.study #guide .g-nav {
+  display:flex;flex-flow:row nowrap;align-items:center;justify-content:space-between;
+  gap:4px;flex:none;
+}
+.study #guide .g-nav :is([data-skip],[data-ack],[data-next],[data-go="1"],a.primary-next) {
+  margin-left:auto;flex:0 0 132px;display:grid;place-items:center;
+  height:42px;box-sizing:border-box;padding:4px;font:600 14px/1.2 var(--sans);
+  text-align:center;text-decoration:none;
+}
+.study #guide .g-nav .learn-parts,.study #guide .g-nav .link {
+  margin-inline:auto;min-width:0;font:500 14px/1.2 var(--sans);text-align:center;
+  color:var(--ink);text-decoration:underline;text-underline-offset:3px;
+}
+.study .first-use {margin:0 0 8px}
+@media(min-width:901px) {
+  body:not(.tour) .study #guide:not([hidden]),.study #tour:not([hidden]) {display:flex;flex-direction:column;min-height:0}
+  .study #guide>*,.study #tour>* {flex:none}
+  .study #guide .g-nav,.study #tour>.tools-row:last-child {margin-top:auto;position:sticky;bottom:-14px;background:var(--paper-2)}
+  .study #tour>.tools-row:last-child {justify-content:space-between;padding-block:10px}
+  .study #guide .g-text {margin-bottom:12px}
+}
+@media(max-width:370px),(orientation:landscape) and (max-height:600px) {
+  .study #guide .g-nav :is([data-skip],[data-ack],[data-next],[data-go="1"],a.primary-next) {flex-basis:110px;font-size:13px}
+  .study #guide .g-nav :is(.learn-parts,.link) {font-size:13px;padding-inline:0}
+}
+.study .study-part {position:absolute;top:10px;left:10px;z-index:1;font-size:14px;min-height:38px;padding:6px 10px}
+@media(max-height:685px) {.study .study-part {top:4px;left:5px;min-height:32px;font-size:13px}}

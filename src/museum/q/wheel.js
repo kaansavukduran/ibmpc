@@ -38,7 +38,7 @@ export function content(lang,winch=false,buildDrum=null) {
     const r = winch && !drive ? 1.65 : 4;
     const crank=winch && drive;
     add(drive?"driver":"end",name,
-      crank?T("Kolu 4 cm yarıçaplı bir yolda çevir.","Turn the handle on a circle of radius 4 cm."):
+      crank?T("Kol, elinin kuvvetiyle tamburu döndürür. Tutamak milin 4 cm uzağındadır.","The handle turns the drum when you move your hand. The grip is 4 cm from the shaft."):
         winch?T("Milin yataktan yana kaçmasını sınırlar.","Limits sideways shaft movement."):
           T("Kaymadan yuvarlanırken bir turda çevresi kadar ilerler.","One turn without slipping covers one circumference."),
       crank?0.09:0.14,drive?brass:bronze,[side*5,0,0],0,["shaft"],

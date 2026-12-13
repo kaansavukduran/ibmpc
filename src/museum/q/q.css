@@ -86,3 +86,6 @@ body.q-page {
   #bar button,#fitDock button {min-height:34px;padding:4px}
   #replayFit {min-width:108px}
 }
+#separate {position:absolute;top:12px;left:12px}
+#q-root.building #separate {display:none}
+@media(max-width:999px) {#separate {top:8px;left:9px;min-height:36px;padding:6px 9px;font-size:13px}}

@@ -31,7 +31,7 @@ export function content(lang){
         g.position.x=sign*2.2;return g;
       });
   }
-  add("index",T("Okuma işaretleri","Reading marks"),T("Her işaretin üzerindeki rakamı oku.","Read the digit above each mark."),
+  add("index",T("Okuma işaretleri","Reading marks"),T("Bu işaretler, dönen çarkların hangi rakamlarını okuyacağını gösterir.","These marks indicate which digits to read on the rotating wheels."),
     .09,iron,[0,0,4],0,["base"],
     [T("7 cm şerit kes.","Cut a 7 cm strip."),T("Merkez aralığı 4,4 cm olan iki çizgi çiz.","Mark two lines 4.4 cm apart."),T("Ön kenara sabitle.","Fix to the front edge.")],
     T("İki işaret de kendi milini gösterir.","Each mark points to its shaft."),

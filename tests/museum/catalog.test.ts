@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { purpose } from "../../src/museum/purpose.js";
 import { DEVICES, deviceUrl } from "../../src/museum/catalog.js";
 import { EN } from "../../src/museum/catalog-en.js";
 import { LOADERS } from "../../src/museum/devices/index.js";
@@ -7,6 +8,15 @@ import { MODELS } from "../../src/apps/pctopla/src/explore/models";
 import { Q_LOADERS } from "../../src/museum/q/index.js";
 
 describe("museum catalog and routes", () => {
+  it("introduces the use of each device in both languages", () => {
+    for(const {id} of DEVICES) {
+      const tr=purpose(id,"tr"),en=purpose(id,"en");
+      expect(tr,id).toMatch(/.{35,}/);
+      expect(en,id).toMatch(/.{35,}/);
+      expect(tr,id).not.toBe(en);
+    }
+    expect(purpose("shaduf","tr")).toContain("su çekip tarlaya");
+  });
   it("keeps one entry per device and a reachable route in chronological order", () => {
     const ids = DEVICES.map((d) => d.id);
     expect(new Set(ids).size).toBe(ids.length);

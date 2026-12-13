@@ -105,17 +105,23 @@ export function mountDesk(id, { state, mechanical, openTour, closeTour } = {}) {
   modeObserver.observe(document.body,{attributes:true,attributeFilter:["class"]});
   if(extra) modeObserver.observe(extra,{attributes:true,attributeFilter:["aria-pressed"]});
   updateMode();
+  const tour=$("#tour");
   const updateLesson = () => {
-    const tag=guide.querySelector(".g-tag")?.textContent || "";
+    const showingParts=!tour.hidden && document.body.classList.contains("tour");
+    const active=showingParts?tour:guide;
+    const tag=active.querySelector(".g-tag")?.textContent || "";
     const m=tag.match(/(\d+)\s*\/\s*(\d+)/);
-    head.querySelector(".course-position span").textContent=tag;
+    head.querySelector(".course-position span").textContent=showingParts&&m
+      ? (en?"Part ":"Parça ")+m[0] : tag;
     head.querySelector(".course-position i").style.width=(m ? Number(m[1])*100/Number(m[2]) : 100)+"%";
-    guide.scrollTop=0;
+    active.scrollTop=0;
   };
-  new MutationObserver(updateLesson).observe(guide,{childList:true});
+  const progress=new MutationObserver(updateLesson);
+  progress.observe(guide,{childList:true});
+  progress.observe(tour,{childList:true,attributes:true,attributeFilter:["hidden"]});
   updateLesson();
   phoneReading(guide,en);
-  phoneReading($("#tour"),en);
+  phoneReading(tour,en);
   if(id==="wedge"){
     const measurements=document.createElement("div");
     measurements.className="measurements";

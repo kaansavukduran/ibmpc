@@ -16,12 +16,13 @@ export function forMicro(id) {
    views:{genel:{pos:[0,24,14],target:[0,0,0]},ic:{pos:[1,19,6],target:[0,0,0]}},
    simNote:q.note,simNoteEn:q.note,
    build(){
-     const root=group(),parts={};
+     const root=group(),parts={},studyParts={};
      for(const d of q.parts){
        const obj=d.build();root.add(obj);
+        studyParts[d.id]=obj;
        if(d.id!=="board"){parts[d.id]=obj;tag(obj,{part:d.id});}
      }
-     return {root,parts};
+     return {root,studyParts,parts};
    },
    createOS(ctx){
      function clear(){Object.assign(state,{position:0,stored:null,result:""});q.display(0);}
@@ -38,7 +39,7 @@ export function forMicro(id) {
      }
      return {state,set,boot:clear,off:clear};
    },
-   tour:q.parts.slice(1).map(p=>({part:p.id,name:p.name,t:p.plain,out:p.without,effect:"dead"})),
+   tour:q.parts.map(p=>({part:p.id,direction:p.explode,name:p.name,t:p.plain,out:p.id==="board"?null:p.without,effect:"dead"})),
    lessons:[{title:T("Bir baytın yolu","The path of a byte"),steps:[
      step(1,T("Yaz’a dokun. ","Tap Write. ")+cpu+" → RAM · "+bits(sample)),
      step(2,T("Oku’ya dokun. ","Tap Read. ")+T(tr,eng)+" "+io+" → "+readByte(mode,sample)),

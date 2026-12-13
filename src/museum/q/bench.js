@@ -4,7 +4,7 @@ import {openDemo} from "./demo.js";
 // The picker holds the assembly order. The footer turns text pages, then
 // moves to the next instruction and finally to the next physical part.
 export function lessonBench({S,P,ORDER,lang,workshop,select,showTab,overview,stopMotion,focusPart,
-  note,motion,scrub,replay,preview,reduced}){
+  note,motion,scrub,replay,preview,reduced,inspect}){
   const $=s=>document.querySelector(s);
   const T=(tr,en)=>lang==="en"?en:tr;
   const electronic=ORDER.every(key=>P.get(key).def.make.mode==="buy");
@@ -74,6 +74,9 @@ export function lessonBench({S,P,ORDER,lang,workshop,select,showTab,overview,sto
   next.onclick=()=>advance(1);
 
   function tools(){
+    separate.hidden=finished||S.tab!=="card"||S.isolate||!!S.explodeGoal;
+    separate.setAttribute("aria-pressed",String(S.apart));
+    separate.textContent=S.apart?T("Yerinde gör","See in place"):T("Ayrı göster","Separate");
     solo.hidden=finished;
     sample.setAttribute("aria-label",S.isolate?T("Yerinde gör","Show in place"):T("Parçayı tek göster","Show part alone"));
     solo.textContent=S.isolate?T("Yerinde gör","In place"):T("Tek göster","Isolate");
@@ -81,10 +84,18 @@ export function lessonBench({S,P,ORDER,lang,workshop,select,showTab,overview,sto
     spread.textContent=S.explodeGoal?T("Birleştir","Assemble"):T("Parçalara ayır","Explode");
     spread.setAttribute("aria-pressed",String(!!S.explodeGoal));
   }
+  const separate=$("#separate");
+  separate.onclick=()=>{
+    stopMotion();
+    S.apart=!S.apart;
+    if(S.apart)inspect(S.sel);
+    tools();
+  };
   solo.onclick=()=>{
     if(!S.sel)return;
     stopMotion();
     S.isolate=!S.isolate;
+    S.apart=false;
     if(S.explodeGoal)spread.click();
     if(S.isolate)focusPart(S.sel);
     else overview(false);
@@ -203,7 +214,7 @@ export function lessonBench({S,P,ORDER,lang,workshop,select,showTab,overview,sto
         }
         button(extras,T("Baştan kur","Rebuild"),()=>choose(ORDER[0]),"rebuild");
       }else button(extras,T("İlk parçayı gör","First part"),()=>choose(ORDER[0]));
-      items=[{lines:[build&&workshop?.finish||note||T("Modeli döndürüp bağlantıları incele.","Rotate the model and inspect its connections.")]}];
+      items=[{lines:[(build?workshop?.finish:workshop?.purpose)||note||T("Modeli döndürüp bağlantıları incele.","Rotate the model and inspect its connections.")]}];
       activate(0);
       return;
     }

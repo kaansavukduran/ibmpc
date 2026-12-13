@@ -2,6 +2,7 @@
 // what the screen shows, and explains errors.
 import * as courseTR from "./lessons.js";
 import { courseEN } from "./lessons-en.js";
+import { purpose } from "./museum/purpose.js";
 import { lang } from "./shared/lang.ts";
 
 const en = lang === "en";
@@ -184,15 +185,18 @@ export function initTutor({ machine, state, onTarget, onStep, toast, openPanel }
         const s = m.steps[idx];
         const dots = m.steps.map((_, i) => `<i class="${i < idx ? "d" : i === idx ? "n" : ""}"></i>`).join("");
         guide.innerHTML = `${head}<div class="g-steps" title="${en ? "Step " : "Adım "}${idx + 1} / ${m.steps.length}">${dots}</div>
+          ${m.id==="parts"&&idx===0?`<p class="first-use">${purpose("ibmpc",lang)}</p>`:""}
           <div class="g-text">${s.t}</div>${stepTools(s)}
           <details class="g-why"><summary>${en ? "Why?" : "Neden?"}</summary><p>${m.intro}</p>${m.real ? `<p class="g-real"><b>${en ? "On the original PC" : "Gerçek 5150'de"}:</b> ${m.real}</p>` : ""}</details>
-          <div class="g-nav"><button data-back ${current === 0 && idx === 0 ? "disabled" : ""}>${en ? "‹ Back" : "‹ Geri"}</button><button data-skip title="${en ? "Skip this step" : "Bu adımı yapmadan geç"}">${en ? "Next ›" : "İleri ›"}</button></div>`;
+          <div class="g-nav"><button data-back ${current === 0 && idx === 0 ? "disabled" : ""}>${en ? "‹ Back" : "‹ Geri"}</button>${m.id==="parts"&&idx===0?`<a class="learn-parts" href="./parca.html?d=ibmpc&amp;lang=${lang}">${en?"Explore parts":"Parçaları tanı"}</a>`:""}<button data-skip title="${en ? "Skip this step" : "Bu adımı yapmadan geç"}">${en ? "Next ›" : "İleri ›"}</button></div>`;
       }
       const next = $(".desk-steps a:last-child");
       const forward = guide.querySelector('[data-go="1"]');
       if (current === items.length - 1 && next && forward) {
         const link = next.cloneNode(true);
         link.className = "big primary-next";
+        link.title=link.textContent;
+        link.textContent=en?"Next device →":"Sıradaki cihaz →";
         forward.replaceWith(link);
       }
       wireTools(guide, m);

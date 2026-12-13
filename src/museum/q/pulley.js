@@ -41,7 +41,7 @@ export function content(lang) {
     [T("Bir pamuk ip kes.","Cut a cotton cord."),T("Bir ucunu üst kirişe sabitle.","Anchor one end at the crossbar."),T("Alttan başlayarak sırayla alt ve üst makaralara dola.","Starting below, route alternately under and over the sheaves.")],
     T("Alt bloğu dört dik ip kolu taşır.","Four vertical runs carry the lower block."),
     ()=>group(...[-0.8,0.8].map(z=>cylinder(0.06,1,0xe5bb79,side*1.315,0,z))));
-  add("load",T("Deney yükü","Test load"),T("300 N sayısal örnek için ideal çekiş kuvveti 75 N olur.","The numerical example needs 75 N of pull for a 300 N load."),
+  add("load",T("Deney yükü","Test load"),T("Bu blok, palanganın kaldıracağı ağırlığı temsil eder. Dört ip kolu 300 N yükü eşit paylaşırsa her birine 75 N düşer.","This block represents the load to lift. Four rope sections share a 300 N load equally at 75 N each."),
     0.1,0x4a8278,[0,0,9],0,["moving"],
     [T("Küçük bir kâğıt kutu katla.","Fold a small paper box."),T("İçini boş bırak.","Leave it empty."),T("Alt bloğun altına tak.","Fix beneath the moving block.")],
     T("Yalnızca boş kâğıt kutuyu kaldır.","Only lift the empty paper box."),

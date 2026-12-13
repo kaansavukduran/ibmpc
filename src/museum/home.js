@@ -1,3 +1,4 @@
+import { purpose } from "./purpose.js";
 import { phoneTimeline } from "./timeline-phone.js";
 import { walkthroughLinks } from "./walkthroughs.js";
 import { mechanism, bindStories } from "./pre-view.js";
@@ -62,12 +63,13 @@ const card = d => {
     <div class="m-body">
       <div class="m-kind"><strong>${dateLabel(d)}</strong> · ${t(KINDS[d.kind].name)}${d.verified===false?` · <span class="warn">${t("doğrulanmadı")}</span>`:""}</div>
       <h3>${label(d)}</h3>
-      <p>${story(d)}</p>
+      <p>${purpose(d.id,lang).split(/(?<=\.) /)[0]}</p>
       <div class="m-actions"><a class="m-go" href="${deviceUrl(d)}">${L("Dersi aç","Open guide")} →</a>
       <a href="./parca.html?d=${d.id}">${L("Parçalar","Parts")}</a>
       <a href="./parca.html?d=${d.id}&amp;montaj=1">${L("Montaj","Assembly")}</a></div>
       ${walkthroughLinks(d.id,en)}
       <details class="m-info"><summary>${L("Nasıl çalışır?","How it works")}</summary>
+        <p>${story(d)}</p>
         ${kind?`<p>${kind}</p>`:""}
         <ul>${specs(d).map(s=>`<li>${s}</li>`).join("")}</ul>
         ${info?`<p class="m-src">${info}</p>`:""}

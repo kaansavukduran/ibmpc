@@ -14,6 +14,12 @@ Telefonda alttaki oklarla zamanda ilerle veya cihazı listeden seç. **Parçalar
 
 Müze [Terminal Kadıköy 1.39.0](https://github.com/kaansavukduran/terminalkadikoy/tree/a6f8863) içeriğini kullanır. [Terminalde](https://kaansavukduran.github.io/ibmpc/terminal.html) önce bilgisayarın sistemini, ardından o sistemdeki terminali seç. WSL ve Git Bash Windows altında yer alır. Dersler müzedeki rehberli anlatımı kullanır.
 
+### Parçaları tanı
+
+[Şaduf dersinde](https://kaansavukduran.github.io/ibmpc/device.html?d=shaduf&ders=0&lang=tr) önce suyun tarlaya nasıl taşındığını oku. **Parçalar** sekmesinde her parçanın görevini öğrenirken modelde ayrılışını izle. **Yerinde gör** düğmesi parçanın nereye bağlandığını gösterir. Bu görünüm çalışan düzeneği değiştirmez. **Sök** düğmesi olan parçalarda eksik parçanın etkisini ayrıca deneyebilirsin.
+
+[Şadufun kovasını yakından incele](https://kaansavukduran.github.io/ibmpc/parca.html?d=shaduf&part=effort&lang=tr). **Tek göster** ile yalnızca kovayı ve askısını gör. **Montajda gör** ile maketi kurmaya geç.
+
 ### Evde montaj
 
 [10 sayfalık A4 kalıp dosyası](https://kaansavukduran.github.io/ibmpc/ibmpc-kaliplar.pdf) · [Montaj kapsamı ve doğrulama](docs/MONTAJ-4.56.md)

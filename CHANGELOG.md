@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.61.0 · 2026-12-13
+- TR: 129 cihaz için ilk kullanım açıklamaları eklendi. Parçalar görevleri anlatılırken modelden ayrılır. İleri ve Sonraki ders aynı yerde kalır.
+- EN: Introduce all 129 devices by purpose, show each part moving away from its model and keep lesson navigation in place.
+
 ## 4.60.0 · 2026-12-12
 - TR: Parçalar ve montaj bilgisayarda ve telefonda tek ekrana sığar. Parçayı önizle, takılışını duraklatıp sürdür ve uzun anlatımları adım adım oku.
 - EN: Keep the parts bench on one screen on desktop and mobile. Preview individual parts, pause and resume fitting, and page through each instruction.

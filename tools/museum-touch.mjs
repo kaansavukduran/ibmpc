@@ -106,6 +106,64 @@ try {
     console.log(width,lang,"timeline, manual incline, removal, refit and guided BIOS passed");
     await page.close();
   }
+  // The welcome, action and recap share a single forward-button hitbox.
+  // A visual separation never flags a component as physically missing.
+  const page=await browser.newPage({viewport:{width:390,height:844},reducedMotion:"reduce"});
+  const problems=[];
+  page.on("pageerror",error=>problems.push(error.message));
+  await page.goto(base+"/device.html?d=shaduf&lang=tr");
+  await page.waitForSelector("#guide [data-ack]");
+  await page.evaluate(()=>document.fonts.ready);
+  const position=async selector=>{
+    const box=await page.locator("#guide "+selector).boundingBox();
+    return [box.x,box.y,box.width,box.height].map(Math.round);
+  };
+  const first=await position("[data-ack]");
+  assert.match(await page.innerText("#guide .g-text"),/su çekip tarlaya/);
+  await page.click(".desk-tabs button:nth-child(2)");
+  const keys=["base","support","beam","effort","load"];
+  for(const [index,key] of keys.entries()){
+    if(index)await page.click('#tour [data-go="1"]');
+    assert.equal(await page.evaluate(()=>[...window.__dev.P.seen].at(-1)),key);
+    assert.equal(await page.innerText(".course-position span"),"Parça "+(index+1)+" / 5");
+    assert.equal(await page.getAttribute(".study-part","aria-pressed"),"true");
+    assert.ok((await page.innerText("#tour .g-text")).length>25);
+    await page.click(".study-part");
+    assert.equal(await page.getAttribute(".study-part","aria-pressed"),"false");
+    assert.equal(await page.evaluate(()=>window.__dev.S().removedCount),0);
+  }
+  await page.click("#tour-end");
+  await page.click("#guide [data-ack]");
+  assert.deepEqual(await position("[data-skip]"),first);
+  await page.click('#guide [data-choice="1"]');
+  await page.waitForSelector("#guide [data-next]");
+  assert.deepEqual(await position("[data-next]"),first);
+  await page.click("#guide [data-next]");
+  await page.setViewportSize({width:1280,height:768});
+  await page.waitForSelector("#guide .lesson-copy",{state:"detached"});
+  const desktop=await position("[data-skip]");
+  await page.click("#guide [data-skip]");
+  await page.click("#guide [data-skip]");
+  assert.deepEqual(await position("[data-next]"),desktop);
+  await page.goto(base+"/parca.html?d=shaduf&lang=tr");
+  await page.waitForSelector("#separate");
+  for(const [index,key] of keys.entries()){
+    if(index)await page.click("#forward");
+    await page.waitForFunction(key=>{
+      const {S,P}=window.__exploded;
+      const p=P.get(key);
+      return S.sel===key&&p.obj.position.distanceTo(p.home)>.01;
+    },key);
+    assert.ok(await page.innerText("#leaf"));
+    await page.click("#separate");
+    await page.waitForFunction(key=>{
+      const p=window.__exploded.P.get(key);
+      return p.obj.position.equals(p.home);
+    },key);
+  }
+  assert.deepEqual(problems,[]);
+  console.log("Shaduf introduction, all five parts and fixed navigation OK");
+  await page.close();
 } catch(error) {
   if(process.env.GITHUB_ACTIONS) console.error("::error title=Touch::"+String(error.stack).split("\n").slice(0,6).join(" ").replaceAll("%","%25"));
   throw error;

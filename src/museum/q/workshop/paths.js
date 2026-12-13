@@ -1,5 +1,6 @@
 // External kit and a concrete observation for each reference configuration.
 // Internal parts remain a teaching cutaway. The model is not a service guide.
+import { partRole } from "../../part-role.js";
 export const paths={
  odyssey:["RF TV · kart / card","Bir oyun kartı takınca mevcut devrelerin bağlantısı değişir. Kartta çalışan bir program yoktur.","A game card reroutes existing circuitry. It carries no executable program."],
  alto:["Bitmap · Ethernet","Bellekteki bir bit ekranda bir pikseli belirler. Fareyi oynatınca değişen alanı izle.","A memory bit represents a pixel. Follow the area that changes when the mouse moves."],
@@ -63,7 +64,11 @@ export function systemGuide(id,c,T){
     const view=conceptual || id.startsWith("pc-") || (!detailed && !external);
     if(view) m.label=conceptual?T("Kavram","Concept"):T("Kesit","Cutaway");
     if(!detailed){
-      if(p===board)p.plain=focus;
+      const job=partRole(id,p.id,p.name,T("tr","en"));
+      if(job){
+        if(p!==board)p.detail=[p.plain,p.detail].filter(Boolean).join(" ");
+        p.plain=job;
+      }
       if(roles[p.id])m.joins=role+" "+m.joins;
       if(!view)m.why=T("Sürümü ve bağlantı şeklini kullanım kılavuzundan karşılaştır.","Match the revision and connector against the manual.");
     }

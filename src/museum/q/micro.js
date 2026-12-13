@@ -30,7 +30,7 @@ export function microModel(id){
         source:{names:[title+" · "+name],spec:plain,search:[],where:[T("Öğretim kartında","On the teaching board")]},
         check:plain,remedy:T("Modelde sinyali izlemek için eksik grubu geri tak.","Refit the missing group to trace the signal in the model.")}});
   }
-  add("board",title,T("Sekiz paralel iz, bir baytın bitlerini temsil eder.","Eight parallel tracks represent the bits of one byte."),
+  add("board",title,T("Kart parçaları taşır ve birbirine bağlar. Sekiz paralel iz, bir baytın bitlerini temsil eder.","The board holds and connects the components. Eight parallel tracks represent the bits of one byte."),
     T("Kartın isimli kenarını kendine çevir. Giriş solda, gösterge sağda.","Face the nameplate towards you. Input is on the left, probes on the right."),
     ["cpu","ram","io","probes"],0x347b59,()=>{
       const g=group(box(20,.5,12,0x266247,0,.25),caption(title,0,.515,5.2,7,.95));

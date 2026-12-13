@@ -15,7 +15,7 @@ export function content(lang) {
     0.52,wood,[0,0,0],4,["wedge"],
     [T("16 × 8 cm tabla kes.","Cut a 16 × 8 cm board."),T("Orta ekseni çiz.","Draw the centreline."),T("İkinci katla güçlendir.","Glue on a second layer.")],
     T("Tabla düz kalmalı.","Check that the board stays flat."),()=>group(box(16,0.8,8,wood,0,0.4)));
-  add("wedge",T("Kama","Wedge"),T("Kamanın üst yüzü eğik düzlemi oluşturur.","The top face of the wedge forms the inclined plane."),
+  add("wedge",T("Kama","Wedge"),T("Kalınlığı giderek artan bu parça rampaya eğimini verir.","The top face of the wedge forms the inclined plane."),
     0.22,bronze,[0,3,0],3,["base","ramp"],
     [T("Eğik kenarı 12 cm, yüksekliği 3 cm olan bir dik üçgen çiz.","Draw a right triangle 3 cm high with a 12 cm hypotenuse."),T("Aynı üçgenden katlar kes.","Cut matching layers."),T("Katları yapıştırıp yatay yüzü tabana oturt.","Glue the layers and place the flat side on the board.")],
     T("Yatay kenar yaklaşık 11,62 cm.","The horizontal side should be about 11.62 cm."),
@@ -24,7 +24,7 @@ export function content(lang) {
       shape.moveTo(-run/2,0); shape.lineTo(run/2,0); shape.lineTo(run/2,height); shape.closePath();
       return group(solid(new THREE.ExtrudeGeometry(shape,{depth:5.4,bevelEnabled:false}),bronze,0,0.8,-2.7));
     });
-  add("ramp",T("Rampa","Ramp"),T("Dört santimetre yol, bir santimetre yükselme sağlar.","Four centimetres of travel give one centimetre of rise."),
+  add("ramp",T("Rampa","Ramp"),T("Rampa, kızağı yukarı yönlendirir. Dört santimetre yol, bir santimetre yükselme sağlar.","The ramp guides the sled upwards. Four centimetres of travel give one centimetre of rise."),
     0.13,iron,[0,6,0],2,["wedge","sled"],
     [T("12 × 5 cm yol kes.","Cut a 12 × 5 cm track."),T("Her 2 cm için bir çizgi çiz.","Mark every 2 cm."),T("Kamanın eğik yüzüne yapıştır.","Glue to the slope of the wedge.")],
     T("Rampada altı eşit aralık bulunmalı.","The ramp should have six equal intervals."),
@@ -34,7 +34,7 @@ export function content(lang) {
     [T("2 × 2,8 cm kızak kes.","Cut a 2 × 2.8 cm sled."),T("Alt yüzünü düzleştir.","Smooth the underside."),T("Alt işarete yerleştir.","Set it at the first mark.")],
     T("Kızak kenarlardan taşmamalı.","The sled must stay on the track."),
     ()=>group(box(2,0.3,2.8,brass)));
-  add("load",T("Yük","Load"),T("Kaldırma kuvveti azalırken yol aynı oranda uzar.","As the lifting force decreases, travel increases by the same factor."),
+  add("load",T("Yük","Load"),T("Bu blok yukarı taşınacak cismi temsil eder. Kaldırma kuvveti azalırken yol aynı oranda uzar.","This block represents the object being raised. As the lifting force decreases, travel increases by the same factor."),
     0.16,0x468579,[0,12,0],0,["sled"],
     [T("Küçük bir küp katla.","Fold a small cube."),T("Tabanını işaretle.","Mark its base."),T("Kızağın ortasına sabitle.","Attach to the centre of the sled.")],
     T("Küp kızaktan kaymaz.","The cube should stay on the sled."),

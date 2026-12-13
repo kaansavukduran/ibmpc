@@ -1,3 +1,4 @@
+import {partView} from "../tour-camera.js";
 import {lessonBench} from "./bench.js";
 import { manualFit } from "./fit.js";
 // exploded-3d-q engine for the museum (PLAN-BIRLESIK section 0). It is the ENGINE part of the skill's starter
@@ -43,6 +44,7 @@ export function skeleton(el, L) {
     <button id="replayFit" class="primary"></button>
     <button id="fitPart" hidden></button>
   </div>
+  <button id="separate" hidden></button>
   <div id="bar" role="toolbar" aria-label="${esc(L.view)}">
     <button id="solo"></button>
     <button id="btnExplode" aria-pressed="false" title="E">${esc(L.btnExplode)}</button>
@@ -115,7 +117,7 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
       if (o.isMesh) { o.material = o.material.clone(); o.userData.real = o.material; o.userData.code = code.clone(); meshes.push(o); }
     });
     root.add(obj);
-    P.set(def.id, { def, obj, meshes, home: obj.position.clone(), dir: new THREE.Vector3(...(def.explode || [0, 0, 0])), t: 0, vis: true, fade: 1 });
+    P.set(def.id, { def, obj, meshes, lift:0, home: obj.position.clone(), dir: new THREE.Vector3(...(def.explode || [0, 0, 0])), t: 0, vis: true, fade: 1 });
   }
   // Assembly order: def.order if given; else carriers (explode 0) first, then the inner stages before the outer ones.
   const ORDER = PARTS.map((d, i) => ({ d, i })).sort((a, b) => {
@@ -145,7 +147,7 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
     camGoal = { pos: c.clone().addScaledVector(dir, fitDist(r)), target: c.clone(), t0: performance.now() };
   }
 
-  const S = { explode: 0, explodeGoal: 0, color: false, labels: true, isolate: false, sel: null, hover: null,
+  const S = { apart:true, explode: 0, explodeGoal: 0, color: false, labels: true, isolate: false, sel: null, hover: null,
     motion: MOTIONS[0] || null, mt: 0, playing: false, audit: false, step: null, tab: "card" };
   function applyExplode(T) {
     const span = maxStage + 1;
@@ -168,11 +170,26 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
     const dir=camera.position.clone().sub(controls.target).normalize();
     camGoal={pos:c.clone().addScaledVector(dir,fitDist(r)*1.18),target:c,t0:performance.now()};
   }
+  // The selected part follows its own separation axis. A stationary support
+  // slides sideways so the learner can also see its shape.
+  for(const p of P.values()){
+    p.shift=p.dir.clone();
+    if(!p.shift.lengthSq())p.shift.set(1,0,0);
+    const size=boundsOf(p.obj).getSize(new THREE.Vector3()).length();
+    p.shift.setLength(Math.min(radius*.45,Math.max(radius*.16,size*.5)));
+  }
+  function inspect(id){
+    const p=P.get(id);
+    const dir=camera.position.clone().sub(controls.target);
+    camGoal=partView(camera,p.obj,[p.home,p.home.clone().add(p.shift)],dir,radius*1.25);
+  }
   function select(id, focus = false) {
     S.sel = id;
+    S.apart=S.tab==="card"&&!S.isolate&&!S.explodeGoal;
     bench?.render();
     if(!id)return;
     if (focus && S.isolate) focusPart(id);
+    else if (focus && S.apart) inspect(id);
     else if (focus) {
       const b = boundsOf(P.get(id).obj), c = b.getCenter(new THREE.Vector3()), r = Math.max(b.getSize(new THREE.Vector3()).length(), radius * 0.7);
       const dir = camera.position.clone().sub(controls.target).normalize();
@@ -321,6 +338,8 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
     if(!$("#barMore").hidden)$("#btnMore").click();
     const leavingBuild = S.tab==="build" && name!=="build";
     S.tab = name;
+    S.apart=name==="card"&&!S.isolate&&!S.explodeGoal;
+    if(name!=="card")$("#separate").hidden=true;
     for (const [tab, pane] of [["tabPart", "card"], ["tabBom", "bom"], ["tabBuild", "build"]]) {
       $("#"+tab).setAttribute("aria-selected",pane===name);
       if(pane===name)$("#lesson").setAttribute("aria-labelledby",tab);
@@ -338,6 +357,7 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
       overview(false);
     }
     if(name!=="build")bench?.sync();
+    if(S.apart&&S.sel)inspect(S.sel);
 
   }
   $("#tabPart").addEventListener("click", () => {if(S.tab!=="card")showTab("card");});
@@ -386,8 +406,8 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
   }
   const slider = $("#explode");
   const toggle = (btn, key) => { S[key] = !S[key]; btn.setAttribute("aria-pressed", S[key]); };
-  slider.addEventListener("input", () => { stopMotion(); S.explodeGoal = +slider.value; $("#btnExplode").setAttribute("aria-pressed", S.explodeGoal > 0.5); });
-  $("#btnExplode").addEventListener("click", () => { stopMotion(); if(S.explodeGoal===0)S.isolate=false; S.explodeGoal = S.explodeGoal > 0.5 ? 0 : 1; slider.value = S.explodeGoal; $("#btnExplode").setAttribute("aria-pressed", S.explodeGoal > 0.5); overview(S.explodeGoal > 0); bench.tools(); });
+  slider.addEventListener("input", () => { stopMotion(); S.apart=false; S.isolate=false; S.explodeGoal = +slider.value; $("#btnExplode").setAttribute("aria-pressed", S.explodeGoal > 0.5); });
+  $("#btnExplode").addEventListener("click", () => { stopMotion(); S.apart=false; if(S.explodeGoal===0)S.isolate=false; S.explodeGoal = S.explodeGoal > 0.5 ? 0 : 1; slider.value = S.explodeGoal; $("#btnExplode").setAttribute("aria-pressed", S.explodeGoal > 0.5); overview(S.explodeGoal > 0); bench.tools(); });
   slider.addEventListener("change", () => { overview(S.explodeGoal > 0); bench.tools(); });
   $("#btnMore").addEventListener("click", (e) => {
     const open = e.currentTarget.getAttribute("aria-expanded") !== "true";
@@ -401,6 +421,7 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
     b.addEventListener("click", () => {
       if (S.playing) return stopMotion();
       S.isolate=false;
+      S.apart=false;
       if (S.step!==null) setStep(null);
       S.explodeGoal = 0;
       slider.value = 0;
@@ -506,11 +527,18 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
       else if (!workshop?.place?.(active.def.id, ease(offset), P))
         active.obj.position.addScaledVector(active.dir, travel*ease(offset));
     }
+    const apart=S.tab==="card"&&S.apart&&!S.playing&&!S.isolate&&!S.explodeGoal;
+    for(const [id,p] of P){
+      const goal=Number(apart && id===S.sel);
+      if(S.tab!=="card"||S.explodeGoal||S.isolate||S.playing)p.lift=0;
+      else p.lift=reduced?goal:THREE.MathUtils.clamp(p.lift+Math.sign(goal-p.lift)*Math.min(dt/.85,Math.abs(goal-p.lift)),0,1);
+      if(p.lift)p.obj.position.addScaledVector(p.shift,ease(p.lift));
+    }
     const shown = [];
     const r = canvas.getBoundingClientRect();
     for (const [id, p] of P) {
       const built = S.step === null || stepIndex.get(id) <= S.step;
-      const fadeGoal = !built || (S.tab!=="build" && !p.vis) ? 0 : S.step !== null ? (S.sel === id ? 1 : 0.78) : S.sel && S.sel !== id ? (S.isolate ? 0 : 0.28) : 1;
+      const fadeGoal = !built || (S.tab!=="build" && !p.vis) ? 0 : S.step !== null ? (S.sel === id ? 1 : 0.78) : S.sel && S.sel !== id ? (S.isolate ? 0 : apart ? .10 : .45) : 1;
       p.fade = follow(p.fade, fadeGoal, 8 * rate, dt);
       p.obj.visible = p.fade > 0.02;
       const hot = S.hover === id || S.sel === id;
@@ -546,8 +574,9 @@ export function mountQ({ workshop, onAssembly, onSection, parts: PARTS, motions:
     renderer.render(scene, camera);
   }
   bench=lessonBench({S,P,ORDER,lang,workshop,select,showTab,overview,stopMotion,focusPart,
-    note,motion:!!S.motion,scrub,replay,reduced,preview:id=>{previewId=id;}});
+    note,motion:!!S.motion,scrub,replay,reduced,inspect,preview:id=>{previewId=id;}});
   bench.sync();
+  if(S.sel)inspect(S.sel);
   requestAnimationFrame(frame);
   const api = { S, P, PARTS, ORDER, select, setStep, showTab, camera, controls, root, base, ctx, applyExplode, MOTIONS, THREE };
   window.__exploded = api; // test and audit hook (the skill's check reads this)

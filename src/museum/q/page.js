@@ -9,6 +9,7 @@ import { mountNav } from "../../shared/nav.ts";
 import { DEVICES, deviceUrl } from "../catalog.js";
 import { validTeeth } from "../pre/engine/bench.ts";
 import { Q_LOADERS } from "./index.js";
+import { purpose } from "../purpose.js";
 import { skeleton, mountQ, UI } from "./engine.js";
 
 mountNav("museum");
@@ -39,6 +40,7 @@ if (!Object.hasOwn(Q_LOADERS,id)) {
     back.textContent = lang === "en" ? "‹ PC Builder" : "‹ PC Topla";
   }
   if(c.explore||bench)c.workshop={...c.workshop,lesson:back.href};
+  if(c.workshop)c.workshop.purpose=purpose(id,lang);
   h1.textContent = c.short||c.title;
   const narrow=matchMedia("(max-width:999px),(max-height:460px)");
   const heading=document.querySelector(".q-head");

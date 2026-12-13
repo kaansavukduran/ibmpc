@@ -16,12 +16,12 @@ export function forModel(id) {
     const card=spec.feed==="card",switches=spec.feed==="switch",dial=spec.display==="dial",crt=spec.display==="crt";
     const labels=[spec.input,spec.core,spec.output].map(p=>T(...p));
     const ids=["input","core","output"];
-    add("base",T("Deney tablası","Demonstration bed"),T("Üç bölümü soldan sağa izle.","Follow the three sections from left to right.")+" "+labels.join(" → ")+".",
+    add("base",T("Deney tablası","Demonstration bed"),T("Tabla üç bölümü sabit tutar. Veri soldan sağa ilerler.","The base holds three units in place. Data flows from left to right.")+" "+labels.join(" → ")+".",
       .95,wood,[0,0,0],4,ids,
       [T("22 × 9 cm tabla kes.","Cut a 22 × 9 cm plate."),T("7 cm aralıklı üç merkez çiz.","Mark three centres 7 cm apart."),T("Ayakları işaretlere yapıştır.","Glue the feet to the marks.")],
       T("Giriş solda kalır.","Input goes on the left."),
       ()=>group(box(22,.8,9,wood,0,.4),...[-7,0,7].map(x=>box(5.6,.35,5.2,iron,x,.975))));
-    add("input",labels[0],T(...spec.steps),
+    add("input",labels[0],T("İşlenecek sayıları veya komutları makineye aktarır. ","Feeds numbers or instructions into the machine. ")+T(...spec.steps),
       .14,bronze,[-5,2,0],1,["base","core"],
       [T("6 × 6 cm okuyucu tabanı yap.","Make a 6 × 6 cm reader bed."),
         switches?T("Anahtar sayısı ","Switch count ")+width+".":card?T("Dört sütunlu kart hazırla.","Prepare a four-column card."):T("İki makara arasına şerit sar.","Wind a strip between two spools."),
@@ -38,7 +38,7 @@ export function forModel(id) {
         for(let i=0;i<width;i++)g.add(switches?box(pitch*.55,.48,1.35,iron,(i-(width-1)/2)*pitch,2.56):cylinder(.27,.05,ink,(i-1.5)*1.12,2.345));
         g.position.x=-7;return g;
       });
-    add("core",labels[1],T(...spec.explanation),
+    add("core",labels[1],T("Girişteki veriyi işler ve sonucu çıkışa iletir. ","Processes the input and sends the result to the output. ")+T(...spec.explanation),
       .36,enamel,[0,7,0],2,["base","input","output"],
       [T("6 cm genişliğinde kutu katla.","Fold a 6 cm wide box."),T("Ön yüzde iki sıra işaretle.","Mark two rows on the front."),
         T("Kutu tabanını orta ayağa bağla.","Attach the box to the middle foot.")],
@@ -63,8 +63,8 @@ export function forModel(id) {
         }
         return g;
       });
-    add("output",labels[2],width===12?T("Solda bağ biti ve sağında 12 bitlik bellek sözcüğü.","The link is on the left, followed by the 12-bit memory word."):dial?T("Bir tam tur on birimdir. Çizginin yönünü oku.","One revolution is ten counts. Follow the hand."):
-      T("Soldan sağa ağırlıklar 16, 8, 4, 2 ve 1. Yananları topla.","Weights from left to right are 16, 8, 4, 2 and 1. Add the lit positions."),
+    add("output",labels[2],T("Makinenin bulduğu sonucu gösterir. ","Displays the result. ")+(width===12?T("Solda bağ biti ve sağında 12 bitlik bellek sözcüğü.","The link is on the left, followed by the 12-bit memory word."):dial?T("Bir tam tur on birimdir. Çizginin yönünü oku.","One revolution is ten counts. Follow the hand."):
+      T("Soldan sağa ağırlıklar 16, 8, 4, 2 ve 1. Yananları topla.","Weights from left to right are 16, 8, 4, 2 and 1. Add the lit positions.")),
       .21,enamel,[5,2,0],1,["base","core"],
       [T("6 cm kutu yap.","Make a 6 cm box."),crt?T("Beş iz çiz.","Draw five traces."):dial?T("On eşit çizgi koy.","Draw ten equal marks."):T("Boncuk sayısı ","Bead count ")+(width+1)+".",
         T("Sağ ayağa sabitle.","Fasten to the right foot.")],

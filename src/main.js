@@ -1,3 +1,4 @@
+import { partStudy, studyToggle } from "./museum/part-study.js";
 import { partView } from "./museum/tour-camera.js";
 import "./style.css";
 import { mountDesk } from "./museum/desk.js";
@@ -503,6 +504,7 @@ function setPartOut(name, out) {
     r = { obj, home: obj.position.clone(), desk: obj.parent.worldToLocal(deskWorld), t: 0, out };
     removed.set(name, r);
   }
+  if(tourOn&&TOUR[tourI].part===name)studyButton.show(null);
   r.out = out;
   if (tourOn && TOUR[tourI].part===name) frameTourPart();
   toast(out ? `${TOUR.find((x) => x.part === name)?.name || name}${en ? " removed" : " söküldü"}` : (en ? "Refitted" : "Yerine takıldı"));
@@ -653,6 +655,8 @@ $("#btn-wipe").addEventListener("click", async () => {
 });
 
 // ---------- hardware tour ----------
+const study=partStudy(root);
+let studyButton;
 let tourOn = false;
 let tourI = 0;
 const tourLabel = () => TOUR[tourI].name;
@@ -688,7 +692,7 @@ function frameTourPart() {
   if (!obj || !tourOn) return;
   const r = removed.get(name);
   const lift = new THREE.Vector3(0,22,name==="driveA"?24:0);
-  const path = r && (r.out || r.t>0) ? [r.home,r.desk,r.home.clone().add(lift),r.desk.clone().add(lift)] : [];
+  const path = r && (r.out || r.t>0) ? [r.home,r.desk,r.home.clone().add(lift),r.desk.clone().add(lift)] : study.path(obj);
 
   camGoal=partView(camera,obj,path,new THREE.Vector3(14,44,36),controls.minDistance);
   controls.maxDistance=Math.max(260,camGoal.pos.distanceTo(camGoal.target)+1);
@@ -696,6 +700,8 @@ function frameTourPart() {
 new ResizeObserver(()=>{ if (tourOn) frameTourPart(); }).observe(canvas);
 function tourGo(i) {
   tourI = Math.max(0, Math.min(TOUR.length - 1, i));
+  const name=TOUR[tourI].part;
+  studyButton.show(removed.has(name)?null:partObject(name));
   state.partsSeen.add(TOUR[tourI].part);
   state.clicked.add(TOUR[tourI].part);
   renderTour();
@@ -713,6 +719,7 @@ function startTour() {
 }
 function endTour(close) {
   tourOn = false;
+  studyButton.show(null);
   controls.maxDistance=260;
   document.body.classList.remove("tour");
   $("#tour").hidden = true;
@@ -733,6 +740,7 @@ function onStep(s) {
   else if (s.target && s.target !== "screen") enterUse(false);
 }
 mountDesk("ibmpc");
+studyButton=studyToggle(study,en);
 resize();
 goView("genel");
 const tutor = initTutor({ machine, state, onTarget: setTarget, onStep, toast, openPanel });
@@ -862,7 +870,7 @@ function frame() {
   updateMarker();
   // the sharp screen covers the scene: draw it rarely and leave the CPU to the emulator
   const covered = document.body.classList.contains("sharp");
-  if (!covered || nowT - lastDraw > 250) { renderer.render(scene, camera); lastDraw = nowT; }
+  if (!covered || nowT - lastDraw > 250) { study.draw(renderer,scene,camera,dt,reduced,studyButton.apart); lastDraw = nowT; }
   requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);

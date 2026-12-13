@@ -1,4 +1,5 @@
-import { TAU, group, box, cylinder, wood, iron, brass, bronze, workbench } from "./mechanics.js";
+import { LatheGeometry, TubeGeometry, Vector2, Vector3, CatmullRomCurve3 } from "three";
+import { TAU, solid, group, box, cylinder, wood, iron, brass, bronze, workbench } from "./mechanics.js";
 import { simpleMA } from "../pre/engine/simple.ts";
 
 export function leverAt(step,bucket=false) {
@@ -10,12 +11,12 @@ export function content(lang,bucket=false) {
   const title=bucket?T("Şaduf","Shaduf"):T("Kaldıraç","Lever");
   const arm=bucket?6:9;
   const {parts,joints,add}=workbench(lang,title,T("Karton, kâğıt perçin, tahta çubuk ve tutkal","Card, split pins, dowel and glue"));
-  add("base",T("Kaide","Base"),T("Kaldıracın dönme eksenini yerinde tutar.","Holds the pivot in place."),
+  add("base",T("Kaide","Base"),T("Geniş taban, direği dik tutar ve kol hareket ederken düzeneğin devrilmesini önler.","The broad base keeps the post upright so the moving arm does not tip the model over."),
     0.55,wood,[0,0,0],4,["support"],
     [T("18 × 7 cm taban kes.","Cut an 18 × 7 cm base."),T("Soldan 6 cm ölç.","Measure 6 cm from the left."),T("Direk yerini işaretle.","Mark the post seat.")],
     T("Taban sallanmamalı.","The base should sit flat."),
     ()=>group(box(18,0.8,7,wood,2,0.4),box(2,0.2,1.6,bronze,-1,0.9,-1.25)));
-  add("support",T("Dayanak","Fulcrum"),T("Kuvvet kolu ve yük kolu bu eksenden ölçülür.","Both distances are measured from this pivot."),
+  add("support",T("Dayanak","Fulcrum"),T("Direğin üstündeki mil, kirişin döndüğü noktadır. Dayanak, kirişin yükünü tabana aktarır.","The beam turns on the pin at the top of this post. The post carries the load down to the base."),
     0.16,iron,[0,2,-3],3,["base","beam"],
     [T("4 cm direk kes.","Cut a 4 cm post."),T("Üst uca mil deliği aç.","Pierce a pivot hole near the top."),T("Direği tabana dik yapıştır.","Glue the post upright to the bed.")],
     T("Mil yatay durur.","The pivot should be horizontal."),
@@ -24,7 +25,7 @@ export function content(lang,bucket=false) {
       pin.rotation.x=Math.PI/2;
       return group(box(1.4,4,1,iron,-1,3,-1.25),pin);
     });
-  add("beam",T("Kiriş","Beam"),T("İki uç aynı açıyla döner. Uzun kol daha fazla yol alır.","Both ends rotate through the same angle. The longer arm travels farther."),
+  add("beam",T("Kiriş","Beam"),bucket?T("Kiriş, kovayla karşı ağırlığı birbirine bağlayan uzun çubuktur. Kova inerken çubuk milin üzerinde döner ve ağırlığı kaldırır.","The beam joins the bucket to the counterweight. As the bucket descends, the beam pivots and lifts the weight."):T("Kiriş, bir uca uyguladığın kuvveti öteki uca taşır. Uzun kol daha fazla yol alır.","The beam transmits your push to the other end. The longer arm travels farther."),
     0.11,bronze,[0,5,0],2,["support","effort","load"],
     [T("Kiriş uzunluğu ","Beam length ")+(arm+4)+" cm.",T("Soldan 3,5 cm ileride mil deliği aç.","Pierce a pivot hole 3.5 cm from the left."),T("Kirişi dayanağa perçinle.","Pin the beam to the post.")],
     T("Kısa kolun etkin uzunluğu 3 cm.","The short arm has 3 cm effective length."),
@@ -34,19 +35,27 @@ export function content(lang,bucket=false) {
     pin.rotation.x=Math.PI/2;
     return pin;
   }
-  add("effort",bucket?T("Kova bağlantısı","Bucket attachment"):T("Kuvvet noktası","Effort point"),
-    bucket?T("Uzun uçtaki boş kovayı aşağı indir.","Lower the empty bucket at the long end."):T("Bu noktaya aşağı yönde kuvvet uygula.","Apply a downward force here."),
+  function cup(){
+    // A hollow vessel and curved bail share the pin on the long arm.
+    const section=[[0,0],[.5,0],[.69,.84],[.73,.87],[.73,.93],[.62,.93],[.44,.09],[0,.09]];
+    const vessel=solid(new LatheGeometry(section.map(([r,h])=>new Vector2(r,h)),48),brass,arm,-1.8,1.48);
+    const arc=[[-.67,-1,1.48],[-.62,-.42,1.35],[0,.07,.96],[.62,-.42,1.35],[.67,-1,1.48]];
+    const bail=new CatmullRomCurve3(arc.map(([x,y,z])=>new Vector3(arm+x,y,z)));
+    return group(hook(arm),vessel,solid(new TubeGeometry(bail,32,.065,10,false),iron,0,0,0));
+  }
+  add("effort",bucket?T("Kova ve askısı","Bucket and hanger"):T("Kuvvet noktası","Effort point"),
+    bucket?T("Kova suyu toplar ve taşır. Askı, kovanın ağırlığını kirişin uzun ucuna aktarır.","The bucket collects and carries water. Its hanger transfers the weight to the long end of the beam."):T("Tutamak, elinin kuvvetini uzun kola aktarır. Aşağı bastığında yük yükselir.","The grip transfers your push to the long arm. Press down to raise the load."),
     0.05,brass,bucket?[3,0,4]:[3,7,0],0,["beam"],
-    [T("Küçük bir tutamak kes.","Cut a small grip."),T("Kirişte uzun ucun yerini bul.","Locate the long end of the beam."),T("Tutamak merkezini uç çizgisine sabitle.","Attach the grip at the end mark.")],
+    bucket?[T("Boş kâğıt kabın iki yanına ince bir kâğıt şerit bantla.","Tape a narrow paper strip to both sides of an empty paper cup."),T("Askının ortasını uzun uçtaki işarete getir.","Line up the centre of the hanger with the mark on the long arm."),T("Askıyı kirişe tuttur.","Fix the hanger to the beam.")]:[T("Küçük bir tutamak kes.","Cut a small grip."),T("Kirişte uzun ucun yerini bul.","Locate the long end of the beam."),T("Tutamak merkezini uç çizgisine sabitle.","Attach the grip at the end mark.")],
     T("Dayanaktan uzaklık ","Distance from pivot ")+arm+" cm.",
-    ()=>group(...(bucket?[hook(arm),box(0.25,0.9,0.56,iron,arm,-0.42,1.29),cylinder(0.7,0.91,brass,arm,-1.325,1.5)]:[box(1.25,0.45,0.86,brass,arm,0.605)])));
+    ()=>bucket?cup():group(box(1.25,0.45,0.86,brass,arm,0.605)));
   add("load",bucket?T("Karşı ağırlık","Counterweight"):T("Yük","Load"),
-    bucket?T("Kısa koldaki ağırlık, dolu kovayı yukarı çekerken yardım eder.","The short-arm weight helps lift the full bucket."):T("Kısa uç daha az yol alırken daha büyük kuvvet uygular.","The short end travels less and delivers more force."),
+    bucket?T("Kısa uca asılan bu ağırlık aşağı inerken uzun ucu yukarı iter. Böylece dolu kovayı kaldırmak için daha az kuvvet harcarsın.","As this weight on the short arm falls, the long arm rises. You need less effort to lift the full bucket."):T("Kısa uç daha az yol alırken daha büyük kuvvet uygular.","The short end travels less and delivers more force."),
     0.12,iron,[-3,0,4],0,["beam"],
     [T("Küçük bir karton kutu katla.","Fold a small card box."),T("Kısa ucu işaretle.","Mark the short end."),T("Kutuyu kısa kolun altına sabitle.","Fix the box below the short end.")],
     T("Kutu tabana değmemeli.","The box must clear the bed."),
     ()=>group(hook(-3),box(1.3,1.28,0.8,iron,-3,-0.4,1.25)));
-  parts.at(-1).without=T("Dengeyi incelemek için yükü tak.","Refit the load to examine balance.");
+  parts.at(-1).without=bucket?T("Karşı ağırlık olmadan dolu kovayı kaldırmak için daha çok kuvvet gerekir.","Without the counterweight, lifting a full bucket takes more effort."):T("Yük olmayınca uzun kola bastırmak kolaylaşır.","Without the load, the long arm is easier to press down.");
   function pose(step) {
     for (const id of ["beam","effort","load"]) {
       joints[id].position.set(-1,4.5,0);

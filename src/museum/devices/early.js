@@ -17,14 +17,15 @@ export function forModel(id){
     views:{genel:{pos:[8,18,32],target:[0,3,0]},ic:{pos:[2,12,24],target:[0,3,0]}},
     simNote:q.note,simNoteEn:q.note,
     build(){
-      const root=new THREE.Group(),parts={};
+      const root=new THREE.Group(),parts={},studyParts={};
       for(const p of q.parts){
         const obj=p.build();root.add(obj);
+        studyParts[p.id]=obj;
         tag(obj,p.id==="input"?{act:"advance"}:p.id==="core"?{act:"process"}:{part:p.id});
         if(p.id!=="base")parts[p.id]=obj;
       }
       refresh();
-      return {root,parts,outDir:q.outDir};
+      return {root,studyParts,parts,outDir:q.outDir};
     },
     createOS(ctx){
       function clear(){
@@ -79,7 +80,7 @@ export function forModel(id){
         el.querySelector("[data-process]").disabled=!on;
       },
     },
-    tour:q.parts.slice(1).map(p=>({part:p.id,name:p.name,t:p.plain,out:p.without,effect:p.id==="core"?"dead":undefined})),
+    tour:q.parts.map(p=>({part:p.id,direction:p.explode,name:p.name,t:p.plain,out:p.id==="base"?null:p.without,effect:p.id==="core"?"dead":undefined})),
     lessons:[{title:T(...spec.task),steps:[
       {t:T("Araçlar → Giriş ve çıkış panelinde örneği yükle. ","Load the example in Tools → Input and output. ")+T(...spec.steps),
         check:s=>s.input===spec.example,doIt:os=>os.load(spec.example)},
