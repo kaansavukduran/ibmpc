@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.64.1 · 2026-12-13
+- TR: Arama düğmesinin ekran okuyucu adı, Türkçe ve İngilizce ekrandaki metinle başlar.
+- EN: Start the search control’s accessible name with its visible label in Turkish and English.
+
 ## 4.64.0 · 2026-12-13
 - TR: Örnekler bölümünde 129 cihaz için geçmiş ve günümüz kullanımlarını karşılaştır. 39 mekanizmada çizimi sürükle veya sayacı ilerlet. Ana sayfada cihaz adı ya da günlük kullanım örneği ara.
 - EN: Compare past and present applications for 129 devices. Move a linked illustration or advance a counter on 39 mechanisms. Find devices by name or everyday use on the timeline.

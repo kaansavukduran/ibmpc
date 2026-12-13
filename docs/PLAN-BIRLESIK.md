@@ -390,6 +390,7 @@ B1.2: el cihazı kitinde gövdeyi kabuk yapmak. El cihazlarının bulguları tek
 
 | Kimlik | Durum | Kanıt |
 |---|---|---|
+| 4.64.1 | Uygulandı | Ara ve Find düğmelerinde görünen etiket ile erişilebilir ad eşleştirildi. |
 | 4.64.0 | Uygulandı | 62 örnek çifti, Türkçe ve İngilizce. Ara ile doğrudan örnek açma, çizimden modele hareket aktarımı ve ders konumunu koruma. tools/museum-uses.mjs ve tools/museum-examples.mjs. |
 | 4.63.0 | Uygulandı | 39 mekanizma, 89 cihaz simülatörü ve bağımsız IBM PC 5150. tools/museum-examples.mjs, tools/museum-live.mjs ve DOS DIR kontrolü. |
 | 4.62.1 | Uygulandı | Ktesibios ve Su Song saatlerinde görünür hız değeri ile ekran okuyucu etiketi aynı. İlk değer ve hız değişimi tools/museum-live.mjs ile denetlenir. |

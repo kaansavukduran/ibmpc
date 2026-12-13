@@ -20,7 +20,7 @@ export function findUse(en){
   document.body.append(dialog);
   const open=document.createElement("button");
   open.className="find-use";
-  open.ariaLabel=T("Örnek ara","Search examples");
+  open.ariaLabel=T("Ara · cihaz veya örnek","Find a device or example");
   open.title=open.ariaLabel;
   open.innerHTML=`<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg> ${T("Ara","Find")}`;
   document.querySelector(".m-pickers").append(open);
