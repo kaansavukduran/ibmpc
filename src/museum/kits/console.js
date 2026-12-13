@@ -60,6 +60,7 @@ export function consoleOS(ctx, cfg) {
     addEventListener("keyup", (e) => phys(e, false), true);
   }
   const held = {}, pressed = {};
+  let touchKey=null;
   const T = (s, x, y, o = {}) => { g.font = `${o.b ? "bold " : ""}${o.size || fs}px ${o.font || font}`; g.fillStyle = o.c || look.fg || "#fff"; g.textAlign = o.a || "left"; g.textBaseline = "middle"; g.fillText(s, x, y); g.textAlign = "left"; };
   const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const media = () => cfg.media === "digital" ? !ctx.missing("storage") :
@@ -94,7 +95,7 @@ export function consoleOS(ctx, cfg) {
       state.saved=true;
     }
   }
-  function toMenu() { state.inGame = false; game = null; pane = null; phase = cfg.dash ? "dash" : "title"; }
+  function toMenu() { touchKey=null; state.inGame = false; game = null; pane = null; phase = cfg.dash ? "dash" : "title"; }
 
   function drawDash(now) {
     const d = cfg.dash;
@@ -147,6 +148,7 @@ export function consoleOS(ctx, cfg) {
     emuHost: () => (phase === "emu" ? host : null),
     cpuKind: cfg.emu?.kind === "gb" ? "sm83" : "6502",
     boot() {
+      touchKey=null;
       phase="boot"; t0=performance.now(); game=null; sel=0; pane=null;
       for(const keys of [held,pressed]) for(const k in keys) delete keys[k];
       Object.assign(state,{started:false,inGame:false,sel:0,best:readScores(),saved:false,saveFailed:false,over:false,score:0});
@@ -178,6 +180,7 @@ export function consoleOS(ctx, cfg) {
         if (now >= loadEnd) begin();
       } else if (phase === "game") {
         const I = {}; for (const k in held) I[k] = held[k] > now;
+        if(touchKey) I[touchKey]=true;
         if (!state.over) { game.update(dt, I, pressed); state.score = game.score; if (game.over) gameOver(); }
         for (const k in pressed) delete pressed[k];
         game.draw(g);
@@ -227,14 +230,17 @@ export function consoleOS(ctx, cfg) {
       return true;
     },
     pointer(type, px, py) {
-      const x = px / SC, y = py / SC, now = performance.now();
+      const x = px / SC, y = py / SC;
+      if(type==="up"){touchKey=null;return;}
+      if(phase==="game"&&!state.over&&(type==="down"||type==="move"&&touchKey)){
+        const b=x<LW/3?(y<LH/3?"up":y>LH*2/3?"down":"left"):x>LW*2/3?(y<LH/3?"up":y>LH*2/3?"down":"right"):"a";
+        if(touchKey!==b){pressed[b]=true;held[b]=performance.now()+80;}
+        touchKey=b;
+        return;
+      }
       if (type !== "down") return;
       if (phase === "emu") { const b = x < LW / 3 ? (y < LH / 3 ? "up" : y > LH * 2 / 3 ? "down" : "left") : x > LW * 2 / 3 ? (y < LH / 3 ? "up" : y > LH * 2 / 3 ? "down" : "right") : y > LH * 0.8 ? "start" : "a"; host?.press(b); return; }
-      if (phase === "game") {
-        if (state.over) { begin(); return; }
-        const b = x < LW / 3 ? (y < LH / 3 ? "up" : y > LH * 2 / 3 ? "down" : "left") : x > LW * 2 / 3 ? (y < LH / 3 ? "up" : y > LH * 2 / 3 ? "down" : "right") : "a";
-        held[b] = now + 250; pressed[b] = true;
-      } else if (phase === "title") api.key({ key: "Enter" });
+      if (phase === "game" && state.over) begin(); else if (phase === "title") api.key({ key: "Enter" });
       else if (phase === "dash") {
         if (pane) { pane = null; return; }
         const d = cfg.dash, tw = LW * (d.tile || 0.16), gap = tw * 0.12, x0 = LW * 0.08 - Math.max(0, sel - 3) * (tw + gap);

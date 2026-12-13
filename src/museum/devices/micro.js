@@ -12,7 +12,7 @@ export function forMicro(id) {
  const choices=[[T("Yaz","Write")+" · "+sample,()=>1],[T("Oku","Read"),()=>2],[T("Son biti değiştir","Flip last bit"),()=>3]];
  const step=(n,t)=>({t,choices,check:s=>s.position===n,doIt:os=>os.set(n)});
  return {default:{
-   runsOpen:true,deskW:120,deskD:80,minDistance:9,
+   signal:{byte:true},runsOpen:true,deskW:120,deskD:80,minDistance:9,
    views:{genel:{pos:[0,24,14],target:[0,0,0]},ic:{pos:[1,19,6],target:[0,0,0]}},
    simNote:q.note,simNoteEn:q.note,
    build(){

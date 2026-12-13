@@ -8,6 +8,8 @@ import { service } from "./service.js";
 // power, case opening, the parts tour with removal, a coach card with lessons, and phone input.
 import "../style.css";
 import "./player.css";
+import { electronics } from "./live/electronics.js";
+import { liveBench } from "./live/bench.js";
 import { mountDesk } from "./desk.js";
 import * as THREE from "three";
 import { onTheme, cssVar, themeButton } from "../shared/theme.ts";
@@ -134,7 +136,10 @@ function run(dev) {
     el.textContent = lang === "en" ? screenEn(t) : t; el.hidden = false;
     clearTimeout(toast.t); toast.t = setTimeout(() => (el.hidden = true), ms);
   }
-  function setStatus(t) { $("#status").textContent = lang === "en" ? screenEn(t) : t; }
+  function setStatus(t) {
+    const el=$("#status"), text=lang==="en"?screenEn(t):t;
+    if(el.textContent!==text)el.textContent=text;
+  }
 
   const store = {
     get(k, d = null) { try { return JSON.parse(localStorage.getItem(`muze-${id}-${k}`)) ?? d; } catch { return d; } },
@@ -156,6 +161,8 @@ function run(dev) {
 
   // ---------- views ----------
   const bb = new THREE.Box3().setFromObject(built.root);
+  if(id==="ctesibius")bb.max.y=22.25;
+  if(id==="shaduf")bb.max.y=9.3;
   const c0 = bb.getCenter(new THREE.Vector3());
   const sz = bb.getSize(new THREE.Vector3());
   const R = Math.max(sz.x, sz.y * 1.4, sz.z) || 40;
@@ -436,14 +443,24 @@ function run(dev) {
     return hits.find((h) => h.object.visible) || null;
   }
   let downAt = null, screenDrag = false;
+  function cancelScreen(){
+    if(!screenDrag)return;
+    screenDrag=false;
+    controls.enabled=true;
+    os.pointer?.("up",-1,-1);
+  }
+  canvas.addEventListener("pointercancel",cancelScreen);
+  window.addEventListener("blur",cancelScreen);
   canvas.addEventListener("pointerdown", (ev) => {
     downAt = { x: ev.clientX, y: ev.clientY };
     const h = pick(ev);
     if (h?.object.userData.screen && os.pointer && screenLive() && h.uv) {
-      screenDrag = true; controls.enabled = false;
+      screenDrag = true; controls.enabled = false; downAt=null;
+      canvas.setPointerCapture(ev.pointerId);
+      ev.stopImmediatePropagation();
       os.pointer("down", h.uv.x * W, (1 - h.uv.y) * H);
     }
-  });
+  },!dev.mechanical);
   canvas.addEventListener("pointermove", (ev) => {
     if (!screenDrag) return;
     const h = pick(ev);
@@ -641,6 +658,7 @@ function run(dev) {
   };
   scr.addEventListener("pointerdown", (ev) => { if (os.pointer && screenLive()) { scr.setPointerCapture(ev.pointerId); os.pointer("down", ...toScr(ev)); } });
   scr.addEventListener("pointermove", (ev) => { if (os.pointer && screenLive()) os.pointer(ev.buttons ? "move" : "hover", ...toScr(ev)); });
+  scr.addEventListener("pointercancel",()=>os.pointer?.("up",-1,-1));
   scr.addEventListener("pointerup", (ev) => { if (os.pointer && screenLive()) os.pointer("up", ...toScr(ev)); });
 
   // ---------- lessons ----------
@@ -717,7 +735,8 @@ function run(dev) {
       removedEver: P.removedEver, removedCount: [...removed.values()].filter((r) => r.out).length, flags: P.flags,
       swapTried: swapTried.size, swapCount: swapStops.filter((s) => swapOf(s.part) !== s.swap[0].id).length };
   }
-  let acked = false;
+  let acked = false, explored = false;
+  const handsOn = s => s?.check && (dev.mechanical || s.choices) && prog.l < 1+(dev.lessons?.length || 0);
   function cur() { return LESSONS[prog.l]?.steps[prog.s]; }
   function saveProg() {
     store.set("ilerleme", prog);
@@ -732,7 +751,7 @@ function run(dev) {
     }
   }
   function startStep() {
-    acked = false;
+    acked = explored = false;
     if (P.tourOn) renderTour();
     const s = cur();
     s?.onStart?.(os, S());
@@ -833,7 +852,9 @@ function run(dev) {
       if (prog.s > 0) prog.s--; else if (prog.l > 0) { prog.l--; prog.s = 0; }
       hold = true; saveProg(); startStep();
     });
-    el.querySelector("[data-skip]")?.addEventListener("click", () => { skipped.add(prog.l); hold = false; prog.s++; saveProg(); startStep(); });
+    el.querySelector("[data-skip]")?.addEventListener("click", () => {
+      if (handsOn(cur()) && (explored || cur().check(S(),os))) { hold=false; acked=true; tick(); return; }
+      skipped.add(prog.l); hold = false; prog.s++; saveProg(); startStep(); });
     el.querySelector("[data-redo]")?.addEventListener("click", () => { skipped.delete(prog.l); if(!LESSONS[prog.l])prog.l=0; prog.s = 0; saveProg(); startStep(); });
     el.querySelector("[data-type]")?.addEventListener("click", () => { hold = false; typeText(cur().type); });
     el.querySelector("[data-do]")?.addEventListener("click", () => { hold = false; const s = cur(); if (!dev.mechanical && (!P.on || !P.booted) && !s.offOk) toast(t("Önce cihazı aç.")); else s.doIt(os); });
@@ -873,6 +894,7 @@ function run(dev) {
   const skipped = new Set(); // lessons with a skipped step: they end without counting as finished
   let hold = false; // after Back, a step that is already met waits for the learner instead of jumping ahead
   function tick() {
+    if(free?.session.active)return;
     const tb = $("#guide [data-tool]"); if (tb) tb.textContent = $("#btn-" + tb.dataset.tool)?.textContent ?? tb.textContent;
     const s = cur();
     if (s?.choices) for (const b of $("#guide").querySelectorAll("[data-choice]")) {
@@ -880,9 +902,17 @@ function run(dev) {
       const active = change(os.state.position) === os.state.position;
       if (b.getAttribute("aria-pressed")!==String(active)) b.setAttribute("aria-pressed",String(active));
     }
-    if (!s || hold) return;
+    if (!s || (hold && !handsOn(s))) return;
     const ok = s.check ? s.check(S(), os) : acked;
-    if (ok && (acked || !s.ack || s.check)) {
+    if (handsOn(s)) {
+      if (ok && !explored) {
+        explored = true;
+        const next=$("#guide [data-skip]");
+        if(next)next.dataset.ready="";
+      }
+      if (!acked || !explored) return;
+    }
+    if ((ok || explored) && (acked || !s.ack || s.check)) {
       prog.s++;
       if (prog.s >= LESSONS[prog.l].steps.length) { if (!prog.done.includes(prog.l) && !skipped.has(prog.l)) prog.done.push(prog.l); }
       saveProg();
@@ -973,7 +1003,7 @@ function run(dev) {
   const tmpV = new THREE.Vector3();
   function placePointer() {
     const s = cur();
-    const o = s?.target && !P.tourOn && !P.sharp ? targetObj(s.target) : null;
+    const o = !bench && s?.target && !P.tourOn && !P.sharp ? targetObj(s.target) : null;
     if (!o || (s.check && s.check(S(), os))) { pointer.hidden = true; return; }
     const b = new THREE.Box3().setFromObject(o);
     if (b.isEmpty()) o.getWorldPosition(tmpV); else { b.getCenter(tmpV); tmpV.y = b.max.y; }
@@ -1001,7 +1031,10 @@ function run(dev) {
       P.lidP = reduceMotion.matches ? goal : P.lidP + Math.sign(goal - P.lidP) * Math.min(Math.abs(goal - P.lidP), dt * 1.6);
       built.lid?.(P.lidP);
     }
+    free?.frame(dt);
+    bench?.before(dt);
     built.tick?.(dt, now, P);
+    bench?.after(dt);
     updateParts(dt);
     for (const c of cables) c.update();
     // device screen
@@ -1027,6 +1060,9 @@ function run(dev) {
   requestAnimationFrame(frame);
 
   mountDesk(id, { state:os.state, mechanical:dev.mechanical, openTour:startTour, closeTour:()=>setCase(false) });
+  const free=dev.mechanical?null:electronics({meta,en:lang==="en",scene,os,P,setPower,setSharp,typeText,dev});
+  const bench=dev.mechanical?liveBench({id,built,scene,canvas,camera,pick,os,P,en:lang==="en",setStatus,
+    missing:()=>[...removed.values()].some(item=>item.out)}):null;
   studyButton=studyToggle(study,lang==="en");
   resize();
   goView("genel");

@@ -34,7 +34,7 @@ async function solve(d) {
         const { prog, LESSONS } = window.__dev, g = document.querySelector("#guide");
         const s = LESSONS[prog.l]?.steps[prog.s];
         return { l: prog.l, s: prog.s, done: prog.l >= LESSONS.length, text: s ? s.t.replace(/<[^>]+>/g, "").slice(0, 70) : "",
-          btn: ["[data-next]", "[data-do]", "[data-type]", "[data-ack]"].find((q) => g?.querySelector(q)) || "", hasCheck: !!s?.check };
+          btn: ["[data-skip][data-ready]", "[data-next]", "[data-do]", "[data-type]", "[data-ack]"].find((q) => g?.querySelector(q)) || "", hasCheck: !!s?.check };
       });
       if (process.env.V) console.log(((Date.now() - T0) / 1000).toFixed(1), d.id, JSON.stringify(st));
       if (st.done) break;

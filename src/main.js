@@ -1,6 +1,7 @@
 import { partStudy, studyToggle } from "./museum/part-study.js";
 import { partView } from "./museum/tour-camera.js";
 import "./style.css";
+import { practice } from "./museum/live/practice.js";
 import { mountDesk } from "./museum/desk.js";
 import * as THREE from "three";
 import { onTheme, cssVar, themeButton } from "./shared/theme.ts";
@@ -443,6 +444,7 @@ setInterval(() => {
   else if (state.editSeen && lines.some((l) => /^[A-Z]>/.test(l))) state.editClosed = true;
   // a reboot is done when the BIOS shows up again after Ctrl+Alt+Del
   if (state.rebootReq && !state.rebooted && lines.some((l) => /Booting from|SeaBIOS/i.test(l))) state.rebooted = true;
+  if(free.active)return;
   tutor.tick(lines);
   const ready = lines.some((l) => /^[A-Z]>/.test(l));
   if (ready && !wasReady) tutor.stepNow && onStep(tutor.stepNow());
@@ -740,6 +742,11 @@ function onStep(s) {
   else if (s.target && s.target !== "screen") enterUse(false);
 }
 mountDesk("ibmpc");
+const free=practice({en,
+  tip:en?"Watch the PC read drive A. At the DOS prompt, type DIR and press Enter to list files.":"PC’nin A sürücüsünden açılışını izle. DOS hazır olunca DIR yazıp Enter’a bas ve disketin içeriğine bak.",
+  start(){setMonitor(true);if(!state.on)setPower(true);enterUse(true);},
+  finish(){enterUse(false);},
+});
 studyButton=studyToggle(study,en);
 resize();
 goView("genel");

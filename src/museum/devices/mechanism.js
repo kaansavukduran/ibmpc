@@ -7,6 +7,7 @@ export const T = (tr, en) => lang === "en" ? en : tr;
 export function mechanism({ model, input, output, min, max, increment, controls, read, onStep, pose, lessons, first, views }) {
   const q = model(lang);
   const state = { position: 0, turns: 0, ...read(0) };
+  let manual = false;
   const fault = q.parts.find(p => p.id === output).without;
   const move = n => ({
     choices: controls, t: n.text, check: n.check, why: n.why, target: n.target, offOk: true,
@@ -28,17 +29,29 @@ export function mechanism({ model, input, output, min, max, increment, controls,
       const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
       const tick = dt => {
         const d = state.position - current;
-        if (reduced || Math.abs(d) < 0.0001) current = state.position;
+        if (manual || reduced || Math.abs(d) < 0.0001) current = manual ? drive.value : state.position;
         else current += d * (1 - Math.exp(-5 * Math.max(0, dt)));
         pose(q, current);
       };
+      // A drag is continuous, even on devices whose lessons use integer stops.
+      const drive = { min, max, value:0,
+        get current() { return current; },
+        seek(os, value) {
+          value = THREE.MathUtils.clamp(value,min,max);
+          if (Math.round(value)!==state.position) os.set(value);
+          manual=true;
+          drive.value=value;
+        },
+        get manual(){return manual;},
+      };
       tick(0);
-      return { root, studyParts, parts, tick, outFirst: q.outFirst, outDir: q.outDir };
+      return { root, studyParts, parts, tick, drive, outFirst: q.outFirst, outDir: q.outDir };
     },
     createOS(ctx) {
       function set(value) {
         if (ctx.missing(output)) { ctx.toast(fault, 4200); return; }
         if (!Number.isFinite(value)) return;
+        manual=false;
         const n = Math.min(max, Math.max(min, Math.round(value)));
         if (n !== state.position) state.turns++;
         Object.assign(state, { position: n }, read(n));

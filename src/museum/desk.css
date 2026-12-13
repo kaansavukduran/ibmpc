@@ -228,3 +228,24 @@ body.sharp .study #v86 canvas { width:100%; height:100%; max-height:100%; object
 }
 .study .study-part {position:absolute;top:10px;left:10px;z-index:1;font-size:14px;min-height:38px;padding:6px 10px}
 @media(max-height:685px) {.study .study-part {top:4px;left:5px;min-height:32px;font-size:13px}}
+
+.study .live-controls:not([hidden]) {display:flex;position:absolute;left:8px;bottom:8px;gap:5px;z-index:2}
+.study .live-controls button {background:var(--paper-2);font:600 14px/1.2 var(--sans);padding:6px 10px;min-width:40px;min-height:40px}
+.study .live-controls.flow-control {right:54px;pointer-events:none}
+.study .flow-control button {pointer-events:auto}
+.study .flow-control button:last-child {margin-left:auto}
+.study .live-controls .live-play {background:var(--cga);color:var(--ink)}
+.study .live-hint {position:absolute;top:8px;left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;background:var(--paper-2);color:var(--ink);padding:5px 10px;border-radius:8px;font-size:13px}
+.study #scene.handling {cursor:grabbing}
+@media(max-height:685px) {
+  .study .live-hint {top:3px;padding:2px 6px;font-size:12px}
+  .study .live-controls:not([hidden]) {left:4px;bottom:4px}
+  .study .live-controls button {min-height:34px;padding:4px 7px;font-size:13px}
+}
+.study .practice-open {position:absolute;bottom:10px;left:10px;background:var(--paper-2);font-size:14px;min-height:38px}
+:is(.sharp,.sharp2,.tour,.practising) .practice-open,body.practising .study #guide,.practising #pointer {display:none!important}
+.practice-panel {grid-area:lesson;padding:12px 16px;align-self:start}
+.practice-panel p {margin:0 0 10px}
+.practice-panel div {display:flex;gap:6px;align-items:center}
+.practice-panel button {min-height:42px;font-size:14px}
+.practice-panel .primary-next {margin-left:auto}

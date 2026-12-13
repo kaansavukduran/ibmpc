@@ -64,7 +64,7 @@ export function content(lang,winch=false,buildDrum=null) {
     }
   }
   return { title,parts,pose,outFirst:{bearings:["shaft"]},
-    note:winch?T("Tek kat ipin sarım boyu hesaplanır. İp ve asılı yük gösterilmez. Sürtünme yok.","Single-layer winding is calculated. Line and suspended load are omitted. No friction."):
+    note:winch?T("Tek kat ipin sarım boyu hesaplanır. Ders ekranında ipin düşey yolu kısaltıldı. Sürtünme yok.","Single-layer winding is calculated. Suspension travel is shortened in the lesson view. No friction."):
       T("Tekerler deney sehpasında serbest döner. Yol hesabında kayma yok. Bu model bir öğretim kesitidir.","The wheels turn freely on the stand. Travel assumes no slip. This is a classroom cutaway."),
     motions:[{name:T("Döndür","Rotate"),duration:5,apply(t){pose(t);}}]};
 }

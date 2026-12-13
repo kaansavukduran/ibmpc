@@ -39,9 +39,19 @@ export function content(lang,bucket=false) {
     // A hollow vessel and curved bail share the pin on the long arm.
     const section=[[0,0],[.5,0],[.69,.84],[.73,.87],[.73,.93],[.62,.93],[.44,.09],[0,.09]];
     const vessel=solid(new LatheGeometry(section.map(([r,h])=>new Vector2(r,h)),48),brass,arm,-1.8,1.48);
-    const arc=[[-.67,-1,1.48],[-.62,-.42,1.35],[0,.07,.96],[.62,-.42,1.35],[.67,-1,1.48]];
+    // The ends sit on the Z axis of the tipping joint. The hook stays put
+    // while the pail pours to the left.
+    const arc=[[0,-1,.78],[0,-.42,.68],[0,.07,.96],[0,-.1,1.8],[0,-.5,2.26],[0,-1,2.18]];
     const bail=new CatmullRomCurve3(arc.map(([x,y,z])=>new Vector3(arm+x,y,z)));
-    return group(hook(arm),vessel,solid(new TubeGeometry(bail,32,.065,10,false),iron,0,0,0));
+    const hanger=group(solid(new TubeGeometry(bail,32,.065,10,false),iron,-arm,0,0));
+    hanger.position.x=arm;
+    hanger.name="hanger";
+    const pail=group(vessel);
+    pail.name="pail";
+    pail.position.set(0,-1,1.48);
+    vessel.position.set(0,-.8,0);
+    hanger.add(pail);
+    return group(hook(arm),hanger);
   }
   add("effort",bucket?T("Kova ve askısı","Bucket and hanger"):T("Kuvvet noktası","Effort point"),
     bucket?T("Kova suyu toplar ve taşır. Askı, kovanın ağırlığını kirişin uzun ucuna aktarır.","The bucket collects and carries water. Its hanger transfers the weight to the long end of the beam."):T("Tutamak, elinin kuvvetini uzun kola aktarır. Aşağı bastığında yük yükselir.","The grip transfers your push to the long arm. Press down to raise the load."),
@@ -63,8 +73,8 @@ export function content(lang,bucket=false) {
     }
   }
   return { title,parts,pose,outFirst:{support:["beam"],beam:["effort","load"]},
-    note:bucket?T("Kova boşken indirme deneyi. Kova kirişe sabit. 2 kat kazanç kovadan karşı ağırlığa doğrudur. Kova kaldırılırken kuvvet oranı tersine döner.",
-      "Lowering an empty, rigidly mounted bucket. The 2× advantage acts from bucket to counterweight. Raising the bucket reverses the ratio."):
+    note:bucket?T("Sanal suyla çalışan maket. Karton modeli kuru tut. 2 kat kazanç kovadan karşı ağırlığa doğrudur. Kova kaldırılırken kuvvet oranı tersine döner.",
+      "Simulated water. Keep the cardboard model dry. The 2× advantage acts from bucket to counterweight. Raising the bucket reverses the ratio."):
       T("Kiriş ağırlığı ve sürtünme hesaba katılmıyor. Ölçüler ders maketine ait.","Neglects beam weight and friction. Dimensions refer to the teaching model."),
     motions:[{name:T("Kaldır","Lift"),duration:6,apply(t){pose(2-2*Math.cos(t*TAU));}}] };
 }

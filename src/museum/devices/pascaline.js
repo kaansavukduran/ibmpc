@@ -76,7 +76,7 @@ function createOS(ctx) {
   const state = { digits: K.digits, value: 0, window: "add", turns: 0, lastChain: 0, brokenSeen: 0, panelOpen: false };
   K.window = "add"; K.missing = ctx.missing;
   const queue = [];
-  let busy = false;
+  let busy = false, pending;
   const broken = () => {
     const s = new Set();
     if (ctx.missing("carry1")) s.add(0);
@@ -98,7 +98,7 @@ function createOS(ctx) {
     const next = () => {
       if (k >= steps.length) { busy = false; state.lastChain = chain; sync(); run(); return; }
       const prev = [...K.digits]; apply(steps[k++], prev, true); sync();
-      setTimeout(next, 220);
+      pending=setTimeout(next, 220);
     };
     next();
   }
@@ -141,6 +141,7 @@ function createOS(ctx) {
     sync();
   }
   function reset() {
+    clearTimeout(pending); busy=false;
     // the real machine is cleared by turning each wheel to zero; here every digit goes forward to 0, so the wheels still only turn one way
     for (let i = 0; i < N; i++) { const d = K.digits[i]; if (d) K.cnt[i] += 10 - d; K.digits[i] = 0; }
     queue.length = 0; state.lastChain = 0;

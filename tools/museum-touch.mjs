@@ -46,10 +46,13 @@ try {
       await button.tap();
       await page.waitForFunction(n=>window.__dev.S().rise===n/4,n);
     };
+    const proceed=()=>page.locator("#guide [data-skip][data-ready]").tap();
     await set(2);
+    await proceed();
     await page.locator("#guide [data-next]").tap();
     await shot("manual");
     await set(4);
+    await proceed();
     await page.waitForFunction(()=>window.__dev.prog.s===1);
     await shot("four");
     assert.equal(await page.locator(".measurements b").last().textContent(),"1 cm");
@@ -60,6 +63,7 @@ try {
       await page.locator("#guide .g-nav .link").tap();
     }
     await set(8);
+    await proceed();
     await page.locator("#guide [data-next]").tap();
     if(width===390) {
       await page.waitForSelector('#guide [data-tool="inside"]');
@@ -136,6 +140,10 @@ try {
   await page.click("#guide [data-ack]");
   assert.deepEqual(await position("[data-skip]"),first);
   await page.click('#guide [data-choice="1"]');
+  await page.waitForSelector("#guide [data-skip][data-ready]");
+  await page.click('#guide [data-choice="2"]');
+  assert.equal(await page.evaluate(()=>window.__dev.prog.s),1);
+  await page.click("#guide [data-skip]");
   await page.waitForSelector("#guide [data-next]");
   assert.deepEqual(await position("[data-next]"),first);
   await page.click("#guide [data-next]");
