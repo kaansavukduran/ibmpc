@@ -121,7 +121,15 @@ export function work(id,root,parts){
     const stream=series(root,14,()=>wind?box(.08,.08,1.45,0xd3efe8):water(box(.19,.13,.84,blue)));
     const pile=solid(new ConeGeometry(1.2,1.4,24),0xf6ddac,wind?4.2:5,0,wind?2:3.72);
     const feed=series(root,12,()=>ball(.115,brass));
-    if(!hammer)root.add(pile);
+    if(!hammer){
+      const x=pile.position.x,z=pile.position.z;
+      // The spout ends over the flour pile. The windmill's vertical spindle
+      // is behind the sails, the water mill's is under the upper stone.
+      const fromX=wind?0:4.8, fromZ=wind?-3:0;
+      const spout=box(.62,.36,Math.hypot(x-fromX,z-fromZ),wood,(x+fromX)/2,3.5,(z+fromZ)/2);
+      spout.rotation.y=Math.atan2(x-fromX,z-fromZ);
+      root.add(pile,spout,cylinder(.42,.45,bronze,x,3.35,z));
+    }
     return {update(n){
       stream.forEach((m,i)=>{
         const f=(n*2+i/14)%1;
@@ -139,7 +147,8 @@ export function work(id,root,parts){
           grain.position.set(3.1+r*Math.cos(i*3),2.75,r*Math.sin(i*3));
           grain.scale.y=Math.min(1,.12+parts.head.children[0].position.y*5);
         }else{
-          grain.position.set((wind?4.2:5)+Math.sin(i)*f,.89+2.34*(1-f*f),(wind?2:3.72)+.4*Math.cos(i));
+          grain.visible=n>0&&n<8;
+          grain.position.set(pile.position.x+.38*Math.sin(i)*f,3.15-(2.35-pile.scale.y)*f*f,pile.position.z+.35*f*Math.cos(i));
         }
       });
     }};

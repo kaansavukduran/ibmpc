@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.63.0 · 2026-12-13
+- TR: 39 mekanizmada tekrarlanabilir iş örnekleri ve hareketle değişen sonuçlar. Malta haçında film, analizörde eğri, hesap makinelerinde işlem ve doğru Dünya–Ay oranı. 90 elektronik cihaz kendi ekranında veya panelinde deneme sunar.
+- EN: Repeatable work examples and linked outputs for 39 mechanisms, including film transport, plotted decay, calculator registers and corrected orbital gearing. Hands-on examples use the displays or controls of all 90 electronic devices.
+
 ## 4.62.1 · 2026-12-13
 - TR: İki su saatinde akış düğmesinin erişilebilir adı, ilk açılıştan itibaren seçili hızı içerir.
 - EN: Include the selected flow rate in the accessible button name on both water clocks from the first render.

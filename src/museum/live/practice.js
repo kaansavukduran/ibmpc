@@ -1,6 +1,6 @@
 // Use the device's own display, keyboard and operating system in free play.
 // No second emulation state, scripted lesson advances or saved progress here.
-export function practice({en,start,finish,tip,actions=[]}){
+export function practice({en,start,finish,cancel,tip,actions=[]}){
   const stage=document.querySelector(".model-stage");
   const launch=document.createElement("button");
   launch.className="practice-open";
@@ -41,5 +41,15 @@ export function practice({en,start,finish,tip,actions=[]}){
   };
   for(const el of document.querySelectorAll(".desk-tabs, #btn-lessons, #btn-inside"))el.addEventListener("click",exit,true);
   document.addEventListener("keydown",e=>{if(e.key==="Escape")exit();});
+  if(cancel){
+    const takeOver=()=>{if(!panel.hidden)cancel();};
+    for(const el of document.querySelectorAll("#scene, #screen2d, .typebar, #screen, #v86"))
+      el.addEventListener("pointerdown",takeOver,true);
+    document.addEventListener("keydown",e=>{
+      if(!e.ctrlKey&&!e.metaKey&&!["Tab","Shift","Escape"].includes(e.key))takeOver();
+    },true);
+  }
+  if(new URLSearchParams(location.search).get("demo")==="1"&&!matchMedia("(prefers-reduced-motion: reduce)").matches)
+    queueMicrotask(()=>launch.click());
   return {get active(){return !panel.hidden;},exit};
 }

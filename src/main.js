@@ -444,7 +444,14 @@ setInterval(() => {
   else if (state.editSeen && lines.some((l) => /^[A-Z]>/.test(l))) state.editClosed = true;
   // a reboot is done when the BIOS shows up again after Ctrl+Alt+Del
   if (state.rebootReq && !state.rebooted && lines.some((l) => /Booting from|SeaBIOS/i.test(l))) state.rebooted = true;
-  if(free.active)return;
+  if(free.active){
+    if(listDisk && state.on && machine.diskA==="sistem" && /^[A-Z]>$/.test(lines.filter(Boolean).at(-1)||"")){
+      listDisk=false;
+      setStatus(en?"DOS · Listing files on the disk":"DOS · Disketteki dosyalar");
+      machine.typeText("dir\n",60);
+    }
+    return;
+  }
   tutor.tick(lines);
   const ready = lines.some((l) => /^[A-Z]>/.test(l));
   if (ready && !wasReady) tutor.stepNow && onStep(tutor.stepNow());
@@ -742,10 +749,13 @@ function onStep(s) {
   else if (s.target && s.target !== "screen") enterUse(false);
 }
 mountDesk("ibmpc");
+let listDisk=false;
 const free=practice({en,
-  tip:en?"Watch the PC read drive A. At the DOS prompt, type DIR and press Enter to list files.":"PC’nin A sürücüsünden açılışını izle. DOS hazır olunca DIR yazıp Enter’a bas ve disketin içeriğine bak.",
-  start(){setMonitor(true);if(!state.on)setPower(true);enterUse(true);},
-  finish(){enterUse(false);},
+  actions:[["DIR",()=>{listDisk=true;}]],
+  cancel(){listDisk=false;},
+  tip:en?"DIR lists the files on the disk. Try TYPE BENIOKU.TXT at the A> prompt.":"DIR disketteki dosyaları listeler. A> satırında TYPE BENIOKU.TXT yazıp Enter’a bas.",
+  start(){listDisk=!state.on;setMonitor(true);if(!state.on)setPower(true);enterUse(true);},
+  finish(){listDisk=false;enterUse(false);},
 });
 studyButton=studyToggle(study,en);
 resize();

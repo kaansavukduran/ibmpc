@@ -386,18 +386,23 @@ export function handheldOS(ctx, cfg) {
         tap(x) { const i = Math.floor(x / (LW / notes.length)); tone(notes[i], 0.4, { type: "triangle", vol: 0.06 }); state.played = (state.played || 0) + 1; },
       };
     },
-    camera: () => ({
-      draw() {
-        R(0, top, LW, LH - top, "#000");
-        const t = performance.now() / 1000;
-        const gr = g.createLinearGradient(0, top, 0, LH); gr.addColorStop(0, "#6b8fb8"); gr.addColorStop(1, "#3a4d36");
-        g.fillStyle = gr; g.fillRect(0, top + LH * 0.08, LW, LH * 0.72);
-        g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.arc(LW * 0.5 + Math.sin(t) * 10, LH * 0.35, LW * 0.12, 0, 7); g.fill();
-        g.strokeStyle = "#fff"; g.lineWidth = 4; g.beginPath(); g.arc(LW / 2, LH * 0.9, LW * 0.08, 0, 7); g.stroke(); g.lineWidth = 1;
-        T("Görüntü canlandırmadır: kamera açılmaz.", LW / 2, top + LH * 0.04, { a: "center", size: fs * 0.75, c: "#ccc" });
-      },
-      tap(x, y) { if (y > LH * 0.82) { state.shot = true; tone(2000, 0.03); ctx.toast("Fotoğraf çekildi (temsilî)"); } },
-    }),
+    camera: () => {
+      let shotAt=-Infinity;
+      return {
+        draw() {
+          R(0, top, LW, LH - top, "#000");
+          const now = performance.now(), age = now - shotAt;
+          const t = (age < 1400 ? shotAt : now) / 1000;
+          const gr = g.createLinearGradient(0, top, 0, LH); gr.addColorStop(0, "#6b8fb8"); gr.addColorStop(1, "#3a4d36");
+          g.fillStyle = gr; g.fillRect(0, top + LH * 0.08, LW, LH * 0.72);
+          g.fillStyle = "rgba(255,255,255,0.6)"; g.beginPath(); g.arc(LW * 0.5 + Math.sin(t) * 10, LH * 0.35, LW * 0.12, 0, 7); g.fill();
+          g.strokeStyle = "#fff"; g.lineWidth = 4; g.beginPath(); g.arc(LW / 2, LH * 0.9, LW * 0.08, 0, 7); g.stroke(); g.lineWidth = 1;
+          if(age < 180) R(0,top,LW,LH-top,"rgba(255,255,255,"+(1-age/180)+")");
+          T("Görüntü canlandırmadır: kamera açılmaz.", LW / 2, top + LH * 0.04, { a: "center", size: fs * 0.75, c: "#ccc" });
+        },
+        tap(x, y) { if (y > LH * 0.82) { shotAt = performance.now(); state.shot = true; tone(2000, 0.03); ctx.toast("Fotoğraf çekildi (temsilî)"); } },
+      };
+    },
     market: () => ({
       draw() {
         const h = header(names.market);

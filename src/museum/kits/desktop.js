@@ -1005,6 +1005,7 @@ export function desktopOS(ctx, cfg) {
     next() { if (phase === "pre") { startSplash(); } },
     open, close, wins: () => wins, get phase() { return phase; },
     // lesson helpers ("Do it for me"): they go through the same paths as the mouse and keyboard
+    showWindow(w) { w.min = false; focus(w); },
     moveTop(dx = 60, dy = 30) { const w = activeWin(); if (!w || (T.tiled)) return; w.x = Math.round(w.x + dx); w.y = Math.round(Math.max(top(), w.y + dy)); state.moved = true; },
     closeTop() { const w = activeWin(); if (w) close(w); },
     // click inside an app the way the mouse does (coordinates are the app's own)

@@ -3,7 +3,7 @@ import { T } from "./mechanism.js";
 import { content, orbitAt } from "../q/orrery.js";
 
 export default benchLesson({
-  model:content,input:"arm",output:"moon",max:24,stops:[0,1,6,12,24],
+  model:content,pose:(q,n)=>q.pose(n/2),input:"arm",output:"moon",max:24,stops:[0,1,6,12,24],
   read(n){
     const {earth,moon}=orbitAt(n/2);
     const summary=T("Dünya ","Earth ")+Math.round(-earth*180/Math.PI)+"°";

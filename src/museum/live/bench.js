@@ -1,6 +1,24 @@
+import { outputs, readout } from "./outputs.js";
 import { Group, Vector3, MathUtils } from "three";
 import { shaduf, waterClock } from "./water.js";
 import { work } from "./work.js";
+
+// Name the work the user can repeat, not just the control.
+const actions={
+  lever:["Yükü kaldır","Lift load"],wedge:["Yukarı it","Push uphill"],"bow-drill":["Delik aç","Drill"],
+  "potters-wheel":["Kil şekillendir","Shape clay"],wheel:["Yuvarla","Roll"],shaduf:["Su taşı","Lift water"],
+  pulley:["İpi çek","Pull rope"],windlass:["İpi sar","Wind rope"],"first-gears":["İplik sar","Wind thread"],
+  ctesibius:["Suyu aç","Open tap"],"archimedes-screw":["Su yükselt","Raise water"],saqiya:["Su çek","Draw water"],
+  antikythera:["Ayları izle","Track months"],"water-mill":["Tahıl öğüt","Mill grain"],odometer:["Yol ölç","Track distance"],
+  "trip-hammer":["Tahıl döv","Pound grain"],"hero-cart":["Arabayı sür","Drive cart"],"south-pointing":["Yön değiştir","Turn cart"],
+  "su-song":["Suyu aç","Open tap"],windmill:["Tahıl öğüt","Mill grain"],"al-jazari":["Su pompala","Pump water"],
+  "verge-clock":["Saati işlet","Run clock"],astrarium:["Kolları çevir","Turn hands"],"spring-clock":["Yayı boşalt","Unwind"],
+  schickard:["7 + 8","7 + 8"],pascaline:["999 + 1","999 + 1"],"pendulum-clock":["Sarkacı sal","Swing"],
+  geneva:["Filmi ilerlet","Advance film"],orrery:["Bir yılı izle","Trace a year"],"music-box":["Melodi çal","Play tune"],
+  jacquard:["Desen doku","Weave"],"difference-engine":["Kareleri yaz","Print squares"],
+  "analytical-engine":["4 × 3","4 × 3"],"tide-predictor":["Gelgiti izle","Track tides"],
+  "differential-analyzer":["Eğri çiz","Plot curve"],
+};
 
 const seconds={"su-song":24,ctesibius:12,"pendulum-clock":30,"verge-clock":15,
   odometer:24,"difference-engine":22,"music-box":5,"trip-hammer":12,"tide-predictor":18,
@@ -9,7 +27,7 @@ const dials={
   ctesibius:[2,12,.75,12],"su-song":[0,7,.3,36],"pendulum-clock":[0,7,.3,30],
   "verge-clock":[4.8,2.7,0,12],astrarium:[0,2,0,1],"spring-clock":[0,3,0,-24],
   "al-jazari":[-5,1.5,0,360],"first-gears":[-3.2,1.5,0,4],windmill:[0,5.6,4.2,-4],
-  saqiya:[0,5.6,4.2,-2],"trip-hammer":[-2,4,0,-1],orrery:[0,2,0,12],
+  saqiya:[0,5.6,4.2,-2],"trip-hammer":[-2,4,0,-1],orrery:[0,2,0,24],
 };
 const tau=Math.PI*2;
 const clamp=MathUtils.clamp;
@@ -22,7 +40,8 @@ export function liveBench({id,built,scene,canvas,camera,pick,os,P,en,setStatus,m
   const rig=new Group();
   scene.add(rig);
   const bucket=id==="shaduf", clock=id==="ctesibius", tower=id==="su-song", pascal=id==="pascaline";
-  const effects=bucket?shaduf(rig,parts,en):clock||tower?waterClock(rig,parts,en,tower):work(id,rig,parts);
+  const effects=bucket?shaduf(rig,parts,en):clock||tower?waterClock(rig,parts,en,tower):work(id,rig,parts)??outputs(id,rig,parts);
+  const instrument=readout(id,parts,os.state,en);
   const drive=built.drive;
   const {min,max}=drive||{min:0,max:10};
   const end=id==="antikythera"?12:id==="tide-predictor"?24:max;
@@ -36,6 +55,7 @@ export function liveBench({id,built,scene,canvas,camera,pick,os,P,en,setStatus,m
     clock?T("↻ İbreyi çevir veya suyu aç","↻ Turn the hand or open the tap"):
     pascal?T("→ Kadranı sağa sürükle","→ Drag a dial right"):
     vertical?T("↕ Tut ve sürükle","↕ Hold and drag"):
+    dials[id]?.[3]<0?T("↺ Sola çevir veya basılı tut","↺ Turn left or hold"):
     dials[id]?T("↻ Çevir veya basılı tut","↻ Turn or hold"):
     T("↔ Sürükle veya basılı tut","↔ Drag or hold");
   function button(label,title=label) {
@@ -47,7 +67,7 @@ export function liveBench({id,built,scene,canvas,camera,pick,os,P,en,setStatus,m
     return el;
   }
   const reset=button("↺",T("Başa al","Reset"));
-  const start=clock||tower?T("Suyu aç","Open tap"):bucket?T("Su taşı","Lift water"):T("Çalıştır","Run");
+  const start=actions[id]?T(...actions[id]):os.state.k+" × 23";
   const stop=clock||tower?T("Suyu kes","Close tap"):T("Duraklat","Pause");
   const play=button(start);
   play.className="live-play";
@@ -143,7 +163,7 @@ export function liveBench({id,built,scene,canvas,camera,pick,os,P,en,setStatus,m
     const dial=dials[id];
     const [cx,cy]=dial?point(...dial.slice(0,3),rect):[0,0];
     let axis=vertical?"y":"x";
-    let scale=(max-min)/Math.max(85,Math.min(rect.width*.58,350));
+    let scale=(id==="antikythera"?12:id==="tide-predictor"?24:max-min)/Math.max(85,Math.min(rect.width*.58,350));
     if(vertical){
       const span=bucket?5.49:id==="lever"?1.87:2;
       const height=Math.abs(point(0,span,1,rect)[1]-point(0,0,1,rect)[1]);
@@ -190,8 +210,8 @@ export function liveBench({id,built,scene,canvas,camera,pick,os,P,en,setStatus,m
       const delta=angle-d.angle;
       d.angle=angle;
       const turn=dials[id][3];
-      if(!d.spinning && d.start===0 && turn<0 && delta>0)d.start=Math.abs(turn);
-      d.spinning=true;
+      // Clamp at the mechanical stops. Reversing an empty mechanism must
+      // never teleport the model to a full revolution.
       d.start=clamp(d.start+Math.atan2(Math.sin(delta),Math.cos(delta))*turn/tau,min,max);
       seek(d.start);
     }else{
@@ -223,6 +243,7 @@ export function liveBench({id,built,scene,canvas,camera,pick,os,P,en,setStatus,m
       const active=available();
       if(bar.hidden===active)bar.hidden=hint.hidden=!active;
       rig.visible=active;
+      instrument?.show(active);
       if(!active){
         lastStatus="";
         if(drag)release({});
@@ -231,12 +252,17 @@ export function liveBench({id,built,scene,canvas,camera,pick,os,P,en,setStatus,m
         return;
       }
       if(wasManual&&drive&&!drive.manual){run(false);paused=false;leg=0;}
-      if(drag&&!drag.moved&&!pascal){
+      if(drag&&!drag.moved){
         drag.age+=dt;
         if(drag.age>.32){
+          if(!drag.held&&drive&&!bucket&&drive.current>=end)rewind();
           drag.held=true;
-          advance(dt,true);
-          drag.start=drive.current;
+          if(pascal){
+            if(drag.age>=.32+drag.steps*.38){os.action(drag.data.act);drag.steps++;}
+          }else{
+            advance(dt,true);
+            drag.start=drive.current;
+          }
         }
       }else if(running)advance(dt,false);
       wasManual=drive?.manual;
@@ -244,6 +270,7 @@ export function liveBench({id,built,scene,canvas,camera,pick,os,P,en,setStatus,m
     after(dt){
       if(!rig.visible)return;
       const n=drive?.current??os.state.value;
+      instrument?.update(n);
       const rate=n>previous?(running||drag?.held?speed:1):0;
       const text=effects?.update(n,paused?0:dt,rate)??(pascal?String(n).padStart(6,"0"):os.state.summary);
       if(lastStatus!==text||previous!==n){

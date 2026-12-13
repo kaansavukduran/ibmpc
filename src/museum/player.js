@@ -1060,7 +1060,7 @@ function run(dev) {
   requestAnimationFrame(frame);
 
   mountDesk(id, { state:os.state, mechanical:dev.mechanical, openTour:startTour, closeTour:()=>setCase(false) });
-  const free=dev.mechanical?null:electronics({meta,en:lang==="en",scene,os,P,setPower,setSharp,typeText,dev});
+  const free=dev.mechanical?null:electronics({meta,en:lang==="en",scene,os,P,setPower,setSharp,dev});
   const bench=dev.mechanical?liveBench({id,built,scene,canvas,camera,pick,os,P,en:lang==="en",setStatus,
     missing:()=>[...removed.values()].some(item=>item.out)}):null;
   studyButton=studyToggle(study,lang==="en");

@@ -249,3 +249,9 @@ body.sharp .study #v86 canvas { width:100%; height:100%; max-height:100%; object
 .practice-panel div {display:flex;gap:6px;align-items:center}
 .practice-panel button {min-height:42px;font-size:14px}
 .practice-panel .primary-next {margin-left:auto}
+.study .live-reading:not([hidden]) {grid-area:status;align-self:center;justify-self:start;width:min(35%,160px);margin-left:6px;border-radius:6px;z-index:1;pointer-events:none}
+.study:has(.live-reading:not([hidden])) #status {padding-left:min(calc(35% + 12px),172px);min-height:44px;text-align:center;line-height:1.2}
+@media(max-height:690px){
+  .study .live-reading:not([hidden]) {width:min(32%,124px)}
+  .study:has(.live-reading:not([hidden])) #status {padding-left:min(calc(32% + 10px),134px);min-height:35px}
+}

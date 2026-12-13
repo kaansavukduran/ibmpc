@@ -13,7 +13,7 @@ export function forModel(id){
   const fault=q.parts.find(p=>p.id==="core").without;
   const refresh=()=>q.pose(state.input,state.answer!==null);
   return {default:{
-    signal:{example:spec.example},runsOpen:true,deskW:120,deskD:80,minDistance:9,
+    signal:{task:T(...spec.task),example:spec.example},runsOpen:true,deskW:120,deskD:80,minDistance:9,
     views:{genel:{pos:[8,18,32],target:[0,3,0]},ic:{pos:[2,12,24],target:[0,3,0]}},
     simNote:q.note,simNoteEn:q.note,
     build(){
