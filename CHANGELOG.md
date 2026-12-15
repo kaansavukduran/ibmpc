@@ -3,6 +3,10 @@
 Her satır önce Türkçe, sonra İngilizce. Ayrıntılı geçmiş: `docs/PLAN-MUZE.md` (müze) ve `docs/PLAN-BIRLESIK.md` (birleşik müze).
 Each line is Turkish first, then English. Full history: `docs/PLAN-MUZE.md` and `docs/PLAN-BIRLESIK.md`.
 
+## 4.27.0 · 2026-12-11
+- TR: İç içe geçme denetimi açılma yolunu da ölçüyor: kapak açılırken her an (16 adım) hiçbir parça başka bir parçanın içinden geçmiyor. Masaüstü PC'lerde monitör önce kaldırılıp yana taşınıyor, sonra iniyor (eskiden kasanın köşesinden çapraz geçiyordu); kapak da kaldır, taşı, indir yolunu izliyor. Spectrum üst kasası, PET kaputu, dizüstü taban ve güvertesi, Mac arka kasası artık içi boş kabuk; kablolar kapağın indiği yerden uzaktan dolaşıyor. 51 cihaz + IBM PC: 0 hata.
+- EN: The interpenetration audit now covers the opening path too: while a cover opens (16 steps), no part passes through another. On desktop PCs the monitor is lifted, carried aside and then set down (it used to cut diagonally through the case corner); covers follow the same lift, carry, set-down path. The Spectrum top case, the PET hood, the laptop base and deck and the Mac's rear case are hollow shells now; cables route clear of where covers are set down. 51 devices + IBM PC: 0 problems.
+
 ## 4.26.0 · 2026-12-11
 - TR: E3: Pascaline (1642) müzede bir cihaz oldu, "Mekanik" türünde. Kalemle kadran çevir, 999 + 1'de üç elde kolunun sırayla düştüğünü izle, 9'a tümleyenle çıkar. Model parça sayfasındakiyle aynı parçalardan kurulur.
 - EN: E3: the Pascaline (1642) is now a museum device, of the "Mechanical" kind. Turn a dial with the stylus, watch three carry levers fall in turn on 999 + 1, subtract with the nines' complement. The model is built from the same parts as the parts page.

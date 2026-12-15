@@ -12,7 +12,7 @@ export default handDevice({
       // earpiece grille and microphone; a short antenna
       for (let i = 0; i < 5; i++) body.add(box(2.2, 0.12, 0.1, mat(0x0a0a0a, 0.8), 0, 17.4 + i * 0.35, 1.9, 0));
       body.add(box(1.4, 0.3, 0.1, mat(0x0a0a0a, 0.8), 0, 2.2, 1.9, 0.05));
-      const ant = cyl(0.25, 4, mat(0x111111, 0.5), 12, 2.4, 21.6, -0.2); body.add(ant);
+      const ant = cyl(0.25, 4, mat(0x111111, 0.5), 12, 2.4, 22, 1.0); body.add(ant); // on the front shell's top, clear of the back cover
       const pen = box(0.3, 9, 0.3, mat(0x444444, 0.4, 0.4), 3.4, 9, -0.6, 0.12); tag(pen, { act: "pen" }); body.add(pen);
     },
   },

@@ -308,13 +308,18 @@ function build({ scr }) {
   const lidPivot = group(lid);
   lidPivot.position.set(0, 1.4, -7.2);
   lid.position.set(0, 0, 7.2);
-  // wedge-shaped top: thicker at the back
-  const topGeo = new THREE.BoxGeometry(23.3, 1.6, 14.4);
-  const pos = topGeo.attributes.position;
-  for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 0 && pos.getZ(i) > 0) pos.setY(i, pos.getY(i) - 0.9);
-  topGeo.computeVertexNormals();
-  const top = new THREE.Mesh(topGeo, mat(0x161616, 0.5));
-  top.position.y = 0.8; top.castShadow = true;
+  // wedge-shaped top: thicker at the back. A hollow shell (sloped skin + walls), not a solid wedge: the regulator,
+  // modulator and jacks stand up under it (Kaan, 2026-12-11: watch for parts passing into each other)
+  const topM = mat(0x161616, 0.5);
+  const wedge = (w, x) => {
+    const g = new THREE.BoxGeometry(w, 1.6, 14.4), pos = g.attributes.position;
+    for (let i = 0; i < pos.count; i++) if (pos.getY(i) > 0 && pos.getZ(i) > 0) pos.setY(i, pos.getY(i) - 0.9);
+    g.computeVertexNormals();
+    const m = new THREE.Mesh(g, topM); m.position.set(x, 0.8, 0); m.castShadow = true; return m;
+  };
+  const SL = Math.atan2(0.9, 14.4), skin = box(23.3, 0.25, 14.43, topM, 0, 1.15 - 0.125 / Math.cos(SL), 0, 0.05);
+  skin.rotation.x = SL;
+  const top = group(skin, wedge(0.3, 11.5), wedge(0.3, -11.5), box(22.7, 0.7, 0.3, topM, 0, 0.35, 7.05, 0.05), box(22.7, 1.6, 0.3, topM, 0, 0.8, -7.05, 0.05));
   lid.add(top);
   // metal keyboard plate
   const plate = box(21.6, 0.1, 8.4, mat(0x2a2a2c, 0.35, 0.6), 0, 1.25, 1.2, 0.1);
@@ -367,7 +372,7 @@ function build({ scr }) {
   ramU.position.z = 5.6; ramU.scale.set(1, 1, 0.8);
   mk("modulator", group(box(3, 1.6, 2.6, mat(0xc0c4c8, 0.35, 0.7), 0, 0.8, 0, 0.1), cyl(0.35, 1.2, M.steel, 12, 0, 0.8, -1.6)), 8.6, -4.6);
   parts.modulator.children[1].rotation.x = Math.PI / 2;
-  mk("regulator", group(box(2.2, 2, 0.4, mat(0x707478, 0.4, 0.7), 0, 1, 0, 0.05), box(1, 0.8, 0.45, M.chip, 0, 0.6, 0.3, 0.05)), -8.6, 2);
+  mk("regulator", group(box(2.2, 1.4, 0.4, mat(0x707478, 0.4, 0.7), 0, 0.7, 0, 0.05), box(1, 0.8, 0.45, M.chip, 0, 0.6, 0.3, 0.05)), -8.6, 2);
   const mem = group(box(9, 0.08, 1.2, mat(0x6a5a3a, 0.6), 0, 0.05, 0, 0.02), box(9, 0.04, 1.2, mat(0x2a2a2a, 0.6), 0, 0.12, 0, 0.02));
   mk("membrane", mem, 0, -5.6);
   mk("edge", box(7, 0.3, 0.6, M.gold, 0, 0.1, 0, 0.02), -4, 6.6);

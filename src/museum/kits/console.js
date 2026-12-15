@@ -428,9 +428,16 @@ export function buildConsole(scr, spec) {
   pad.rotation.y = -0.2;
   root.add(pad);
   spec.extra?.(root, parts);
+  // room for the cables to come down onto the desk: the controller sits well in front of the console and the TV
+  // well behind it (else a cable runs under the console's front edge or the TV's front shell)
+  {
+    const cbx = new THREE.Box3().setFromObject(con), pbx = new THREE.Box3().setFromObject(pad), tbx = new THREE.Box3().setFromObject(tv.obj);
+    if (pbx.min.z < cbx.max.z + 6) pad.position.z += cbx.max.z + 6 - pbx.min.z;
+    if (tbx.max.z > cbx.min.z - 8 && tbx.max.x > cbx.min.x && tbx.min.x < cbx.max.x) tv.obj.position.z -= tbx.max.z - (cbx.min.z - 8);
+  }
   // cables: the controller into the console (front, or back on the oldest consoles; none when it is wireless) and the
   // console's video lead round the TV into its back
-  if (!spec.wireless) root.add(cable({ obj: pad, side: "back", fy: 0.45, lead: 0.4 }, { obj: con, side: spec.padPort || "front", fx: 0.25, fy: 0.3 }, { r: 0.2, via: spec.padPort === "back" ? [[con.position.x - (b.w / 2 + 4), con.position.z + b.d / 2 + 2]] : [] }));
+  if (!spec.wireless) root.add(cable({ obj: pad, side: "back", fy: 0.45, lead: 0.4 }, { obj: con, side: spec.padPort || "front", fx: 0.25, fy: 0.3 }, { r: 0.2, via: spec.padPort === "back" ? [[con.position.x + (b.w / 2 + 4), con.position.z + b.d / 2 + 2], [con.position.x + (b.w / 2 + 4), con.position.z - b.d / 2 - 3]] : [] })); // right side: the shell is set down on the left
   {
     const tb = new THREE.Box3().setFromObject(tv.obj), cz = con.position.z - b.d / 2;
     // a CRT's tube narrows towards the back, so its jack is on the full-width front shell's side; a flat TV takes it in the back
@@ -440,7 +447,8 @@ export function buildConsole(scr, spec) {
   return {
     root, parts, screen: tv.screen, power: pw,
     // the upper shell lifts off, then is set down on the table beside the console, out of the parts' way
-    lid: (p) => { const a = Math.min(1, p * 2), q = Math.max(0, p * 2 - 1), up = b.h * 1.2; lidO.position.set(-q * b.w * 1.1, pivotY + a * up - q * (up + b.h * 0.45), 0); },
+    // the shell is lifted, carried to the left until it is clear, then set down: never down through a corner
+    lid: (p) => { const c = (x) => Math.max(0, Math.min(1, x)), a = c(p * 2), q = c(p * 2 - 1), side = c(q / 0.6), drop = c((q - 0.6) / 0.4), up = b.h * 1.2; lidO.position.set((b.lidSide ?? -1) * side * b.w * 1.1, pivotY + a * up - drop * (up + b.h * 0.45), 0); },
     onPower: () => {},
   };
 }
@@ -524,7 +532,8 @@ export function buildHandConsole(scr, spec) {
   tag(pw, { action: "power" });
   body.add(pw);
   body.rotation.x = -(o.lean ?? 0.3);
-  body.position.set(0, 1.2, 0);
+  // leaning back, the back cover's lower edge dips by -zOut * sin(lean): the body rests on the stand, not in it
+  body.position.set(0, 1.2 + Math.max(0, -zOut) * Math.sin(o.lean ?? 0.3) + 0.05, 0);
   root.add(box(Math.min(o.w * 0.8, 12), 1.2, 5, mat(0x3b3b3b, 0.6), 0, 0.6, -1, 0.3));
   root.add(body);
   spec.extra?.(root, parts, body);
@@ -533,7 +542,7 @@ export function buildHandConsole(scr, spec) {
     // parts come out through the open back (and a little upwards, clear of the stand)
     outDir: () => ({ dir: new THREE.Vector3(0, 0, -1).applyQuaternion(body.getWorldQuaternion(new THREE.Quaternion())).add(new THREE.Vector3(0, o.outUp ?? 1.5, 0)).normalize(), dist: Math.max(8, o.h) }),
     // the cover comes off backwards, then is set down beside the console (past the side grips)
-    lid: (p) => { const a = Math.min(1, p * 2), q = Math.max(0, p * 2 - 1); back.position.set(q * (o.w * 1.1 + (o.layout === "wide" ? 2 * (o.gw ?? 3.2) : 0)), o.h / 2, z0 - a * o.d * 1.5); back.rotation.y = q * 0.3; },
+    lid: (p) => { const a = Math.min(1, p * 2), q = Math.max(0, p * 2 - 1); back.position.set(q * (o.w * 1.1 + (o.layout === "wide" ? 2 * (o.gw ?? 3.2) : 0)), o.h / 2 + a * (o.d * 1.5 * Math.tan(o.lean ?? 0.3)), z0 - a * o.d * 1.5); }, // no turn: a corner would swing into the body or the stand
     onPower: () => {},
   };
 }

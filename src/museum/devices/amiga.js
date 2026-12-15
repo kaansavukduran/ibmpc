@@ -1,5 +1,5 @@
 // 1985: Amiga 1000. Kickstart from floppy, then the Workbench disk; custom chips, real multitasking.
-import { THREE, M, mat, box, cyl, group, label, dip, tag, board, squareChip, cable } from "../kit3d.js";
+import { THREE, M, mat, box, cyl, group, label, dip, tag, board, squareChip, cable, liftMoveDrop } from "../kit3d.js";
 import { crtMonitor, wedgeCase } from "../kits/retro3d.js";
 import { pcDevice } from "../kits/pcdevice.js";
 import { tone } from "../kits/sound.js";
@@ -11,8 +11,9 @@ function build(scr) {
   const parts = {};
   const shell = mat(CREAM, 0.6);
   const W = 45, D = 33, H = 10;
-  const base = group(box(W, 1, D, shell, 0, 0.5, 0, 0.3), box(W, H, 1, shell, 0, H / 2, -D / 2 + 0.5, 0.3), box(1, H, D, shell, -W / 2 + 0.5, H / 2, 0, 0.3), box(1, H, D, shell, W / 2 - 0.5, H / 2, 0, 0.3));
-  const front = box(W, H - 3, 1, shell, 0, (H + 3) / 2, D / 2 - 0.5, 0.3);
+  const WH = H - 0.4; // the walls stop under the top (its underside is at H - 0.4)
+  const base = group(box(W, 1, D, shell, 0, 0.5, 0, 0.3), box(W, WH, 1, shell, 0, WH / 2, -D / 2 + 0.5, 0.3), box(1, WH, D, shell, -W / 2 + 0.5, WH / 2, 0, 0.3), box(1, WH, D, shell, W / 2 - 0.5, WH / 2, 0, 0.3));
+  const front = box(W, WH - 3, 1, shell, 0, (WH + 3) / 2, D / 2 - 0.5, 0.3);
   base.add(front);
   const slot = box(9, 0.5, 0.4, M.slot, 15.1, 4.2, D / 2 + 0.05, 0.1);
   tag(slot, { act: "disk" });
@@ -62,7 +63,7 @@ function build(scr) {
   tag(kb.obj, { part: "kbd" }); parts.kbd = kb.obj;
   root.add(kb.obj);
   const disk = group(box(9, 0.3, 9.4, mat(0x2050a0, 0.5), 0, 0.15, 0, 0.2), box(5, 0.05, 3, M.steel, 0, 0.33, -3, 0.05));
-  disk.position.set(34, 0, 12);
+  disk.position.set(34, 0, 18); // clear of where the monitor is set down
   tag(disk, { act: "disk" });
   root.add(disk);
   tag(mon.power, { action: "power" });
@@ -74,8 +75,9 @@ function build(scr) {
     // the monitor is first set down beside the computer, then the top is lifted off and laid on the desk at the left
     lid: (p) => {
       const c = (x) => Math.max(0, Math.min(1, x)), m = c(p * 3), a = c(p * 3 - 1), q = c(p * 3 - 2);
-      mon.obj.position.set(m * 44, (H + 0.4) * (1 - m), -6);
-      top.position.set(-q * (W + 4), H + a * 4 - q * (H + 4 - 0.4), 0);
+      const [mu, mm, md] = liftMoveDrop(m), [, tm, td] = liftMoveDrop(q);
+      mon.obj.position.set(mm * 44, (H + 0.4 + 2 * mu) * (1 - md), -6);
+      top.position.set(-tm * (W + 4), H + a * 4 - td * (H + 4 - 0.4), 0);
     },
     onPower: (on) => { pled.material = on ? mat(0xff3322, 0.3, 0, { emissive: 0xff3322, emissiveIntensity: 1.5 }) : mat(0x330000, 0.3); },
   };

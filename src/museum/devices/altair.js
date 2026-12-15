@@ -186,7 +186,7 @@ function build() {
   al.position.set(0, 0, 4);
   // bottom chassis
   al.add(box(43, 1, 45, mat(0x6d7378, 0.45, 0.5), 0, 0.5, 0, 0.3));
-  al.add(box(43, 16.5, 0.6, mat(0x6d7378, 0.45, 0.5), 0, 9, -22.2, 0.2));
+  al.add(box(43, 15.9, 0.6, mat(0x6d7378, 0.45, 0.5), 0, 8.95, -22.2, 0.2)); // from the chassis floor up to the lid's underside
   for (const f of [-1, 1]) for (const z of [-1, 1]) al.add(box(2, 1, 2, M.rubber, f * 18, -0.4, z * 18, 0.3));
   // front panel
   const panel = group();
@@ -211,8 +211,8 @@ function build() {
   tag(power.parent, { action: "power" });
   // the lid (cover) lifts at the back
   const lid = group();
-  const lidBox = box(43.4, 0.6, 44, cover, 0, 0, 0, 0.3);
-  lid.add(lidBox, box(0.6, 16, 44, cover, 21.7, -8, 0, 0.2), box(0.6, 16, 44, cover, -21.7, -8, 0, 0.2));
+  const lidBox = box(43.4, 0.6, 43.6, cover, 0, 0, -0.2, 0.3); // ends just behind the front panel
+  lid.add(lidBox, box(0.6, 16, 43.6, cover, 21.7, -8, -0.2, 0.2), box(0.6, 16, 43.6, cover, -21.7, -8, -0.2, 0.2));
   lid.position.set(0, 0, 22);
   tag(lidBox, { action: "lid" });
   const lidPivot = group(lid);
@@ -245,7 +245,9 @@ function build() {
   const swRest = (on) => (on ? -0.5 : 0.5);
   return {
     root, parts, power: power.parent,
-    lid: (p) => { lidPivot.rotation.x = -p * 1.4; },
+    // the U-shaped cover is lifted straight up until its sides clear the front panel (they sit right behind it), then
+    // tipped back to show the inside: tipping it in place would push its sides through the panel
+    lid: (p) => { const c = (x) => Math.max(0, Math.min(1, x)); lidPivot.position.y = 17.2 + c(p / 0.5) * 18; lidPivot.rotation.x = -c((p - 0.5) / 0.5) * 1.4; },
     // the bus slots come out only after the cards standing in them
     outFirst: { bus: ["cpu", "ram", "fp"] },
     tick: (dt, now, P) => {

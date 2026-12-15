@@ -137,7 +137,9 @@ export function buildPC(scr, o) {
   const FL = 0.6, TT = tower ? 0.8 : 0.6, FT = 1.4, BT = 0.8, ST = 0.6;
   const IX = CW / 2 - ST, TOP = CH - TT, BK = -CD / 2 + BT, FR = CD / 2 - FT;
   cs.add(box(CW, FL, CD, shell, 0, FL / 2, 0, 0.2));
-  cs.add(box(CW, TOP - FL, BT, shell, 0, (FL + TOP) / 2, -CD / 2 + BT / 2, 0.2));
+  // tower: the back and front panels stop at the removable right side panel instead of running into it
+  const XR = tower ? CW / 2 - ST : CW / 2;
+  cs.add(box(XR + CW / 2, TOP - FL, BT, shell, (XR - CW / 2) / 2, (FL + TOP) / 2, -CD / 2 + BT / 2, 0.2));
   cs.add(box(ST, TOP - FL, CD, shell, -CW / 2 + ST / 2, (FL + TOP) / 2, 0, 0.2));
   if (tower) cs.add(box(CW, TT, CD, shell, 0, CH - TT / 2, 0, 0.3));
   else cs.add(box(ST, TOP - FL, CD, shell, CW / 2 - ST / 2, (FL + TOP) / 2, 0, 0.2));
@@ -186,7 +188,7 @@ export function buildPC(scr, o) {
   // front panel, cut around the drive openings
   const fz = CD / 2 - FT / 2, fm = shell;
   const fbox = (x0, x1, y0, y1) => { if (x1 - x0 > 0.01 && y1 - y0 > 0.01) cs.add(box(x1 - x0, y1 - y0, FT, fm, (x0 + x1) / 2, (y0 + y1) / 2, fz, Math.min(0.3, (x1 - x0) * 0.4, (y1 - y0) * 0.4))); };
-  fbox(-CW / 2, bayL, FL, TOP); fbox(bayR, CW / 2, FL, TOP);
+  fbox(-CW / 2, bayL, FL, TOP); fbox(bayR, XR, FL, TOP);
   let y = FL;
   for (const [h0, h1] of holes.sort((a, c) => a[0] - c[0])) { fbox(bayL, bayR, y, h0); y = Math.max(y, h1); }
   fbox(bayL, bayR, y, TOP);
@@ -228,14 +230,19 @@ export function buildPC(scr, o) {
   root.add(ms);
   // cables: keyboard and mouse round the case's right side into its back; the monitor's video cable into the back too
   if (o.cables !== false) {
-    const cb = new THREE.Box3().setFromObject(cs), sideX = cb.max.x + 3, backZ = cb.min.z - 3;
+    const cb = new THREE.Box3().setFromObject(cs), backZ = cb.min.z - 3;
     if (tower) {
       root.add(cable({ obj: kb, side: "back", fy: 0.5 }, { obj: cs, side: "back", fx: 0.3, fy: 0.2 }, { via: [[cb.min.x - 4, 22], [cb.min.x - 4, backZ]] }));
       root.add(cable({ obj: ms, side: "back", fy: 0.5, lead: 0.4 }, { obj: cs, side: "back", fx: 0.4, fy: 0.2 }, { r: 0.2, via: [[cb.min.x - 2, backZ + 1]] }));
       root.add(cable(o.monitor === "lcd" ? { obj: mon.obj, side: "back", fy: 0.12 } : { obj: mon.obj, side: "back", fy: 0.2, lead: 2 }, { obj: cs, side: "back", fx: 0.25, fy: 0.28 }, { r: 0.3 }));
     } else {
-      root.add(cable({ obj: kb, side: "back", fy: 0.5 }, { obj: cs, side: "back", fx: 0.62, fy: 0.35 }, { via: [[sideX, 22], [sideX, backZ]] }));
-      root.add(cable({ obj: ms, side: "back", fy: 0.5, lead: 0.4 }, { obj: cs, side: "back", fx: 0.72, fy: 0.35 }, { r: 0.2, via: [[sideX + 2, backZ - 1]] }));
+      // round the LEFT side: the monitor is set down on the right when the case is opened, the lid on the far left
+      // laneZ: between the case front and the keyboard, and in front of where the cable comes down behind the
+      // keyboard (else the curve doubles back into the keyboard)
+      const kbb = new THREE.Box3().setFromObject(kb);
+      const leftX = cb.min.x - 3, laneZ = Math.min(cb.max.z + 3.5, kbb.min.z - 6);
+      root.add(cable({ obj: kb, side: "back", fy: 0.5 }, { obj: cs, side: "back", fx: 0.62, fy: 0.35 }, { via: [[leftX, laneZ], [leftX, backZ]] }));
+      root.add(cable({ obj: ms, side: "back", fy: 0.5, lead: 0.4 }, { obj: cs, side: "back", fx: 0.72, fy: 0.35 }, { r: 0.2, via: [[leftX + 1.2, laneZ + 0.8], [leftX + 1.2, backZ + 1]] }));
       root.add(cable({ obj: mon.obj, side: "back", fy: 0.15, lead: 4 }, { obj: cs, side: "back", fx: 0.35, fy: 0.35 }, { r: 0.3 }));
     }
   }
@@ -252,8 +259,12 @@ export function buildPC(scr, o) {
         lidObj.position.set(lidHome.x + a * 3, lidHome.y, lidHome.z - q * (CD + 4)); // behind the case, out of view
       } else {
         const m = c(p * 3), a = c(p * 3 - 1), q = c(p * 3 - 2);
-        mon.obj.position.set(monHome.x + m * (CW / 2 + monW / 2 + 3), monHome.y * (1 - m), monHome.z);
-        lidObj.position.set(lidHome.x - q * (CW + 3), lidHome.y + a * 4 - q * (lidHome.y + 4 - TT / 2), lidHome.z);
+        // the monitor is lifted, carried sideways until it clears the case, then set down: never diagonally through
+        // the case corner (Kaan, 2026-12-11: "when the cover came off it went into the screen"; the audit's opening check)
+        const up = c(m / 0.2), side = c((m - 0.2) / 0.55), down = c((m - 0.75) / 0.25);
+        mon.obj.position.set(monHome.x + side * (CW / 2 + monW / 2 + 3), (monHome.y + 2) * (1 - down) + (up - 1) * 2 * (1 - down), monHome.z);
+        const slide = c(q / 0.6), drop = c((q - 0.6) / 0.4); // carried clear of the case first, then set down
+        lidObj.position.set(lidHome.x - slide * (CW + 14), lidHome.y + a * 4 - drop * (lidHome.y + 4 - TT / 2), lidHome.z);
       }
     },
     // parts leave along the board's normal (tower: out of the open side); drives slide out of the front
@@ -281,13 +292,18 @@ export function buildLaptop(scr, o = {}) {
   const parts = {};
   const W = o.w || 31, D = o.d || 21.5, Hb = o.h || 1.6;
   const shell = mat(o.color ?? 0x2b2b2e, o.rough ?? 0.45, o.metal ?? 0.3);
-  const base = group(box(W, Hb * 0.5, D, shell, 0, Hb * 0.25, 0, 0.6));
+  // base and deck are shells (a floor tray under a top plate with walls), not solid slabs: the parts sit inside
+  // them (exploded-3d rule 1; the fan and battery used to be buried in a solid deck)
+  const FLR = 0.2, TOPT = 0.25, WT = 0.3, bH = Hb * 0.5 - FLR, dH = Hb * 0.5 - TOPT;
+  const walls = (y0, h) => [box(W, h, WT, shell, 0, y0 + h / 2, D / 2 - WT / 2, 0.08), box(W, h, WT, shell, 0, y0 + h / 2, -D / 2 + WT / 2, 0.08),
+    box(WT, h, D - 2 * WT, shell, W / 2 - WT / 2, y0 + h / 2, 0, 0.08), box(WT, h, D - 2 * WT, shell, -W / 2 + WT / 2, y0 + h / 2, 0, 0.08)];
+  const base = group(box(W, FLR, D, shell, 0, FLR / 2, 0, 0.08), ...walls(FLR, bH));
   // inside, visible when the deck lifts
   const inside = group();
   const brd = board(W * 0.55, D * 0.45, { m: mat(0x1e3b2a, 0.5) });
-  brd.position.set(-W * 0.12, Hb * 0.5, -D * 0.18);
+  brd.position.set(-W * 0.12, FLR, -D * 0.18);
   inside.add(brd);
-  const put = (name, obj, x, z) => { obj.position.set(x, Hb * 0.5 + 0.16, z); tag(obj, { part: name }); parts[name] = obj; inside.add(obj); };
+  const put = (name, obj, x, z) => { obj.position.set(x, FLR + 0.16, z); tag(obj, { part: name }); parts[name] = obj; inside.add(obj); };
   put("cpu", group(squareChip(3.2, o.cpu || "SoC", mat(0x2a2a2a, 0.35), 0.3), (() => { const p = box(8, 0.3, 2, mat(0xb87333, 0.3, 0.8), 3.5, 0.5, 0, 0.05); return p; })()), -W * 0.2, -D * 0.2);
   put("ram", group(o.soldered ? squareChip(2.2, "LPDDR", M.chip, 0.25) : box(6.8, 0.25, 3, M.pcb, 0, 0.15, 0, 0.02)), -W * 0.02, -D * 0.12);
   put("ssd", group(box(8, 0.25, 2.2, mat(0x1b1b1b, 0.5), 0, 0.15, 0, 0.05)), 0, -D * 0.32); // clear of the SoC and its heat pipe
@@ -296,7 +312,7 @@ export function buildLaptop(scr, o = {}) {
   if (o.npu) put("npu", group(squareChip(1.6, "NPU", M.chip, 0.2)), -W * 0.2, -D * 0.02); // in front of the SoC, clear of the memory
   base.add(inside);
   // deck: keyboard + touchpad + lid
-  const deck = group(box(W, Hb * 0.5, D, shell, 0, Hb * 0.75, 0, 0.6));
+  const deck = group(box(W, TOPT, D, shell, 0, Hb - TOPT / 2, 0, 0.1), ...walls(Hb * 0.5, dH));
   const rows = [
     ["Esc", "F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "F10", "F11", "F12", "Del"],
     ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "Backspace"],
@@ -329,7 +345,7 @@ export function buildLaptop(scr, o = {}) {
   const back = group(base, deck);
   root.add(back);
   // status LED
-  const led = cyl(0.2, 0.2, mat(0x330000, 0.3), 12, -W / 2 + 2, Hb * 0.5, D / 2 + 0.01); led.rotation.x = Math.PI / 2;
+  const led = cyl(0.2, 0.2, mat(0x330000, 0.3), 12, -W / 2 + 2, (FLR + Hb * 0.5) / 2, D / 2 + 0.01); // in the base's front wall, below the deck led.rotation.x = Math.PI / 2;
   base.add(led);
   return {
     root, parts, screen, power: pb,

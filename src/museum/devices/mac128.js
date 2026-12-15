@@ -23,7 +23,11 @@ function build(scr) {
   front.add(slot);
   for (let i = 0; i < 8; i++) front.add(box(W - 6, 0.25, 0.2, mat(0xc4bca6, 0.7), 0, 3 + i * 0.6, D / 2 + 0.02, 0.05));
   root.add(front);
-  const rear = group(box(W, H, D - 3, shell, 0, H / 2, -1.5, 1.2));
+  // the rear case is a shell (top, two sides, back): a solid block would swallow the CRT and the boards inside it
+  const RT = 0.4, RD = D - 3, rz = -1.5;
+  const rear = group(box(W, RT, RD, shell, 0, H - RT / 2, rz, 0.15),
+    box(RT, H - RT, RD, shell, -W / 2 + RT / 2, (H - RT) / 2, rz, 0.15), box(RT, H - RT, RD, shell, W / 2 - RT / 2, (H - RT) / 2, rz, 0.15),
+    box(W - 2 * RT, H - RT, RT, shell, 0, (H - RT) / 2, rz - RD / 2 + RT / 2, 0.15));
   for (let i = 0; i < 10; i++) rear.add(box(W * 0.7, 0.2, 0.6, M.black, 0, H + 0.05, -10 + i * 2, 0.05));
   tag(rear, { action: "lid" });
   const pw = box(0.6, 2, 1.2, M.black, -W / 2 + 0.2, 5, -D / 2 + 4, 0.2);

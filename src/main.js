@@ -717,6 +717,20 @@ const monPwrZ = parts.monitorPower.position.z;
 let texTimer = 0;
 let lastDraw = 0;
 
+// The case opening at t (0 closed .. 1 open). Each object is lifted, carried while it is clear of everything and only
+// then set down, never moved diagonally through a corner (Kaan, 2026-12-11: "when the cover came off it went into the
+// screen"; tools/museum-3d-audit.mjs checks this path step by step through window.__pc.caseAt).
+function caseAt(t) {
+  const c = (x) => Math.max(0, Math.min(1, x));
+  // the monitor: up 3 cm, 62 cm to the left, down onto the desk
+  const a = c(t / 0.5), up = c(a / 0.2), side = c((a - 0.2) / 0.55), down = c((a - 0.75) / 0.25);
+  parts.monitor.position.set(monHome.x - 62 * side, (monHome.y + 3 * up) * (1 - down), monHome.z + 4 * side);
+  // the cover: straight up off the chassis, carried to the right, then down onto the desk
+  const b = c((t - 0.45) / 0.55), lift = c(b / 0.35), carry = c((b - 0.35) / 0.45), drop = c((b - 0.8) / 0.2);
+  parts.cover.position.set(coverHome.x + 76 * carry, coverHome.y + 24 * lift - (24 + parts.unit.position.y) * drop, coverHome.z + 4 * carry);
+  parts.monCables.visible = t < 0.02;
+}
+
 function frame() {
   const nowT = performance.now();
   const dt = Math.min((nowT - lastT) / 1000, 0.05);
@@ -736,12 +750,7 @@ function frame() {
 
   // case: the monitor slides aside first, then the cover lifts and moves back
   caseT = follow(caseT, state.caseOpen ? 1 : 0, 2.6 * r, dt);
-  const a = Math.min(caseT / 0.5, 1), b = Math.max((caseT - 0.45) / 0.55, 0);
-  parts.monitor.position.set(monHome.x - 62 * a, monHome.y - (monHome.y) * a + Math.sin(a * Math.PI) * 8, monHome.z + 4 * a);
-  // lift straight up, carry to the right and set it down on the desk
-  const lift = Math.min(b / 0.35, 1), carry = Math.max((b - 0.3) / 0.7, 0);
-  parts.cover.position.set(coverHome.x + 76 * carry, coverHome.y + 24 * lift - (24 + parts.unit.position.y) * carry * carry, coverHome.z + 4 * carry);
-  parts.monCables.visible = caseT < 0.02;
+  caseAt(caseT);
 
   updateParts(dt, r);
 
@@ -827,7 +836,7 @@ goView("genel");
 
 // expose for tests
 window.__cam = () => [camera.position.toArray(), controls.target.toArray(), camGoal && camGoal.pos.toArray()];
-window.__pc = { setPartOut, machine, state, setPower, setMonitor, toggleDisk, setCase, tutor, enterUse, setSharp };
+window.__pc = { root, caseAt, setPartOut, machine, state, setPower, setMonitor, toggleDisk, setCase, tutor, enterUse, setSharp };
 
 // colour theme switch (Kaan, 2026-12-11): dark by default, light in the menu
 document.querySelector('.more .menu-row[role="group"]')?.after(themeButton(document.documentElement.lang === "en"));

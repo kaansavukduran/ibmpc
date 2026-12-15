@@ -69,7 +69,7 @@ function build({ scr }) {
   const pet = group();
   // lower body with the keyboard and tape deck
   pet.add(box(42, 9, 46, mat(CASE, 0.5, 0.15), 0, 4.5, 0, 0.8));
-  pet.add(box(40, 0.6, 18, mat(0x2b2b2b, 0.5), 0, 9.1, 12, 0.3));
+  pet.add(box(40, 0.6, 17.4, mat(0x2b2b2b, 0.5), 0, 9.1, 12.3, 0.3)); // stops short of the hood's front edge (z 3)
   // chiclet calculator-style keyboard (main block + numeric pad)
   const main = [
     ["!", '"', "#", "$", "%", "'", "&", "\\", "(", ")", "←"],
@@ -79,7 +79,7 @@ function build({ scr }) {
     ["SHIFT", "RVS", "[", "]", "SPACE", "<", ">", "STOP", "SHIFT"],
   ].map((r) => r.map((k) => [k, k === "SPACE" ? 2 : 1]));
   const kb = keyRows(main, { unit: 1.55, gap: 0.3, h: 0.6, m: mat(0xe9e6dd, 0.45), bg: "#e9e6dd", fg: "#333", font: 26 });
-  kb.position.set(-5, 9.3, 6.8);
+  kb.position.set(-5, 9.3, 7.6); // clear of the hood's front edge (z 3)
   kb.traverse((o) => {
     const kk = o.userData.key;
     if (kk == null) return;
@@ -95,7 +95,10 @@ function build({ scr }) {
   for (let i = 0; i < 6; i++) pet.add(box(1.4, 0.8, 1.2, mat(0x9a9a9a, 0.5), -18.2 + i * 1.5, 9.9, 18.8, 0.15));
   // monitor hood: lifts at the back like a car bonnet
   const hood = group();
-  const hoodBox = box(42, 26, 26, mat(CASE, 0.5, 0.15), 0, 13, 0, 1.5);
+  // a shell (top, sides, back, front), not a solid block: the logic board lies on the body under it
+  const hm = mat(CASE, 0.5, 0.15), HT = 0.6;
+  const hoodBox = group(box(42, HT, 26, hm, 0, 26 - HT / 2, 0, 0.25), box(HT, 26 - HT, 26, hm, 21 - HT / 2, (26 - HT) / 2, 0, 0.2), box(HT, 26 - HT, 26, hm, -21 + HT / 2, (26 - HT) / 2, 0, 0.2),
+    box(42 - 2 * HT, 26 - HT, HT, hm, 0, (26 - HT) / 2, -13 + HT / 2, 0.2), box(42 - 2 * HT, 26 - HT, HT, hm, 0, (26 - HT) / 2, 13 - HT / 2, 0.2));
   hood.add(hoodBox);
   hood.add(box(36, 22, 1, mat(0x111111, 0.6), 0, 13.5, 13.1, 0.6));
   const screen = screenSurface(27, 20.25, scr, { kind: "crt" });

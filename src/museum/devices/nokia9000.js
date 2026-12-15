@@ -57,7 +57,8 @@ function build(scr) {
   deck.add(pw); // it sits on the keyboard deck and lifts off with it
   return {
     root, parts, screen, power: pw,
-    lid: (p) => { deck.position.set(0, p * 6, -p * 9); deck.rotation.x = -p * 0.5; },
+    // the deck is lifted straight up first, then carried towards the viewer: going back, it would run into the open lid
+    lid: (p) => { const c = (x) => Math.max(0, Math.min(1, x)), a = c(p / 0.35), b = c((p - 0.35) / 0.65); deck.position.set(0, a * 3 + b * 3, b * 9); deck.rotation.x = -b * 0.5; },
     onPower: () => {},
   };
 }

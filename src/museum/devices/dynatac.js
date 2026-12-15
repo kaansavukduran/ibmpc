@@ -121,7 +121,7 @@ function build(scr) {
   put("synth", squareChip(1.2, "SYNTH", M.chip, 0.12), -0.85, H * 0.52, fB - TB, true);
   put("rf", box(1.4, 3.0, 1.0, M.steel, 0, 0, 0, 0.05), 0.95, H * 0.6, fB - TB - 0.5);
   const bd = D * 0.45;
-  put("battery", box(W * 0.85, H * 0.3, bd, mat(0x2c2c2c, 0.6), 0, 0, 0, 0.2), 0, H * 0.17, fB - bd / 2);
+  put("battery", box(W * 0.85, H * 0.3, bd, mat(0x2c2c2c, 0.6), 0, 0, 0, 0.2), 0, H * 0.19, fB - bd / 2); // above the back cover's lower rim as it slides out
   body.add(inner);
   // back cover: plate + rim, hollow
   const zIn = fB - bd - 0.04, zOut = -D / 2, z0 = -D * 0.27, rimT = 0.2;
@@ -142,7 +142,7 @@ function build(scr) {
   return {
     root, parts, screen, power: pw,
     // the cover comes off backwards and is set down beside the phone; parts then leave through the open back
-    lid: (p) => { const a = Math.min(1, p * 2), q = Math.max(0, p * 2 - 1); back.position.set(q * W * 1.4, H / 2, z0 - a * D * 0.9); },
+    lid: (p) => { const a = Math.min(1, p * 2), q = Math.max(0, p * 2 - 1); back.position.set(q * W * 1.4, H / 2 + a * (D * 0.9 * Math.tan(0.12)), z0 - a * D * 0.9); }, // rises as it leaves: the body leans back
     outDir: () => ({ dir: new THREE.Vector3(0, 0.3, -1).normalize().applyQuaternion(body.getWorldQuaternion(new THREE.Quaternion())), dist: D * 1.3 }),
     onPower: () => {},
   };

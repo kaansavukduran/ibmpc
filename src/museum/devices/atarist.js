@@ -1,5 +1,5 @@
 // 1985: Atari 520ST. TOS in ROM boots straight to the GEM desktop; built-in MIDI ports for music.
-import { THREE, M, mat, box, cyl, group, label, dip, tag, board, cable } from "../kit3d.js";
+import { THREE, M, mat, box, cyl, group, label, dip, tag, board, cable, liftMoveDrop } from "../kit3d.js";
 import { crtMonitor, wedgeCase, floppy525 } from "../kits/retro3d.js";
 import { pcDevice } from "../kits/pcdevice.js";
 
@@ -17,17 +17,18 @@ function build(scr) {
     ["Alt", "Space", "Caps"],
   ].map((r) => r.map((k) => [k, { Backspace: 2, Tab: 1.5, Return: 2, Ctrl: 1.6, Shift: 2.2, Space: 9, Alt: 1.6, Caps: 1.6 }[k] || 1]));
   // hollow with a floor; the top plate is open over the board, where the separate cover sits
-  const kb = wedgeCase({ w: 47, d: 24, hb: 6.5, hf: 4, color: GRAY, rows, hollow: true, floor: true, open: [-12, -2], keyOpts: { unit: 2.15, gap: 0.3, h: 0.9, m: mat(0x8f8b85, 0.6), bg: "#8f8b85", fg: "#f2f2f2", font: 16 }, keyZ: 1 });
+  const kb = wedgeCase({ w: 47, d: 24, hb: 6.5, hf: 4, color: GRAY, rows, hollow: true, floor: true, open: [-12, -6.6], keyOpts: { unit: 2.15, gap: 0.3, h: 0.9, m: mat(0x8f8b85, 0.6), bg: "#8f8b85", fg: "#f2f2f2", font: 16 }, keyZ: 1 });
   kb.keys.traverse((o) => { const k = o.userData.key; if (k == null) return; o.userData.key = { Esc: "Escape", Backspace: "Backspace", Return: "Enter", Space: " ", Tab: "Tab" }[k] ?? (/^F\d+$/.test(k) ? k : k.length === 1 ? k.toLowerCase() : "x" + k); });
   const body = group(kb.obj);
   // inner board under a removable top shell section (rear)
-  const b = board(40, 9, { m: M.pcb });
-  b.position.set(0, 0.6, -7);
+  // (the opening and the board stop behind the keys: the cover used to lie on the back key row)
+  const b = board(40, 5, { m: M.pcb });
+  b.position.set(0, 0.6, -9.25);
   const put = (name, obj, x, z) => { obj.position.set(x, 0.16, z); tag(obj, { part: name }); parts[name] = obj; b.add(obj); };
   put("cpu", group(dip(64, "MC68000")), -10, 0);
-  put("tos", group(...[0, 1, 2].map((i) => { const c = dip(28, "TOS"); c.position.x = i * 3; return c; })), 4, -2);
-  put("ram", group(...Array.from({ length: 8 }, (_, i) => { const c = dip(16, "41256"); c.rotation.y = Math.PI / 2; c.position.x = i * 1.4; return c; })), 4, 2.5);
-  put("glue", group(dip(40, "SHIFTER")), -2, 2);
+  put("tos", group(...[0, 1, 2].map((i) => { const c = dip(28, "TOS"); c.position.x = i * 3; return c; })), 4, -1.3);
+  put("ram", group(...Array.from({ length: 8 }, (_, i) => { const c = dip(16, "41256"); c.rotation.y = Math.PI / 2; c.position.x = i * 1.4; return c; })), 4, 1.2);
+  put("glue", group(dip(40, "SHIFTER")), -2, 0);
   body.add(b);
   const midi = group(cyl(0.9, 0.6, M.steel, 16, -2, 3, 0), cyl(0.9, 0.6, M.steel, 16, 2, 3, 0));
   midi.children.forEach((c) => (c.rotation.x = Math.PI / 2));
@@ -36,8 +37,8 @@ function build(scr) {
   body.add(midi);
   const ml = label("MIDI GİRİŞ / ÇIKIŞ", 8, 1, { fg: "#333" }); ml.position.set(-14, 1.2, -12.25); ml.rotation.y = Math.PI; body.add(ml);
   // the cover fills the opening and follows the case's slope
-  const lidY = 4 + 2.5 * (0.5 + 7 / 24);
-  const lid = box(46.2, 0.6, 10, mat(GRAY, 0.6), 0, lidY, -7, 0.2);
+  const LZ = -9.3, lidY = 4 + 2.5 * (0.5 - LZ / 24);
+  const lid = box(46.2, 0.6, 5.4, mat(GRAY, 0.6), 0, lidY, LZ, 0.2);
   lid.rotation.x = kb.slope;
   tag(lid, { action: "lid" });
   body.add(lid);
@@ -56,12 +57,12 @@ function build(scr) {
   tag(fd.obj, { part: "floppy" }); parts.floppy = fd.obj;
   root.add(fd.obj);
   // cables (Kaan, 2026-12-11): the monitor and the floppy drive into the ST's back panel
-  root.add(cable({ obj: mon.obj, side: "right", fx: 0.85, fy: 0.12 }, { obj: body, side: "back", fx: 0.62, fy: 0.3 }, { r: 0.3 }));
+  root.add(cable({ obj: mon.obj, side: "right", fx: 0.85, fy: 0.12 }, { obj: body, side: "back", fx: 0.62, fy: 0.3 }, { r: 0.3, via: [[22, 4]] })); // round the monitor's front corner
   root.add(cable({ obj: fd.obj, side: "left", fx: 0.3, fy: 0.3 }, { obj: body, side: "back", fx: 0.85, fy: 0.3 }, { r: 0.25 }));
   return {
     root, parts, screen: mon.screen, power: pw,
     // the cover is lifted off and laid on the desk to the left
-    lid: (p) => { const a = Math.min(1, p * 2), q = Math.max(0, p * 2 - 1); lid.position.set(-q * 52, lidY + a * 4 - q * (lidY + 4 - 0.3), -7); lid.rotation.x = kb.slope * (1 - q); },
+    lid: (p) => { const a = Math.min(1, p * 2), q = Math.max(0, p * 2 - 1); const [, lm, ld] = liftMoveDrop(q); lid.position.set(-lm * 52, lidY + a * 4 - ld * (lidY + 4 - 0.3), LZ); lid.rotation.x = kb.slope * (1 - lm); },
     onPower: (on) => { led.material = on ? mat(0xff3322, 0.3, 0, { emissive: 0xff3322, emissiveIntensity: 1.5 }) : mat(0x330000, 0.3); },
   };
 }

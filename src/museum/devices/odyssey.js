@@ -29,10 +29,10 @@ export default consoleDevice({
     ],
   },
   extra: (root) => {
-    // the plastic overlay sheet, leaning against the TV
-    const ov = box(14, 10, 0.2, mat(0x5aa86a, 0.3, 0, { transparent: true, opacity: 0.6 }), -24, 6, -10, 0.1);
-    ov.rotation.y = 0.5; tag(ov, { act: "overlay" }); root.add(ov);
-    const l = label("Kaplama", 6, 1, { fg: "#fff" }); l.position.set(-24, 12, -9.5); l.rotation.y = 0.5; root.add(l);
+    // the plastic overlay sheet, lying flat on the desk to the right (clear of the shell, which is set down on the left)
+    const ov = box(14, 0.2, 10, mat(0x5aa86a, 0.3, 0, { transparent: true, opacity: 0.6 }), 33, 0.1, 4, 0.05);
+    tag(ov, { act: "overlay" }); root.add(ov);
+    const l = label("Kaplama", 6, 1, { fg: "#fff" }); l.rotation.x = -Math.PI / 2; l.position.set(33, 0.22, 4); l.userData.noCollide = true; root.add(l);
   },
   tour: {
     logic: { name: "Analog devre: transistör ve diyotlar", t: "İşlemci yok, bellek yok, yazılım yok. Kareler ve çizgi, voltajların zamanlamasıyla doğrudan TV sinyaline çiziliyordu.", like: "Bilgisayar değil, akıllı bir elektrik devresi.", out: "Devre kartı yok: hiçbir şey çizilmez.", effect: "dead" },

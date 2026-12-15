@@ -161,13 +161,13 @@ function build({ scr }) {
   root.add(mon.obj);
   // computer
   const cbody = group();
-  const wc = wedgeCase({ w: 40.4, d: 21.6, hb: 7.2, hf: 3.2, color: 0x8f8574, rows: rows(),
+  const wc = wedgeCase({ w: 40.4, d: 21.6, hb: 6.2, hf: 2.2, hollow: true, color: 0x8f8574, rows: rows(), // shell on the 1 cm tray: 7.2 / 3.2 cm overall
     keyOpts: { unit: 1.9, gap: 0.3, h: 0.9, m: mat(KEY, 0.55), bg: "#4a3c31", fg: "#e9e2d0", font: 24 }, keyZ: -1.2, keyX: -0.8 });
   // the upper shell lifts off; split into lid + base tray
   const tray = group(box(40.4, 1, 21.6, mat(0x8f8574, 0.6), 0, 0.5, 0, 0.5));
   cbody.add(tray);
   const lidPivot = group(wc.obj);
-  wc.obj.position.set(0, -1, 10.8);
+  wc.obj.position.set(0, 0, 10.8); // the shell stands on the tray, it does not sink into it
   lidPivot.position.set(0, 1, -10.8);
   cbody.add(lidPivot);
   wc.keys.traverse((o) => {
@@ -211,15 +211,15 @@ function build({ scr }) {
   tape.position.set(-36, 0, 18);
   root.add(tape);
 
-  // cables (Kaan, 2026-12-11): monitor, 1541 (serial) and datasette into the back of the C64
+  // cables (Kaan, 2026-12-11; the ports sit on the bottom tray, so the top shell lifts off without touching them): monitor, 1541 (serial) and datasette into the back of the C64
   { const mb = new THREE.Box3().setFromObject(mon.obj);
-    root.add(cable({ obj: mon.obj, side: "right", fx: 0.85, fy: 0.1 }, { obj: cbody, side: "back", fx: 0.55, fy: 0.4 }, { r: 0.28, via: [[mb.max.x + 3, mb.max.z + 3]] })); }
-  root.add(cable({ obj: drv.obj, side: "left", fx: 0.6, fy: 0.25 }, { obj: cbody, side: "back", fx: 0.75, fy: 0.4 }, { r: 0.25 }));
-  root.add(cable({ obj: tape, side: "back", fx: 0.6, fy: 0.3 }, { obj: cbody, side: "back", fx: 0.15, fy: 0.4 }, { r: 0.2 }));
+    root.add(cable({ obj: mon.obj, side: "right", fx: 0.85, fy: 0.1 }, { obj: tray, side: "back", fx: 0.55, fy: 0.5 }, { r: 0.28, via: [[mb.max.x + 3, mb.max.z + 3]] })); }
+  root.add(cable({ obj: drv.obj, side: "left", fx: 0.6, fy: 0.25 }, { obj: tray, side: "back", fx: 0.75, fy: 0.5 }, { r: 0.25 }));
+  root.add(cable({ obj: tape, side: "back", fx: 0.6, fy: 0.3 }, { obj: tray, side: "back", fx: 0.15, fy: 0.5 }, { r: 0.2 }));
   return {
     root, parts, screen: mon.screen, power: sw,
     _m: tag(mon.power, { action: "power" }),
-    lid: (p) => { lidPivot.rotation.x = -p * 1.75; }, // past upright, so it leans back off the board
+    lid: (p) => { lidPivot.rotation.x = -p * 1.5; }, // nearly upright: further, its back edge would swing down onto the plugs
     onPower: (on) => { ledOn(led, on); },
     driveLed: (on) => ledOn(drv.led, on, 0xff3020),
   };

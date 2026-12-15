@@ -1,5 +1,5 @@
 // Apple II (1977) with a green monochrome monitor and a Disk II drive. Applesoft BASIC "]" prompt.
-import { THREE, M, mat, box, cyl, group, label, dip, tag, cable } from "../kit3d.js";
+import { THREE, M, mat, box, cyl, group, label, dip, tag, cable, liftMoveDrop } from "../kit3d.js";
 import { crtMonitor, wedgeCase, floppy525, ledOn, mainboard, chipRow } from "../kits/retro3d.js";
 import { msComputer } from "../kits/msbasic.js";
 import { basicLessons } from "../kits/lessons8.js";
@@ -85,7 +85,7 @@ function build({ scr }) {
   lid.add(logo);
   const lidPivot = group(lid);
   lid.position.set(0, 0, 13);
-  lidPivot.position.set(0, 7.6, -20);
+  lidPivot.position.set(0, 7.75, -20); // the lid rests on the walls (top 7.4)
   tag(lid, { action: "lid" });
   body.add(lidPivot);
   root.add(body);
@@ -112,7 +112,7 @@ function build({ scr }) {
   body.add(brd);
   // monitor on top
   const mon = crtMonitor(scr, { w: 34, h: 28, d: 30, color: 0xcfc4a2, bezel: 0x222222, sw: 25, sh: 19, label: "Monitor II" });
-  mon.obj.position.set(0, 7.6, -8);
+  mon.obj.position.set(0, 8.1, -8); // on the lid (top 8.1), not sunk into it
   root.add(mon.obj);
   tag(mon.power, { action: "power" });
   // Disk II at the side
@@ -131,8 +131,9 @@ function build({ scr }) {
     // and laid flat on the desk behind the computer
     lid: (p) => {
       const c = (x) => Math.max(0, Math.min(1, x)), m = c(p * 3), a = c(p * 3 - 1), q = c(p * 3 - 2);
-      mon.obj.position.set(-m * 40, 7.6 * (1 - m), -8);
-      lidPivot.position.set(0, 7.6 + a * 3 - q * (7.6 + 3 - 0.35), -20 - q * 28);
+      const [mu, mm, md] = liftMoveDrop(m), [, lm, ld] = liftMoveDrop(q);
+      mon.obj.position.set(-mm * 40, (8.1 + 2 * mu) * (1 - md), -8);
+      lidPivot.position.set(0, 7.75 + a * 3 - ld * (7.75 + 3 - 0.35), -20 - lm * 40); // far enough back to clear the cables
     },
     // a bus slot comes out only after the card standing in it
     outFirst: { slots: ["diskcard"] },

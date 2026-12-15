@@ -62,7 +62,8 @@ export function slab(scr, o) {
   if (o.extra) o.extra(body, parts);
   const lean = o.lean ?? 0.28;
   body.rotation.x = -lean;
-  body.position.set(0, 1.2, 0);
+  // leaning back, the back cover's lower edge dips by -zOut * sin(lean): lift the body so it rests on the stand, not in it
+  body.position.set(0, 1.2 + Math.max(0, -zOut) * Math.sin(lean) + 0.05, 0);
   // stand
   root.add(box(W * 0.9, 1.2, Math.max(4, H * 0.3), mat(0x3b3b3b, 0.6), 0, 0.6, -H * 0.1, 0.3));
   root.add(body);
@@ -72,7 +73,8 @@ export function slab(scr, o) {
     // (and a little upwards, so a part low in a leaning body clears the stand)
     outDir: () => ({ dir: new THREE.Vector3(0, 0, -1).applyQuaternion(body.getWorldQuaternion(new THREE.Quaternion())).add(new THREE.Vector3(0, 0.6, 0)).normalize(), dist: Math.max(6, W * 1.2) }),
     // the cover comes off backwards, then is set down beside the body, out of the parts' way
-    lid: (p) => { const a = Math.min(1, p * 2), s = Math.max(0, p * 2 - 1); back.position.set(s * W * 1.15, H / 2 + s * H * 0.05, z0 - a * D * 1.5); back.rotation.y = s * 0.35; },
+    // (the body leans back, so straight out along its -z would also go down into the stand: rise in step with it)
+    lid: (p) => { const a = Math.min(1, p * 2), s = Math.max(0, p * 2 - 1); back.position.set(s * W * 1.15, H / 2 + a * D * 1.5 * Math.tan(lean) + s * H * 0.05, z0 - a * D * 1.5); }, // no turn: turning it about its tilted axis would swing a corner into the body or down into the stand
     onPower: () => {},
   };
 }

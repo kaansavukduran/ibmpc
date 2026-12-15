@@ -162,7 +162,7 @@ export function buildPC() {
   const rear = new THREE.Group();
   rear.position.set(0, 0, -D / 2 + 0.2);
   pan.add(rear);
-  rear.add(box(W - 0.4, H - 0.4, 0.3, M.steel, 0, H / 2, 0, 0.04));
+  rear.add(box(W - 1.2, H - 0.7, 0.3, M.steel, 0, (H - 0.7) / 2, 0, 0.04)); // stops inside the cover (under its top, between its sides)
   // slot brackets x 5 at the rear left (seen from the front: left)
   for (let i = 0; i < 5; i++) {
     const x = -22 + i * 2.54;
@@ -376,9 +376,9 @@ export function buildPC() {
 
   // big red power switch on the right side, toward the rear
   const sw = new THREE.Group();
-  sw.position.set(W / 2 + 0.1, 8.5, -15);
+  sw.position.set(W / 2 + 0.25, 8.5, -15); // just outside the cover side, so the cover lifts past it
   sw.add(box(0.4, 4.2, 3.0, M.black, 0, 0, 0, 0.15));
-  const rocker = box(1.0, 3.2, 2.0, M.red, 0.45, 0, 0, 0.3);
+  const rocker = box(1.0, 3.2, 2.0, M.red, 0.85, 0, 0, 0.3); // tilted ±0.22 rad it still stays clear of the cover side
   const rockerPivot = new THREE.Group(); rockerPivot.add(rocker);
   sw.add(rockerPivot);
   unit.add(tag(sw, { action: "power", part: "power" }));
@@ -469,7 +469,7 @@ export function buildPC() {
   const mBadge = decal(textTexture("Color Display", { w: 256, h: 48, fg: "#4c4940", font: "500 26px 'IBM Plex Sans', Arial" }), 5, 0.95);
   mBadge.position.set(-14, 2.0, mfz + 0.01); mon.add(mBadge);
   // monitor feet resting on the unit cover
-  for (const x of [-14, 14]) for (const z of [mfz - 3, mfz - 30]) { const f = cyl(0.9, 0.5, M.rubber, 16); f.position.set(x, -0.2, z); mon.add(f); }
+  for (const x of [-14, 14]) for (const z of [mfz - 3, mfz - 30]) { const f = cyl(0.9, 0.5, M.rubber, 16); f.position.set(x, 0.25, z); mon.add(f); } // feet stand on the cover, not in it
 
   // ===== keyboard (83 keys) =====
   const kb = new THREE.Group();

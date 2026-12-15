@@ -109,6 +109,16 @@ export function tube(points, r, m, seg = 64) {
  * Where a cable leaves an object: a point on one face of its bounding box, in root space (the device root sits at the
  * origin). side: "back" (-z) | "front" (+z) | "left" (-x) | "right" (+x); fx: 0..1 along the face, fy: 0..1 up the face.
  */
+/**
+ * Phases for setting something aside (Kaan, 2026-12-11: "when the cover came off it went into the screen"): first lift
+ * it (up 0..1), then carry it while it is clear (move 0..1), only then set it down (down 0..1). Moving and lowering at
+ * once takes a corner through whatever it passes over; tools/museum-3d-audit.mjs checks every opening step by step.
+ */
+export function liftMoveDrop(t) {
+  const c = (x) => Math.max(0, Math.min(1, x));
+  return [c(t / 0.2), c((t - 0.2) / 0.55), c((t - 0.75) / 0.25)];
+}
+
 export function port(obj, side = "back", fx = 0.5, fy = 0.3) {
   obj.updateWorldMatrix(true, true);
   const b = new THREE.Box3().setFromObject(obj), L = (a, c, t) => a + (c - a) * t, y = L(b.min.y, b.max.y, fy);

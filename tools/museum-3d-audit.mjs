@@ -21,8 +21,9 @@ const only = process.argv.slice(2);
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 
 // Collect world-space triangles of every solid mesh, tagged with the removable part that owns it ("body" if none).
-function grab(EPS) {
-  const d = window.__dev, root = d.built.root, parts = d.built.parts || {};
+function grab(EPS, mover = false) {
+  const A = window.__auditOpen, d = window.__dev;
+  const root = mover ? A.root : d.built.root, parts = mover ? {} : d.built.parts || {};
   const owner = new Map(Object.entries(parts).map(([k, o]) => [o, k]));
   root.updateMatrixWorld(true);
   const out = [];
@@ -32,7 +33,13 @@ function grab(EPS) {
     const mt = Array.isArray(m.material) ? m.material[0] : m.material;
     if (mt?.transparent && mt.opacity < 0.5) return; // glass, light cones
     let id = "body";
-    for (let o = m; o; o = o.parent) if (owner.has(o)) { id = owner.get(o); break; }
+    if (mover) {
+      // a cable is one flexible body: its plugs and its tube never count against each other
+      const cab = (() => { for (let o = m; o; o = o.parent) if (o.userData.cable) return o; })();
+      id = cab ? "cable:" + cab.id : "static";
+      if (!cab) for (let o = m; o; o = o.parent) if (A.movers.has(o)) { id = A.movers.get(o); break; }
+    }
+    else for (let o = m; o; o = o.parent) if (owner.has(o)) { id = owner.get(o); break; }
     const g = m.geometry, pos = g.attributes.position, idx = g.index, e = m.matrixWorld.elements;
     // shrink every mesh by EPS/2 on each side in its OWN axes (a world-axis shrink of a tilted slab can push a face outwards)
     g.computeBoundingBox();
@@ -84,6 +91,43 @@ function hit(a, b, d = null) {
   return null;
 }
 
+// 3. opening path (Kaan, 2026-12-11: "when the cover came off it went into the screen"): the case is opened step by
+// step (p = 0 .. 1 through the same function the page animates with); every object that moves on the way (monitor set
+// aside, cover lifted off, lid swung up) is a group of its own, and no two groups may pass into each other at any step.
+// Pairs that already touch when the case is closed are reported once as "closed".
+function moversSetup(kind) {
+  const A = window.__auditOpen = kind === "ibm"
+    ? { root: window.__pc.root, set: (p) => window.__pc.caseAt(p) }
+    : { root: window.__dev.built.root, set: (p) => { window.__dev.built.lid?.(p); window.__dev.built.root.traverse((o) => o.userData.cable && o.update()); } };
+  const snap = () => { const m = new Map(); A.root.traverse((o) => m.set(o, [...o.position.toArray(), ...o.quaternion.toArray(), ...o.scale.toArray()].map((x) => x.toFixed(3)).join())); return m; };
+  A.set(0); const s0 = snap(); A.set(0.5); const s5 = snap(); A.set(1); const s1 = snap();
+  A.movers = new Map(); let n = 0;
+  // readable names: the part or action it belongs to, else its first mesh's geometry, and its rest position
+  const nameOf = (o) => { let t = o.userData.action || o.userData.part || o.name; if (!t) o.traverse((c) => { if (!t && c.isMesh) t = c.geometry.type.replace("Geometry", ""); }); return t || o.type; };
+  A.root.traverse((o) => { if (s0.get(o) !== s1.get(o) || s0.get(o) !== s5.get(o)) A.movers.set(o, `${nameOf(o)}#${n++}@${o.getWorldPosition(o.position.clone()).toArray().map((x) => x.toFixed(0)).join(",")}`); });
+  return [...new Set(A.movers.values())].length;
+}
+async function openingPath(page, kind, steps = 16) {
+  await page.addScriptTag({ content: grab.toString() }); // grab() inside the page for the per-step calls below
+  const n = await page.evaluate(moversSetup, kind);
+  if (!n) return [];
+  const errs = [], seen = new Set();
+  for (let k = 0; k <= steps; k++) {
+    const p = k / steps;
+    const items = prep(await page.evaluate(([EPS, p]) => { window.__auditOpen.set(p); return grab(EPS, true); }, [EPS, p]));
+    for (let i = 0; i < items.length; i++) for (let j = i + 1; j < items.length; j++) {
+      const A = items[i], B = items[j];
+      if (A.id === B.id || (A.id === "static" && B.id === "static")) continue;
+      if (A.id.startsWith("cable:") && B.id.startsWith("cable:")) continue; // cables on a desk lie over each other
+      const key = [A.id, B.id].sort().join("|") + "|" + A.name + "|" + B.name;
+      if (seen.has(key)) continue;
+      if (hit(A, B)) { seen.add(key); const ov = A.box.clone().intersect(B.box); errs.push({ type: k ? "opening-path" : "closed", p: +p.toFixed(2), a: A.id, b: B.id, meshes: [A.name, B.name], depth: +Math.min(...ov.getSize(new THREE.Vector3()).toArray()).toFixed(2), at: ov.getCenter(new THREE.Vector3()).toArray().map((x) => +x.toFixed(1)) }); }
+    }
+  }
+  await page.evaluate(() => window.__auditOpen.set(1));
+  return errs;
+}
+
 const report = [];
 let bad = 0;
 for (const d of DEVICES.filter((x) => !x.page && (!only.length || only.includes(x.id)))) {
@@ -127,10 +171,26 @@ for (const d of DEVICES.filter((x) => !x.page && (!only.length || only.includes(
       }
       if (found) errs.push(found);
     }
+    // 3. the opening itself
+    errs.push(...await openingPath(page, "device"));
     bad += errs.length;
     report.push({ id: d.id, parts: ids.length, meshes: items.length, errors: errs });
     console.log(`${errs.length ? "FAIL" : "ok  "} ${d.id} (${ids.length} parts, ${items.length} meshes)${errs.length ? "\n  " + errs.map((e) => JSON.stringify(e)).join("\n  ") : ""}`);
   } catch (e) { bad++; console.log(`FAIL ${d.id}: ${e.message.split("\n")[0]}`); }
+  await page.close();
+}
+// the IBM PC page (its own model, not a player device): only the opening path
+if (!only.length || only.includes("ibmpc")) {
+  const page = await browser.newPage({ viewport: { width: 900, height: 700 } });
+  await page.addInitScript(() => localStorage.setItem("ibmpc-hosgeldin", "1"));
+  await page.goto(`${BASE}/ibm-pc.html`);
+  try {
+    await page.waitForFunction(() => window.__pc?.caseAt, null, { timeout: 20000 });
+    const errs = await openingPath(page, "ibm");
+    bad += errs.length;
+    report.push({ id: "ibmpc", errors: errs });
+    console.log(`${errs.length ? "FAIL" : "ok  "} ibmpc (opening path)${errs.length ? "\n  " + errs.map((e) => JSON.stringify(e)).join("\n  ") : ""}`);
+  } catch (e) { bad++; console.log(`FAIL ibmpc: ${e.message.split("\n")[0]}`); }
   await page.close();
 }
 await browser.close();

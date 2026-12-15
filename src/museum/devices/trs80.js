@@ -101,7 +101,7 @@ function build({ scr }) {
     ["SHIFT", "Z", "X", "C", "V", "B", "N", "M", ",", ".", "/", "SHIFT"],
     ["SPACE"],
   ].map((r) => r.map((k) => [k, k === "SPACE" ? 8 : k === "ENTER" ? 1.5 : 1]));
-  const kb = wedgeCase({ w: 42, d: 20, hb: 7, hf: 3.6, color: 0x2a2a2c, rows: ROWS,
+  const kb = wedgeCase({ w: 42, d: 20, hb: 6, hf: 2.6, hollow: true, color: 0x2a2a2c, rows: ROWS, // a shell on the 1 cm tray: 7 / 3.6 cm overall
     keyOpts: { unit: 1.9, gap: 0.32, h: 0.9, m: mat(0x2f2f31, 0.5), bg: "#2f2f31", fg: "#e6e6e6", font: 22 }, keyZ: 1, keyX: -3 });
   kb.keys.traverse((o) => {
     const kk = o.userData.key;
@@ -109,21 +109,21 @@ function build({ scr }) {
     o.userData.key = { ENTER: "Enter", BREAK: "Escape", SPACE: " ", LEFT: "Backspace" }[kk] ?? (kk.length === 1 ? kk : "x" + kk);
   });
   // silver top plate
-  const plate = box(42.2, 0.2, 6, mat(0xb9bcbf, 0.35, 0.6), 0, 7.05, -7, 0.1);
+  const plate = box(42.2, 0.2, 6, mat(0xb9bcbf, 0.35, 0.6), 0, 6.05, -7, 0.1);
   kb.obj.add(plate);
   const nm = label("TRS-80 MICRO COMPUTER SYSTEM", 16, 1.2, { fg: "#222", font: "700 34px Arial" });
-  nm.rotation.x = -Math.PI / 2; nm.position.set(-6, 7.17, -7);
+  nm.rotation.x = -Math.PI / 2; nm.position.set(-6, 6.17, -7);
   kb.obj.add(nm);
   // the top case lifts away from the bottom tray
   const tray = box(42, 1, 20, mat(0x1d1d1f, 0.6), 0, 0.5, 0, 0.4);
   const lidPivot = group(kb.obj);
-  kb.obj.position.set(0, -1, 10);
+  kb.obj.position.set(0, 0, 10); // the shell stands on the tray (Kaan, 2026-12-11: nothing passes into anything)
   lidPivot.position.set(0, 1, -10);
   const unit = group(tray, lidPivot);
   unit.position.set(0, 0, 20);
   root.add(unit);
   const sw = group(box(1.2, 1, 1, mat(0x111111, 0.5), 0, 0, 0, 0.2));
-  sw.position.set(19, 3.4, -10.3);
+  sw.position.set(19, 0.5, -10.5); // on the tray's back, under the shell's swing
   tag(sw, { action: "power" });
   unit.add(sw);
   const brd = mainboard(40, 18, [
@@ -145,16 +145,16 @@ function build({ scr }) {
   const tape = datasette(0x3c3c3e);
   tape.position.set(36, 0, 14);
   root.add(tape);
-  const led = cyl(0.3, 0.2, mat(0x330000, 0.3), 12, 18, 4.4, 9.7);
+  const led = cyl(0.3, 0.2, mat(0x330000, 0.3), 12, 18, 1.3, 10.1); // in the shell's front face; it lifts with the shell
   led.rotation.x = Math.PI / 2;
-  unit.add(led);
-  // cables (Kaan, 2026-12-11): the monitor and the cassette recorder into the keyboard unit's back
+  kb.obj.add(led);
+  // cables (Kaan, 2026-12-11; the ports sit on the bottom tray, so the top shell lifts off without touching them): the monitor and the cassette recorder into the keyboard unit's back
   { const mb = new THREE.Box3().setFromObject(mon.obj);
-    root.add(cable({ obj: mon.obj, side: "right", fx: 0.85, fy: 0.1 }, { obj: unit, side: "back", fx: 0.4, fy: 0.4 }, { r: 0.28, via: [[mb.max.x + 3, mb.max.z + 3]] })); }
-  root.add(cable({ obj: tape, side: "left", fx: 0.4, fy: 0.3 }, { obj: unit, side: "back", fx: 0.8, fy: 0.4 }, { r: 0.2 }));
+    root.add(cable({ obj: mon.obj, side: "right", fx: 0.85, fy: 0.1 }, { obj: tray, side: "back", fx: 0.4, fy: 0.5 }, { r: 0.28, via: [[mb.max.x + 3, mb.max.z + 3]] })); }
+  root.add(cable({ obj: tape, side: "left", fx: 0.4, fy: 0.3 }, { obj: tray, side: "back", fx: 0.8, fy: 0.5 }, { r: 0.2, via: [[24, 7]] })); // round the tray's back corner, not under it
   return {
     root, parts, screen: mon.screen, power: sw,
-    lid: (p) => { lidPivot.rotation.x = -p * 1.75; }, // past upright, so it leans back off the board
+    lid: (p) => { lidPivot.rotation.x = -p * 1.5; }, // nearly upright: further, its back edge would swing down onto the plugs
     onPower: (on) => ledOn(led, on),
   };
 }

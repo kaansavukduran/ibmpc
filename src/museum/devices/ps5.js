@@ -20,7 +20,7 @@ export default consoleDevice({
     bootMs: 2000,
   },
   body: {
-    w: 10.4, h: 39, d: 26, color: 0xf2f2f2, top: 0xf2f2f2, r: 1.5, pwColor: 0x222222, pw: [0, 12, 2], x: 34, z: -16,
+    w: 10.4, h: 39, d: 26, color: 0xf2f2f2, top: 0xf2f2f2, r: 1.5, pwColor: 0x222222, pw: [0, 12, 2], x: 38, z: -16, lidSide: 1, // beside the TV, clear of it; the shell is set down on the far side
     parts: [
       { id: "cpu", label: "APU", x: 0, z: 2, s: 4 },
       { id: "ram", label: "GDDR6", x: 0, z: -4, s: 2.2 },
